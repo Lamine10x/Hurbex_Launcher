@@ -14,7 +14,7 @@ std::string manifest(const std::string& id, const std::string& name, int flags) 
 }
 } // namespace
 
-TEST_CASE("Steam : détecte les jeux installés de toutes les bibliothèques") {
+TEST_CASE("Steam: detects installed games in all libraries") {
     test::TempDir steam;
     test::TempDir lib2;
     steam.write("steamapps/libraryfolders.vdf", "\"libraryfolders\" { \"0\" { \"path\" \"" +
@@ -37,7 +37,7 @@ TEST_CASE("Steam : détecte les jeux installés de toutes les bibliothèques") {
     CHECK(games[1].needsUpdate);
 }
 
-TEST_CASE("Steam : lancement direct, ou page du jeu s'il faut une mise à jour") {
+TEST_CASE("Steam: direct launch, or game page when an update is needed") {
     test::FakeSystem sys;
     SteamPlatform platform(sys, "C:/Steam");
     Game g;
@@ -50,7 +50,7 @@ TEST_CASE("Steam : lancement direct, ou page du jeu s'il faut une mise à jour")
     CHECK(sys.openedUris[1] == "steam://nav/games/details/570");
 }
 
-TEST_CASE("Steam : fermeture propre seulement si Steam tourne") {
+TEST_CASE("Steam: clean close only when Steam is running") {
     test::FakeSystem sys;
     SteamPlatform platform(sys, "C:/Steam");
     CHECK_FALSE(platform.closeLauncher());

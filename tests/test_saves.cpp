@@ -14,7 +14,7 @@ std::string read(const std::filesystem::path& p) {
 }
 } // namespace
 
-TEST_CASE("Sauvegardes : copie, puis restauration avec copie de sécurité") {
+TEST_CASE("Saves: backup, then restore with safety copy") {
     test::TempDir game;
     test::TempDir backups;
     test::MemoryStorage storage;
@@ -35,7 +35,7 @@ TEST_CASE("Sauvegardes : copie, puis restauration avec copie de sécurité") {
     CHECK(read(storage.saves[1].location / "slot1.sav") == "niveau 9");
 }
 
-TEST_CASE("Sauvegardes : un dossier absent ne crée pas de copie") {
+TEST_CASE("Saves: missing folder creates no copy") {
     test::TempDir backups;
     test::MemoryStorage storage;
     EventBus bus;

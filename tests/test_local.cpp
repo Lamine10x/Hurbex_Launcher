@@ -6,7 +6,7 @@
 
 using namespace hurbex;
 
-TEST_CASE("Dossier local : un sous-dossier = un jeu, le plus gros .exe hors installateurs") {
+TEST_CASE("Local folder: one subfolder = one game, biggest exe except installers") {
     test::TempDir dir;
     dir.write("Celeste/Celeste.exe", std::string(5000, 'x'));
     dir.write("Celeste/unins000.exe", std::string(90000, 'x'));

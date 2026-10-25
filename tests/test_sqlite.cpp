@@ -5,7 +5,7 @@
 using namespace hurbex;
 using namespace std::chrono_literals;
 
-TEST_CASE("SQLite : jeux, sessions et réglages survivent à l'aller-retour") {
+TEST_CASE("SQLite: games, sessions and settings round-trip") {
     SqliteStorage db(":memory:");
 
     Game g;

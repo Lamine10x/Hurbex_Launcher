@@ -5,7 +5,7 @@
 
 using namespace hurbex;
 
-TEST_CASE("Le bus livre un événement à tous ses abonnés") {
+TEST_CASE("Event bus delivers an event to all subscribers") {
     EventBus bus;
     int a = 0;
     int b = 0;
@@ -16,7 +16,7 @@ TEST_CASE("Le bus livre un événement à tous ses abonnés") {
     CHECK(b == 1);
 }
 
-TEST_CASE("Un abonné ne reçoit que son type d'événement") {
+TEST_CASE("A subscriber only receives its own event type") {
     EventBus bus;
     int count = 0;
     bus.subscribe<events::PartieCommencee>([&](const auto&) { ++count; });
@@ -24,7 +24,7 @@ TEST_CASE("Un abonné ne reçoit que son type d'événement") {
     CHECK(count == 0);
 }
 
-TEST_CASE("Après désabonnement, plus rien n'arrive") {
+TEST_CASE("Nothing arrives after unsubscribing") {
     EventBus bus;
     int count = 0;
     const auto id = bus.subscribe<events::JeuRetire>([&](const auto&) { ++count; });

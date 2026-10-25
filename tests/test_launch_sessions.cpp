@@ -10,7 +10,7 @@
 using namespace hurbex;
 using namespace std::chrono_literals;
 
-TEST_CASE("Lancer puis quitter un jeu enregistre une session et ferme le launcher ouvert par Hurbex") {
+TEST_CASE("Launch then quit records a session and closes the launcher Hurbex opened") {
     PlatformRegistry reg;
     auto p = std::make_unique<test::FakePlatform>(PlatformId::Steam);
     auto* steam = p.get();
@@ -39,7 +39,7 @@ TEST_CASE("Lancer puis quitter un jeu enregistre une session et ferme le launche
     CHECK(steam->closes == 1);
 }
 
-TEST_CASE("Un launcher déjà ouvert par le joueur n'est jamais fermé") {
+TEST_CASE("A launcher opened by the player is never closed") {
     PlatformRegistry reg;
     auto p = std::make_unique<test::FakePlatform>(PlatformId::Steam);
     auto* steam = p.get();

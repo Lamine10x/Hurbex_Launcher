@@ -4,7 +4,7 @@
 
 using namespace hurbex;
 
-TEST_CASE("VDF : blocs imbriqués, clés en minuscules, échappements") {
+TEST_CASE("VDF: nested blocks, lowercase keys, escapes") {
     const auto root = vdf::parse(R"("LibraryFolders"
 {
     // commentaire
@@ -18,7 +18,7 @@ TEST_CASE("VDF : blocs imbriqués, clés en minuscules, échappements") {
     CHECK(folders->child("1")->value("path") == "D:\\SteamLibrary");
 }
 
-TEST_CASE("VDF : un texte cassé est refusé") {
+TEST_CASE("VDF: broken text is rejected") {
     CHECK_FALSE(vdf::parse(R"("a" { "b" "c" )"));
     CHECK_FALSE(vdf::parse(R"("a" "b)"));
 }

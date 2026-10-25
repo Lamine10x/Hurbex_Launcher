@@ -23,7 +23,7 @@ struct Fixture {
 };
 } // namespace
 
-TEST_CASE("Bibliothèque : nouveaux jeux, jeux retirés et choix du joueur gardés") {
+TEST_CASE("Library: new games, removed games, player choices kept") {
     Fixture f;
     int detected = 0;
     int removed = 0;
@@ -45,7 +45,7 @@ TEST_CASE("Bibliothèque : nouveaux jeux, jeux retirés et choix du joueur gard�
     CHECK(f.storage.games.size() == 1);
 }
 
-TEST_CASE("Bibliothèque : masquer et « Ma disposition »") {
+TEST_CASE("Library: hide and custom layout") {
     Fixture f;
     f.steam->games = {test::FakePlatform::game(PlatformId::Steam, "1", "A"),
                       test::FakePlatform::game(PlatformId::Steam, "2", "B"),
@@ -64,7 +64,7 @@ TEST_CASE("Bibliothèque : masquer et « Ma disposition »") {
     CHECK(f.library.games({.favoritesOnly = false, .showHidden = true, .sort = LibrarySort::AToZ}).size() == 1);
 }
 
-TEST_CASE("Bibliothèque : un jeu qui demande une mise à jour est signalé") {
+TEST_CASE("Library: a game needing an update is reported") {
     Fixture f;
     int updates = 0;
     f.bus.subscribe<events::MiseAJourRequise>([&](const auto&) { ++updates; });

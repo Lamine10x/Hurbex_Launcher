@@ -5,7 +5,7 @@
 
 using namespace hurbex;
 
-TEST_CASE("Le registre retrouve une plateforme par son identifiant") {
+TEST_CASE("Registry finds a platform by id") {
     PlatformRegistry reg;
     reg.add(std::make_unique<test::FakePlatform>(PlatformId::Steam));
     reg.add(std::make_unique<test::FakePlatform>(PlatformId::Epic));
@@ -15,13 +15,13 @@ TEST_CASE("Le registre retrouve une plateforme par son identifiant") {
     CHECK(reg.find(PlatformId::Gog) == nullptr);
 }
 
-TEST_CASE("Le registre refuse une plateforme inscrite deux fois") {
+TEST_CASE("Registry rejects a platform registered twice") {
     PlatformRegistry reg;
     reg.add(std::make_unique<test::FakePlatform>(PlatformId::Steam));
     CHECK_THROWS(reg.add(std::make_unique<test::FakePlatform>(PlatformId::Steam)));
 }
 
-TEST_CASE("Identifiants de jeu") {
+TEST_CASE("Game ids") {
     CHECK(makeGameId(PlatformId::Steam, "570") == "steam:570");
     CHECK(toKey(PlatformId::BattleNet) == "battlenet");
 }

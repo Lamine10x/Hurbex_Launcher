@@ -21,5 +21,6 @@ target_link_libraries(hurbex_tests PRIVATE
     hurbex_platform_steam hurbex_platform_epic hurbex_platform_local hurbex_adapter_sqlite)
 hurbex_set_warnings(hurbex_tests)
 
+# Test names are ASCII only: ctest passes them through the Windows console code page.
 include(Catch)
 catch_discover_tests(hurbex_tests)

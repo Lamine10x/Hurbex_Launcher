@@ -5,7 +5,7 @@
 
 using namespace hurbex;
 
-TEST_CASE("Epic : lecture d'un manifeste .item") {
+TEST_CASE("Epic: reads an .item manifest") {
     const auto g = EpicPlatform::parseManifest(R"({
         "DisplayName": "Fortnite", "AppName": "Fortnite", "CatalogNamespace": "fn",
         "CatalogItemId": "4fe75bbc", "InstallLocation": "C:/Epic/Fortnite",
@@ -16,7 +16,7 @@ TEST_CASE("Epic : lecture d'un manifeste .item") {
     CHECK(g->platformGameId == "fn%3A4fe75bbc%3AFortnite");
 }
 
-TEST_CASE("Epic : installation incomplète ignorée, lancement silencieux") {
+TEST_CASE("Epic: incomplete install ignored, silent launch") {
     CHECK_FALSE(EpicPlatform::parseManifest(
         R"({"AppName":"A","CatalogNamespace":"n","CatalogItemId":"i","bIsIncompleteInstall":true})"));
     test::FakeSystem sys;
