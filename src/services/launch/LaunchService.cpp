@@ -1,0 +1,73 @@
+#include "hurbex/launch/LaunchService.h"
+
+#include "hurbex/core/Events.h"
+
+#include <utility>
+
+namespace hurbex {
+
+LaunchService::LaunchService(PlatformRegistry& platforms, ISystem& system, EventBus& bus, Now now)
+    : platforms_(platforms), system_(system), bus_(bus), now_(std::move(now)) {}
+
+LaunchResult LaunchService::play(const Game& game, const LaunchOptions& options) {
+    IPlatform* platform = platforms_.find(game.platform);
+    if (platform == nullptr) {
+        return {.ok = false, .processId = std::nullopt, .error = "error.platform_missing"};
+    }
+
+    // On note si le joueur avait déjà ouvert le launcher : dans ce cas on n'y touchera pas.
+    bool launcherOpen = false;
+    if (const auto process = platform->launcherProcess()) {
+        launcherOpen = system_.isProcessRunning(*process);
+    }
+
+    LaunchResult result = platform->launch(game, options);
+    if (!result.ok) {
+        return result;
+    }
+
+    const auto start = now_();
+    {
+        std::scoped_lock lock(mutex_);
+        running_[game.id] = Running{game, start, launcherOpen};
+    }
+    bus_.publish(events::PartieCommencee{game.id, start, result.processId.value_or(0)});
+    return result;
+}
+
+void LaunchService::onGameExited(const GameId& id) {
+    Running run;
+    {
+        std::scoped_lock lock(mutex_);
+        const auto it = running_.find(id);
+        if (it == running_.end()) {
+            return;
+        }
+        run = std::move(it->second);
+        running_.erase(it);
+    }
+
+    Session session;
+    session.game = id;
+    session.start = run.start;
+    session.end = now_();
+
+    // Refermer le launcher que Hurbex a ouvert. TODO (semaine 4) : attendre le
+    // signal « synchro cloud terminée » de chaque plateforme avant de fermer.
+    if (settings_.closeLauncherAfterGame && !run.launcherWasOpenBefore) {
+        if (IPlatform* platform = platforms_.find(run.game.platform)) {
+            if (platform->launcherProcess() && platform->closeLauncher()) {
+                bus_.publish(events::LauncherFerme{run.game.platform, 0});
+            }
+        }
+    }
+
+    bus_.publish(events::PartieTerminee{session});
+}
+
+bool LaunchService::isRunning(const GameId& id) const {
+    std::scoped_lock lock(mutex_);
+    return running_.contains(id);
+}
+
+} // namespace hurbex

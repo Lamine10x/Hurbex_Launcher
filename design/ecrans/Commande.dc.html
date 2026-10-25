@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hurbex — Recherche rapide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&amp;family=Oxanium:wght@400;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#f2f2f2;text-decoration:none}a:hover{color:#ffffff}
+.app{--bg:#000;--s:#0b0b0b;--c:#161616;--l:#262626;--t:#f2f2f2;--m:#a3a3a3;--on:#0a0a0a;--fd:'Anybody',system-ui,sans-serif;--fb:'Rubik',system-ui,sans-serif;--fn:'Oxanium',ui-monospace,monospace;
+  position:relative;min-height:100vh;background:var(--bg);color:var(--t);font-family:var(--fb);overflow:hidden;display:flex;justify-content:center;align-items:flex-start;padding:120px 16px 40px;box-sizing:border-box}
+.ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:28px;filter:blur(18px) brightness(.45);pointer-events:none}
+.ghost i{width:260px;height:364px;border-radius:16px;display:block}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.pal{position:relative;width:min(680px,100%);border-radius:24px;background:rgba(16,16,16,.88);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 40px 120px rgba(0,0,0,.7);overflow:hidden}
+.in{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.08)}
+.in input{flex:1;min-width:0;border:0;background:none;color:var(--t);font:500 20px var(--fb);outline:none}
+.in input::placeholder{color:var(--m)}
+.kbd{font-family:var(--fn);font-weight:600;font-size:10px;padding:2px 7px;border-radius:5px;background:var(--l);color:var(--m);letter-spacing:.06em}
+.res{max-height:520px;overflow:auto;padding:10px}
+.grp{font-family:var(--fn);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);padding:12px 12px 6px}
+.it{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;border:0;border-radius:14px;background:none;color:var(--t);font:400 15px var(--fb);text-align:left;cursor:pointer}
+.it:hover,.it.on{background:rgba(255,255,255,.07)}
+.it .th{width:30px;height:42px;border-radius:5px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.it .ic{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;background:var(--c);color:var(--t)}
+.it .av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--on);font-weight:700;font-size:11px}
+.it .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.it .tx small{color:var(--m);font-size:12px}
+.it .go{font-size:12px;color:var(--m);display:flex;align-items:center;gap:8px}
+.foot{display:flex;gap:20px;flex-wrap:wrap;padding:12px 22px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--m)}
+.foot span{display:flex;align-items:center;gap:8px}
+.close{position:absolute;top:16px;right:16px}
+.empty{padding:32px 12px;text-align:center;color:var(--m);font-size:14px}
+@keyframes hx-pal{from{opacity:0;transform:translateY(-14px) scale(.97)}}
+@keyframes hx-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes hx-fade{from{opacity:0}}
+.dim,.ghost{animation:hx-fade .4s backwards}
+.pal{animation:hx-pal .4s cubic-bezier(.34,1.56,.64,1) backwards}
+.res .it{animation:hx-rise .35s cubic-bezier(.2,.8,.2,1) backwards;transition:background .15s,transform .2s cubic-bezier(.34,1.56,.64,1)}
+.res .it:hover{transform:translateX(4px)}
+.res .it:nth-of-type(2){animation-delay:.04s}.res .it:nth-of-type(3){animation-delay:.08s}.res .it:nth-of-type(4){animation-delay:.12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app">
+  <div class="ghost" aria-hidden="true"><i style="background: linear-gradient(160deg, #4b6aa8, #141d36)"></i><i style="background: linear-gradient(160deg, #5d6a8f, #151a2b)"></i><i style="background: linear-gradient(160deg, #4d7466, #11201b)"></i></div>
+  <div class="dim"></div>
+  <a class="kbd close" href="Main.dc.html" style="font-size: 12px; padding: 6px 10px">ÉCHAP · Fermer</a>
+
+  <div class="pal" role="dialog" aria-label="Recherche rapide">
+    <div class="in">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"/></svg>
+      <label for="q" style="position: absolute; left: -9999px">Rechercher</label>
+      <input id="q" value="{{ q }}" onInput="{{ setQ }}" placeholder="Un jeu, un genre, un ami, une action…" autocomplete="off">
+      <span class="kbd">/ OU CTRL K</span>
+    </div>
+    <div class="res">
+      <sc-if value="{{ hasGames }}" hint-placeholder-val="{{ true }}">
+        <div class="grp">Jeux</div>
+        <sc-for list="{{ games }}" as="r" hint-placeholder-count="2">
+          <a class="{{ r.cls }}" href="Main.dc.html"><span class="th" style="background: {{ r.art }}"></span><span class="tx"><span>{{ r.n }}</span><small>{{ r.sub }}</small></span><span class="go">Jouer <span class="kbd">ENTRÉE</span></span></a>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{ hasActions }}" hint-placeholder-val="{{ true }}">
+        <div class="grp">Actions</div>
+        <sc-for list="{{ actions }}" as="r" hint-placeholder-count="3">
+          <a class="it" href="{{ r.href }}"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.icon }}"/></svg></span><span class="tx"><span>{{ r.n }}</span><small>{{ r.sub }}</small></span><span class="go">{{ r.go }}</span></a>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{ hasFriends }}" hint-placeholder-val="{{ true }}">
+        <div class="grp">Amis</div>
+        <sc-for list="{{ friends }}" as="r" hint-placeholder-count="1">
+          <a class="it" href="Amis.dc.html"><span class="av" style="background: {{ r.c }}">{{ r.ini }}</span><span class="tx"><span>{{ r.n }}</span><small>{{ r.sub }}</small></span><span class="go">Écrire</span></a>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}">
+        <div class="empty">Rien ne correspond à « {{ q }} ». Essaie un nom de jeu ou d'ami.</div>
+      </sc-if>
+    </div>
+    <div class="foot">
+      <span><span class="kbd">↑ ↓</span>Naviguer</span>
+      <span><span class="kbd">ENTRÉE</span>Valider</span>
+      <span><span class="kbd">TAB</span>Changer de groupe</span>
+      <span><span class="kbd">ÉCHAP</span>Fermer</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { q: 'ir' }; }
+  renderVals() {
+    const q = this.state.q.trim().toLowerCase();
+    const m = s => !q || s.toLowerCase().includes(q);
+    const G = [['Iron Vale', 'Stratégie · 78 h · il y a 3 jours', '#5d6a8f', '#151a2b'], ['Ember Rift', 'Action, RPG · 140 h · aujourd’hui', '#4b6aa8', '#141d36'], ['Neon Harbor', 'Aventure · 94 h · hier', '#3f7f8a', '#0f2228'], ['Hollow Crown', 'RPG · 24 h', '#6a5a8e', '#191429'], ['Last Signal', 'Horreur · 41 h', '#4d7466', '#11201b']];
+    const A = [
+      ['Reprendre Iron Vale', 'Ta dernière partie, lancée directement', 'M7 4l13 8-13 8z', 'Main.dc.html', 'Lancer'],
+      ['Inviter Aya sur Iron Vale', 'Aya est en ligne', 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M19 8v6M16 11h6', 'Amis.dc.html', 'Inviter'],
+      ['Régler le HUD en jeu', 'FPS affichés pendant la partie · Maj + F1', 'M3 12h4l3-8 4 16 3-8h4', 'Parametres.dc.html', 'Ouvrir'],
+      ['Voir mes statistiques', 'Temps de jeu et calendrier', 'M4 20V10M10 20V4M16 20v-8M22 20H2', 'Stats.dc.html', 'Ouvrir'],
+      ['Analyser le dossier Games', 'Détecter les nouveaux jeux installés', 'M3 6h6l2 2h10v11H3z', 'Main.dc.html', 'Lancer'],
+      ['Ouvrir la wishlist', 'Les jeux que tu veux', 'M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z', 'Wishlist.dc.html', 'Ouvrir']
+    ];
+    const Fr = [['Aya K.', 'En jeu sur Ember Rift', 'Ay', '#d9d9d9'], ['Moussa D.', 'En jeu sur Neon Harbor', 'Mo', '#bfbfbf'], ['Yann T.', 'En jeu sur Iron Vale', 'Ya', '#e6e6e6'], ['Sarah B.', 'Hors ligne', 'Sa', '#8a8a8a']];
+    const games = G.filter(g => m(g[0]) || m(g[1])).map(([n, sub, a, b], k) => ({ n, sub, art: 'linear-gradient(160deg, ' + a + ', ' + b + ')', cls: k === 0 ? 'it on' : 'it' }));
+    const actions = A.filter(a => m(a[0]) || m(a[1])).map(([n, sub, icon, href, go]) => ({ n, sub, icon, href, go }));
+    const friends = Fr.filter(f => m(f[0]) || m(f[1])).map(([n, sub, ini, c]) => ({ n, sub, ini, c }));
+    return {
+      q: this.state.q, setQ: e => this.setState({ q: e.target.value }),
+      games, actions, friends,
+      hasGames: games.length > 0, hasActions: actions.length > 0, hasFriends: friends.length > 0,
+      none: !games.length && !actions.length && !friends.length
+    };
+  }
+}
+</script>
+</body>
+</html>

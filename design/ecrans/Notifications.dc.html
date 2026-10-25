@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hurbex — Notifications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&amp;family=Oxanium:wght@400;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#f2f2f2;text-decoration:none}
+.app{--bg:#000;--s:#0b0b0b;--c:#161616;--l:#262626;--t:#f2f2f2;--m:#a3a3a3;--on:#0a0a0a;--fd:'Anybody',system-ui,sans-serif;--fb:'Rubik',system-ui,sans-serif;--fn:'Oxanium',ui-monospace,monospace;--e-out:cubic-bezier(.2,.8,.2,1);--e-spring:cubic-bezier(.34,1.56,.64,1);
+  position:relative;min-height:100vh;background:var(--bg);color:var(--t);font-family:var(--fb);overflow:hidden;display:flex;justify-content:flex-end}
+@keyframes slideIn{from{transform:translateX(110%)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateX(30px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}}
+.ghost{position:absolute;inset:0;background:radial-gradient(ellipse at 40% 40%,#5d6a8f88,transparent 60%);filter:blur(30px)}
+.ghost i{position:absolute;top:28%;width:240px;height:336px;border-radius:16px;filter:blur(8px) brightness(.5)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fadeIn .3s backwards}
+.panel{position:relative;width:min(460px,100%);min-height:100vh;box-sizing:border-box;background:rgba(12,12,12,.92);backdrop-filter:blur(30px);box-shadow:-30px 0 80px rgba(0,0,0,.6),inset 1px 0 0 rgba(255,255,255,.08);padding:26px 22px;display:flex;flex-direction:column;gap:18px;animation:slideIn .55s var(--e-out) backwards}
+.hd{display:flex;align-items:center;gap:12px}
+.bell{width:44px;height:44px;border-radius:14px;background:var(--c);display:grid;place-items:center;animation:wiggle .9s .5s ease-in-out}
+.hd h1{margin:0;flex:1;font-family:var(--fd);font-stretch:125%;font-weight:800;font-size:28px}
+.x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--m);transition:transform .25s var(--e-spring),color .2s}
+.x:hover{transform:rotate(90deg);color:var(--t)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:flex;gap:2px;padding:3px;border-radius:17px;background:var(--c)}
+.seg button{height:30px;border:0;border-radius:15px;padding:0 12px;background:none;color:var(--t);font:600 12px var(--fb);cursor:pointer;transition:background .25s}
+.seg button.on{background:var(--t);color:var(--on)}
+.mark{margin-left:auto;border:0;background:none;color:var(--m);font:500 12px var(--fb);cursor:pointer}
+.mark:hover{color:var(--t)}
+.it{display:flex;gap:14px;padding:16px;border-radius:20px;background:var(--s);animation:rise .45s var(--e-out) backwards;transition:background .2s}
+.it:hover{background:var(--c)}
+.it.new{box-shadow:inset 3px 0 0 var(--t)}
+.ic{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--c);color:var(--t)}
+.ic.av{border-radius:50%;color:var(--on);font-weight:700;font-size:13px}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45}
+.tx small{color:var(--m);font-size:12px}
+.acts{display:flex;gap:8px;margin-top:6px}
+.b{height:32px;padding:0 14px;border:0;border-radius:16px;font:600 12px var(--fb);cursor:pointer;display:inline-flex;align-items:center;transition:transform .15s var(--e-spring)}
+.b:active{transform:scale(.92)}
+.b.p{background:var(--t);color:var(--on)}.b.g{background:var(--l);color:var(--t)}
+.empty{margin:auto 0;text-align:center;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:12px;animation:fadeIn .5s backwards}
+.empty b{font-family:var(--fd);font-stretch:125%;font-weight:800;font-size:22px;color:var(--t)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Cartes inclinables : elles penchent vers le curseur */
+[data-dnd]{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%}
+[data-dnd]:not(.cv){transition:transform .14s ease-out,background .2s,box-shadow .25s,opacity .2s,filter .3s,outline-offset .45s}
+[data-dnd]:not(.cv):hover{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px) scale(1.015)}
+@media (prefers-reduced-motion:reduce){[data-dnd]:hover{transform:none!important}}
+/* Cartes déplaçables au curseur */
+[data-dnd]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+[data-dnd] *{-webkit-user-drag:none}
+.dnd-on{cursor:grabbing!important;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.25)!important;filter:brightness(1.08)}
+.dnd-over{outline:2px dashed rgba(255,255,255,.6);outline-offset:5px}
+.dnd-drop{outline:2px solid rgba(255,255,255,.9);outline-offset:5px;transition:outline-offset .45s cubic-bezier(.34,1.56,.64,1)}
+</style>
+</helmet>
+<div class="app">
+  <div class="ghost" aria-hidden="true"><i style="left: 22%; background: linear-gradient(160deg, #4b6aa8, #141d36)"></i><i style="left: 40%; background: linear-gradient(160deg, #5d6a8f, #151a2b)"></i></div>
+  <a class="dim" href="Main.dc.html" aria-label="Fermer les notifications"></a>
+  <aside class="panel" aria-label="Notifications">
+    <div class="hd"><span class="bell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></span><h1>Notifications</h1><span style="font-family: 'Oxanium', monospace; font-size: 12px; color: #a3a3a3">{{ unreadLabel }}</span><a class="x" href="Main.dc.html" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a></div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Filtrer"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button class="{{ t.cls }}" type="button" onClick="{{ t.go }}">{{ t.label }}</button></sc-for></div>
+      <button class="mark" type="button" onClick="{{ readAll }}">Tout marquer comme lu</button>
+    </div>
+    <sc-for list="{{ items }}" as="n" hint-placeholder-count="5">
+      <div class="{{ n.cls }}" style="animation-delay: {{ n.delay }}; {{ n.ds }}" data-dnd="{{ n.dk }}" onPointerDown="{{ n.pd }}" onPointerMove="{{ n.pm }}" onPointerUp="{{ n.pu }}" onPointerCancel="{{ n.pu }}" onPointerLeave="{{ n.pl }}" draggable="false">
+        <span class="{{ n.icCls }}" style="{{ n.icStyle }}"><sc-if value="{{ n.hasIni }}" hint-placeholder-val="{{ false }}">{{ n.ini }}</sc-if><sc-if value="{{ n.hasIcon }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"/></svg></sc-if></span>
+        <div class="tx"><span>{{ n.text }}</span><small>{{ n.when }}</small>
+          <div class="acts"><sc-for list="{{ n.acts }}" as="a" hint-placeholder-count="2"><a class="{{ a.cls }}" href="{{ a.href }}" onClick="{{ a.run }}">{{ a.label }}</a></sc-for></div>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><b>Tout est lu</b><span>Rien de nouveau pour l'instant. Va jouer !</span></div></sc-if>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  get dndPage() { return 'notif'; }
+  // --- Cartes déplaçables : on attrape une carte, elle suit le curseur, on la lâche sur une autre pour prendre sa place.
+  dndOrd() { if (!this._ord) { try { this._ord = JSON.parse(localStorage.getItem('hurbex.ord.' + this.dndPage) || '{}') || {}; } catch (e) { this._ord = {}; } } return this._ord; }
+  dndSort(list, arr, kf, useSaved) {
+    const o = useSaved === false ? null : this.dndOrd()[list]; let r = arr;
+    if (o) { const p = {}; o.forEach((k, i) => { p[k] = i; }); const at = x => { const k = String(kf(x)); return k in p ? p[k] : 1e6; }; r = arr.slice().sort((a, b) => at(a) - at(b)); }
+    (this._ids = this._ids || {})[list] = { ids: r.map(x => String(kf(x))), fresh: useSaved === false };
+    return r;
+  }
+  dndMove(list, id, over) {
+    const o = this.dndOrd(), cur = (this._ids || {})[list] || { ids: [] };
+    const base = cur.fresh ? cur.ids.slice() : (o[list] || []).slice(); cur.ids.forEach(k => { if (base.indexOf(k) < 0) base.push(k); });
+    const from = base.indexOf(id), to = base.indexOf(over); if (from < 0 || to < 0) return;
+    base.splice(from, 1); base.splice(to, 0, id); o[list] = base;
+    try { localStorage.setItem('hurbex.ord.' + this.dndPage, JSON.stringify(o)); } catch (e) {}
+  }
+  tilt(e) {
+    const el = e.currentTarget; if (!el || !el.getBoundingClientRect) return;
+    let m = 7; try { const v = JSON.parse(localStorage.getItem('hurbex.anim') || '"full"'); m = v === 'full' ? 7 : 0; } catch (x) {}
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) m = 0; } catch (x) {}
+    if (!m) return;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5, k = Math.min(1, 320 / r.width);
+    el.style.setProperty('--rx', (-ny * 2 * m).toFixed(2) + 'deg'); el.style.setProperty('--ry', (nx * 2 * m * k).toFixed(2) + 'deg');
+    el.style.setProperty('--gx', Math.round((nx + .5) * 100) + '%'); el.style.setProperty('--gy', Math.round((ny + .5) * 100) + '%');
+  }
+  untilt(e) { const el = e.currentTarget; if (!el || !el.style) return; el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); el.style.setProperty('--gx', '50%'); el.style.setProperty('--gy', '50%'); }
+  dnd(list, id) {
+    const key = String(id), tag = list + '|' + key, d = this.state.drag, me = !!d && d.tag === tag, over = !!d && d.list === list && d.over === key && !me;
+    const tx = me ? 'translate(' + d.dx + 'px, ' + d.dy + 'px) rotate(' + Math.max(-5, Math.min(5, d.dx / 40)).toFixed(1) + 'deg) ' : '';
+    return {
+      dk: tag, dtx: tx,
+      dcls: (me ? ' dnd-on' : '') + (over ? ' dnd-over' : '') + (this.state.dropped === tag ? ' dnd-drop' : ''),
+      ds: me ? 'transform: ' + tx + 'scale(1.05); z-index: 60; transition: none; position: relative' : '',
+      pl: e => this.untilt(e),
+      pd: e => { if (e.button !== 0) return; const t = (e.target.tagName || '').toLowerCase(); if (t === 'input' || t === 'select' || t === 'textarea') return; this._g = { tag, list, key, sx: e.clientX, sy: e.clientY, on: false }; },
+      pm: e => {
+        const g = this._g; if (!g || g.tag !== tag) { this.tilt(e); return; }
+        const dx = Math.round(e.clientX - g.sx), dy = Math.round(e.clientY - g.sy);
+        if (!g.on) { if (dx * dx + dy * dy < 49) return; g.on = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} }
+        let ov = null; const els = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [];
+        for (const el of els) { const c = el.closest && el.closest('[data-dnd]'); const v = c && c.getAttribute('data-dnd'); if (v && v !== tag && v.indexOf(list + '|') === 0) { ov = v.slice(list.length + 1); break; } }
+        this.setState({ drag: { tag, list, dx, dy, over: ov } });
+      },
+      pu: () => {
+        const g = this._g; this._g = null; if (!g || g.tag !== tag || !g.on) return;
+        const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', stop, true); setTimeout(() => window.removeEventListener('click', stop, true), 0);
+        const ov = this.state.drag && this.state.drag.over;
+        if (ov != null) { this.dndMove(list, key, ov); if (this.onDndDrop) this.onDndDrop(list, key, ov); }
+        this.setState({ drag: null, dropped: ov != null ? tag : null }); clearTimeout(this._dt); this._dt = setTimeout(() => this.setState({ dropped: null }), 600);
+      }
+    };
+  }
+
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'all', gone: {}, read: false };
+  }
+  renderVals() {
+    const st = this.state;
+    const N = [
+      { id: 1, k: 'inv', ini: 'Ay', c: '#d9d9d9', text: 'Aya t’invite sur Ember Rift', when: 'Il y a 2 min', isNew: 1, acts: [['Rejoindre', 'Session.dc.html', 'b p'], ['Plus tard', null, 'b g']] },
+      { id: 2, k: 'fr', ini: 'No', c: '#cfcfcf', text: 'Noah P. veut t’ajouter en ami', when: 'Il y a 1 h', isNew: 1, acts: [['Accepter', null, 'b p'], ['Refuser', null, 'b g']] },
+      { id: 3, k: 'sys', icon: 'M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z', text: 'Moon Harvest 2, de ta wishlist, sort demain', when: 'Aujourd’hui', isNew: 1, acts: [['Voir la wishlist', 'Wishlist.dc.html', 'b g']] },
+      { id: 4, k: 'sys', icon: 'M13 2L4 14h7l-1 8 9-12h-7z', text: 'Nouveau badge : Série de 4 jours', when: 'Aujourd’hui', isNew: 0, acts: [['Voir mon profil', 'Profil.dc.html', 'b g']] },
+      { id: 5, k: 'fr', ini: 'Mo', c: '#bfbfbf', text: 'Moussa a terminé Neon Harbor. Tu le rattrapes ?', when: 'Hier', isNew: 0, acts: [['Répondre', 'Amis.dc.html', 'b g']] },
+      { id: 6, k: 'sys', icon: 'M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4', text: 'Glass Meridian n’a pas de jaquette. Choisis-en une ?', when: 'Hier', isNew: 0, acts: [['Corriger', 'Etats.dc.html', 'b g']] }
+    ];
+    const vis = this.dndSort('notif', N, n => n.id).filter(n => !st.gone[n.id] && (st.tab === 'all' || st.tab === n.k));
+    const dismiss = id => () => this.setState({ gone: { ...st.gone, [id]: 1 } });
+    const unread = N.filter(n => !st.gone[n.id] && n.isNew && !st.read).length;
+    try { localStorage.setItem('hurbex.notif', JSON.stringify(unread)); } catch (e) {}
+    return {
+      tabs: [['all', 'Tout'], ['inv', 'Invitations'], ['fr', 'Amis'], ['sys', 'Système']].map(([k, label]) => ({ label, cls: st.tab === k ? 'on' : '', go: () => this.setState({ tab: k }) })),
+      readAll: () => this.setState({ read: true }),
+      unreadLabel: unread ? unread + ' NON LUE' + (unread > 1 ? 'S' : '') : 'TOUT EST LU',
+      empty: vis.length === 0,
+      items: vis.map((n, i) => { const dd = this.dnd('notif', n.id); return { ...n, ...dd, delay: (0.3 + i * 0.07) + 's', cls: 'it' + (n.isNew && !st.read ? ' new' : '') + dd.dcls,
+        hasIni: !!n.ini, hasIcon: !n.ini, icCls: n.ini ? 'ic av' : 'ic', icStyle: n.ini ? 'background: ' + n.c : '',
+        acts: n.acts.map(([label, href, cls]) => ({ label, cls, href: href || '#', run: href ? (n.k === 'inv' && label === 'Rejoindre' ? () => { try { localStorage.setItem('hurbex.game', JSON.stringify('Ember Rift')); localStorage.setItem('hurbex.gameInfo', JSON.stringify({ n: 'Ember Rift', genres: ['Action', 'RPG'], d: '', h: '140', s: '56', last: 'auj.', note: 'Partie rejointe avec Aya.', c0: '#4b6aa8', c1: '#141d36', pf: 'STEAM' })); } catch (e) {} } : undefined) : (e => { e.preventDefault(); dismiss(n.id)(); }) })) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

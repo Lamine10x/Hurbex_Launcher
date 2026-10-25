@@ -1,0 +1,17 @@
+# L'application : le seul endroit qui connaît tous les modules et les assemble.
+add_executable(hurbex WIN32 main.cpp Composition.cpp UiDispatcher.cpp hurbex.manifest)
+target_link_libraries(hurbex PRIVATE
+    hurbex_core hurbex_library hurbex_launch hurbex_sessions hurbex_saves hurbex_metadata
+    hurbex_platforms hurbex_adapter_sqlite hurbex_adapter_windows hurbex_adapter_http
+    hurbex_adapter_audio hurbex_adapter_presentmon hurbex_adapter_discord
+    hurbex_ui hurbex_rmlui_backend RmlUi::RmlUi)
+if(HURBEX_WITH_SOCIAL)
+    target_link_libraries(hurbex PRIVATE hurbex_social)
+endif()
+hurbex_set_warnings(hurbex)
+
+# Les écrans (ui/) et les ressources (assets/) sont copiés à côté de hurbex.exe.
+add_custom_command(TARGET hurbex POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/ui" "$<TARGET_FILE_DIR:hurbex>/ui"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:hurbex>/assets"
+    COMMENT "Copie de ui/ et assets/ à côté de hurbex.exe")

@@ -1,0 +1,141 @@
+#include "hurbex/adapters/WindowsSystem.h"
+
+#include <windows.h>
+#include <shellapi.h>
+#include <tlhelp32.h>
+
+#include <vector>
+
+namespace hurbex {
+
+std::wstring toWide(std::string_view utf8) {
+    if (utf8.empty()) {
+        return {};
+    }
+    const int n = MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), nullptr, 0);
+    std::wstring out(static_cast<std::size_t>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), out.data(), n);
+    return out;
+}
+
+std::string toUtf8(std::wstring_view wide) {
+    if (wide.empty()) {
+        return {};
+    }
+    const int n = WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()), nullptr, 0, nullptr, nullptr);
+    std::string out(static_cast<std::size_t>(n), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()), out.data(), n, nullptr, nullptr);
+    return out;
+}
+
+namespace {
+
+std::vector<DWORD> processIds(const std::wstring& exeName) {
+    std::vector<DWORD> ids;
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) {
+        return ids;
+    }
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    for (BOOL ok = Process32FirstW(snap, &entry); ok; ok = Process32NextW(snap, &entry)) {
+        if (_wcsicmp(entry.szExeFile, exeName.c_str()) == 0) {
+            ids.push_back(entry.th32ProcessID);
+        }
+    }
+    CloseHandle(snap);
+    return ids;
+}
+
+struct CloseContext {
+    std::vector<DWORD> pids;
+    bool posted = false;
+};
+
+BOOL CALLBACK closeWindowsOf(HWND hwnd, LPARAM param) {
+    auto* ctx = reinterpret_cast<CloseContext*>(param);
+    DWORD pid = 0;
+    GetWindowThreadProcessId(hwnd, &pid);
+    for (const DWORD p : ctx->pids) {
+        if (p == pid && GetWindow(hwnd, GW_OWNER) == nullptr) {
+            PostMessageW(hwnd, WM_CLOSE, 0, 0); // demande polie, comme un clic sur la croix
+            ctx->posted = true;
+        }
+    }
+    return TRUE;
+}
+
+} // namespace
+
+bool WindowsSystem::openUri(const std::string& uri) {
+    const auto result = reinterpret_cast<INT_PTR>(
+        ShellExecuteW(nullptr, L"open", toWide(uri).c_str(), nullptr, nullptr, SW_SHOWNORMAL));
+    return result > 32;
+}
+
+std::optional<std::uint32_t> WindowsSystem::startProcess(const std::filesystem::path& exe, const std::string& arguments,
+                                                         const std::filesystem::path& workingDir, bool elevated) {
+    const std::wstring args = toWide(arguments);
+    const std::wstring dir = workingDir.wstring();
+    if (elevated) {
+        SHELLEXECUTEINFOW info{};
+        info.cbSize = sizeof(info);
+        info.fMask = SEE_MASK_NOCLOSEPROCESS;
+        info.lpVerb = L"runas";
+        info.lpFile = exe.c_str();
+        info.lpParameters = args.empty() ? nullptr : args.c_str();
+        info.lpDirectory = dir.empty() ? nullptr : dir.c_str();
+        info.nShow = SW_SHOWNORMAL;
+        if (!ShellExecuteExW(&info) || info.hProcess == nullptr) {
+            return std::nullopt;
+        }
+        const DWORD pid = GetProcessId(info.hProcess);
+        CloseHandle(info.hProcess);
+        return pid;
+    }
+
+    std::wstring commandLine = L"\"" + exe.wstring() + L"\"";
+    if (!args.empty()) {
+        commandLine += L" " + args;
+    }
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(exe.c_str(), commandLine.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                        dir.empty() ? nullptr : dir.c_str(), &si, &pi)) {
+        return std::nullopt;
+    }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return pi.dwProcessId;
+}
+
+bool WindowsSystem::isProcessRunning(const std::string& exeName) const { return !processIds(toWide(exeName)).empty(); }
+
+bool WindowsSystem::requestClose(const std::string& exeName) {
+    CloseContext ctx{processIds(toWide(exeName)), false};
+    if (ctx.pids.empty()) {
+        return false;
+    }
+    EnumWindows(&closeWindowsOf, reinterpret_cast<LPARAM>(&ctx));
+    return ctx.posted;
+}
+
+std::optional<std::string> WindowsSystem::registryString(RegistryRoot root, const std::string& key,
+                                                         const std::string& value) const {
+    const HKEY hive = root == RegistryRoot::CurrentUser ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE;
+    const std::wstring k = toWide(key);
+    const std::wstring v = toWide(value);
+    DWORD size = 0;
+    if (RegGetValueW(hive, k.c_str(), v.c_str(), RRF_RT_REG_SZ, nullptr, nullptr, &size) != ERROR_SUCCESS) {
+        return std::nullopt;
+    }
+    std::wstring data(size / sizeof(wchar_t), L'\0');
+    if (RegGetValueW(hive, k.c_str(), v.c_str(), RRF_RT_REG_SZ, nullptr, data.data(), &size) != ERROR_SUCCESS) {
+        return std::nullopt;
+    }
+    data.resize(wcsnlen(data.c_str(), data.size()));
+    return toUtf8(data);
+}
+
+} // namespace hurbex

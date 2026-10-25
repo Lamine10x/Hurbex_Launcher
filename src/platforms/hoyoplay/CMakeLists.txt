@@ -1,0 +1,1 @@
+hurbex_module(hurbex_platform_hoyoplay SOURCES HoYoPlayPlatform.cpp DEPS hurbex_platform_common)

@@ -1,0 +1,25 @@
+#pragma once
+// Implémentation Windows du port ISystem (ShellExecute, CreateProcess, registre, processus).
+
+#include "hurbex/core/ports/ISystem.h"
+
+#include <string>
+#include <string_view>
+
+namespace hurbex {
+
+std::wstring toWide(std::string_view utf8);
+std::string toUtf8(std::wstring_view wide);
+
+class WindowsSystem final : public ISystem {
+public:
+    bool openUri(const std::string& uri) override;
+    std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe, const std::string& arguments,
+                                              const std::filesystem::path& workingDir, bool elevated) override;
+    [[nodiscard]] bool isProcessRunning(const std::string& exeName) const override;
+    bool requestClose(const std::string& exeName) override;
+    [[nodiscard]] std::optional<std::string> registryString(RegistryRoot root, const std::string& key,
+                                                            const std::string& value) const override;
+};
+
+} // namespace hurbex

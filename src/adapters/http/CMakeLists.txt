@@ -1,0 +1,1 @@
+hurbex_module(hurbex_adapter_http SOURCES WinHttpNetwork.cpp DEPS hurbex_core PRIVATE_DEPS winhttp)

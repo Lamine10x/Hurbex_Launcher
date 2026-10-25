@@ -1,0 +1,32 @@
+{
+  "app": { "title": "Hurbex" },
+  "nav": {
+    "home": "Home", "friends": "Friends", "stats": "Stats",
+    "wishlist": "Wishlist", "settings": "Settings", "search": "Search… ( / )"
+  },
+  "home": {
+    "play": "Play",
+    "update": "Update",
+    "update_badge": "UPDATE",
+    "all": "All",
+    "favorite": "Favorite",
+    "favorites": "Favorites",
+    "view_toggle": "Grid / carousel (V)",
+    "launching": "Launching…",
+    "playtime": "Playtime",
+    "empty_title": "No games found yet",
+    "empty_body": "Hurbex is scanning your platforms. You can also pick a games folder.",
+    "shortcuts": "Enter Play · Right-click Actions · / Search"
+  },
+  "platform": {
+    "steam": "Steam", "epic": "Epic Games", "gog": "GOG", "ubisoft": "Ubisoft Connect",
+    "ea": "EA app", "battlenet": "Battle.net", "xbox": "Xbox", "riot": "Riot Client",
+    "hoyoplay": "HoYoPlay", "rockstar": "Rockstar Games", "local": "Local folder"
+  },
+  "error": {
+    "platform_missing": "Platform not found",
+    "executable_missing": "Executable not found",
+    "launch_failed": "The game could not start"
+  },
+  "status": { "online": "ONLINE", "offline": "OFFLINE" }
+}

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hurbex — Fiche du jeu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&amp;family=Oxanium:wght@400;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#f2f2f2;text-decoration:none}a:hover{color:#ffffff}
+.app{--bg:#000;--s:#0b0b0b;--c:#161616;--l:#262626;--t:#f2f2f2;--m:#a3a3a3;--on:#0a0a0a;--fd:'Anybody',system-ui,sans-serif;--fb:'Rubik',system-ui,sans-serif;--fn:'Oxanium',ui-monospace,monospace;--e-out:cubic-bezier(.2,.8,.2,1);--e-spring:cubic-bezier(.34,1.56,.64,1);
+  position:relative;min-height:100vh;background:var(--bg);color:var(--t);font-family:var(--fb);display:flex;flex-direction:column;overflow-x:hidden}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes popIn{0%{opacity:0;transform:scale(.92) translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes tilt{0%,100%{transform:perspective(800px) rotateY(-8deg) rotateX(2deg)}50%{transform:perspective(800px) rotateY(-3deg) rotateX(-1deg) translateY(-6px)}}
+.lab{font-family:var(--fn);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);margin:0 0 14px}
+.kbd{font-family:var(--fn);font-weight:600;font-size:10px;padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.1);letter-spacing:.06em}
+.top{display:flex;align-items:center;gap:12px;padding:16px 28px;position:relative;z-index:2;animation:fadeIn .5s backwards}
+.back{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:20px;background:rgba(22,22,22,.7);font-size:14px;transition:transform .2s var(--e-spring)}
+.back:hover{transform:translateX(-3px)}
+.hero{position:relative;padding:20px 60px 40px;display:flex;gap:44px;align-items:flex-end;flex-wrap:wrap;isolation:isolate}
+.hero .bg{position:absolute;inset:-120px 0 0;z-index:-1;filter:blur(90px);opacity:.6;transition:background .8s}
+.hero .bg2{position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 40%,#000)}
+.cover{width:250px;height:350px;border-radius:18px;position:relative;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15);animation:tilt 7s ease-in-out infinite,popIn .8s var(--e-out) backwards;flex:none;transition:background .6s}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.22) 46%,transparent 56%)}
+.cover b{position:absolute;left:18px;bottom:16px;font-family:var(--fd);font-stretch:118%;font-weight:800;font-size:26px}
+.hi{flex:1 1 420px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.hi>*{animation:rise .6s var(--e-out) backwards}
+.hi>*:nth-child(2){animation-delay:.08s}.hi>*:nth-child(3){animation-delay:.16s}.hi>*:nth-child(4){animation-delay:.24s}
+.hi h1{margin:0;font-family:var(--fd);font-stretch:130%;font-weight:900;font-size:72px;line-height:.95;letter-spacing:-.01em}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:var(--fn);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:6px 11px;border-radius:9px;background:rgba(255,255,255,.08)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.play{display:flex;align-items:center;gap:12px;height:56px;padding:0 32px;border-radius:28px;background:var(--t);color:var(--on);font:700 17px var(--fb);transition:transform .2s var(--e-spring)}
+.play:hover{color:var(--on);transform:translateY(-2px)}
+.b2{display:flex;align-items:center;gap:8px;height:56px;padding:0 20px;border:0;border-radius:28px;background:rgba(22,22,22,.8);color:var(--t);font:600 14px var(--fb);cursor:pointer;transition:transform .2s var(--e-spring),background .2s}
+.b2:hover{background:var(--l);transform:translateY(-2px)}.b2:active{transform:scale(.95)}
+.tabs{display:flex;gap:4px;padding:0 60px;border-bottom:1px solid var(--c);position:relative}
+.tabs button{height:48px;border:0;background:none;color:var(--m);font:600 14px var(--fb);padding:0 16px;cursor:pointer;position:relative;transition:color .2s}
+.tabs button:hover{color:var(--t)}
+.tabs button.on{color:var(--t)}
+.tabs button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;background:var(--t);animation:grow .35s var(--e-out)}
+@keyframes grow{from{transform:scaleX(0)}}
+.page{padding:32px 60px 60px;display:flex;gap:40px;flex-wrap:wrap;animation:rise .45s var(--e-out) backwards}
+.col{flex:3 1 520px;min-width:0;display:flex;flex-direction:column;gap:32px}
+.side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:28px}
+.desc{margin:0;font-size:16px;line-height:1.7;color:#cfcfcf;max-width:66ch}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.shots span{aspect-ratio:16/9;border-radius:14px;display:block;transition:transform .3s var(--e-spring)}
+.shots span:hover{transform:scale(1.04)}
+.note textarea{width:100%;box-sizing:border-box;min-height:90px;border:0;border-radius:16px;background:var(--s);color:var(--t);padding:14px 16px;font:400 15px/1.5 var(--fb);resize:vertical;outline:none;box-shadow:inset 0 0 0 1px var(--c)}
+.note textarea:focus{box-shadow:inset 0 0 0 1px var(--m)}
+.sess{display:grid;grid-template-columns:120px minmax(0,1fr) 70px 70px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--s);font-size:14px;animation:rise .4s var(--e-out) backwards}
+.sess b{font-family:var(--fn);font-weight:700;text-align:right}
+.bar{height:6px;border-radius:3px;background:var(--l);overflow:hidden}.bar i{display:block;height:100%;background:var(--t);border-radius:3px;animation:fillw .8s var(--e-out) backwards;transform-origin:left}
+@keyframes fillw{from{transform:scaleX(0)}}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:13px;color:var(--m)}
+.field select,.field input{height:46px;border:0;border-radius:14px;background:var(--c);color:var(--t);padding:0 14px;font:400 14px var(--fb);outline:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:none;color:var(--t);font:400 14px var(--fb);padding:10px 0;cursor:pointer;text-align:left}
+.sw .tr{width:44px;height:24px;border-radius:12px;background:var(--l);position:relative;flex:none;transition:background .25s}
+.sw .tr i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--m);transition:transform .3s var(--e-spring),background .25s}
+.sw.on .tr{background:var(--t)}.sw.on .tr i{transform:translateX(20px);background:var(--on)}
+.box{padding:22px;border-radius:22px;background:var(--s);display:flex;flex-direction:column;gap:12px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px}.kv span{color:var(--m)}.kv b{font-family:var(--fn);font-weight:600;text-align:right}
+.path{font-family:var(--fn);font-size:12px;color:var(--m);word-break:break-all}
+.coll{display:flex;gap:8px;flex-wrap:wrap}
+.coll button{height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--c);color:var(--t);font:500 13px var(--fb);cursor:pointer;transition:background .2s,transform .2s var(--e-spring)}
+.coll button.on{background:var(--t);color:var(--on)}
+.coll button:active{transform:scale(.92)}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .25s backwards}
+.dlg{width:min(620px,100%);border-radius:26px;background:#101010;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 40px 100px rgba(0,0,0,.7);padding:28px;display:flex;flex-direction:column;gap:22px;animation:popIn .4s var(--e-spring) backwards}
+.dlg h2{margin:0;font-family:var(--fd);font-stretch:125%;font-weight:800;font-size:28px}
+.pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pick button{aspect-ratio:5/7;border:0;border-radius:12px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .25s var(--e-spring),box-shadow .2s}
+.pick button:hover{transform:translateY(-4px)}
+.pick button.on{box-shadow:0 0 0 3px var(--t)}
+.pick .up{background:var(--c);color:var(--m);display:grid;place-items:center;font:500 12px var(--fb);aspect-ratio:5/7;border-radius:12px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .25s var(--e-spring)}.pick .up:hover{transform:translateY(-4px);color:var(--t)}
+.sec{display:flex;flex-direction:column;gap:6px}
+.script{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.danger{display:flex;gap:10px;flex-wrap:wrap}
+.b2.warn{color:#ffb4a8}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) 90px 80px auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--s);font-size:14px;animation:rise .4s var(--e-out) backwards}
+.bk b{font-weight:500}.bk small{display:block;color:var(--m);font-size:12px;margin-top:3px}
+.bk .tag{font-family:var(--fn);font-weight:700;font-size:10px;letter-spacing:.1em;padding:3px 8px;border-radius:7px;background:var(--c);color:var(--m);justify-self:start}
+.bk .tag.m{background:var(--t);color:var(--on)}
+.bk .sz{font-family:var(--fn);text-align:right;color:var(--m)}
+.bk.new{animation:popIn .5s var(--e-spring) backwards}
+.mini{height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--c);color:var(--t);font:600 12px var(--fb);cursor:pointer;transition:background .2s,transform .15s var(--e-spring)}
+.mini:hover{background:var(--l)}.mini:active{transform:scale(.93)}
+.mini.p{background:var(--t);color:var(--on)}
+.confirm{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--c);font-size:13px;color:var(--m);animation:popIn .3s var(--e-spring) backwards}
+.confirm span{flex:1 1 260px}
+.saveh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.saveh .lab{margin:0;flex:1}
+.spin{animation:spinr .8s linear infinite}@keyframes spinr{to{transform:rotate(360deg)}}
+.ftoast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:40;padding:12px 18px;border-radius:16px;background:var(--c);box-shadow:0 16px 40px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);font-size:14px;animation:popIn .35s var(--e-spring) backwards}
+@media (max-width:900px){.bk{grid-template-columns:minmax(0,1fr) auto}.bk .sz,.bk .tag{display:none}.script{grid-template-columns:1fr}.hero,.tabs,.page{padding-left:16px;padding-right:16px}.hi h1{font-size:48px}.grid2{grid-template-columns:1fr}.sess{grid-template-columns:90px minmax(0,1fr) 56px}.sess span:nth-child(4){display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app">
+  <div class="top">
+    <a class="back" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Bibliothèque</a>
+  </div>
+
+  <section class="hero">
+    <div class="bg" style="background: {{ ambient }}"></div><div class="bg2"></div>
+    <div class="cover" style="background: {{ coverArt }}"><b>{{ name }}</b></div>
+    <div class="hi">
+      <div class="chips"><sc-for list="{{ genres }}" as="ge" hint-placeholder-count="2"><span class="chip">{{ ge }}</span></sc-for><span class="chip">{{ pf }}</span></div>
+      <h1>{{ name }}</h1>
+      <div style="display: flex; gap: 28px; flex-wrap: wrap; font-size: 14px; color: #a3a3a3"><span><b style="font-family: 'Oxanium', monospace; color: #f2f2f2; font-size: 18px">{{ hours }} h</b> jouées</span><span><b style="font-family: 'Oxanium', monospace; color: #f2f2f2; font-size: 18px">{{ sessionsN }}</b> sessions</span><span>Dernière fois : {{ last }}</span></div>
+      <div class="acts">
+        <a class="play" href="Session.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Jouer<span class="kbd">ENTRÉE</span></a>
+        <a class="b2" href="Amis.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M19 8v6M16 11h6"/></svg>Inviter</a>
+        <button class="b2" type="button" onClick="{{ openEdit }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Modifier la fiche</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Sections de la fiche">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button class="{{ t.cls }}" type="button" onClick="{{ t.go }}">{{ t.label }}</button></sc-for>
+  </nav>
+
+  <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+    <div class="page">
+      <div class="col">
+        <p class="desc">{{ desc }}</p>
+        <section><h2 class="lab">Captures</h2><div class="shots"><span style="background: linear-gradient(135deg, #5d6a8f, #151a2b)"></span><span style="background: linear-gradient(200deg, #6f7da3, #10141f)"></span><span style="background: linear-gradient(90deg, #3d4763, #1b2238)"></span></div></section>
+        <section class="note"><h2 class="lab">Où j'en étais</h2><label for="nt" style="position: absolute; left: -9999px">Où j'en étais</label><textarea id="nt" value="{{ note }}" onInput="{{ setNote }}"></textarea></section>
+      </div>
+      <div class="side">
+        <section><h2 class="lab">Collections</h2><div class="coll"><sc-for list="{{ colls }}" as="c" hint-placeholder-count="4"><button class="{{ c.cls }}" type="button" onClick="{{ c.toggle }}" aria-pressed="{{ c.on }}">{{ c.label }}</button></sc-for></div></section>
+        <section class="box"><h2 class="lab" style="margin: 0">Sur ton disque</h2><span class="path">{{ path }}</span><div class="kv"><span>Taille</span><b>38,4 Go</b></div><div class="kv"><span>Ajouté le</span><b>12/03/2026</b></div><button class="b2" type="button" style="height: 44px; justify-content: center">Ouvrir le dossier</button></section>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSessions }}" hint-placeholder-val="{{ false }}">
+    <div class="page">
+      <div class="col">
+        <section><h2 class="lab">Dernières sessions</h2>
+          <sc-for list="{{ sessions }}" as="s" hint-placeholder-count="6"><div class="sess" style="animation-delay: {{ s.delay }}"><span>{{ s.d }}</span><div class="bar"><i style="width: {{ s.pct }}%"></i></div><b>{{ s.h }}</b><span style="text-align: right; color: #a3a3a3; font-family: 'Oxanium', monospace">{{ s.fps }} FPS</span></div></sc-for>
+        </section>
+      </div>
+      <div class="side"><div class="box"><div class="kv"><span>FPS moyen</span><b>94</b></div><div class="kv"><span>1 % bas</span><b>71</b></div><div class="kv"><span>Session moyenne</span><b>2 h 26</b></div><div class="kv"><span>Plus longue</span><b>4 h 05</b></div><div class="kv"><span>Moment préféré</span><b>Dimanche soir</b></div></div></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isLaunch }}" hint-placeholder-val="{{ false }}">
+    <div class="page">
+      <div class="col">
+        <section><h2 class="lab">Lancement</h2>
+          <div class="grid2">
+            <div class="field"><label for="exe">Exécutable</label><select id="exe"><option>{{ exe1 }}</option><option>{{ exe2 }}</option></select></div>
+            <div class="field"><label for="api">Rendu</label><select id="api"><option>DirectX 12</option><option>DirectX 11</option><option>Vulkan</option></select></div>
+            <div class="field"><label for="res">Résolution</label><select id="res"><option>2560 × 1440</option><option>1920 × 1080</option></select></div>
+            <div class="field"><label for="arg">Arguments de lancement</label><input id="arg" value="-skipintro -fps 144"></div>
+          </div>
+          <div class="field" style="margin-top: 16px"><label for="lm">Mode de lancement</label><select id="lm"><option>Direct, launcher de la plateforme caché (recommandé)</option><option>Ouvrir le launcher de la plateforme</option></select></div>
+          <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #a3a3a3">{{ launchNote }}</p>
+        </section>
+        <section class="sec"><h2 class="lab">Compatibilité</h2>
+          <sc-for list="{{ compat }}" as="p" hint-placeholder-count="2"><button class="{{ p.cls }}" type="button" onClick="{{ p.toggle }}" aria-pressed="{{ p.on }}"><span>{{ p.label }}</span><span class="tr"><i></i></span></button></sc-for>
+          <div class="field" style="margin-top: 8px"><label for="cm">Mode de compatibilité Windows</label><select id="cm"><option>Aucun (recommandé)</option><option>Windows 8</option><option>Windows 7</option><option>Windows XP (Service Pack 3)</option></select></div>
+        </section>
+        <section><h2 class="lab">Scripts</h2>
+          <div class="script">
+            <div class="field"><label for="sb">Avant le lancement</label><input id="sb" placeholder="Ex. : C:\Outils\mods-sync.bat"></div>
+            <div class="field"><label for="sa">Après la fermeture du jeu</label><input id="sa" placeholder="Ex. : rétablir la résolution du bureau"></div>
+          </div>
+        </section>
+        <section class="sec"><h2 class="lab">Avant de lancer</h2>
+          <sc-for list="{{ pre }}" as="p" hint-placeholder-count="3"><button class="{{ p.cls }}" type="button" onClick="{{ p.toggle }}" aria-pressed="{{ p.on }}"><span>{{ p.label }}</span><span class="tr"><i></i></span></button></sc-for>
+        </section>
+        <section class="sec"><h2 class="lab">Bibliothèque</h2>
+          <button class="{{ hide.cls }}" type="button" onClick="{{ hide.toggle }}" aria-pressed="{{ hide.on }}"><span>{{ hide.label }}</span><span class="tr"><i></i></span></button>
+          <div class="danger" style="margin-top: 10px"><button class="b2" type="button" style="height: 44px" onClick="{{ openFolder }}">Ouvrir le dossier</button><button class="b2" type="button" style="height: 44px" onClick="{{ verify }}">Vérifier les fichiers</button><button class="b2 warn" type="button" style="height: 44px" onClick="{{ uninstall }}">Désinstaller…</button></div>
+        </section>
+      </div>
+      <div class="side">
+        <div class="box"><h2 class="lab" style="margin: 0">Conseil</h2><p style="margin: 0; font-size: 14px; line-height: 1.55; color: #a3a3a3">Ton 1 % bas tombe sous 60 FPS en DirectX 12 sur ce jeu. Essaie DirectX 11 : tes sessions y étaient plus stables.</p></div>
+        <section class="box"><h2 class="lab" style="margin: 0">Sur ton disque</h2><span class="path">{{ path }}</span><div class="kv"><span>Taille</span><b>38,4 Go</b></div><div class="kv"><span>Plateforme</span><b>{{ pf }}</b></div></section>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSaves }}" hint-placeholder-val="{{ false }}">
+    <div class="page">
+      <div class="col">
+        <section>
+          <div class="saveh"><h2 class="lab">Copies de tes sauvegardes</h2><button class="mini p" type="button" onClick="{{ saveNow }}"><sc-if value="{{ saving }}" hint-placeholder-val="{{ false }}"><svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" style="margin-right: 6px; vertical-align: -1px"><path d="M21 12a9 9 0 11-3-6.7"/></svg></sc-if>{{ saveLabel }}</button></div>
+          <sc-for list="{{ saves }}" as="b" hint-placeholder-count="5">
+            <div class="{{ b.cls }}" style="animation-delay: {{ b.delay }}">
+              <span><b>{{ b.d }}</b><small>{{ b.sub }}</small></span><span class="{{ b.tagCls }}">{{ b.tag }}</span><span class="sz">{{ b.size }}</span><button class="mini" type="button" onClick="{{ b.ask }}">Restaurer</button>
+              <sc-if value="{{ b.asking }}" hint-placeholder-val="{{ false }}"><div class="confirm"><span>Restaurer la sauvegarde du {{ b.d }} ? Ta sauvegarde actuelle est d’abord copiée, rien n’est perdu.</span><button class="mini" type="button" onClick="{{ b.cancel }}">Annuler</button><button class="mini p" type="button" onClick="{{ b.restore }}">Restaurer</button></div></sc-if>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+      <div class="side">
+        <section class="box"><h2 class="lab" style="margin: 0">Où sont tes sauvegardes</h2>
+          <div class="kv"><span>Le jeu les écrit dans</span></div><span class="path">{{ savePath }}</span>
+          <div class="kv"><span>Hurbex les copie dans</span></div><span class="path">{{ backupPath }}</span>
+          <button class="b2" type="button" style="height: 44px; justify-content: center" onClick="{{ openBackups }}">Ouvrir le dossier des copies</button>
+        </section>
+        <section class="box"><h2 class="lab" style="margin: 0">Automatique</h2>
+          <button class="{{ autoSave.cls }}" type="button" onClick="{{ autoSave.toggle }}" aria-pressed="{{ autoSave.on }}"><span>{{ autoSave.label }}</span><span class="tr"><i></i></span></button>
+          <div class="field"><label for="keep">Garder</label><select id="keep" value="{{ keep }}" onChange="{{ setKeep }}"><option value="5">Les 5 dernières copies</option><option value="10">Les 10 dernières copies</option><option value="20">Les 20 dernières copies</option></select></div>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #a3a3a3">Même si {{ cloudName }} synchronise déjà ce jeu, Hurbex garde une copie sur ton PC, au cas où.</p>
+        </section>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="ftoast" role="status">{{ toast }}</div></sc-if>
+
+  <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+    <div class="ov" onClick="{{ closeEdit }}">
+      <div class="dlg" role="dialog" aria-label="Modifier la fiche" onClick="{{ stop }}">
+        <h2>Modifier la fiche</h2>
+        <div class="field"><label for="nm">Nom affiché</label><input id="nm" value="{{ name }}" onInput="{{ setName }}"></div>
+        <div class="field"><label>Jaquette</label>
+          <div class="pick"><sc-for list="{{ covers }}" as="c" hint-placeholder-count="4"><button class="{{ c.cls }}" type="button" style="background: {{ c.art }}" onClick="{{ c.pick }}" aria-label="{{ c.label }}"></button></sc-for><label class="up">Importer<input type="file" accept="image/*" onChange="{{ importImg }}" style="display: none"></label></div>
+        </div>
+        <div class="field"><label for="gn">Genres</label><input id="gn" value="Stratégie, Solo"></div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end"><button class="b2" type="button" style="height: 46px" onClick="{{ closeEdit }}">Annuler</button><button class="b2" type="button" style="height: 46px; background: #f2f2f2; color: #0a0a0a" onClick="{{ closeEdit }}">Enregistrer</button></div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const L = this.ls();
+    const g = L.get('gameInfo', null) || { n: 'Iron Vale', genres: ['Stratégie', 'Solo'], d: 'Stratégie au tour par tour : bâtis ta vallée et défends-la saison après saison.', h: '78', s: '32', last: '3 j', note: "Stocker du bois avant l'hiver, la forge nord est à réparer.", c0: '#5d6a8f', c1: '#151a2b', pf: 'LOCAL' };
+    let tab = L.get('ficheTab', 'ov'); try { localStorage.removeItem('hurbex.ficheTab'); } catch (e) {}
+    this.state = { tab, compat: [0, 0], hidden: L.get('hidden', []).includes(g.n), autoSave: true, keep: '10', saving: false, asking: -1, toast: '', fresh: -1,
+      saves: [['Aujourd’hui, 21 h 26', 'Après ta session de 1 h 12', 'AUTO', '12,4 Mo'], ['20 oct., 23 h 02', 'Après ta session de 3 h 06', 'AUTO', '12,1 Mo'], ['18 oct., 22 h 15', 'Avant la mise à jour 1.4 du jeu', 'MANUELLE', '11,8 Mo'], ['13 oct., 01 h 40', 'Après ta session de 4 h 05', 'AUTO', '11,2 Mo'], ['12 oct., 19 h 30', 'Après ta session de 1 h 30', 'AUTO', '10,9 Mo']],
+      g, note: g.note, colls: L.get('colls', [{ k: 'coop', label: 'Coop' }, { k: 'finir', label: 'À finir' }]), members: L.get('members', {}), pre: [1, 1], edit: false, cover: 0, custom: null, name: g.n };
+  }
+  ls() { return { get: (k, d) => { try { const v = localStorage.getItem('hurbex.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem('hurbex.' + k, JSON.stringify(v)); } catch (e) {} } }; }
+  say(t) { this.setState({ toast: t }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.st); }
+  renderVals() {
+    const st = this.state;
+    const g = st.g;
+    const C = [[g.c0, g.c1, 'Officielle'], ['#8a6f4e', '#1f160d', 'Automne'], ['#4d7466', '#0f1d18', 'Forêt'], ['#9aa3b8', '#20242e', 'Hiver']];
+    const c = C[st.cover];
+    const mem = st.members;
+    const S = [['Aujourd’hui', 1.2, 97], ['20 oct.', 3.1, 96], ['18 oct.', 2.4, 92], ['13 oct.', 4.08, 88], ['12 oct.', 1.5, 95], ['6 oct.', 2.2, 94]];
+    const P = ['Activer le mode Ne pas déranger de Windows', 'Afficher le HUD de performances'];
+    return {
+      name: st.name, setName: e => this.setState({ name: e.target.value }),
+      coverArt: st.custom ? 'center / cover no-repeat url(' + st.custom + ')' : 'linear-gradient(160deg, ' + c[0] + ', ' + c[1] + ')',
+      launchNote: g.pf === 'STEAM' ? 'Steam doit tourner pour ce jeu : il reste caché dans la barre des tâches, sa fenêtre ne s’ouvre pas.' : g.pf === 'EPIC' ? 'Epic doit tourner pour ce jeu : Hurbex le démarre en mode silencieux, sans fenêtre.' : 'Ce jeu se lance directement depuis son exécutable, sans launcher.',
+      exe1: g.n.replace(/\s/g, '') + '.exe', exe2: g.n.replace(/\s/g, '') + '_DX11.exe',
+      genres: g.genres || [], pf: g.pf || 'LOCAL', hours: g.h, sessionsN: g.s, last: g.last, desc: g.d,
+      path: (g.pf === 'STEAM' ? 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\' : g.pf === 'EPIC' ? 'C:\\Program Files\\Epic Games\\' : g.pf === 'GOG' ? 'C:\\GOG Games\\' : 'D:\\Games\\') + g.n,
+      importImg: e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => this.setState({ custom: r.result }); r.readAsDataURL(f); },
+      ambient: 'radial-gradient(ellipse at 25% 40%, ' + c[0] + ', transparent 60%), radial-gradient(ellipse at 75% 30%, ' + c[1] + ', transparent 60%)',
+      tabs: [['ov', 'Aperçu'], ['ss', 'Sessions'], ['ln', 'Propriétés'], ['sv', 'Sauvegardes']].map(([k, label]) => ({ label, cls: st.tab === k ? 'on' : '', go: () => this.setState({ tab: k }) })),
+      isOverview: st.tab === 'ov', isSessions: st.tab === 'ss', isLaunch: st.tab === 'ln', isSaves: st.tab === 'sv',
+      hasToast: !!st.toast, toast: st.toast,
+      compat: [['Toujours lancer en administrateur', 0], ['Désactiver les optimisations plein écran', 1]].map(([label, i]) => ({ label, on: !!st.compat[i], cls: st.compat[i] ? 'sw on' : 'sw', toggle: () => this.setState({ compat: st.compat.map((v, j) => j === i ? (v ? 0 : 1) : v) }) })),
+      hide: { label: 'Masquer ce jeu de la bibliothèque', on: st.hidden, cls: st.hidden ? 'sw on' : 'sw', toggle: () => { const h = this.ls().get('hidden', []).filter(x => x !== g.n); if (!st.hidden) h.push(g.n); this.ls().set('hidden', h); this.setState({ hidden: !st.hidden }); this.say(st.hidden ? g.n + ' est de retour dans ta bibliothèque.' : g.n + ' est masqué. Il reste dans le filtre « Masqués ».'); } },
+      openFolder: () => this.say('Dossier ouvert dans l’Explorateur.'),
+      verify: () => this.say(g.pf === 'LOCAL' || !g.pf ? 'Hurbex a vérifié l’exécutable : tout est en place.' : g.pf.charAt(0) + g.pf.slice(1).toLowerCase() + ' s’ouvre pour vérifier les fichiers du jeu.'),
+      uninstall: () => this.say(g.pf === 'LOCAL' || !g.pf ? 'Le désinstalleur du jeu s’ouvre. Hurbex garde ton temps de jeu, tes notes et tes sauvegardes.' : g.pf.charAt(0) + g.pf.slice(1).toLowerCase() + ' s’ouvre pour désinstaller. Hurbex garde ton temps de jeu, tes notes et tes sauvegardes.'),
+      savePath: '%USERPROFILE%\\Saved Games\\' + g.n.replace(/\s/g, ''), backupPath: 'D:\\Hurbex\\Sauvegardes\\' + g.n,
+      cloudName: g.pf === 'STEAM' ? 'Steam Cloud' : g.pf === 'EPIC' ? 'Epic' : g.pf === 'GOG' ? 'GOG Galaxy' : 'le cloud',
+      openBackups: () => this.say('Dossier des copies ouvert dans l’Explorateur.'),
+      saving: st.saving, saveLabel: st.saving ? 'Copie en cours…' : 'Sauvegarder maintenant',
+      saveNow: () => { if (st.saving) return; this.setState({ saving: true }); this.st = setTimeout(() => { const keep = +this.state.keep; this.setState({ saving: false, fresh: 0, asking: -1, saves: [['À l’instant', 'Copie manuelle', 'MANUELLE', '12,4 Mo'], ...this.state.saves].slice(0, keep) }); this.say('Sauvegarde copiée dans D:\\Hurbex\\Sauvegardes.'); }, 1100); },
+      autoSave: { label: 'Copier après chaque session', on: st.autoSave, cls: st.autoSave ? 'sw on' : 'sw', toggle: () => this.setState({ autoSave: !st.autoSave }) },
+      keep: st.keep, setKeep: e => this.setState({ keep: e.target.value }),
+      saves: st.saves.map(([d, sub, tag, size], i) => ({ d, sub, tag, size, cls: 'bk' + (st.fresh === i ? ' new' : ''), tagCls: tag === 'AUTO' ? 'tag' : 'tag m', delay: (i * 0.05) + 's', asking: st.asking === i,
+        ask: () => this.setState({ asking: st.asking === i ? -1 : i }), cancel: () => this.setState({ asking: -1 }),
+        restore: () => { this.setState({ asking: -1 }); this.say('Sauvegarde du ' + d + ' restaurée. L’ancienne est gardée au cas où.'); } })),
+      note: st.note, setNote: e => { this.setState({ note: e.target.value }); this.ls().set('gameInfo', { ...g, note: e.target.value }); },
+      colls: st.colls.map(cl => { const on = (mem[cl.k] || []).includes(g.n); return { label: (on ? '✓ ' : '+ ') + cl.label, on, cls: on ? 'on' : '', toggle: () => { const list = (mem[cl.k] || []).filter(x => x !== g.n); if (!on) list.push(g.n); const members = { ...mem, [cl.k]: list }; this.ls().set('members', members); this.setState({ members }); } }; }),
+      sessions: S.map(([d, h, fps], i) => ({ d, fps, h: Math.floor(h) + ' h ' + String(Math.round((h % 1) * 60)).padStart(2, '0'), pct: Math.round(h / 4.1 * 100), delay: (i * 0.06) + 's' })),
+      pre: P.map((label, i) => ({ label, on: !!st.pre[i], cls: st.pre[i] ? 'sw on' : 'sw', toggle: () => this.setState({ pre: st.pre.map((v, j) => j === i ? (v ? 0 : 1) : v) }) })),
+      editing: st.edit, openEdit: () => this.setState({ edit: true }), closeEdit: () => this.setState({ edit: false }), stop: e => e.stopPropagation(),
+      covers: C.map(([a, b, label], i) => ({ label: 'Jaquette ' + label, art: 'linear-gradient(160deg, ' + a + ', ' + b + ')', cls: st.cover === i ? 'on' : '', pick: () => this.setState({ cover: i }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

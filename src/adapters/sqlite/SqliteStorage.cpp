@@ -1,0 +1,241 @@
+#include "hurbex/adapters/SqliteStorage.h"
+
+#include <chrono>
+#include <sqlite3.h>
+#include <stdexcept>
+#include <string>
+
+namespace hurbex {
+namespace {
+
+// Version du schéma. Pour changer la base : ajouter une étape dans migrate() et augmenter ce nombre.
+constexpr int kSchemaVersion = 1;
+
+std::int64_t toMs(Clock::time_point t) {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(t.time_since_epoch()).count();
+}
+Clock::time_point fromMs(std::int64_t ms) { return Clock::time_point(std::chrono::milliseconds(ms)); }
+
+// Petite enveloppe RAII autour d'une requête préparée.
+class Statement {
+public:
+    Statement(sqlite3* db, const char* sql) {
+        if (sqlite3_prepare_v2(db, sql, -1, &stmt_, nullptr) != SQLITE_OK) {
+            throw std::runtime_error(std::string("SQLite : ") + sqlite3_errmsg(db));
+        }
+    }
+    ~Statement() { sqlite3_finalize(stmt_); }
+    Statement(const Statement&) = delete;
+    Statement& operator=(const Statement&) = delete;
+
+    Statement& bind(int i, const std::string& v) {
+        sqlite3_bind_text(stmt_, i, v.c_str(), static_cast<int>(v.size()), SQLITE_TRANSIENT);
+        return *this;
+    }
+    Statement& bind(int i, std::int64_t v) {
+        sqlite3_bind_int64(stmt_, i, v);
+        return *this;
+    }
+    Statement& bind(int i, std::optional<double> v) {
+        if (v) {
+            sqlite3_bind_double(stmt_, i, *v);
+        } else {
+            sqlite3_bind_null(stmt_, i);
+        }
+        return *this;
+    }
+    bool step() {
+        const int rc = sqlite3_step(stmt_);
+        if (rc != SQLITE_ROW && rc != SQLITE_DONE) {
+            throw std::runtime_error(std::string("SQLite : ") + sqlite3_errmsg(sqlite3_db_handle(stmt_)));
+        }
+        return rc == SQLITE_ROW;
+    }
+    [[nodiscard]] std::string text(int col) const {
+        const auto* p = sqlite3_column_text(stmt_, col);
+        return p != nullptr ? std::string(reinterpret_cast<const char*>(p)) : std::string();
+    }
+    [[nodiscard]] std::int64_t integer(int col) const { return sqlite3_column_int64(stmt_, col); }
+    [[nodiscard]] std::optional<double> real(int col) const {
+        if (sqlite3_column_type(stmt_, col) == SQLITE_NULL) {
+            return std::nullopt;
+        }
+        return sqlite3_column_double(stmt_, col);
+    }
+
+private:
+    sqlite3_stmt* stmt_ = nullptr;
+};
+
+} // namespace
+
+void SqliteStorage::Closer::operator()(sqlite3* db) const { sqlite3_close(db); }
+
+SqliteStorage::SqliteStorage(const std::filesystem::path& file) {
+    sqlite3* raw = nullptr;
+    const auto u8 = file.u8string(); // SQLite attend de l'UTF-8 (chemins avec accents)
+    const std::string path(u8.begin(), u8.end());
+    if (sqlite3_open(path.c_str(), &raw) != SQLITE_OK) {
+        sqlite3_close(raw);
+        throw std::runtime_error("Impossible d'ouvrir la base locale");
+    }
+    db_.reset(raw);
+    exec("PRAGMA journal_mode=WAL;");
+    exec("PRAGMA synchronous=NORMAL;");
+    exec("PRAGMA foreign_keys=ON;");
+    migrate();
+}
+
+SqliteStorage::~SqliteStorage() = default;
+
+void SqliteStorage::exec(const char* sql) {
+    char* err = nullptr;
+    if (sqlite3_exec(db_.get(), sql, nullptr, nullptr, &err) != SQLITE_OK) {
+        std::string msg = err != nullptr ? err : "?";
+        sqlite3_free(err);
+        throw std::runtime_error("SQLite : " + msg);
+    }
+}
+
+void SqliteStorage::migrate() {
+    Statement v(db_.get(), "PRAGMA user_version;");
+    v.step();
+    const auto version = v.integer(0);
+    if (version < 1) {
+        exec(R"sql(
+            BEGIN;
+            CREATE TABLE games (
+                id TEXT PRIMARY KEY, platform TEXT NOT NULL, platform_game_id TEXT NOT NULL,
+                name TEXT NOT NULL, install_dir TEXT, executable TEXT,
+                needs_update INTEGER NOT NULL DEFAULT 0, favorite INTEGER NOT NULL DEFAULT 0,
+                hidden INTEGER NOT NULL DEFAULT 0, custom_order INTEGER NOT NULL DEFAULT -1);
+            CREATE TABLE sessions (
+                id INTEGER PRIMARY KEY, game_id TEXT NOT NULL, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
+                avg_fps REAL, low1_fps REAL, freed_ram INTEGER NOT NULL DEFAULT 0);
+            CREATE INDEX sessions_game ON sessions(game_id);
+            CREATE TABLE saves (
+                id INTEGER PRIMARY KEY, game_id TEXT NOT NULL, created_ms INTEGER NOT NULL,
+                location TEXT NOT NULL, size_bytes INTEGER NOT NULL, automatic INTEGER NOT NULL);
+            CREATE TABLE notes (game_id TEXT PRIMARY KEY, text TEXT NOT NULL);
+            CREATE TABLE collections (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+            CREATE TABLE collection_games (collection_id INTEGER NOT NULL, game_id TEXT NOT NULL,
+                PRIMARY KEY (collection_id, game_id));
+            CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            COMMIT;)sql");
+    }
+    exec(("PRAGMA user_version=" + std::to_string(kSchemaVersion) + ";").c_str());
+}
+
+std::vector<Game> SqliteStorage::loadGames() {
+    std::scoped_lock lock(mutex_);
+    std::vector<Game> games;
+    Statement s(db_.get(), "SELECT id, platform, platform_game_id, name, install_dir, executable, needs_update, "
+                           "favorite, hidden, custom_order FROM games");
+    while (s.step()) {
+        Game g;
+        g.id = s.text(0);
+        const auto key = s.text(1);
+        for (int p = 0; p <= static_cast<int>(PlatformId::Local); ++p) {
+            if (toKey(static_cast<PlatformId>(p)) == key) {
+                g.platform = static_cast<PlatformId>(p);
+            }
+        }
+        g.platformGameId = s.text(2);
+        g.name = s.text(3);
+        g.installDir = std::filesystem::path(s.text(4));
+        g.executable = std::filesystem::path(s.text(5));
+        g.needsUpdate = s.integer(6) != 0;
+        g.favorite = s.integer(7) != 0;
+        g.hidden = s.integer(8) != 0;
+        g.customOrder = static_cast<int>(s.integer(9));
+        games.push_back(std::move(g));
+    }
+    return games;
+}
+
+void SqliteStorage::upsertGame(const Game& g) {
+    std::scoped_lock lock(mutex_);
+    Statement s(db_.get(),
+                "INSERT INTO games VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) ON CONFLICT(id) DO UPDATE SET "
+                "platform=?2, platform_game_id=?3, name=?4, install_dir=?5, executable=?6, needs_update=?7, "
+                "favorite=?8, hidden=?9, custom_order=?10");
+    s.bind(1, g.id).bind(2, std::string(toKey(g.platform))).bind(3, g.platformGameId).bind(4, g.name);
+    s.bind(5, g.installDir.generic_string()).bind(6, g.executable.generic_string());
+    s.bind(7, std::int64_t{g.needsUpdate}).bind(8, std::int64_t{g.favorite}).bind(9, std::int64_t{g.hidden});
+    s.bind(10, std::int64_t{g.customOrder});
+    s.step();
+}
+
+void SqliteStorage::removeGame(const GameId& id) {
+    std::scoped_lock lock(mutex_);
+    Statement s(db_.get(), "DELETE FROM games WHERE id = ?1");
+    s.bind(1, id).step(); // les sessions sont gardées volontairement
+}
+
+void SqliteStorage::addSession(const Session& x) {
+    std::scoped_lock lock(mutex_);
+    Statement s(db_.get(), "INSERT INTO sessions (game_id, start_ms, end_ms, avg_fps, low1_fps, freed_ram) "
+                           "VALUES (?1, ?2, ?3, ?4, ?5, ?6)");
+    s.bind(1, x.game).bind(2, toMs(x.start)).bind(3, toMs(x.end)).bind(4, x.averageFps).bind(5, x.onePercentLowFps);
+    s.bind(6, static_cast<std::int64_t>(x.freedRamBytes));
+    s.step();
+}
+
+std::vector<Session> SqliteStorage::sessionsFor(const GameId& id) {
+    std::scoped_lock lock(mutex_);
+    std::vector<Session> out;
+    Statement s(db_.get(), "SELECT start_ms, end_ms, avg_fps, low1_fps, freed_ram FROM sessions WHERE game_id = ?1 "
+                           "ORDER BY start_ms");
+    s.bind(1, id);
+    while (s.step()) {
+        Session x;
+        x.game = id;
+        x.start = fromMs(s.integer(0));
+        x.end = fromMs(s.integer(1));
+        x.averageFps = s.real(2);
+        x.onePercentLowFps = s.real(3);
+        x.freedRamBytes = static_cast<std::uint64_t>(s.integer(4));
+        out.push_back(std::move(x));
+    }
+    return out;
+}
+
+void SqliteStorage::addSaveCopy(const SaveCopy& c) {
+    std::scoped_lock lock(mutex_);
+    Statement s(db_.get(), "INSERT INTO saves (game_id, created_ms, location, size_bytes, automatic) "
+                           "VALUES (?1, ?2, ?3, ?4, ?5)");
+    s.bind(1, c.game).bind(2, toMs(c.createdAt)).bind(3, c.location.generic_string());
+    s.bind(4, static_cast<std::int64_t>(c.sizeBytes)).bind(5, std::int64_t{c.automatic});
+    s.step();
+}
+
+std::vector<SaveCopy> SqliteStorage::saveCopiesFor(const GameId& id) {
+    std::scoped_lock lock(mutex_);
+    std::vector<SaveCopy> out;
+    Statement s(db_.get(), "SELECT created_ms, location, size_bytes, automatic FROM saves WHERE game_id = ?1 "
+                           "ORDER BY created_ms DESC");
+    s.bind(1, id);
+    while (s.step()) {
+        out.push_back(SaveCopy{id, fromMs(s.integer(0)), std::filesystem::path(s.text(1)),
+                               static_cast<std::uint64_t>(s.integer(2)), s.integer(3) != 0});
+    }
+    return out;
+}
+
+std::optional<std::string> SqliteStorage::setting(const std::string& key) {
+    std::scoped_lock lock(mutex_);
+    Statement s(db_.get(), "SELECT value FROM settings WHERE key = ?1");
+    s.bind(1, key);
+    if (s.step()) {
+        return s.text(0);
+    }
+    return std::nullopt;
+}
+
+void SqliteStorage::setSetting(const std::string& key, const std::string& value) {
+    std::scoped_lock lock(mutex_);
+    Statement s(db_.get(), "INSERT INTO settings VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2");
+    s.bind(1, key).bind(2, value).step();
+}
+
+} // namespace hurbex

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hurbex — Plateformes connectées</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&amp;family=Oxanium:wght@400;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#f2f2f2;text-decoration:none}
+.app{--bg:#000;--s:#0b0b0b;--c:#161616;--l:#262626;--t:#f2f2f2;--m:#a3a3a3;--on:#0a0a0a;--fd:'Anybody',system-ui,sans-serif;--fb:'Rubik',system-ui,sans-serif;--fn:'Oxanium',ui-monospace,monospace;--e-out:cubic-bezier(.2,.8,.2,1);--e-spring:cubic-bezier(.34,1.56,.64,1);
+  min-height:100vh;background:var(--bg);color:var(--t);font-family:var(--fb);display:flex;flex-direction:column}
+:focus-visible{outline:2px solid #f2f2f2;outline-offset:3px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes count{from{opacity:0;transform:translateY(8px)}}
+.top{display:flex;align-items:center;gap:12px;padding:16px 28px}
+.back{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:20px;background:var(--c);font-size:14px;transition:transform .2s var(--e-spring)}
+.back:hover{transform:translateX(-3px)}
+.page{width:100%;max-width:1160px;box-sizing:border-box;padding:12px 60px 56px;display:flex;flex-direction:column;gap:36px}
+.page>*{animation:rise .55s var(--e-out) backwards}
+.page>*:nth-child(2){animation-delay:.07s}.page>*:nth-child(3){animation-delay:.14s}.page>*:nth-child(4){animation-delay:.21s}
+.ph h1{margin:0;font-family:var(--fd);font-stretch:125%;font-weight:800;font-size:42px;line-height:1}
+.ph p{margin:10px 0 0;color:var(--m);font-size:15px;max-width:72ch;line-height:1.55}
+.tot{display:flex;gap:56px;flex-wrap:wrap}
+.tot div{display:flex;flex-direction:column;gap:4px}
+.tot b{font-family:var(--fn);font-weight:700;font-size:48px;line-height:1;animation:count .5s var(--e-out) backwards}
+.tot span{font-size:13px;color:var(--m)}
+.lab{font-family:var(--fn);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.pf{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:22px;background:var(--s);animation:rise .5s var(--e-out) backwards;transition:background .2s,transform .3s var(--e-spring)}
+.pf:hover{background:#101010;transform:translateY(-3px)}
+.pf.off{opacity:.55}
+.hd{display:flex;align-items:center;gap:14px}
+.mk{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:800 13px var(--fn);letter-spacing:.04em;background:var(--t);color:var(--on);flex:none}
+.pf.off .mk{background:var(--l);color:var(--m)}
+.hd b{font-size:16px}.hd small{display:block;font-size:13px;color:var(--m);margin-top:2px}
+.st{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.st span{display:flex;justify-content:space-between;gap:10px;color:var(--m)}
+.st span b{font-family:var(--fn);color:var(--t)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.b{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:19px;font:600 13px var(--fb);cursor:pointer;transition:transform .15s var(--e-spring),background .2s}
+.b:active{transform:scale(.93)}
+.b.p{background:var(--t);color:var(--on)}.b.g{background:var(--c);color:var(--t)}.b.g:hover{background:var(--l)}
+.b svg.go{animation:spin .8s linear infinite}
+.ok{display:inline-flex;align-items:center;gap:6px;font-family:var(--fn);font-weight:700;font-size:11px;letter-spacing:.1em;padding:4px 9px;border-radius:8px;background:var(--t);color:var(--on);animation:popIn .45s var(--e-spring) backwards}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:none;color:var(--t);font:400 13px var(--fb);padding:0;cursor:pointer;text-align:left}
+.sw .tr{width:40px;height:22px;border-radius:11px;background:var(--l);position:relative;flex:none;transition:background .25s}
+.sw .tr i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--m);transition:transform .3s var(--e-spring),background .25s}
+.sw.on .tr{background:var(--t)}.sw.on .tr i{transform:translateX(18px);background:var(--on)}
+.lk{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--c);font-size:13px}
+.lk span{display:flex;flex-direction:column;gap:2px}.lk small{font-size:12px;color:var(--m)}
+.lk .b{height:32px;padding:0 12px;font-size:12px}
+.ok.lkd{background:var(--c);color:var(--t)}
+.bg{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:22px;background:var(--s)}
+.bgh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bgt{font-family:var(--fn);font-weight:700;font-size:13px}
+.bgr{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;background:var(--c);animation:rise .4s var(--e-out) backwards}
+.mk.sm{width:36px;height:36px;border-radius:10px;font-size:11px}
+.bgn{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px}.bgn small{font-size:12px;color:var(--m)}
+.ram{font-family:var(--fn);font-size:15px}
+.bgok{margin:4px 0;font-size:14px;color:var(--m)}
+.sw small{display:block;font-size:12px;color:var(--m);margin-top:2px}
+.bg .sw{padding:8px 0}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.how div{padding:20px;border-radius:20px;background:var(--s);display:flex;flex-direction:column;gap:8px}
+.how b{font-size:15px}.how p{margin:0;font-size:13px;line-height:1.55;color:var(--m)}
+.how i{font-family:var(--fn);font-style:normal;font-weight:700;font-size:12px;color:var(--m);letter-spacing:.1em}
+@media (max-width:900px){.page{padding:8px 16px 40px}.how{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Cartes inclinables : elles penchent vers le curseur */
+[data-dnd]{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%}
+[data-dnd]:not(.cv){transition:transform .14s ease-out,background .2s,box-shadow .25s,opacity .2s,filter .3s,outline-offset .45s}
+[data-dnd]:not(.cv):hover{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px) scale(1.015)}
+@media (prefers-reduced-motion:reduce){[data-dnd]:hover{transform:none!important}}
+/* Cartes déplaçables au curseur */
+[data-dnd]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+[data-dnd] *{-webkit-user-drag:none}
+.dnd-on{cursor:grabbing!important;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.25)!important;filter:brightness(1.08)}
+.dnd-over{outline:2px dashed rgba(255,255,255,.6);outline-offset:5px}
+.dnd-drop{outline:2px solid rgba(255,255,255,.9);outline-offset:5px;transition:outline-offset .45s cubic-bezier(.34,1.56,.64,1)}
+</style>
+</helmet>
+<div class="app">
+  <div class="top"><a class="back" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a></div>
+  <main class="page">
+    <div class="ph"><h1>Tes bibliothèques</h1><p>Hurbex trouve tout seul les jeux installés sur ce PC, sans compte et sans connexion. Les launchers des plateformes ne tournent que quand un jeu en a besoin. Lier un compte est facultatif : ça sert seulement au jeu en ligne avec tes amis.</p></div>
+
+    <div class="tot">
+      <div><b>{{ installed }}</b><span>jeux installés</span></div>
+      <div><b style="animation-delay: .08s">{{ detected }}</b><span>plateformes détectées</span></div>
+      <div><b style="animation-delay: .16s">{{ linkedN }}</b><span>comptes liés (facultatif)</span></div>
+      <div><b style="animation-delay: .24s">{{ lastScan }}</b><span>dernière analyse</span></div>
+    </div>
+
+    <section>
+      <h2 class="lab">Plateformes</h2>
+      <div class="grid">
+        <sc-for list="{{ pfs }}" as="p" hint-placeholder-count="6">
+          <article class="{{ p.cls }}" style="animation-delay: {{ p.delay }}; {{ p.ds }}" data-dnd="{{ p.dk }}" onPointerDown="{{ p.pd }}" onPointerMove="{{ p.pm }}" onPointerUp="{{ p.pu }}" onPointerCancel="{{ p.pu }}" onPointerLeave="{{ p.pl }}" draggable="false">
+            <div class="hd"><span class="mk">{{ p.mk }}</span><div style="flex: 1"><b>{{ p.n }}</b><small>{{ p.found }}</small></div><sc-if value="{{ p.isLinked }}" hint-placeholder-val="{{ false }}"><span class="ok lkd">{{ p.badge }}</span></sc-if><sc-if value="{{ p.present }}" hint-placeholder-val="{{ true }}"><span class="ok">DÉTECTÉE</span></sc-if></div>
+            <sc-if value="{{ p.present }}" hint-placeholder-val="{{ true }}">
+              <div class="st"><span>Jeux installés<b>{{ p.inst }}</b></span><span>Dossier<b style="font-size: 11px; max-width: 62%; text-align: right; overflow-wrap: anywhere">{{ p.path }}</b></span></div>
+              <button class="{{ p.incCls }}" type="button" onClick="{{ p.toggleInc }}" aria-pressed="{{ p.inc }}"><span>Inclure dans ma bibliothèque</span><span class="tr"><i></i></span></button>
+              <sc-if value="{{ p.canLink }}" hint-placeholder-val="{{ true }}"><div class="lk"><span>Compte {{ p.n }}<small>{{ p.linkTxt }}</small></span><button class="{{ p.linkCls }}" type="button" onClick="{{ p.toggleLink }}"><svg class="{{ p.lspin }}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p.linkIcon }}"/></svg>{{ p.linkLabel }}</button></div></sc-if>
+            </sc-if>
+            <div class="acts">
+              <sc-if value="{{ p.present }}" hint-placeholder-val="{{ true }}"><button class="b g" type="button" onClick="{{ p.rescan }}"><svg class="{{ p.spin }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg>{{ p.scanLabel }}</button></sc-if>
+              <sc-if value="{{ p.absent }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #a3a3a3">Pas installée sur ce PC.</span></sc-if>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="lab">Comment ça marche</h2>
+      <div class="how">
+        <div><i>01 · SANS CONNEXION</i><b>Jeux installés</b><p>Hurbex lit les fichiers que chaque plateforme laisse sur ton disque pour savoir ce qui est installé et où. Rien ne sort de ton PC.</p></div>
+        <div><i>02 · TOUJOURS À JOUR</i><b>Sans rien faire</b><p>Hurbex surveille les dossiers de jeux : une installation apparaît dans ta bibliothèque, une désinstallation la retire. Ton temps de jeu et tes notes sont gardés.</p></div>
+        <div><i>03 · AU LANCEMENT</i><b>Directement</b><p>Hurbex ouvre le jeu sans afficher son launcher. Si la plateforme est obligatoire (connexion, anti-triche, mises à jour), elle tourne cachée en arrière-plan. Hurbex chronomètre, mesure les FPS, puis se remet en veille.</p></div>
+        <div><i>04 · FACULTATIF</i><b>Comptes liés pour le jeu en ligne</b><p>La liaison se fait sur la page officielle de la plateforme. Hurbex ne voit jamais ton mot de passe : il garde seulement ton pseudo, pour que tes amis te trouvent et te rejoignent. Ta bibliothèque reste celle des jeux installés.</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  get dndPage() { return 'pf'; }
+  // --- Cartes déplaçables : on attrape une carte, elle suit le curseur, on la lâche sur une autre pour prendre sa place.
+  dndOrd() { if (!this._ord) { try { this._ord = JSON.parse(localStorage.getItem('hurbex.ord.' + this.dndPage) || '{}') || {}; } catch (e) { this._ord = {}; } } return this._ord; }
+  dndSort(list, arr, kf, useSaved) {
+    const o = useSaved === false ? null : this.dndOrd()[list]; let r = arr;
+    if (o) { const p = {}; o.forEach((k, i) => { p[k] = i; }); const at = x => { const k = String(kf(x)); return k in p ? p[k] : 1e6; }; r = arr.slice().sort((a, b) => at(a) - at(b)); }
+    (this._ids = this._ids || {})[list] = { ids: r.map(x => String(kf(x))), fresh: useSaved === false };
+    return r;
+  }
+  dndMove(list, id, over) {
+    const o = this.dndOrd(), cur = (this._ids || {})[list] || { ids: [] };
+    const base = cur.fresh ? cur.ids.slice() : (o[list] || []).slice(); cur.ids.forEach(k => { if (base.indexOf(k) < 0) base.push(k); });
+    const from = base.indexOf(id), to = base.indexOf(over); if (from < 0 || to < 0) return;
+    base.splice(from, 1); base.splice(to, 0, id); o[list] = base;
+    try { localStorage.setItem('hurbex.ord.' + this.dndPage, JSON.stringify(o)); } catch (e) {}
+  }
+  tilt(e) {
+    const el = e.currentTarget; if (!el || !el.getBoundingClientRect) return;
+    let m = 7; try { const v = JSON.parse(localStorage.getItem('hurbex.anim') || '"full"'); m = v === 'full' ? 7 : 0; } catch (x) {}
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) m = 0; } catch (x) {}
+    if (!m) return;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5, k = Math.min(1, 320 / r.width);
+    el.style.setProperty('--rx', (-ny * 2 * m).toFixed(2) + 'deg'); el.style.setProperty('--ry', (nx * 2 * m * k).toFixed(2) + 'deg');
+    el.style.setProperty('--gx', Math.round((nx + .5) * 100) + '%'); el.style.setProperty('--gy', Math.round((ny + .5) * 100) + '%');
+  }
+  untilt(e) { const el = e.currentTarget; if (!el || !el.style) return; el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); el.style.setProperty('--gx', '50%'); el.style.setProperty('--gy', '50%'); }
+  dnd(list, id) {
+    const key = String(id), tag = list + '|' + key, d = this.state.drag, me = !!d && d.tag === tag, over = !!d && d.list === list && d.over === key && !me;
+    const tx = me ? 'translate(' + d.dx + 'px, ' + d.dy + 'px) rotate(' + Math.max(-5, Math.min(5, d.dx / 40)).toFixed(1) + 'deg) ' : '';
+    return {
+      dk: tag, dtx: tx,
+      dcls: (me ? ' dnd-on' : '') + (over ? ' dnd-over' : '') + (this.state.dropped === tag ? ' dnd-drop' : ''),
+      ds: me ? 'transform: ' + tx + 'scale(1.05); z-index: 60; transition: none; position: relative' : '',
+      pl: e => this.untilt(e),
+      pd: e => { if (e.button !== 0) return; const t = (e.target.tagName || '').toLowerCase(); if (t === 'input' || t === 'select' || t === 'textarea') return; this._g = { tag, list, key, sx: e.clientX, sy: e.clientY, on: false }; },
+      pm: e => {
+        const g = this._g; if (!g || g.tag !== tag) { this.tilt(e); return; }
+        const dx = Math.round(e.clientX - g.sx), dy = Math.round(e.clientY - g.sy);
+        if (!g.on) { if (dx * dx + dy * dy < 49) return; g.on = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} }
+        let ov = null; const els = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [];
+        for (const el of els) { const c = el.closest && el.closest('[data-dnd]'); const v = c && c.getAttribute('data-dnd'); if (v && v !== tag && v.indexOf(list + '|') === 0) { ov = v.slice(list.length + 1); break; } }
+        this.setState({ drag: { tag, list, dx, dy, over: ov } });
+      },
+      pu: () => {
+        const g = this._g; this._g = null; if (!g || g.tag !== tag || !g.on) return;
+        const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', stop, true); setTimeout(() => window.removeEventListener('click', stop, true), 0);
+        const ov = this.state.drag && this.state.drag.over;
+        if (ov != null) { this.dndMove(list, key, ov); if (this.onDndDrop) this.onDndDrop(list, key, ov); }
+        this.setState({ drag: null, dropped: ov != null ? tag : null }); clearTimeout(this._dt); this._dt = setTimeout(() => this.setState({ dropped: null }), 600);
+      }
+    };
+  }
+
+  constructor(props) {
+    super(props);
+    this.state = { t1: 1, t2: 1, bg: [['steam', 'ST', 'Steam', 412, 'Aucun jeu Steam lancé'], ['epic', 'EP', 'Epic Games', 286, 'Démarré avec Windows, aucun jeu Epic lancé'], ['ea', 'EA', 'EA app', 190, 'Démarré avec Windows']], freed: 0, p: {
+      steam: { acct: 'edgar_hx', lk: 1, linked: 1,  n: 'Steam', mk: 'ST', present: 1, inst: 34, inc: 1, busy: 0, path: 'C:\\Program Files (x86)\\Steam' },
+      epic: { acct: 'EdgarHX', lk: 1, linked: 0,  n: 'Epic Games', mk: 'EP', present: 1, inst: 6, inc: 1, busy: 0, path: 'C:\\Program Files\\Epic Games' },
+      gog: { acct: 'edgar.hx', lk: 2, linked: 0,  n: 'GOG', mk: 'GOG', present: 1, inst: 4, inc: 1, busy: 0, path: 'C:\\GOG Games' },
+      ubi: { acct: 'Edgar-HX', lk: 2, linked: 0,  n: 'Ubisoft Connect', mk: 'UB', present: 1, inst: 2, inc: 1, busy: 0, path: 'C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher\\games' },
+      ea: { acct: 'EdgarHX', lk: 2, linked: 0,  n: 'EA app', mk: 'EA', present: 1, inst: 1, inc: 1, busy: 0, path: 'C:\\Program Files\\EA Games' },
+      xbox: { acct: 'EdgarHX', lk: 2, linked: 0,  n: 'Xbox / Microsoft Store', mk: 'XB', present: 0, inst: 0, inc: 0, busy: 0, path: '' },
+      bnet: { acct: 'Edgar#2417', lk: 1, linked: 0,  n: 'Battle.net', mk: 'BN', present: 0, inst: 0, inc: 0, busy: 0, path: '' },
+      riot: { acct: 'Kz#EUW', lk: 2, linked: 0, n: 'Riot Client', mk: 'RI', present: 1, inst: 2, inc: 1, busy: 0, path: 'C:\\Riot Games' },
+      hoyo: { acct: '812 345 678', lk: 2, linked: 0, n: 'HoYoPlay', mk: 'HY', present: 1, inst: 1, inc: 1, busy: 0, path: 'C:\\Program Files\\HoYoPlay\\games' },
+      rockstar: { acct: 'Kz_27', lk: 2, linked: 0, n: 'Rockstar Games Launcher', mk: 'RS', present: 0, inst: 0, inc: 0, busy: 0, path: '' },
+      local: { lk: 0, linked: 0,  n: 'Dossier D:\\Games', mk: 'D:', present: 1, inst: 8, inc: 1, busy: 0, local: 1, path: 'D:\\Games' }
+    } };
+    this.timers = [];
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  set(k, patch) { this.setState(s => ({ p: { ...s.p, [k]: { ...s.p[k], ...patch } } })); }
+  renderVals() {
+    const P = this.state.p, keys = Object.keys(P);
+    const inc = keys.filter(k => P[k].inc);
+    return {
+      bg: this.state.bg.map(([k, mk, n, mo, why]) => ({ mk, n, why, ram: mo + ' Mo', close: () => this.setState(s => ({ bg: s.bg.filter(b => b[0] !== k), freed: s.freed + mo })) })),
+      hasBg: this.state.bg.length > 0, noBg: this.state.bg.length === 0,
+      bgTotal: this.state.bg.length ? this.state.bg.reduce((a, b) => a + b[3], 0) + ' Mo utilisés en ce moment' : this.state.freed + ' Mo libérés',
+      t1: { on: !!this.state.t1, cls: this.state.t1 ? 'sw on' : 'sw', go: () => this.setState(s => ({ t1: s.t1 ? 0 : 1 })) },
+      t2: { on: !!this.state.t2, cls: this.state.t2 ? 'sw on' : 'sw', go: () => this.setState(s => ({ t2: s.t2 ? 0 : 1 })) },
+      installed: inc.reduce((a, k) => a + P[k].inst, 0),
+      detected: keys.filter(k => P[k].present && !P[k].local).length, linkedN: keys.filter(k => P[k].linked).length,
+      lastScan: this.state.scanned ? 'à l’instant' : 'il y a 2 min',
+      pfs: this.dndSort('pf', keys, k => k).map((k, i) => { const x = P[k], dd = this.dnd('pf', k);
+        return { ...x, ...dd, delay: (0.2 + i * 0.05) + 's', cls: (x.present ? 'pf' : 'pf off') + dd.dcls,
+          found: x.local ? 'Ton dossier de jeux' : x.present ? 'Détectée sur ce PC' : 'Non trouvée',
+          present: !!x.present, absent: !x.present,
+          isLinked: !!x.linked, badge: x.lk === 2 ? 'PSEUDO' : 'COMPTE LIÉ', canLink: !!x.lk && !!x.present,
+          linkTxt: x.lk === 2 ? (x.linked ? 'Pseudo : ' + x.acct + ' · visible par tes amis' : 'Facultatif · pas de liaison officielle, juste ton pseudo') : x.linked ? 'Lié : ' + x.acct + ' · tes amis peuvent te rejoindre en ligne' : x.lbusy ? 'Page officielle de ' + x.n + ' ouverte…' : 'Facultatif · pour rejoindre tes amis en ligne',
+          linkLabel: x.lk === 2 ? (x.linked ? 'Retirer' : 'Ajouter mon pseudo') : x.linked ? 'Délier' : x.lbusy ? 'En attente…' : 'Lier mon compte', linkCls: x.linked ? 'b g' : 'b p', lspin: x.lbusy ? 'go' : '',
+          linkIcon: x.lbusy ? 'M21 12a9 9 0 11-3-6.7M21 4v5h-5' : 'M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1',
+          toggleLink: () => { if (x.lbusy) return; if (x.linked) return this.set(k, { linked: 0 }); if (x.lk === 2) return this.set(k, { linked: 1 }); this.set(k, { lbusy: 1 }); this.timers.push(setTimeout(() => this.set(k, { lbusy: 0, linked: 1 }), 1600)); },
+          spin: x.busy ? 'go' : '', scanLabel: x.busy ? 'Analyse…' : 'Analyser à nouveau',
+          rescan: () => { if (x.busy) return; this.set(k, { busy: 1 }); this.timers.push(setTimeout(() => { this.set(k, { busy: 0 }); this.setState({ scanned: true }); }, 1400)); },
+          inc: !!x.inc, incCls: x.inc ? 'sw on' : 'sw', toggleInc: () => this.set(k, { inc: x.inc ? 0 : 1 }) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

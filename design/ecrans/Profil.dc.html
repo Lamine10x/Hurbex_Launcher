@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hurbex — Profil joueur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&amp;family=Oxanium:wght@400;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#f2f2f2;text-decoration:none}a:hover{color:#ffffff}
+.app{--bg:#000;--s:#0b0b0b;--c:#161616;--l:#262626;--t:#f2f2f2;--m:#a3a3a3;--on:#0a0a0a;--fd:'Anybody',system-ui,sans-serif;--fb:'Rubik',system-ui,sans-serif;--fn:'Oxanium',ui-monospace,monospace;--e-out:cubic-bezier(.2,.8,.2,1);--e-spring:cubic-bezier(.34,1.56,.64,1);
+  position:relative;min-height:100vh;background:var(--bg);color:var(--t);font-family:var(--fb);display:flex;flex-direction:column}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+@keyframes ring{from{stroke-dashoffset:302}}
+@keyframes pan{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes shimmer{from{left:-50%}to{left:130%}}
+.lab{font-family:var(--fn);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);margin:0 0 16px}
+.top{display:flex;align-items:center;gap:12px;padding:16px 28px;position:absolute;z-index:3;left:0;right:0}
+.back{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:20px;background:rgba(0,0,0,.5);backdrop-filter:blur(10px);font-size:14px;transition:transform .2s var(--e-spring)}
+.back:hover{transform:translateX(-3px)}
+.banner{height:230px;background:linear-gradient(120deg,#4b6aa8,#141d36,#5d6a8f,#151a2b);background-size:300% 300%;animation:pan 16s ease-in-out infinite;position:relative}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#000)}
+.head{display:flex;gap:28px;align-items:flex-end;padding:0 60px;margin-top:-90px;position:relative;z-index:2;flex-wrap:wrap}
+.avw{position:relative;width:150px;height:150px;flex:none;animation:popIn .7s var(--e-spring) backwards}
+.avw svg{position:absolute;inset:0}
+.avw svg circle.p{stroke-dasharray:302;stroke-dashoffset:84;animation:ring 1.6s .4s var(--e-out) backwards;transform:rotate(-90deg);transform-origin:center}
+.av{position:absolute;inset:14px;border-radius:50%;background:#e6e6e6;color:var(--on);display:grid;place-items:center;font-family:var(--fd);font-stretch:130%;font-weight:900;font-size:40px}
+.lvl{position:absolute;right:0;bottom:4px;height:30px;padding:0 10px;border-radius:15px;background:var(--t);color:var(--on);font:700 13px/30px var(--fn);box-shadow:0 0 0 4px #000}
+.who{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.who>*{animation:rise .6s var(--e-out) backwards}
+.who>*:nth-child(2){animation-delay:.08s}.who>*:nth-child(3){animation-delay:.16s}.who>*:nth-child(4){animation-delay:.24s}
+.who h1{margin:0;font-family:var(--fd);font-stretch:130%;font-weight:900;font-size:56px;line-height:.95}
+.title{font-family:var(--fn);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--m)}
+.who p{margin:0;font-size:15px;line-height:1.55;color:#cfcfcf;max-width:60ch}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status select{height:38px;border:0;border-radius:19px;background:var(--c);color:var(--t);padding:0 14px;font:500 13px var(--fb);outline:none}
+.status .dot{width:9px;height:9px;border-radius:50%;background:var(--t);box-shadow:0 0 0 4px rgba(255,255,255,.15)}
+.edit{display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:0;border-radius:21px;background:var(--c);color:var(--t);font:600 14px var(--fb);cursor:pointer;transition:transform .2s var(--e-spring),background .2s;align-self:flex-start}
+.edit:hover{background:var(--l)}.edit:active{transform:scale(.94)}
+.form{display:flex;flex-direction:column;gap:10px;max-width:520px}
+.form input,.form textarea{border:0;border-radius:14px;background:var(--c);color:var(--t);padding:12px 14px;font:400 14px var(--fb);outline:none;box-shadow:inset 0 0 0 1px var(--l)}
+.form input:focus,.form textarea:focus{box-shadow:inset 0 0 0 1px var(--m)}
+.page{padding:44px 60px 60px;display:flex;flex-direction:column;gap:44px}
+.kp{display:flex;gap:56px;flex-wrap:wrap}
+.kp div{display:flex;flex-direction:column;gap:4px;animation:rise .5s var(--e-out) backwards}
+.kp b{font-family:var(--fn);font-weight:700;font-size:44px;line-height:1}
+.kp span{font-size:13px;color:var(--m)}
+.xp{max-width:640px;display:flex;flex-direction:column;gap:8px}
+.xp .row{display:flex;justify-content:space-between;font-size:14px;color:var(--m)}.xp .row b{color:var(--t);font-family:var(--fn)}
+.xp .bar{height:10px;border-radius:5px;background:var(--l);overflow:hidden;position:relative}
+.xp .bar i{position:absolute;left:0;top:0;bottom:0;width:72%;border-radius:5px;background:var(--t);animation:grow 1.4s .3s var(--e-out) backwards;transform-origin:left;overflow:hidden}
+.xp .bar i::after{content:"";position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(0,0,0,.25),transparent);animation:shimmer 2.4s 1.8s ease-in-out infinite}
+@keyframes grow{from{transform:scaleX(0)}}
+.cols{display:flex;gap:44px;flex-wrap:wrap}
+.vit{flex:3 1 480px;min-width:0}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gc{position:relative;aspect-ratio:5/7;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:transform .35s var(--e-spring);animation:rise .6s var(--e-out) backwards}
+.gc:hover{transform:translateY(-8px) rotate(-1.5deg)}
+.gc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.2) 46%,transparent 56%);background-size:220% 100%;transition:background-position .8s var(--e-out)}
+.gc:hover::after{background-position:100% 0}
+.gc b{position:absolute;left:16px;bottom:30px;font-family:var(--fd);font-stretch:118%;font-weight:800;font-size:22px;line-height:1}
+.gc small{position:absolute;left:16px;bottom:12px;font-family:var(--fn);font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,.75)}
+.act{flex:2 1 300px;min-width:0;display:flex;flex-direction:column}
+.xpw{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--m);margin-top:8px}.xpw b{font-family:var(--fn);color:var(--t)}
+.acc{flex:1 1 100%;min-width:0}
+.accs{display:flex;gap:8px;flex-wrap:wrap}
+.ac{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:20px;background:var(--c);font-size:14px}
+.ac b{font-family:var(--fn);font-size:10px;letter-spacing:.12em;color:var(--m)}
+.ac.add{color:var(--m);box-shadow:inset 0 0 0 1px var(--l);background:none}.ac.add:hover{color:var(--t)}
+.accn{margin:10px 0 0;font-size:13px;color:var(--m)}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--s);font-size:14px;line-height:1.45;animation:rise .5s var(--e-out) backwards}
+.ev i{width:8px;height:8px;border-radius:50%;background:var(--t);margin-top:6px;flex:none}
+.ev small{display:block;color:var(--m);font-size:12px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.bd{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px;border:0;border-radius:20px;background:var(--s);color:var(--t);font:600 13px var(--fb);cursor:pointer;text-align:center;transition:transform .3s var(--e-spring),background .2s;animation:popIn .5s var(--e-spring) backwards}
+.bd:hover{transform:translateY(-4px) scale(1.03);background:var(--c)}
+.bd.sel{box-shadow:inset 0 0 0 2px var(--t)}
+.bd .ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--t);color:var(--on);transform:rotate(-6deg);transition:transform .4s var(--e-spring)}
+.bd:hover .ic{transform:rotate(6deg) scale(1.08)}
+.bd.lock .ic{background:none;color:var(--m);box-shadow:inset 0 0 0 2px var(--l)}
+.bd.lock{color:var(--m)}
+.bd .pb{width:80%;height:4px;border-radius:2px;background:var(--l);overflow:hidden}.bd .pb i{display:block;height:100%;background:var(--m)}
+.detail{display:flex;gap:16px;align-items:center;padding:18px 20px;border-radius:20px;background:var(--c);animation:rise .35s var(--e-out) backwards}
+.detail b{font-family:var(--fd);font-stretch:118%;font-weight:800;font-size:20px}
+.detail p{margin:4px 0 0;color:var(--m);font-size:14px}
+@media (max-width:900px){.head,.page{padding-left:16px;padding-right:16px}.who h1{font-size:40px}.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Cartes inclinables : elles penchent vers le curseur */
+[data-dnd]{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%}
+[data-dnd]:not(.cv){transition:transform .14s ease-out,background .2s,box-shadow .25s,opacity .2s,filter .3s,outline-offset .45s}
+[data-dnd]:not(.cv):hover{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px) scale(1.015)}
+@media (prefers-reduced-motion:reduce){[data-dnd]:hover{transform:none!important}}
+.gc[data-dnd]:hover::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.22),transparent 50%)}
+/* Cartes déplaçables au curseur */
+[data-dnd]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+[data-dnd] *{-webkit-user-drag:none}
+.dnd-on{cursor:grabbing!important;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.25)!important;filter:brightness(1.08)}
+.dnd-over{outline:2px dashed rgba(255,255,255,.6);outline-offset:5px}
+.dnd-drop{outline:2px solid rgba(255,255,255,.9);outline-offset:5px;transition:outline-offset .45s cubic-bezier(.34,1.56,.64,1)}
+</style>
+</helmet>
+<div class="app">
+  <div class="top"><a class="back" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a></div>
+  <div class="banner" aria-hidden="true"></div>
+
+  <section class="head">
+    <div class="avw">
+      <svg width="150" height="150" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="48" fill="none" stroke="#262626" stroke-width="5"></circle><circle class="p" cx="55" cy="55" r="48" fill="none" stroke="#f2f2f2" stroke-width="5" stroke-linecap="round"></circle></svg>
+      <span class="av" style="{{ avStyle }}">{{ avIni }}</span><span class="lvl">NIV. 12</span>
+    </div>
+    <div class="who">
+      <span class="title">{{ title }}</span>
+      <sc-if value="{{ view }}" hint-placeholder-val="{{ true }}"><h1>{{ pseudo }}</h1><p>{{ bio }}</p></sc-if>
+      <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+        <div class="form"><label for="ps" style="position: absolute; left: -9999px">Pseudo</label><input id="ps" value="{{ pseudo }}" onInput="{{ setPseudo }}" placeholder="Ton pseudo"><label for="bi" style="position: absolute; left: -9999px">Description</label><textarea id="bi" rows="3" value="{{ bio }}" onInput="{{ setBio }}" placeholder="Quelques mots sur toi"></textarea></div>
+      </sc-if>
+      <div class="status"><span class="dot"></span><label for="stt" style="position: absolute; left: -9999px">Statut</label><select id="stt" value="{{ status }}" onChange="{{ setStatus }}"><option>Dispo pour du coop</option><option>En pleine partie, pas dispo</option><option>Chasse aux badges</option><option>En pause</option></select>
+        <button class="edit" type="button" onClick="{{ toggleEdit }}">{{ editLabel }}</button></div>
+    </div>
+  </section>
+
+  <main class="page">
+    <div style="display: flex; flex-direction: column; gap: 22px">
+      <div class="kp">
+        <sc-for list="{{ stats }}" as="k" hint-placeholder-count="4"><div class="{{ k.dcls }}" style="{{ k.css }}" data-dnd="{{ k.dk }}" onPointerDown="{{ k.pd }}" onPointerMove="{{ k.pm }}" onPointerUp="{{ k.pu }}" onPointerCancel="{{ k.pu }}" onPointerLeave="{{ k.pl }}" draggable="false"><b>{{ k.v }}</b><span>{{ k.l }}</span></div></sc-for>
+      </div>
+      <div class="xp"><div class="row"><span>Niveau 12 · prochain titre au niveau 13 : « Bâtisseur de vallées »</span><b>1 440 / 2 000 XP</b></div><div class="bar"><i></i></div></div>
+      <div class="xpw"><span>Comment gagner de l’XP :</span><span><b>+10</b> par heure de jeu</span><span><b>+50</b> par partie entre amis</span><span><b>+100 à +500</b> par badge</span><span><b>+30</b> par série de jours</span></div>
+    </div>
+
+    <div class="cols">
+      <section class="vit">
+        <h2 class="lab">Vitrine</h2>
+        <div class="shelf">
+          <sc-for list="{{ shelf }}" as="s" hint-placeholder-count="3"><a class="{{ s.cls }}" href="Fiche.dc.html" style="{{ s.css }}" data-dnd="{{ s.dk }}" onPointerDown="{{ s.pd }}" onPointerMove="{{ s.pm }}" onPointerUp="{{ s.pu }}" onPointerCancel="{{ s.pu }}" onPointerLeave="{{ s.pl }}" draggable="false"><b>{{ s.n }}</b><small>{{ s.sub }}</small></a></sc-for>
+        </div>
+      </section>
+      <section class="act">
+        <h2 class="lab">Activité récente</h2>
+        <div class="ev"><i></i><span>A débloqué le badge « Série de 4 jours »<small>Il y a 2 heures</small></span></div>
+        <div class="ev" style="animation-delay: .06s"><i></i><span>A joué 1 h 12 à Iron Vale<small>Aujourd'hui</small></span></div>
+        <div class="ev" style="animation-delay: .12s"><i></i><span>A rejoint Aya sur Ember Rift<small>Hier</small></span></div>
+        <div class="ev" style="animation-delay: .18s"><i></i><span>Est passé niveau 12, « Stratège du dimanche »<small>18 oct.</small></span></div>
+      </section>
+      <section class="acc">
+        <h2 class="lab">Comptes de jeu liés</h2>
+        <div class="accs"><span class="ac"><b>STEAM</b>edgar_hx</span><span class="ac"><b>BATTLE.NET</b>Edgar#2417</span><a class="ac add" href="Plateformes.dc.html">+ Lier un compte</a></div>
+        <p class="accn">Tes amis voient ces pseudos pour te rejoindre en ligne. Facultatif.</p>
+      </section>
+    </div>
+
+    <section>
+      <h2 class="lab">Badges</h2>
+      <div class="badges">
+        <sc-for list="{{ badges }}" as="b" hint-placeholder-count="9">
+          <button class="{{ b.cls }}" type="button" onClick="{{ b.pick }}" style="animation-delay: {{ b.delay }}; {{ b.ds }}" data-dnd="{{ b.dk }}" onPointerDown="{{ b.pd }}" onPointerMove="{{ b.pm }}" onPointerUp="{{ b.pu }}" onPointerCancel="{{ b.pu }}" onPointerLeave="{{ b.pl }}" draggable="false" aria-label="{{ b.n }}"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"/></svg></span>{{ b.n }}<sc-if value="{{ b.lock }}" hint-placeholder-val="{{ false }}"><span class="pb"><i style="width: {{ b.pct }}%"></i></span></sc-if></button>
+        </sc-for>
+      </div>
+      <div style="height: 16px"></div>
+      <div class="detail"><span style="font-family: 'Oxanium', monospace; font-weight: 700; font-size: 13px; letter-spacing: .1em; color: #a3a3a3">{{ cur.state }}</span><div><b>{{ cur.n }}</b><p>{{ cur.how }}</p></div></div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  get dndPage() { return 'profil'; }
+  // --- Cartes déplaçables : on attrape une carte, elle suit le curseur, on la lâche sur une autre pour prendre sa place.
+  dndOrd() { if (!this._ord) { try { this._ord = JSON.parse(localStorage.getItem('hurbex.ord.' + this.dndPage) || '{}') || {}; } catch (e) { this._ord = {}; } } return this._ord; }
+  dndSort(list, arr, kf, useSaved) {
+    const o = useSaved === false ? null : this.dndOrd()[list]; let r = arr;
+    if (o) { const p = {}; o.forEach((k, i) => { p[k] = i; }); const at = x => { const k = String(kf(x)); return k in p ? p[k] : 1e6; }; r = arr.slice().sort((a, b) => at(a) - at(b)); }
+    (this._ids = this._ids || {})[list] = { ids: r.map(x => String(kf(x))), fresh: useSaved === false };
+    return r;
+  }
+  dndMove(list, id, over) {
+    const o = this.dndOrd(), cur = (this._ids || {})[list] || { ids: [] };
+    const base = cur.fresh ? cur.ids.slice() : (o[list] || []).slice(); cur.ids.forEach(k => { if (base.indexOf(k) < 0) base.push(k); });
+    const from = base.indexOf(id), to = base.indexOf(over); if (from < 0 || to < 0) return;
+    base.splice(from, 1); base.splice(to, 0, id); o[list] = base;
+    try { localStorage.setItem('hurbex.ord.' + this.dndPage, JSON.stringify(o)); } catch (e) {}
+  }
+  tilt(e) {
+    const el = e.currentTarget; if (!el || !el.getBoundingClientRect) return;
+    let m = 7; try { const v = JSON.parse(localStorage.getItem('hurbex.anim') || '"full"'); m = v === 'full' ? 7 : 0; } catch (x) {}
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) m = 0; } catch (x) {}
+    if (!m) return;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5, k = Math.min(1, 320 / r.width);
+    el.style.setProperty('--rx', (-ny * 2 * m).toFixed(2) + 'deg'); el.style.setProperty('--ry', (nx * 2 * m * k).toFixed(2) + 'deg');
+    el.style.setProperty('--gx', Math.round((nx + .5) * 100) + '%'); el.style.setProperty('--gy', Math.round((ny + .5) * 100) + '%');
+  }
+  untilt(e) { const el = e.currentTarget; if (!el || !el.style) return; el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); el.style.setProperty('--gx', '50%'); el.style.setProperty('--gy', '50%'); }
+  dnd(list, id) {
+    const key = String(id), tag = list + '|' + key, d = this.state.drag, me = !!d && d.tag === tag, over = !!d && d.list === list && d.over === key && !me;
+    const tx = me ? 'translate(' + d.dx + 'px, ' + d.dy + 'px) rotate(' + Math.max(-5, Math.min(5, d.dx / 40)).toFixed(1) + 'deg) ' : '';
+    return {
+      dk: tag, dtx: tx,
+      dcls: (me ? ' dnd-on' : '') + (over ? ' dnd-over' : '') + (this.state.dropped === tag ? ' dnd-drop' : ''),
+      ds: me ? 'transform: ' + tx + 'scale(1.05); z-index: 60; transition: none; position: relative' : '',
+      pl: e => this.untilt(e),
+      pd: e => { if (e.button !== 0) return; const t = (e.target.tagName || '').toLowerCase(); if (t === 'input' || t === 'select' || t === 'textarea') return; this._g = { tag, list, key, sx: e.clientX, sy: e.clientY, on: false }; },
+      pm: e => {
+        const g = this._g; if (!g || g.tag !== tag) { this.tilt(e); return; }
+        const dx = Math.round(e.clientX - g.sx), dy = Math.round(e.clientY - g.sy);
+        if (!g.on) { if (dx * dx + dy * dy < 49) return; g.on = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} }
+        let ov = null; const els = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [];
+        for (const el of els) { const c = el.closest && el.closest('[data-dnd]'); const v = c && c.getAttribute('data-dnd'); if (v && v !== tag && v.indexOf(list + '|') === 0) { ov = v.slice(list.length + 1); break; } }
+        this.setState({ drag: { tag, list, dx, dy, over: ov } });
+      },
+      pu: () => {
+        const g = this._g; this._g = null; if (!g || g.tag !== tag || !g.on) return;
+        const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', stop, true); setTimeout(() => window.removeEventListener('click', stop, true), 0);
+        const ov = this.state.drag && this.state.drag.over;
+        if (ov != null) { this.dndMove(list, key, ov); if (this.onDndDrop) this.onDndDrop(list, key, ov); }
+        this.setState({ drag: null, dropped: ov != null ? tag : null }); clearTimeout(this._dt); this._dt = setTimeout(() => this.setState({ dropped: null }), 600);
+      }
+    };
+  }
+
+  constructor(props) { super(props);
+    let pf = null; try { pf = JSON.parse(localStorage.getItem('hurbex.profile') || 'null'); } catch (e) {}
+    this.pf = pf || {};
+    this.state = { edit: false, pseudo: (pf && pf.username) || 'Edgar', bio: (pf && pf.bio) || 'Stratégie le dimanche, RPG la semaine. Toujours partant pour une coop sur Ember Rift.', status: 'Dispo pour du coop', sel: 2 }; }
+  save(p) { try { localStorage.setItem('hurbex.profile', JSON.stringify({ ...this.pf, username: p.pseudo, bio: p.bio })); } catch (e) {} }
+  renderVals() {
+    const st = this.state;
+    const B = [
+      ['Noctambule', 'M21 13A9 9 0 1111 3a7 7 0 0010 10z', 1, 100, '10 sessions commencées après minuit.'],
+      ['Marathonien', 'M12 6v6l4 2M12 22a10 10 0 100-20 10 10 0 000 20z', 1, 100, 'Une session de plus de 4 heures d’affilée.'],
+      ['Série de 4 jours', 'M13 2L4 14h7l-1 8 9-12h-7z', 1, 100, 'Jouer 4 jours de suite. Débloqué aujourd’hui.'],
+      ['Fidèle', 'M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z', 1, 100, '100 heures sur un même jeu (Ember Rift).'],
+      ['Bon camarade', 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-5', 0, 70, '10 parties lancées depuis une invitation d’ami. Encore 3.'],
+      ['Touche-à-tout', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', 0, 80, 'Jouer à 5 genres différents. Encore 1.'],
+      ['Collectionneur', 'M4 4h6v16H4zM13 4h7v16h-7z', 0, 40, 'Avoir 20 jeux dans la bibliothèque. Tu en as 8.'],
+      ['Lève-tôt', 'M12 3v2M5 12H3M21 12h-2M6 6l1.5 1.5M18 6l-1.5 1.5M8 16a4 4 0 118 0', 0, 10, 'Commencer une session avant 7 h du matin.'],
+      ['???', 'M9 9a3 3 0 115 2c-1 1-2 1.5-2 3M12 18h.01', 0, 0, 'Badge secret. Certains disent qu’il faut connaître un vieux code…']
+    ];
+    const cur = B[st.sel];
+    return {
+      title: 'Stratège du dimanche',
+      view: !st.edit, editing: st.edit, editLabel: st.edit ? 'Terminer' : 'Modifier le profil',
+      toggleEdit: () => { if (st.edit) this.save(st); this.setState({ edit: !st.edit }); },
+      avIni: this.pf.photo ? '' : (st.pseudo || '?').slice(0, 2).toUpperCase(),
+      avStyle: this.pf.photo ? 'background: center/cover url(' + this.pf.photo + ')' : (this.pf.color ? 'background: ' + this.pf.color : ''),
+      pseudo: st.pseudo, bio: st.bio, setPseudo: e => this.setState({ pseudo: e.target.value }), setBio: e => this.setState({ bio: e.target.value }),
+      status: st.status, setStatus: e => this.setState({ status: e.target.value }),
+      unlocked: B.filter(b => b[2]).length,
+      badges: this.dndSort('badge', B, b => b[0]).map((b, i) => { const [n, icon, ok, pct] = b, j = B.indexOf(b), dd = this.dnd('badge', n); return { n, icon, lock: !ok, pct, ...dd, cls: 'bd' + (ok ? '' : ' lock') + (st.sel === j ? ' sel' : '') + dd.dcls, delay: (0.05 * i) + 's', pick: () => this.setState({ sel: j }) }; }),
+      shelf: this.dndSort('shelf', [['Ember Rift', '#4b6aa8', '#141d36', '140 H · JEU FÉTICHE'], ['Iron Vale', '#5d6a8f', '#151a2b', '78 H · EN COURS'], ['Hollow Crown', '#6a5a8e', '#191429', '24 H · COUP DE CŒUR']], g => g[0]).map(([n, a, b2, sub], i) => { const dd = this.dnd('shelf', n); return { n, sub, ...dd, cls: 'gc' + dd.dcls, css: 'background: linear-gradient(160deg, ' + a + ', ' + b2 + '); animation-delay: ' + (i * 0.08) + 's; ' + dd.ds }; }),
+      stats: this.dndSort('stats', [['521 h', 'de jeu au total'], ['293', 'sessions'], ['8', 'jeux dans la bibliothèque'], [String(B.filter(b => b[2]).length), 'badges débloqués']], k => k[1]).map(([v, l], i) => { const dd = this.dnd('stats', l); return { v, l, ...dd, css: 'animation-delay: ' + (i * 0.08) + 's; ' + dd.ds }; }),
+      cur: { n: cur[0], how: cur[4], state: cur[2] ? 'DÉBLOQUÉ' : cur[3] + ' %' }
+    };
+  }
+}
+</script>
+</body>
+</html>

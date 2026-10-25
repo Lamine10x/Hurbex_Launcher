@@ -1,0 +1,59 @@
+# Hurbex — décisions de design (oct. 2026)
+
+Launcher de jeux Windows, en C++, local d'abord (Internet seulement pour jaquettes/infos, promos et la partie amis). « Hurbex » est un nom provisoire. Gratuit, open source (MIT).
+
+But principal : un seul endroit pour lancer tous ses jeux installés, sans 10 launchers ouverts qui prennent de la RAM en arrière-plan.
+
+## Maquette
+- Canvas Claude Design « Hurbex — Launcher » : https://claude.ai/artifact/NfMgwYgvdsU9pixE2oftZi
+- Écrans : Accueil (carrousel + grille), Recherche (« / » ou Ctrl K, recherche unique), Session (lancement → veille → récap), Fiche détaillée, Statistiques, Amis (hub + fiche d'ami en panneau), Profil joueur, Notifications, Wishlist, Paramètres, Premier lancement, Cas difficiles, Plateformes détectées, Barre des tâches et notifications Windows, Langage d'animation, Identité visuelle. Page Performances supprimée (24/10/2026).
+- Test persona « joueur exigeant » fait le 25/10/2026 ; corrections intégrées le même jour (voir ci-dessous).
+
+## Stack technique (proposition, à valider par un prototype)
+- Doc détaillé « Hurbex — Stack technique » : https://claude.ai/artifact/NpqvqJ26m8S2Pzy3YCrQJE ; plan : « Hurbex — Plan de projet » https://claude.ai/artifact/BH7HNVc4fCfwoeYcgjtsJu
+- C++20 (MSVC Build Tools + VS Code), Win32, Direct3D 11 via le backend officiel Win32_DX11 de RmlUi (interface HTML/CSS natif, MIT) ; rendu à la demande (0 image quand rien ne bouge).
+- SQLite (WAL) + Supabase gratuit (phase 6), WinHTTP + yyjson, WIC pour les images, miniaudio, PresentMon (FPS sans injection), WinSparkle (mises à jour).
+- Rust : optionnel plus tard. Assembleur : non.
+- Budgets visés : ≤ 90 Mo RAM fenêtre ouverte au repos, ≤ 25 Mo réduit ou en veille, 0 % CPU au repos, première image < 1 s sur SSD, installateur < 25 Mo. PC minimum : Windows 10/11 64 bits, 2 cœurs, 4 Go, GPU DX11 niveau 10_0.
+- Délai souhaité par l'utilisateur : 1 à 2 mois (à confronter à l'estimation du plan, ~26 semaines à temps partiel pour un débutant) → périmètre à réduire dans le plan final.
+
+## Identité
+- Noir et blanc ; la seule couleur vient des jaquettes (reprise par le fond d'ambiance).
+- Polices (Google Fonts, OFL) : Anybody (titres, étirée 125 %), Rubik (texte), Oxanium (chiffres, libellés).
+- Jaquettes en verre avec reflets différents ; modes Coverflow et Étagère (gardés, choix dans Paramètres) + vue grille avec tri et saut par lettre.
+
+## Choix produit
+- Succès retirés ; remplacés par badges et niveaux Hurbex dans le profil joueur. Gain d'XP expliqué dans le profil : +10/heure de jeu, +50/partie entre amis, +100 à +500/badge, +30/série de jours.
+- Médiathèque (comics) reportée. Mode TV et manette après la v1. Émulateurs après la v1.
+- Français + anglais dès la v1.
+- Animations partout, langage commun : 140 / 260 / 600 / 900 ms, courbes « sortie douce » et « rebond ».
+- UN SEUL réglage d'animation : Complètes / Réduites / Aucune (pilote aussi l'inclinaison des cartes et l'animation de lancement). Choisi automatiquement sur un PC modeste.
+- Lancer un jeu : bouton Jouer, touche Entrée, ou double-clic sur la jaquette / la tuile (carrousel et grille).
+- Cartes inclinables (penchent vers le curseur, reflet qui suit la souris) et déplaçables (ordre mémorisé, tri « Ma disposition »).
+- Accueil allégé : pas de bouton de synchro, plateforme en étiquette, description limitée à 3 lignes, filtres Tous / Favoris / collections, barre de raccourcis réduite à 3. Avatar de l'en-tête = photo/pseudo du compte.
+- Mises à jour : badge « MISE À JOUR » sur la jaquette pour les jeux des plateformes reconnues (ex. Steam l'indique dans ses fichiers locaux) ; le bouton Jouer devient « Mettre à jour » et ouvre la plateforme sur la bonne page. Rien pour les jeux du dossier local.
+- Performances du jeu lancé seulement, sans page dédiée : HUD en jeu, ligne « Dernière partie : X FPS · stable » sur l'accueil, FPS par session sur la fiche, récap de fin de partie.
+- Amis : hub (demandes, « En jeu maintenant », « Tes amis Steam » trouvés via le compte Steam lié avec Ajouter / Inviter sur Hurbex, « Tous tes amis », Parties prévues, Activité) + panneau d'ami (Profil / Messages). Statut Discord (« Joue à X · via Hurbex ») dès la v1, désactivable.
+- Wishlist : on tape juste le nom du jeu ; Hurbex cherche la meilleure offre LÉGALE (prix actuel, boutique, plus bas historique, bouton « Voir l'offre ») via GG.deals, crédité avec lien ; alertes sortie/promo ; wishlist visible par les amis (« Aya le veut aussi »), réglable. PAS de recherche ni de liens vers des sites de piratage (refusé).
+- Récap de fin de session, « Où j'en étais », collections perso, dé « Je sais pas à quoi jouer », easter eggs (code Konami → mode arcade, logo cliqué 5 fois).
+- Sons d'interface (banques gratuites, licences notées).
+
+## Conventions de launcher retenues
+- Barre des tâches Windows : la croix réduit Hurbex (réglable). Clic sur l'icône = ouvrir ; clic droit = menu (profil, 3 derniers jeux, ligne « launchers ouverts pour rien » si besoin, Amis, Notifications, Hors ligne, Paramètres, Quitter). Invitations en notification Windows.
+- Quand un jeu se lance : En veille (recommandé) / Fermer.
+- Menu clic droit sur un jeu : Jouer (ou Mettre à jour), Voir la fiche, Propriétés, Sauvegardes, Ouvrir le dossier, Raccourci bureau, Favori, Masquer, Désinstaller.
+- Propriétés d'un jeu : exécutable, rendu, résolution, arguments, mode de lancement (direct / ouvrir le launcher), administrateur, optimisations plein écran, compatibilité, scripts avant/après, avant de lancer (Ne pas déranger, HUD), masquer, vérifier, désinstaller.
+- Jeux masqués (filtre « Masqués · N », Annuler). Mode hors ligne visible + « Démarrer hors ligne ».
+- Sauvegarde des sauvegardes : copie locale après chaque session, restauration avec copie de sécurité, garder 5/10/20 copies.
+- Plus tard : export/import, captures F12, images complètes (bannière, logo, icône).
+
+## Compte
+- Création sans mot de passe : e-mail → code à 6 chiffres. Puis profil : photo, @username unique, bio de 140 caractères. RGPD respecté (confidentialité, suppression de compte, hébergement UE). Rapports de plantage seulement après accord.
+
+## Plateformes
+- Hurbex n'affiche QUE les jeux installés : jamais la liste des jeux possédés.
+- v1 : Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox, Riot Client, HoYoPlay, Rockstar Games Launcher + dossier local ; détection par les fichiers locaux, surveillance des dossiers.
+- Comptes de plateforme : liaison FACULTATIVE, pour le jeu en ligne et pour retrouver ses amis Steam. Liaison officielle pour Steam (OpenID ; amis via profils publics), Battle.net (OAuth 2.0, BattleTag), Epic (Epic Account Services) ; pour les autres : simple pseudo saisi à la main. Jamais de mot de passe dans Hurbex.
+- Lancement direct : Hurbex ouvre le jeu sans afficher son launcher (exécutable direct quand possible ; sinon commande officielle de la plateforme cachée en arrière-plan). Jamais de contournement de connexion, d'anti-triche ou de protection.
+- Launchers au minimum : retirés du démarrage de Windows, fermés proprement après la partie (après synchro cloud) ; gain affiché dans le récap et, si besoin, dans le menu de la barre des tâches.
+- Métadonnées par API gratuites (pas de scraper) : IGDB, SteamGridDB, GG.deals ; cache local ; clés secrètes uniquement côté serveur.

@@ -1,0 +1,46 @@
+#pragma once
+// Fausse base de données en mémoire pour tester les services sans SQLite.
+
+#include "hurbex/core/ports/IStorage.h"
+
+#include <algorithm>
+#include <map>
+
+namespace hurbex::test {
+
+class MemoryStorage final : public IStorage {
+public:
+    std::map<GameId, Game> games;
+    std::vector<Session> sessions;
+    std::vector<SaveCopy> saves;
+    std::map<std::string, std::string> settings;
+
+    std::vector<Game> loadGames() override {
+        std::vector<Game> out;
+        for (const auto& [id, g] : games) {
+            out.push_back(g);
+        }
+        return out;
+    }
+    void upsertGame(const Game& g) override { games[g.id] = g; }
+    void removeGame(const GameId& id) override { games.erase(id); }
+    void addSession(const Session& s) override { sessions.push_back(s); }
+    std::vector<Session> sessionsFor(const GameId& id) override {
+        std::vector<Session> out;
+        std::ranges::copy_if(sessions, std::back_inserter(out), [&](const Session& s) { return s.game == id; });
+        return out;
+    }
+    void addSaveCopy(const SaveCopy& c) override { saves.push_back(c); }
+    std::vector<SaveCopy> saveCopiesFor(const GameId& id) override {
+        std::vector<SaveCopy> out;
+        std::ranges::copy_if(saves, std::back_inserter(out), [&](const SaveCopy& c) { return c.game == id; });
+        return out;
+    }
+    std::optional<std::string> setting(const std::string& key) override {
+        const auto it = settings.find(key);
+        return it == settings.end() ? std::nullopt : std::optional<std::string>(it->second);
+    }
+    void setSetting(const std::string& key, const std::string& value) override { settings[key] = value; }
+};
+
+} // namespace hurbex::test

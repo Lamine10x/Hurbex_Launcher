@@ -1,0 +1,107 @@
+#include "hurbex/ui/HomeViewModel.h"
+
+#include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/DataModelHandle.h>
+
+#include <chrono>
+
+namespace hurbex {
+namespace {
+
+int argIndex(const Rml::VariantList& args) { return args.empty() ? -1 : args[0].Get<int>(-1); }
+
+} // namespace
+
+HomeViewModel::HomeViewModel(LibraryService& library, LaunchService& launch, SessionService& sessions,
+                             const Translator& tr)
+    : library_(library), launch_(launch), sessions_(sessions), tr_(tr) {}
+
+bool HomeViewModel::bind(Rml::Context& context) {
+    Rml::DataModelConstructor ctor = context.CreateDataModel("home");
+    if (!ctor) {
+        return false;
+    }
+    if (auto card = ctor.RegisterStruct<GameCardVM>()) {
+        card.RegisterMember("id", &GameCardVM::id);
+        card.RegisterMember("name", &GameCardVM::name);
+        card.RegisterMember("platform", &GameCardVM::platform);
+        card.RegisterMember("playtime", &GameCardVM::playtime);
+        card.RegisterMember("needs_update", &GameCardVM::needsUpdate);
+        card.RegisterMember("favorite", &GameCardVM::favorite);
+    }
+    ctor.RegisterArray<std::vector<GameCardVM>>();
+    ctor.Bind("games", &games_);
+    ctor.Bind("selected", &selected_);
+    ctor.Bind("current", &current_);
+    ctor.Bind("grid_view", &gridView_);
+    ctor.Bind("status", &status_);
+    ctor.BindEventCallback("play", &HomeViewModel::onPlay, this);
+    ctor.BindEventCallback("select", &HomeViewModel::onSelect, this);
+    ctor.BindEventCallback("toggle_favorite", &HomeViewModel::onToggleFavorite, this);
+    ctor.BindEventCallback("toggle_view", &HomeViewModel::onToggleView, this);
+    model_ = ctor.GetModelHandle();
+    refresh();
+    return true;
+}
+
+void HomeViewModel::refresh() {
+    games_.clear();
+    for (const auto& g : library_.games({.favoritesOnly = false, .showHidden = false, .sort = LibrarySort::MyLayout})) {
+        const auto hours = std::chrono::duration_cast<std::chrono::hours>(sessions_.totalPlaytime(g.id)).count();
+        games_.push_back(GameCardVM{g.id, g.name, tr_.tr("platform." + std::string(toKey(g.platform))),
+                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite});
+    }
+    if (selected_ >= static_cast<int>(games_.size())) {
+        selected_ = games_.empty() ? 0 : static_cast<int>(games_.size()) - 1;
+    }
+    updateCurrent();
+    if (model_) {
+        model_.DirtyAllVariables();
+    }
+}
+
+void HomeViewModel::onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const int index = args.empty() ? selected_ : argIndex(args);
+    if (index < 0 || index >= static_cast<int>(games_.size())) {
+        return;
+    }
+    if (const auto game = library_.find(games_[static_cast<std::size_t>(index)].id)) {
+        const auto result = launch_.play(*game);
+        status_ = result.ok ? tr_.tr("home.launching") : tr_.tr(result.error);
+        model_.DirtyVariable("status");
+    }
+}
+
+void HomeViewModel::onSelect(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const int index = argIndex(args);
+    if (index >= 0 && index < static_cast<int>(games_.size())) {
+        selected_ = index;
+        updateCurrent();
+        model_.DirtyVariable("selected");
+        model_.DirtyVariable("current");
+    }
+}
+
+void HomeViewModel::onToggleFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const int index = args.empty() ? selected_ : argIndex(args);
+    if (index < 0 || index >= static_cast<int>(games_.size())) {
+        return;
+    }
+    auto& card = games_[static_cast<std::size_t>(index)];
+    library_.setFavorite(card.id, !card.favorite);
+    card.favorite = !card.favorite;
+    updateCurrent();
+    model_.DirtyVariable("games");
+    model_.DirtyVariable("current");
+}
+
+void HomeViewModel::updateCurrent() {
+    current_ = games_.empty() ? GameCardVM{} : games_[static_cast<std::size_t>(selected_)];
+}
+
+void HomeViewModel::onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    gridView_ = !gridView_;
+    model_.DirtyVariable("grid_view");
+}
+
+} // namespace hurbex

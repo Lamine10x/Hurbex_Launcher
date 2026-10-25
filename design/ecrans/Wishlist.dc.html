@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hurbex — Wishlist</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&amp;family=Oxanium:wght@400;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#f2f2f2;text-decoration:none}a:hover{color:#ffffff}
+.app{--bg:#000;--s:#0b0b0b;--c:#161616;--l:#262626;--t:#f2f2f2;--m:#a3a3a3;--on:#0a0a0a;--fd:'Anybody',system-ui,sans-serif;--fb:'Rubik',system-ui,sans-serif;--fn:'Oxanium',ui-monospace,monospace;
+  min-height:100vh;background:var(--bg);color:var(--t);font-family:var(--fb);display:flex;flex-direction:column}
+.disp{font-family:var(--fd);font-stretch:125%;font-weight:800;letter-spacing:-.01em}
+.lab{font-family:var(--fn);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);margin:0 0 12px}
+.top{display:flex;align-items:center;gap:8px;padding:14px 22px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:10px;margin-right:18px}
+.mark i{width:22px;height:22px;border-radius:6px;background:var(--t);display:block;transform:skewX(-12deg)}
+.mark b{font-family:var(--fd);font-stretch:150%;font-weight:900;font-size:18px;letter-spacing:.04em}
+.nav{display:flex;gap:2px}
+.nl{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:8px 0;border-radius:14px;color:var(--m)}
+.nl:hover{color:var(--t);background:rgba(255,255,255,.04)}
+.nl.on{color:var(--t)}.nl small{font-size:11px;font-weight:600;opacity:0}.nl.on small,.nl:hover small{opacity:1}
+.sp{flex:1}
+.search{display:flex;align-items:center;gap:10px;height:40px;width:300px;padding:0 10px 0 14px;border-radius:20px;background:var(--c);color:var(--m);font-size:13px}
+.kbd{font-family:var(--fn);font-weight:600;font-size:10px;padding:2px 7px;border-radius:5px;background:var(--l);color:var(--m);letter-spacing:.06em}
+.me{width:38px;height:38px;border-radius:50%;background:#e6e6e6;color:var(--on);display:grid;place-items:center;font-weight:700;font-size:12px}
+.page{width:100%;max-width:1120px;box-sizing:border-box;padding:28px 60px 48px;display:flex;flex-direction:column;gap:36px}
+.ph h1{margin:0;font-size:42px;line-height:1}
+.ph p{margin:10px 0 0;color:var(--m);font-size:15px}
+.add{display:flex;gap:10px;flex-wrap:wrap}
+.add input{flex:1 1 220px;min-width:0;height:48px;border:0;border-radius:16px;background:var(--c);color:var(--t);padding:0 18px;font:400 15px var(--fb);outline:none}
+.add input:focus{box-shadow:inset 0 0 0 1px var(--m)}
+.add button{height:48px;padding:0 26px;border:0;border-radius:24px;background:var(--t);color:var(--on);font:700 15px var(--fb);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;gap:12px}
+.cv{position:relative;aspect-ratio:5/7;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.18) 48%,transparent 56%)}
+.cv b{position:absolute;left:16px;right:16px;bottom:14px;font-family:var(--fd);font-stretch:118%;font-weight:800;font-size:22px;line-height:1.04}
+.cv .x{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:var(--t);display:grid;place-items:center;cursor:pointer}
+.meta{display:flex;flex-direction:column;gap:4px}
+.deal{align-self:flex-start;font-family:var(--fn);font-weight:700;font-size:11px;letter-spacing:.08em;padding:4px 9px;border-radius:8px;background:var(--t);color:var(--on);animation:hx-pop .5s .4s cubic-bezier(.34,1.56,.64,1) backwards}
+.srch{font-size:13px;color:var(--m);animation:hx-pulse 1s ease-in-out infinite alternate}@keyframes hx-pulse{from{opacity:.4}}
+.offer{align-self:flex-start;display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:16px;background:var(--t);color:var(--on);font:600 12px var(--fb);margin-top:4px}.offer:hover{color:var(--on)}
+.frw{font-size:12px;color:var(--t)}
+.credit{margin:22px 0 0;font-size:12px;color:var(--m)}.credit a{text-decoration:underline;text-underline-offset:3px}
+.meta span{font-size:13px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;color:var(--t);font:500 13px var(--fb);padding:0;cursor:pointer;text-align:left}
+.sw .tr{width:40px;height:22px;border-radius:11px;background:var(--l);position:relative;flex:none;transition:background .2s}
+.sw .tr i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--m);transition:transform .2s,background .2s}
+.sw.on .tr{background:var(--t)}.sw.on .tr i{transform:translateX(18px);background:var(--on)}
+.empty{padding:48px 0;color:var(--m);font-size:15px}
+@keyframes hx-rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes hx-pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+@keyframes hx-grow{from{transform:scaleX(0)}}
+@keyframes hx-growY{from{transform:scaleY(0)}}
+.top{animation:hx-rise .45s cubic-bezier(.2,.8,.2,1) backwards}
+.page>*{animation:hx-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.page>*:nth-child(2){animation-delay:.07s}.page>*:nth-child(3){animation-delay:.14s}.page>*:nth-child(4){animation-delay:.21s}.page>*:nth-child(5){animation-delay:.28s}.page>*:nth-child(6){animation-delay:.35s}
+.nl svg{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.nl:hover svg{transform:translateY(-3px)}.nl small{transition:opacity .2s}
+.seg button{transition:background .25s cubic-bezier(.2,.8,.2,1),color .2s,transform .14s cubic-bezier(.34,1.56,.64,1)}.seg button:active{transform:scale(.94)}
+.bar i{animation:hx-grow .9s .25s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:left}
+.hib{position:relative;width:42px;height:42px;border-radius:13px;color:var(--m);display:grid;place-items:center;transition:color .2s,background .2s,transform .14s cubic-bezier(.34,1.56,.64,1)}
+.hib:hover{color:var(--t);background:var(--c)}.hib:active{transform:scale(.92)}
+.hib .bd{position:absolute;top:6px;right:6px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--t);color:var(--on);font:700 10px/16px var(--fn);text-align:center;animation:hx-pop .5s .6s cubic-bezier(.34,1.56,.64,1) backwards}
+.me{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.me:hover{transform:scale(1.08)}
+.search{transition:box-shadow .25s}.search:hover{box-shadow:inset 0 0 0 1px var(--m)}
+.card{animation:hx-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.card:nth-child(2){animation-delay:.07s}.card:nth-child(3){animation-delay:.14s}.card:nth-child(4){animation-delay:.21s}.card:nth-child(5){animation-delay:.28s}
+.cv{transition:transform .4s cubic-bezier(.34,1.56,.64,1)}.card:hover .cv{transform:translateY(-8px) rotate(-1.5deg)}
+.cv::after{background-size:220% 100%;transition:background-position .9s cubic-bezier(.2,.8,.2,1)}.card:hover .cv::after{background-position:100% 0}
+.cv .x{transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s;opacity:.7}.card:hover .cv .x{opacity:1}.cv .x:hover{transform:rotate(90deg)}
+.add button{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.add button:hover{transform:translateY(-2px)}.add button:active{transform:scale(.95)}
+@media (max-width:900px){.page{padding:20px 16px 40px}.nl{width:52px}.nl small{display:none}.search{width:auto;flex:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Cartes inclinables : elles penchent vers le curseur */
+[data-dnd]{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%}
+[data-dnd]:not(.cv){transition:transform .14s ease-out,background .2s,box-shadow .25s,opacity .2s,filter .3s,outline-offset .45s}
+[data-dnd]:not(.cv):hover{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px) scale(1.015)}
+@media (prefers-reduced-motion:reduce){[data-dnd]:hover{transform:none!important}}
+.card[data-dnd]:hover .cv{transform:translateY(-4px)}
+.card[data-dnd]:hover .cv::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.22),transparent 50%)}
+/* Cartes déplaçables au curseur */
+[data-dnd]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+[data-dnd] *{-webkit-user-drag:none}
+.dnd-on{cursor:grabbing!important;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.25)!important;filter:brightness(1.08)}
+.dnd-over{outline:2px dashed rgba(255,255,255,.6);outline-offset:5px}
+.dnd-drop{outline:2px solid rgba(255,255,255,.9);outline-offset:5px;transition:outline-offset .45s cubic-bezier(.34,1.56,.64,1)}
+</style>
+</helmet>
+<div class="app">
+  <header class="top">
+    <div class="mark"><i></i><b>HURBEX</b></div>
+    <nav class="nav" aria-label="Navigation">
+      <a class="nl" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg><small>Accueil</small></a>
+      <a class="nl" href="Stats.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><small>Statistiques</small></a>
+      <a class="nl on" href="Wishlist.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg><small>Wishlist</small></a>
+      <a class="nl" href="Amis.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-5"/></svg><small>Amis</small></a>
+    </nav>
+    <div class="sp"></div>
+    <a class="search" href="Commande.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"/></svg><span style="flex: 1">Jeux, amis, actions…</span><span class="kbd">CTRL K</span></a>
+    <a class="hib" href="Parametres.dc.html" aria-label="Paramètres"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M15 4v4M4 12h3M11 12h9M9 10v4M4 18h11M19 18h1M17 16v4"/></svg></a>
+    <a class="hib" href="Notifications.dc.html" aria-label="Notifications, 3 nouvelles"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg><sc-if value="{{ notifN }}" hint-placeholder-val="{{ true }}"><span class="bd">{{ notifN }}</span></sc-if></a>
+    <a class="me" href="Profil.dc.html" aria-label="Ton profil" style="{{ meStyle }}">{{ meIni }}</a>
+  </header>
+
+  <main class="page">
+    <div class="ph"><h1 class="disp">Wishlist</h1><p>{{ subtitle }}</p></div>
+
+    <form class="add" onSubmit="{{ add }}">
+      <label for="wn" style="position: absolute; left: -9999px">Nom du jeu</label>
+      <input id="wn" value="{{ name }}" onInput="{{ setName }}" placeholder="Le nom du jeu suffit, Hurbex trouve les offres" autocomplete="off">
+      <button type="submit">Ajouter</button>
+    </form>
+
+    <section>
+      <h2 class="lab">Tes envies</h2>
+      <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p class="empty">Ta wishlist est vide. Ajoute un premier jeu ci-dessus.</p></sc-if>
+      <div class="grid">
+        <sc-for list="{{ items }}" as="w" hint-placeholder-count="4">
+          <article class="card{{ w.dcls }}" style="{{ w.ds }}" data-dnd="{{ w.dk }}" onPointerDown="{{ w.pd }}" onPointerMove="{{ w.pm }}" onPointerUp="{{ w.pu }}" onPointerCancel="{{ w.pu }}" onPointerLeave="{{ w.pl }}" draggable="false">
+            <div class="cv" style="background: {{ w.art }}"><button class="x" type="button" onClick="{{ w.remove }}" aria-label="Retirer {{ w.n }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>{{ w.n }}</b></div>
+            <div class="meta">
+              <sc-if value="{{ w.searching }}" hint-placeholder-val="{{ false }}"><span class="srch">Recherche des offres…</span></sc-if>
+              <sc-if value="{{ w.hasDeal }}" hint-placeholder-val="{{ true }}"><b class="deal">{{ w.deal }}</b><span>{{ w.low }}</span><a class="offer" href="{{ w.url }}" target="_blank" rel="noopener">{{ w.offer }}</a></sc-if>
+              <sc-if value="{{ w.hasFr }}" hint-placeholder-val="{{ false }}"><span class="frw">{{ w.fr }}</span></sc-if>
+            </div>
+            <button class="{{ w.swCls }}" type="button" onClick="{{ w.toggle }}" aria-pressed="{{ w.notify }}"><span>M'avertir à la sortie</span><span class="tr"><i></i></span></button>
+            <button class="{{ w.sw2Cls }}" type="button" onClick="{{ w.toggle2 }}" aria-pressed="{{ w.promo }}"><span>M'alerter des promos</span><span class="tr"><i></i></span></button>
+          </article>
+        </sc-for>
+      </div>
+      <p class="credit">Prix et offres légales fournis par <a href="https://gg.deals/" target="_blank" rel="noopener">GG.deals</a>. Hurbex ne touche aucune commission.</p>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  get dndPage() { return 'wish'; }
+  // --- Cartes déplaçables : on attrape une carte, elle suit le curseur, on la lâche sur une autre pour prendre sa place.
+  dndOrd() { if (!this._ord) { try { this._ord = JSON.parse(localStorage.getItem('hurbex.ord.' + this.dndPage) || '{}') || {}; } catch (e) { this._ord = {}; } } return this._ord; }
+  dndSort(list, arr, kf, useSaved) {
+    const o = useSaved === false ? null : this.dndOrd()[list]; let r = arr;
+    if (o) { const p = {}; o.forEach((k, i) => { p[k] = i; }); const at = x => { const k = String(kf(x)); return k in p ? p[k] : 1e6; }; r = arr.slice().sort((a, b) => at(a) - at(b)); }
+    (this._ids = this._ids || {})[list] = { ids: r.map(x => String(kf(x))), fresh: useSaved === false };
+    return r;
+  }
+  dndMove(list, id, over) {
+    const o = this.dndOrd(), cur = (this._ids || {})[list] || { ids: [] };
+    const base = cur.fresh ? cur.ids.slice() : (o[list] || []).slice(); cur.ids.forEach(k => { if (base.indexOf(k) < 0) base.push(k); });
+    const from = base.indexOf(id), to = base.indexOf(over); if (from < 0 || to < 0) return;
+    base.splice(from, 1); base.splice(to, 0, id); o[list] = base;
+    try { localStorage.setItem('hurbex.ord.' + this.dndPage, JSON.stringify(o)); } catch (e) {}
+  }
+  tilt(e) {
+    const el = e.currentTarget; if (!el || !el.getBoundingClientRect) return;
+    let m = 7; try { const v = JSON.parse(localStorage.getItem('hurbex.anim') || '"full"'); m = v === 'full' ? 7 : 0; } catch (x) {}
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) m = 0; } catch (x) {}
+    if (!m) return;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5, k = Math.min(1, 320 / r.width);
+    el.style.setProperty('--rx', (-ny * 2 * m).toFixed(2) + 'deg'); el.style.setProperty('--ry', (nx * 2 * m * k).toFixed(2) + 'deg');
+    el.style.setProperty('--gx', Math.round((nx + .5) * 100) + '%'); el.style.setProperty('--gy', Math.round((ny + .5) * 100) + '%');
+  }
+  untilt(e) { const el = e.currentTarget; if (!el || !el.style) return; el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); el.style.setProperty('--gx', '50%'); el.style.setProperty('--gy', '50%'); }
+  dnd(list, id) {
+    const key = String(id), tag = list + '|' + key, d = this.state.drag, me = !!d && d.tag === tag, over = !!d && d.list === list && d.over === key && !me;
+    const tx = me ? 'translate(' + d.dx + 'px, ' + d.dy + 'px) rotate(' + Math.max(-5, Math.min(5, d.dx / 40)).toFixed(1) + 'deg) ' : '';
+    return {
+      dk: tag, dtx: tx,
+      dcls: (me ? ' dnd-on' : '') + (over ? ' dnd-over' : '') + (this.state.dropped === tag ? ' dnd-drop' : ''),
+      ds: me ? 'transform: ' + tx + 'scale(1.05); z-index: 60; transition: none; position: relative' : '',
+      pl: e => this.untilt(e),
+      pd: e => { if (e.button !== 0) return; const t = (e.target.tagName || '').toLowerCase(); if (t === 'input' || t === 'select' || t === 'textarea') return; this._g = { tag, list, key, sx: e.clientX, sy: e.clientY, on: false }; },
+      pm: e => {
+        const g = this._g; if (!g || g.tag !== tag) { this.tilt(e); return; }
+        const dx = Math.round(e.clientX - g.sx), dy = Math.round(e.clientY - g.sy);
+        if (!g.on) { if (dx * dx + dy * dy < 49) return; g.on = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} }
+        let ov = null; const els = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [];
+        for (const el of els) { const c = el.closest && el.closest('[data-dnd]'); const v = c && c.getAttribute('data-dnd'); if (v && v !== tag && v.indexOf(list + '|') === 0) { ov = v.slice(list.length + 1); break; } }
+        this.setState({ drag: { tag, list, dx, dy, over: ov } });
+      },
+      pu: () => {
+        const g = this._g; this._g = null; if (!g || g.tag !== tag || !g.on) return;
+        const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', stop, true); setTimeout(() => window.removeEventListener('click', stop, true), 0);
+        const ov = this.state.drag && this.state.drag.over;
+        if (ov != null) { this.dndMove(list, key, ov); if (this.onDndDrop) this.onDndDrop(list, key, ov); }
+        this.setState({ drag: null, dropped: ov != null ? tag : null }); clearTimeout(this._dt); this._dt = setTimeout(() => this.setState({ dropped: null }), 600);
+      }
+    };
+  }
+
+  constructor(props) {
+    super(props);
+    this.state = { name: '', link: '', list: [
+      { n: 'Moon Harvest 2', a: '#7a6f9e', b: '#1b172b', notify: true, promo: true, deal: 'SORTIE DEMAIN', low: 'Précommande 29,99 € sur GOG', offer: 'Précommander sur GOG', fr: 'Aya le veut aussi' },
+      { n: 'Ashen Gate', a: '#6e5a4a', b: '#1a1410', notify: false, promo: true, deal: '−40 % · 23,99 € SUR STEAM', low: 'Plus bas historique : 19,99 €', offer: 'Voir l’offre sur Steam', fr: '' },
+      { n: 'Tidebreak', a: '#3f72a0', b: '#0f1f30', notify: true, promo: false, deal: '31,49 € SUR GAMESPLANET', low: 'Prix normal 34,99 € · plus bas 24,99 €', offer: 'Voir l’offre', fr: 'Yann et Léa le veulent aussi' },
+      { n: 'Quiet Orbit', a: '#5a6378', b: '#151924', notify: false, promo: true, deal: '14,99 € SUR EPIC', low: 'Pas de promo pour l’instant', offer: 'Voir sur Epic Games', fr: '' }
+    ] };
+    this.timers = [];
+  }
+  componentWillUnmount() { (this.timers || []).forEach(clearTimeout); }
+  renderVals() {
+    const __pf = (() => { try { return JSON.parse(localStorage.getItem('hurbex.profile')) || {}; } catch (e) { return {}; } })(); const __me = { meIni: __pf.photo ? '' : (__pf.username || 'ed').slice(0, 2).toUpperCase(), meStyle: __pf.photo ? 'background: center / cover url(' + __pf.photo + ')' : (__pf.color ? 'background: ' + __pf.color : '') };
+    const st = this.state;
+    const pal = [['#4b6aa8', '#141d36'], ['#3f7f8a', '#0f2228'], ['#6a5a8e', '#191429'], ['#4d7466', '#11201b']];
+    return { ...__me,
+      notifN: (() => { try { const v = localStorage.getItem('hurbex.notif'); return v == null ? 3 : JSON.parse(v); } catch (e) { return 3; } })(),
+      subtitle: st.list.length + ' jeu' + (st.list.length > 1 ? 'x' : '') + ' que tu veux. Hurbex cherche pour chacun la meilleure offre légale et te prévient des promos.',
+      name: st.name, link: st.link,
+      setName: e => this.setState({ name: e.target.value }), setLink: e => this.setState({ link: e.target.value }),
+      add: e => { e.preventDefault(); const n = st.name.trim(); if (!n) return; const p = pal[st.list.length % pal.length]; this.setState({ name: '', list: [{ n, a: p[0], b: p[1], notify: true, promo: true, searching: true }, ...st.list] }); this.timers.push(setTimeout(() => this.setState(s2 => ({ list: s2.list.map(x => x.n === n ? { ...x, searching: false, deal: '19,99 € SUR GOG', low: 'Plus bas historique : 14,99 €', offer: 'Voir l’offre sur GOG' } : x) })), 1500)); },
+      empty: st.list.length === 0,
+      items: this.dndSort('wish', st.list, w => w.n).map(w => ({ ...w, ...this.dnd('wish', w.n), url: 'https://gg.deals/', searching: !!w.searching, hasFr: !!w.fr, art: 'linear-gradient(160deg, ' + w.a + ', ' + w.b + ')', swCls: w.notify ? 'sw on' : 'sw', sw2Cls: w.promo ? 'sw on' : 'sw', hasDeal: !!w.deal && !w.searching, deal: w.deal || '',
+        toggle2: () => this.setState({ list: st.list.map(x => x.n === w.n ? { ...x, promo: !x.promo } : x) }),
+        toggle: () => this.setState({ list: st.list.map(x => x.n === w.n ? { ...x, notify: !x.notify } : x) }),
+        remove: () => this.setState({ list: st.list.filter(x => x.n !== w.n) }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

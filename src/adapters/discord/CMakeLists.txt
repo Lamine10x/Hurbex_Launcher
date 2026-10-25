@@ -1,0 +1,1 @@
+hurbex_module(hurbex_adapter_discord SOURCES DiscordPresence.cpp DEPS hurbex_core)

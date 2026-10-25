@@ -1,0 +1,50 @@
+#pragma once
+// Les événements échangés entre modules via l'EventBus.
+// Un module publie un fait (« une partie est terminée ») ; les autres écoutent
+// sans se connaître. Ajouter un événement = ajouter une struct ici.
+
+#include "hurbex/core/Game.h"
+#include "hurbex/core/SaveCopy.h"
+#include "hurbex/core/Session.h"
+
+#include <cstdint>
+#include <string>
+
+namespace hurbex::events {
+
+struct JeuDetecte {        // un jeu installé vient d'apparaître
+    Game game;
+};
+
+struct JeuRetire {         // un jeu a été désinstallé
+    GameId game;
+};
+
+struct MiseAJourRequise {  // la plateforme indique qu'une mise à jour est requise
+    GameId game;
+};
+
+struct PartieCommencee {
+    GameId game;
+    Clock::time_point at{};
+    std::uint32_t processId = 0; // 0 si inconnu (lancement via la plateforme)
+};
+
+struct PartieTerminee {
+    Session session;
+};
+
+struct SauvegardeCopiee {
+    SaveCopy copy;
+};
+
+struct LauncherFerme {     // Hurbex a refermé un launcher après la partie
+    PlatformId platform = PlatformId::Local;
+    std::uint64_t freedRamBytes = 0;
+};
+
+struct ConnexionChangee {  // en ligne / hors ligne
+    bool online = false;
+};
+
+} // namespace hurbex::events

@@ -1,0 +1,113 @@
+// Point d'entrée de Hurbex.
+// 1. Ouvre la fenêtre (backend RmlUi Win32 + Direct3D 11).
+// 2. Assemble les modules (Composition.cpp).
+// 3. Boucle : attend un événement Windows (0 % CPU au repos), met à jour, dessine.
+
+#include "Composition.h"
+#include "UiDispatcher.h"
+#include "hurbex/adapters/AppPaths.h"
+#include "hurbex/adapters/SingleInstance.h"
+#include "hurbex/core/Events.h"
+#include "hurbex/ui/HomeViewModel.h"
+#include "hurbex/ui/TranslatingSystemInterface.h"
+#include "hurbex/ui/Translator.h"
+
+#include <RmlUi/Core.h>
+#include <RmlUi_Backend.h>
+#include <windows.h>
+
+#include <array>
+
+namespace {
+
+constexpr int kWidth = 1280;
+constexpr int kHeight = 800;
+
+// Raccourcis globaux. Renvoie false si la touche est « consommée ».
+bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int /*modifiers*/, float /*dpRatio*/,
+               bool priority) {
+    if (!priority) {
+        return true;
+    }
+    if (key == Rml::Input::KI_F8) { // F8 : recharger les styles pendant le développement
+        for (int i = 0; i < context->GetNumDocuments(); ++i) {
+            context->GetDocument(i)->ReloadStyleSheet();
+        }
+        return false;
+    }
+    return true;
+}
+
+std::string defaultLanguage() {
+    // Français si Windows est en français, sinon anglais (réglable dans Paramètres).
+    return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_FRENCH ? "fr" : "en";
+}
+
+} // namespace
+
+int APIENTRY WinMain(HINSTANCE, HINSTANCE, char*, int) {
+    hurbex::SingleInstance instance;
+    if (!instance.isFirst()) {
+        return 0; // Hurbex est déjà ouvert
+    }
+
+    const auto exeDir = hurbex::paths::executableDir();
+    hurbex::UiDispatcher dispatcher;
+    hurbex::App app(dispatcher);
+
+    hurbex::Translator translator;
+    const std::string lang = app.storage->setting("language").value_or(defaultLanguage());
+    translator.load(exeDir / "ui" / "i18n" / (lang + ".json"));
+
+    if (!Backend::Initialize("Hurbex", kWidth, kHeight, true)) {
+        return 1;
+    }
+    hurbex::TranslatingSystemInterface systemInterface(*Backend::GetSystemInterface(), translator);
+    Rml::SetSystemInterface(&systemInterface);
+    Rml::SetRenderInterface(Backend::GetRenderInterface());
+    Rml::Initialise();
+
+    // Polices (assets/fonts, licence OFL).
+    constexpr std::array kFonts = {"Anybody-Expanded-ExtraBold.ttf", "Anybody-Expanded-SemiBold.ttf",
+                                   "Rubik-Regular.ttf",              "Rubik-Medium.ttf",
+                                   "Rubik-SemiBold.ttf",             "Oxanium-Medium.ttf",
+                                   "Oxanium-Bold.ttf"};
+    for (const char* font : kFonts) {
+        Rml::LoadFontFace((exeDir / "assets" / "fonts" / font).string(), std::string_view(font) == "Rubik-Regular.ttf");
+    }
+
+    Rml::Context* context = Rml::CreateContext("main", Rml::Vector2i(kWidth, kHeight));
+    if (context == nullptr) {
+        Rml::Shutdown();
+        Backend::Shutdown();
+        return 1;
+    }
+
+    // MVVM : le modèle de vue est créé AVANT de charger l'écran qui l'utilise.
+    hurbex::HomeViewModel home(*app.library, *app.launch, *app.sessions, translator);
+    home.bind(*context);
+    app.bus.subscribe<hurbex::events::PartieTerminee>(
+        [&](const hurbex::events::PartieTerminee&) { home.refresh(); });
+
+    if (Rml::ElementDocument* doc = context->LoadDocument((exeDir / "ui" / "screens" / "home.rml").string())) {
+        doc->Show();
+    }
+
+    // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
+    app.refreshLibraryInBackground([&home] { home.refresh(); });
+
+    bool running = true;
+    while (running) {
+        // power_save = true : la boucle dort tant qu'il ne se passe rien (0 % CPU).
+        running = Backend::ProcessEvents(context, &onKeyDown, true);
+        dispatcher.drain();
+        context->Update();
+        Backend::BeginFrame();
+        context->Render();
+        Backend::PresentFrame();
+    }
+
+    Rml::Shutdown();
+    Backend::Shutdown();
+    return 0;
+}

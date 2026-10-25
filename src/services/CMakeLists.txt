@@ -1,0 +1,10 @@
+# Services = la logique de chaque fonction. Ils ne dépendent que du cœur
+# (et parfois d'un autre service via ses événements, jamais par appel direct).
+add_subdirectory(library)
+add_subdirectory(launch)
+add_subdirectory(sessions)
+add_subdirectory(saves)
+add_subdirectory(metadata)
+if(HURBEX_WITH_SOCIAL)
+    add_subdirectory(social)
+endif()

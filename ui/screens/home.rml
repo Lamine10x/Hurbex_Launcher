@@ -1,0 +1,64 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/home.rcss"/>
+</head>
+<!-- Vue de l'accueil. Les données et les actions viennent de HomeViewModel (src/ui).
+     Les textes sont des clés de traduction (ui/i18n/*.json). -->
+<body data-model="home">
+    <div id="header">
+        <span class="title">HURBEX</span>
+        <span class="nav active">nav.home</span>
+        <span class="nav">nav.friends</span>
+        <span class="nav">nav.stats</span>
+        <span class="nav">nav.wishlist</span>
+        <span class="nav">nav.settings</span>
+        <div class="search">nav.search</div>
+    </div>
+
+    <div id="empty" data-if="games.size == 0">
+        <div class="title">home.empty_title</div>
+        <div class="muted">home.empty_body</div>
+    </div>
+
+    <div data-if="games.size > 0">
+        <div id="hero">
+            <div class="label">{{ current.platform }}</div>
+            <div class="title name">{{ current.name }}</div>
+            <div class="meta muted">
+                <span>home.playtime</span><span>{{ current.playtime }}</span>
+            </div>
+            <button data-if="!current.needs_update" data-event-click="play()">home.play</button>
+            <button data-if="current.needs_update" data-event-click="play()">home.update</button>
+            <span class="button ghost" data-event-click="toggle_favorite()">home.favorite</span>
+            <span class="status">{{ status }}</span>
+        </div>
+
+        <div id="filters">
+            <span class="chip active">home.all</span>
+            <span class="chip">home.favorites</span>
+            <span class="chip" data-event-click="toggle_view()">home.view_toggle</span>
+        </div>
+
+        <div id="carousel" data-if="!grid_view">
+            <div class="card" data-for="game, i : games" data-class-selected="i == selected"
+                 data-event-click="select(i)" data-event-dblclick="play(i)">
+                <span class="badge" data-if="game.needs_update">home.update_badge</span>
+                <span class="fav" data-if="game.favorite"></span>
+                <div class="card-name">{{ game.name }}</div>
+            </div>
+        </div>
+
+        <div id="grid" data-if="grid_view">
+            <div class="card" data-for="game, i : games" data-class-selected="i == selected"
+                 data-event-click="select(i)" data-event-dblclick="play(i)">
+                <span class="badge" data-if="game.needs_update">home.update_badge</span>
+                <div class="card-name">{{ game.name }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer" class="label">home.shortcuts</div>
+</body>
+</rml>

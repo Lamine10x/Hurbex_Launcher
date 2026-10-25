@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hurbex — Langage d'animation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&amp;family=Oxanium:wght@400;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+.lab{font-family:'Oxanium',monospace;font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a3a3a3;margin:0}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(220px)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.12)}100%{transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes zoom{0%{transform:scale(1)}60%{transform:scale(1.1) rotateY(-8deg)}100%{transform:scale(3.2);opacity:0}}
+@keyframes glide{0%,100%{transform:translateX(-40px) rotateY(40deg)}50%{transform:translateX(40px) rotateY(-40deg)}}
+@keyframes fadeOnly{from{opacity:0}}
+.demo{position:relative;height:110px;border-radius:16px;background:#000;overflow:hidden;display:flex;align-items:center;padding:0 16px}
+.ball{width:34px;height:34px;border-radius:10px;background:#f2f2f2}
+.paused *{animation-play-state:paused!important}
+.lowmo .mv{animation-name:fadeOnly!important}
+.nomo *{animation:none!important;transition:none!important}
+.card{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:22px;background:#0b0b0b}
+.card b{font-size:16px}
+.card small{font-size:13px;color:#a3a3a3;line-height:1.5}
+.replay{align-self:flex-start;height:32px;padding:0 14px;border:0;border-radius:16px;background:#161616;color:#f2f2f2;font:600 12px 'Rubik',sans-serif;cursor:pointer}
+.tok{font-family:'Oxanium',monospace;font-weight:700;font-size:13px;letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:#262626;align-self:flex-start}
+.hov{width:120px;height:70px;border-radius:14px;background:#262626;display:grid;place-items:center;font:600 13px 'Rubik',sans-serif;color:#f2f2f2;border:0;cursor:pointer;transition:transform .26s cubic-bezier(.34,1.56,.64,1),box-shadow .26s}
+.hov:hover{transform:translateY(-6px);box-shadow:0 16px 30px rgba(255,255,255,.08)}
+.press{width:120px;height:48px;border-radius:24px;background:#f2f2f2;color:#0a0a0a;border:0;font:700 14px 'Rubik',sans-serif;cursor:pointer;transition:transform .14s cubic-bezier(.34,1.56,.64,1)}
+.press:active{transform:scale(.92)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:19px;background:#161616}
+.seg button{height:32px;border:0;border-radius:16px;padding:0 14px;background:none;color:#f2f2f2;font:600 13px 'Rubik',sans-serif;cursor:pointer}
+.seg button.on{background:#f2f2f2;color:#0a0a0a}
+.sw{display:flex;align-items:center;gap:12px;border:0;background:none;color:#f2f2f2;font:500 14px 'Rubik',sans-serif;cursor:pointer;padding:0}
+.sw .tr{width:46px;height:26px;border-radius:13px;background:#262626;position:relative;transition:background .25s}
+.sw .tr i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#a3a3a3;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.sw.on .tr{background:#f2f2f2}.sw.on .tr i{transform:translateX(20px);background:#0a0a0a}
+</style>
+</helmet>
+<div class="{{ rootCls }}" style="width: 1440px; height: 1100px; box-sizing: border-box; padding: 64px 80px; background: #000; color: #f2f2f2; font-family: 'Rubik', sans-serif; display: flex; flex-direction: column; gap: 40px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; flex-wrap: wrap">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <p class="lab">Hurbex · mouvement</p>
+      <h1 style="margin: 0; font-family: 'Anybody', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 56px; line-height: 1">Langage d'animation</h1>
+      <p style="margin: 0; max-width: 640px; font-size: 15px; line-height: 1.6; color: #a3a3a3">Tout bouge, mais tout bouge de la même façon : quatre durées, deux courbes, six gestes. Pendant une partie, tout s'arrête pour laisser la puissance au jeu.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-end">
+      <div class="seg" role="group" aria-label="Intensité"><sc-for list="{{ modes }}" as="m" hint-placeholder-count="3"><button class="{{ m.cls }}" type="button" onClick="{{ m.go }}">{{ m.label }}</button></sc-for></div>
+      <button class="{{ swCls }}" type="button" onClick="{{ togglePlay }}" aria-pressed="{{ playing }}"><span class="tr"><i></i></span>Simuler « jeu en cours » (veille)</button>
+    </div>
+  </div>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <p class="lab">Durées</p>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{ durs }}" as="d" hint-placeholder-count="4">
+        <div class="card"><span class="tok">{{ d.ms }}</span><b>{{ d.n }}</b><small>{{ d.use }}</small>
+          <div class="demo"><sc-if value="{{ show }}" hint-placeholder-val="{{ true }}"><span class="ball mv" style="animation: slide {{ d.s }} cubic-bezier(.2,.8,.2,1) infinite alternate"></span></sc-if></div></div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+    <div class="card"><p class="lab">Courbe 1 · Sortie douce</p><span class="tok">cubic-bezier(.2, .8, .2, 1)</span><small>Démarre vite, se pose en douceur. Pour tout ce qui se déplace : pages, panneaux, carrousel, fondus.</small>
+      <div class="demo"><sc-if value="{{ show }}" hint-placeholder-val="{{ true }}"><span class="ball mv" style="animation: slide .9s cubic-bezier(.2,.8,.2,1) infinite alternate"></span></sc-if></div></div>
+    <div class="card"><p class="lab">Courbe 2 · Rebond</p><span class="tok">cubic-bezier(.34, 1.56, .64, 1)</span><small>Dépasse un peu sa cible puis revient. Pour ce qu'on touche : boutons, interrupteurs, badges, avatars.</small>
+      <div class="demo"><sc-if value="{{ show }}" hint-placeholder-val="{{ true }}"><span class="ball mv" style="animation: slide .9s cubic-bezier(.34,1.56,.64,1) infinite alternate"></span></sc-if></div></div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 14px"><p class="lab">Gestes</p><button class="replay" type="button" onClick="{{ replay }}">Rejouer les entrées</button></div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px">
+      <div class="card"><b>Cascade</b><small>Les éléments entrent un par un, 60 ms d'écart.</small><div class="demo" style="gap: 6px"><sc-if value="{{ show }}" hint-placeholder-val="{{ true }}"><span class="ball mv" style="animation: rise .5s cubic-bezier(.2,.8,.2,1) backwards"></span><span class="ball mv" style="animation: rise .5s .06s cubic-bezier(.2,.8,.2,1) backwards"></span><span class="ball mv" style="animation: rise .5s .12s cubic-bezier(.2,.8,.2,1) backwards"></span></sc-if></div></div>
+      <div class="card"><b>Survol</b><small>Ça se soulève de 6 px.</small><div class="demo" style="justify-content: center"><button class="hov" type="button">Survole-moi</button></div></div>
+      <div class="card"><b>Pression</b><small>Ça s'enfonce à 92 %, puis rebondit.</small><div class="demo" style="justify-content: center"><button class="press" type="button">Clique</button></div></div>
+      <div class="card"><b>Apparition</b><small>Badges, pastilles, avatars : petit pop.</small><div class="demo" style="justify-content: center"><sc-if value="{{ show }}" hint-placeholder-val="{{ true }}"><span class="mv" style="width: 44px; height: 44px; border-radius: 14px; background: #f2f2f2; display: block; animation: popIn .6s cubic-bezier(.34,1.56,.64,1) backwards"></span></sc-if></div></div>
+      <div class="card"><b>Respiration</b><small>La jaquette choisie flotte doucement.</small><div class="demo" style="justify-content: center"><span class="mv" style="width: 40px; height: 56px; border-radius: 8px; background: linear-gradient(160deg, #5d6a8f, #151a2b); display: block; animation: bob 4s ease-in-out infinite"></span></div></div>
+      <div class="card"><b>Lancement</b><small>La jaquette grossit et remplit l'écran.</small><div class="demo" style="justify-content: center; perspective: 300px"><sc-if value="{{ show }}" hint-placeholder-val="{{ true }}"><span class="mv" style="width: 40px; height: 56px; border-radius: 8px; background: linear-gradient(160deg, #5d6a8f, #151a2b); display: block; animation: zoom 2.2s .3s cubic-bezier(.2,.8,.2,1) infinite"></span></sc-if></div></div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px">
+    <div class="card"><p class="lab">Veille pendant le jeu</p><b>{{ sleepTitle }}</b><small>Dès qu'un jeu démarre, Hurbex met en pause toutes ses animations, coupe le flou du fond et réduit son rendu au minimum. Il se réveille quand le jeu se ferme, avec le récap de session.</small></div>
+    <div class="card"><p class="lab">Pour le développement en C++</p><small>Mêmes jetons partout : 140 / 260 / 600 / 900 ms et les deux courbes. Animer uniquement position, échelle et opacité, jamais la mise en page, pour rester fluide à 60 FPS et plus. Respecter le réglage « Réduire les animations » de Windows.</small></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'full', playing: false, show: true }; }
+  renderVals() {
+    const st = this.state;
+    return {
+      rootCls: (st.playing ? 'paused ' : '') + (st.mode === 'low' ? 'lowmo' : st.mode === 'off' ? 'nomo' : ''),
+      modes: [['full', 'Complètes'], ['low', 'Réduites'], ['off', 'Aucune']].map(([k, label]) => ({ label, cls: st.mode === k ? 'on' : '', go: () => this.setState({ mode: k }) })),
+      playing: st.playing, swCls: st.playing ? 'sw on' : 'sw', togglePlay: () => this.setState({ playing: !st.playing }),
+      sleepTitle: st.playing ? 'En veille : toutes les animations de cette planche sont figées.' : 'Actif : les animations tournent.',
+      show: st.show, replay: () => { this.setState({ show: false }); setTimeout(() => this.setState({ show: true }), 40); },
+      durs: [['140 ms', 'Éclair', 'Survol, pression, interrupteurs.', '.14s'], ['260 ms', 'Base', 'Apparitions, onglets, menus.', '.26s'], ['600 ms', 'Ample', 'Carrousel, panneaux, changement d’ambiance.', '.6s'], ['900 ms', 'Héroïque', 'Lancement d’un jeu, récap, badge débloqué.', '.9s']].map(([ms, n, use, s]) => ({ ms, n, use, s }))
+    };
+  }
+}
+</script>
+</body>
+</html>

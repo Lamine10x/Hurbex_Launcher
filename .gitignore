@@ -1,0 +1,29 @@
+# Compilation
+build/
+out/
+vcpkg_installed/
+.cache/
+compile_commands.json
+CMakeUserPresets.json
+
+# Éditeurs
+.vs/
+*.user
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# Secrets : JAMAIS dans le dépôt (voir AGENTS.md)
+.env
+.env.*
+!.env.example
+secrets/
+*.secret.json
+supabase/.temp/
+
+# Système
+Thumbs.db
+.DS_Store
+*.dmp

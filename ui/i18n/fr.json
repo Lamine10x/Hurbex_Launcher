@@ -1,0 +1,32 @@
+{
+  "app": { "title": "Hurbex" },
+  "nav": {
+    "home": "Accueil", "friends": "Amis", "stats": "Statistiques",
+    "wishlist": "Wishlist", "settings": "Paramètres", "search": "Rechercher… ( / )"
+  },
+  "home": {
+    "play": "Jouer",
+    "update": "Mettre à jour",
+    "update_badge": "MISE À JOUR",
+    "all": "Tous",
+    "favorite": "Favori",
+    "favorites": "Favoris",
+    "view_toggle": "Grille / carrousel (V)",
+    "launching": "Lancement…",
+    "playtime": "Temps de jeu",
+    "empty_title": "Aucun jeu trouvé pour l'instant",
+    "empty_body": "Hurbex analyse tes plateformes. Tu peux aussi choisir un dossier de jeux.",
+    "shortcuts": "Entrée Jouer · Clic droit Actions · / Rechercher"
+  },
+  "platform": {
+    "steam": "Steam", "epic": "Epic Games", "gog": "GOG", "ubisoft": "Ubisoft Connect",
+    "ea": "EA app", "battlenet": "Battle.net", "xbox": "Xbox", "riot": "Riot Client",
+    "hoyoplay": "HoYoPlay", "rockstar": "Rockstar Games", "local": "Dossier local"
+  },
+  "error": {
+    "platform_missing": "Plateforme introuvable",
+    "executable_missing": "Exécutable introuvable",
+    "launch_failed": "Le jeu n'a pas pu démarrer"
+  },
+  "status": { "online": "EN LIGNE", "offline": "HORS LIGNE" }
+}

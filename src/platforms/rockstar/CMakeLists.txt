@@ -1,0 +1,1 @@
+hurbex_module(hurbex_platform_rockstar SOURCES RockstarPlatform.cpp DEPS hurbex_platform_common)

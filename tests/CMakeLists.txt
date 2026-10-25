@@ -1,0 +1,25 @@
+# Tests automatiques (Catch2). Ils tournent sans Windows réel ni vrai jeu :
+# on remplace le système, la base et les dossiers des plateformes par des faux.
+find_package(Catch2 3 REQUIRED)
+
+add_executable(hurbex_tests
+    test_event_bus.cpp
+    test_platform_registry.cpp
+    test_vdf.cpp
+    test_steam.cpp
+    test_epic.cpp
+    test_local.cpp
+    test_library.cpp
+    test_launch_sessions.cpp
+    test_saves.cpp
+    test_sqlite.cpp
+)
+target_include_directories(hurbex_tests PRIVATE fakes)
+target_link_libraries(hurbex_tests PRIVATE
+    Catch2::Catch2WithMain
+    hurbex_core hurbex_library hurbex_launch hurbex_sessions hurbex_saves
+    hurbex_platform_steam hurbex_platform_epic hurbex_platform_local hurbex_adapter_sqlite)
+hurbex_set_warnings(hurbex_tests)
+
+include(Catch)
+catch_discover_tests(hurbex_tests)

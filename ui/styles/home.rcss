@@ -1,0 +1,98 @@
+/* Accueil : en-tête, jeu choisi, carrousel 3D ou grille. Voir design/ecrans/Main.dc.html. */
+
+#header {
+    display: flex;
+    align-items: center;
+    height: 64dp;
+    padding: 0 32dp;
+    border-bottom: 1dp #262626;
+}
+#header .title { font-size: 22dp; margin-right: 32dp; }
+#header .nav { margin-right: 20dp; color: #a3a3a3; cursor: pointer; }
+#header .nav.active { color: #f2f2f2; }
+#header .search {
+    margin-left: auto;
+    width: 260dp;
+    padding: 8dp 14dp;
+    border-radius: 999dp;
+    background-color: #0b0b0b;
+    border: 1dp #262626;
+    color: #a3a3a3;
+}
+
+#hero { padding: 36dp 48dp 12dp 48dp; height: 210dp; }
+#hero .name { font-size: 40dp; margin: 8dp 0 10dp 0; }
+#hero .meta { margin-bottom: 18dp; }
+#hero .meta span { margin-right: 18dp; }
+#hero .status { margin-left: 16dp; color: #a3a3a3; }
+
+#filters { padding: 0 48dp; }
+#filters .chip { margin-right: 8dp; }
+
+/* Carrousel : les cartes voisines tournent en perspective autour de la carte choisie. */
+#carousel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 360dp;
+    perspective: 1200dp;
+}
+.card {
+    position: relative;
+    width: 180dp;
+    height: 252dp;
+    margin: 0 -18dp;
+    border-radius: 14dp;
+    background-color: #161616;
+    decorator: vertical-gradient(#2a2a2a #0b0b0b);
+    border: 1dp #262626;
+    transform: rotateY(35deg) scale(0.86);
+    opacity: 0.55;
+    transition: transform opacity 0.26s cubic-out;
+    cursor: pointer;
+}
+.card.selected {
+    transform: rotateY(0deg) scale(1.08);
+    opacity: 1;
+    margin: 0 28dp;
+    border-color: #f2f2f2;
+    box-shadow: #0008 0 18dp 40dp 0;
+}
+.card .card-name {
+    position: absolute;
+    left: 14dp; right: 14dp; bottom: 14dp;
+    font-family: Anybody;
+    font-weight: 600;
+    font-size: 15dp;
+}
+.card .badge {
+    position: absolute;
+    top: 10dp; left: 10dp;
+    padding: 3dp 8dp;
+    border-radius: 6dp;
+    background-color: #f2f2f2;
+    color: #000;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 10dp;
+}
+.card .fav { position: absolute; top: 12dp; right: 12dp; width: 8dp; height: 8dp; border-radius: 4dp; background-color: #f2f2f2; }
+
+/* Vue grille (V). */
+#grid { display: flex; flex-wrap: wrap; padding: 24dp 44dp; }
+#grid .card {
+    transform: none;
+    opacity: 1;
+    margin: 8dp;
+    width: 150dp;
+    height: 210dp;
+}
+#grid .card.selected { border-color: #f2f2f2; transform: scale(1.03); }
+
+#empty { padding: 120dp 48dp; text-align: center; }
+#empty .title { font-size: 24dp; margin-bottom: 10dp; }
+
+#footer {
+    position: absolute;
+    left: 48dp; bottom: 18dp;
+}

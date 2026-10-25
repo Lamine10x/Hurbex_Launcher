@@ -1,0 +1,1 @@
+hurbex_module(hurbex_adapter_images SOURCES WicImageDecoder.cpp DEPS hurbex_core PRIVATE_DEPS windowscodecs ole32)

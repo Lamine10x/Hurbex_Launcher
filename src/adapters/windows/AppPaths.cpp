@@ -1,0 +1,44 @@
+#include "hurbex/adapters/AppPaths.h"
+
+#include <windows.h>
+#include <knownfolders.h>
+#include <shlobj.h>
+
+#include <string>
+#include <system_error>
+
+namespace hurbex::paths {
+namespace {
+
+std::filesystem::path knownFolder(REFKNOWNFOLDERID id) {
+    PWSTR raw = nullptr;
+    std::filesystem::path out;
+    if (SUCCEEDED(SHGetKnownFolderPath(id, KF_FLAG_CREATE, nullptr, &raw))) {
+        out = raw;
+    }
+    CoTaskMemFree(raw);
+    return out;
+}
+
+} // namespace
+
+std::filesystem::path dataDir() {
+    auto dir = knownFolder(FOLDERID_LocalAppData) / L"Hurbex";
+    std::error_code ec;
+    std::filesystem::create_directories(dir, ec);
+    return dir;
+}
+
+std::filesystem::path programData() { return knownFolder(FOLDERID_ProgramData); }
+
+std::filesystem::path executableDir() {
+    std::wstring buffer(MAX_PATH, L'\0');
+    DWORD n = 0;
+    while ((n = GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()))) == buffer.size()) {
+        buffer.resize(buffer.size() * 2);
+    }
+    buffer.resize(n);
+    return std::filesystem::path(buffer).parent_path();
+}
+
+} // namespace hurbex::paths

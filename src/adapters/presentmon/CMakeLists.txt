@@ -1,0 +1,1 @@
+hurbex_module(hurbex_adapter_presentmon SOURCES FpsMonitor.cpp DEPS hurbex_core)

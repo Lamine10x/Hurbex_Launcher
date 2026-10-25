@@ -1,0 +1,11 @@
+# Projet Supabase de Hurbex. Compléter avec `supabase init` puis `supabase link`.
+project_id = "hurbex"
+
+[auth]
+# Connexion sans mot de passe : code à 6 chiffres par e-mail (F-PL-05).
+enable_signup = true
+
+[auth.email]
+enable_confirmations = false
+otp_length = 6
+otp_expiry = 600

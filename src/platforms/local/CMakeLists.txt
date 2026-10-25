@@ -1,0 +1,1 @@
+hurbex_module(hurbex_platform_local SOURCES LocalPlatform.cpp DEPS hurbex_platform_common)

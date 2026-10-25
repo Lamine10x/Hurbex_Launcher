@@ -1,0 +1,1 @@
+hurbex_module(hurbex_platform_ubisoft SOURCES UbisoftPlatform.cpp DEPS hurbex_platform_common)
