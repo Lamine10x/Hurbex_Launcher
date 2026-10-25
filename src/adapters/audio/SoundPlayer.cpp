@@ -4,8 +4,12 @@
 #define MA_NO_GENERATION
 #include <miniaudio.h>
 
-#include "hurbex/adapters/SoundPlayer.h"
+#if defined(_MSC_VER)
+#  pragma warning(push, 0)   // désactive tous les warnings pour la lib tierce
+#endif
 
+
+#include "hurbex/adapters/SoundPlayer.h"
 #include <map>
 #include <string>
 

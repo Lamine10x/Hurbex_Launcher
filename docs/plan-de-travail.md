@@ -1,7 +1,5 @@
 # Hurbex — Plan de travail
 
-Oct 25, 2026 · @Bonfils
-
 ## En bref
 
 Hurbex v1 sort en 8 semaines, du 26 octobre au 20 décembre 2026 : un launcher local complet qui trouve, lance et suit tous tes jeux installés. La partie en ligne (compte, amis, chat, wishlist) arrive en v1.1, environ 4 semaines plus tard.
@@ -15,16 +13,16 @@ Hurbex v1 sort en 8 semaines, du 26 octobre au 20 décembre 2026 : un launcher l
 
 Tout ce qui marche sans serveur entre dans la v1 ; tout ce qui demande un compte attend la v1.1.
 
-| Domaine | v1 (20 déc. 2026) | v1.1 (\~ fin janv. 2027) | Plus tard |
-| --- | --- | --- | --- |
-| Bibliothèque | Détection des 10 plateformes + dossier local, surveillance des dossiers, carrousel, grille, tri, lettres, favoris, collections, jeux masqués, ordre « Ma disposition », recherche / et Ctrl K, clic droit | Mode Étagère | Export / import, émulateurs |
-| Lancement | Lancement direct, launchers cachés puis fermés, badge « Mise à jour », propriétés, veille |  |  |
-| Partie | Temps de jeu, sessions, récap, « Où j'en étais », FPS (PresentMon), HUD, sauvegardes et restauration |  | Captures F12 |
-| Fiche et infos | Fiche, jaquettes et infos (IGDB, SteamGridDB), statistiques, dé, profil local avec badges et XP |  | Images complètes (bannière, logo) |
-| Windows | Barre des tâches, notifications, une seule instance, liens hurbex://, statut Discord |  |  |
-| Réglages | Paramètres, premier lancement sans compte, français et anglais, animations, sons |  | Manette, mode TV |
-| En ligne | Hors ligne par défaut | Compte par code e-mail, profil, amis, chat, invitations, parties prévues, amis Steam, comptes liés, wishlist et promos (GG.deals) |  |
-| Livraison | Installateur, mises à jour (WinSparkle), rapports de plantage sur accord, page GitHub | Signature de code si budget |  |
+| Domaine        | v1 (20 déc. 2026)                                                                                                                                                                                         | v1.1 (\~ fin janv. 2027)                                                                                                          | Plus tard                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Bibliothèque   | Détection des 10 plateformes + dossier local, surveillance des dossiers, carrousel, grille, tri, lettres, favoris, collections, jeux masqués, ordre « Ma disposition », recherche / et Ctrl K, clic droit | Mode Étagère                                                                                                                      | Export / import, émulateurs       |
+| Lancement      | Lancement direct, launchers cachés puis fermés, badge « Mise à jour », propriétés, veille                                                                                                                 |                                                                                                                                   |                                   |
+| Partie         | Temps de jeu, sessions, récap, « Où j'en étais », FPS (PresentMon), HUD, sauvegardes et restauration                                                                                                      |                                                                                                                                   | Captures F12                      |
+| Fiche et infos | Fiche, jaquettes et infos (IGDB, SteamGridDB), statistiques, dé, profil local avec badges et XP                                                                                                           |                                                                                                                                   | Images complètes (bannière, logo) |
+| Windows        | Barre des tâches, notifications, une seule instance, liens hurbex://, statut Discord                                                                                                                      |                                                                                                                                   |                                   |
+| Réglages       | Paramètres, premier lancement sans compte, français et anglais, animations, sons                                                                                                                          |                                                                                                                                   | Manette, mode TV                  |
+| En ligne       | Hors ligne par défaut                                                                                                                                                                                     | Compte par code e-mail, profil, amis, chat, invitations, parties prévues, amis Steam, comptes liés, wishlist et promos (GG.deals) |                                   |
+| Livraison      | Installateur, mises à jour (WinSparkle), rapports de plantage sur accord, page GitHub                                                                                                                     | Signature de code si budget                                                                                                       |                                   |
 
 Après la v1.1, deux grosses fonctions sont déjà décidées (voir cahier des charges §6.13) : **les émulateurs** (jeux d'émulateur dans la bibliothèque, Jouer lance l'émulateur avec le jeu) et **les sauvegardes cloud** pour les jeux sans cloud de plateforme (Supabase Storage).
 
@@ -32,13 +30,13 @@ Pour tenir 8 semaines, on retire de la v1 le mode Étagère et tout le social. C
 
 ## Jalons
 
-| Date | Jalon |
-| --- | --- |
-| 8 nov. 2026 | Porte décisive : prototype de l'accueil dans les budgets |
-| 22 nov. 2026 | Toutes les plateformes détectées et lancées |
-| 6 déc. 2026 | Une soirée de jeu complète sans autre launcher |
-| 20 déc. 2026 | Sortie de la v1.0 |
-| \~ fin janv. 2027 | Sortie de la v1.1 (en ligne) |
+| Date              | Jalon                                                    |
+| ----------------- | -------------------------------------------------------- |
+| 8 nov. 2026       | Porte décisive : prototype de l'accueil dans les budgets |
+| 22 nov. 2026      | Toutes les plateformes détectées et lancées              |
+| 6 déc. 2026       | Une soirée de jeu complète sans autre launcher           |
+| 20 déc. 2026      | Sortie de la v1.0                                        |
+| \~ fin janv. 2027 | Sortie de la v1.1 (en ligne)                             |
 
 ## Semaine par semaine
 
@@ -129,17 +127,17 @@ Critère : budgets tenus sur tous les PC de test, aucun plantage connu.
 
 Tout est gratuit ; les clés secrètes ne vont jamais dans le dépôt public, seulement côté serveur ou dans un fichier local ignoré par Git.
 
-| Compte ou clé | Sert à | Quand |
-| --- | --- | --- |
-| GitHub (dépôt public, licence MIT) | Code, CI, sorties | Semaine 1 |
-| Abonnement Claude Code | Coder avec l'IA | Semaine 1 |
-| Compte développeur Twitch (pour IGDB) | Fiches des jeux | Semaine 5 |
-| Clé SteamGridDB | Jaquettes au choix | Semaine 5 |
-| Projet Supabase gratuit (région UE) | Fonction serveur qui garde les clés dès la v1, comptes en v1.1 | Semaine 5 |
-| Application Discord (identifiant public) | Statut « Joue à X · via Hurbex » | Semaine 7 |
-| 2 ou 3 amis testeurs avec un PC modeste | Bêta | Semaine 8 |
-| Clé Steam Web API, client Battle.net, Epic Account Services | Comptes liés et amis Steam | v1.1 |
-| Clé GG.deals | Wishlist et promos | v1.1 |
+| Compte ou clé                                               | Sert à                                                         | Quand     |
+| ----------------------------------------------------------- | -------------------------------------------------------------- | --------- |
+| GitHub (dépôt public, licence MIT)                          | Code, CI, sorties                                              | Semaine 1 |
+| Abonnement Claude Code                                      | Coder avec l'IA                                                | Semaine 1 |
+| Compte développeur Twitch (pour IGDB)                       | Fiches des jeux                                                | Semaine 5 |
+| Clé SteamGridDB                                             | Jaquettes au choix                                             | Semaine 5 |
+| Projet Supabase gratuit (région UE)                         | Fonction serveur qui garde les clés dès la v1, comptes en v1.1 | Semaine 5 |
+| Application Discord (identifiant public)                    | Statut « Joue à X · via Hurbex »                               | Semaine 7 |
+| 2 ou 3 amis testeurs avec un PC modeste                     | Bêta                                                           | Semaine 8 |
+| Clé Steam Web API, client Battle.net, Epic Account Services | Comptes liés et amis Steam                                     | v1.1      |
+| Clé GG.deals                                                | Wishlist et promos                                             | v1.1      |
 
 ## Le fichier AGENTS.md de départ
 
@@ -149,24 +147,28 @@ Tout est gratuit ; les clés secrètes ne vont jamais dans le dépôt public, se
 # Hurbex — règles du projet
 
 ## Ce qu'est Hurbex
+
 Launcher de jeux Windows 10/11 64 bits, gratuit, open source (MIT).
 Il affiche UNIQUEMENT les jeux installés, les lance sans afficher leur launcher,
 et garde les autres launchers fermés quand ils ne servent pas.
 Maquette de référence : https://claude.ai/artifact/NfMgwYgvdsU9pixE2oftZi
 
 ## Stack (ne pas changer sans demander)
+
 - C++20, MSVC (Build Tools), CMake + Ninja, vcpkg en mode manifeste
 - Interface : RmlUi, backend officiel Win32_DX11 ; écrans en RML/RCSS dans ui/
 - SQLite (WAL), WinHTTP + yyjson, WIC, miniaudio, PresentMon, WinSparkle
 - Aucune nouvelle bibliothèque sans me dire pourquoi, sa licence et son poids
 
 ## Budgets (un dépassement = tâche non finie)
+
 - Fenêtre ouverte au repos : <= 90 Mo, 0 % CPU, aucune image dessinée
 - Réduit ou en veille pendant un jeu : <= 25 Mo, GPU libéré
 - 60 images/s pendant les animations sur le PC de référence
 - Première image en moins de 1 s
 
 ## Architecture (voir cahier des charges, section 9.1)
+
 - Couches : src/core (domaine, interfaces, bus) <- src/services <- src/ui ; src/platforms et src/adapters implémentent les interfaces du cœur ; src/app assemble tout
 - core n'inclut rien de Windows, RmlUi ou SQLite ; chaque couche = une cible CMake
 - Une plateforme = un dossier qui implémente IPlatform et s'inscrit au registre
@@ -174,6 +176,7 @@ Maquette de référence : https://claude.ai/artifact/NfMgwYgvdsU9pixE2oftZi
 - Écrans en MVVM : Vue (RML/RCSS), un modèle de vue par écran (données + actions, sans logique métier), Modèle = services
 
 ## Règles de code
+
 - Pas de new/delete : std::unique_ptr, std::vector, conteneurs standards
 - /W4 /WX, AddressSanitizer en Debug, clang-tidy dans la CI
 - L'interface n'attend jamais le disque ni le réseau (fils dédiés)
@@ -183,12 +186,14 @@ Maquette de référence : https://claude.ai/artifact/NfMgwYgvdsU9pixE2oftZi
 - Une sauvegarde de jeu n'est jamais écrasée sans copie de sécurité
 
 ## Façon de travailler
+
 - Une étape visible par session ; propose un plan court avant de coder
 - Compile, lance les tests, puis dis-moi quoi vérifier à l'écran
 - Explique chaque nouveau fichier comme à un débutant
 - Un commit par étape qui marche ; une ligne dans JOURNAL.md à la fin
 
 ## Commandes
+
 - Compiler : cmake --preset debug && cmake --build --preset debug
 - Tests : ctest --preset debug
 - Banc de mesure : (à compléter en semaine 2)
@@ -223,13 +228,13 @@ Une tâche est finie quand elle marche sur ton PC, pas quand le code est écrit.
 
 Le délai tient si on coupe vite : chaque risque a déjà sa coupe prévue.
 
-| Risque | Signe d'alerte | Plan B |
-| --- | --- | --- |
-| L'effet de verre ou le carrousel 3D trop lourd sur ton PC | Semaine 2 : moins de 60 images/s | Verre opaque teinté, 7 jaquettes visibles au lieu de 9 |
-| Apprentissage du C++ plus lent que prévu | Semaine 3 pas finie le 15 nov. | Retirer de la v1 : statistiques, dé, badges (passent en v1.1) |
-| Une plateforme résiste (Xbox, Rockstar) | Plus d'une journée bloqué dessus | La passer en v1.1, ses jeux restent ajoutables par le dossier local |
-| PresentMon demande des droits | Pas de FPS depuis un compte standard | HUD et FPS en option, activés une fois avec l'accord du joueur |
-| L'IA tourne en rond sur un bug | 2 sessions sans progrès | Revenir au dernier commit qui marchait, découper l'étape en plus petit |
-| Fatigue, motivation | Une semaine sans session | Ne garder que le prochain résultat visible, même petit |
+| Risque                                                    | Signe d'alerte                       | Plan B                                                                 |
+| --------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------- |
+| L'effet de verre ou le carrousel 3D trop lourd sur ton PC | Semaine 2 : moins de 60 images/s     | Verre opaque teinté, 7 jaquettes visibles au lieu de 9                 |
+| Apprentissage du C++ plus lent que prévu                  | Semaine 3 pas finie le 15 nov.       | Retirer de la v1 : statistiques, dé, badges (passent en v1.1)          |
+| Une plateforme résiste (Xbox, Rockstar)                   | Plus d'une journée bloqué dessus     | La passer en v1.1, ses jeux restent ajoutables par le dossier local    |
+| PresentMon demande des droits                             | Pas de FPS depuis un compte standard | HUD et FPS en option, activés une fois avec l'accord du joueur         |
+| L'IA tourne en rond sur un bug                            | 2 sessions sans progrès              | Revenir au dernier commit qui marchait, découper l'étape en plus petit |
+| Fatigue, motivation                                       | Une semaine sans session             | Ne garder que le prochain résultat visible, même petit                 |
 
 Si au 29 novembre on a plus d'une semaine de retard, la v1 sort sans les sauvegardes et sans le statut Discord, qui passent en v1.0.1 juste après.
