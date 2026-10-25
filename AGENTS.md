@@ -38,6 +38,7 @@ Specification (French): docs/cahier-des-charges.md · Work plan: docs/plan-de-tr
 | a domain type, an event, a port                 | src/core                                |
 | business logic (library, sessions, saves…)      | src/services/<feature>                  |
 | detect / launch games of a store                | src/platforms/<platform>                |
+| an emulator (later)                             | assets/emulators/<name>.json (profile)  |
 | talk to Windows, SQLite, network, audio         | src/adapters/<tech>                     |
 | an online table, policy or server function      | supabase/migrations, supabase/functions |
 | a screen                                        | ui/screens + ui/styles + src/ui         |
@@ -61,6 +62,23 @@ Specification (French): docs/cahier-des-charges.md · Work plan: docs/plan-de-tr
 - Build, run the tests, then tell me what to check on screen
 - Explain every new file as if to a beginner (I am learning C++) — answer me in French
 - One commit per working step; one line in JOURNAL.md at the end
+
+## Roadmap after v1.1 (planned, NOT to build yet — keep the architecture ready for it)
+Details: docs/cahier-des-charges.md §6.13 and docs/decisions.md.
+
+### Emulators
+- Games playable through an emulator (Dolphin, RetroArch, PCSX2, DuckStation, PPSSPP…) appear in the library like any other game.
+- Clicking Play launches the emulator with the game file in one step (e.g. `Dolphin.exe -b -e "{rom}"`, `retroarch.exe -L <core>.dll "{rom}"`); Hurbex tracks the emulator process for playtime and sessions.
+- Lives in src/platforms/emulators (one IPlatform). Each emulator is a data profile (assets/emulators/<name>.json: exe, command template, systems, file extensions, save folders), so adding an emulator = adding a profile, no new code.
+- The player chooses the emulator executable and the game folders per system; detection scans files by extension (.iso, .chd, .rvz, .nds, .gba, .m3u for multi-disc…).
+- Hurbex NEVER downloads, provides, links to or searches for ROMs, BIOS or firmware: only the player's own files.
+
+### Cloud saves (only for games without platform cloud)
+- For local-folder games, emulators and stores without their own cloud. Never for games already synced by their launcher (Steam Cloud…): conflict risk.
+- Files go to Supabase Storage (zipped, private folder per player, RLS); the database only keeps the index (game, date, size, hash).
+- Upload after the local end-of-session copy, only when the hash changed; keep the last 2–3 versions; per-player quota (free tier ≈ 1 GB per project, ≈ 50 MB per file — re-check).
+- Restore uses the same path as local restore (safety copy first); conflict between two PCs → ask the player. Opt-in, requires an account.
+- Built on top of SaveService (src/services/saves); storage behind a port so it can move to Cloudflare R2 / Backblaze B2 later.
 
 ## Commands (from "Developer PowerShell for VS 2026")
 - Install tools (once): powershell -ExecutionPolicy Bypass -File scripts/setup.ps1, then scripts/install-config.ps1 (.vscode, .github)

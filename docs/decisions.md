@@ -47,6 +47,20 @@ But principal : un seul endroit pour lancer tous ses jeux installés, sans 10 la
 - Sauvegarde des sauvegardes : copie locale après chaque session, restauration avec copie de sécurité, garder 5/10/20 copies.
 - Plus tard : export/import, captures F12, images complètes (bannière, logo, icône).
 
+## Émulateurs (validé pour PLUS TARD, 25/10/2026)
+- Les jeux jouables par émulateur (Dolphin, RetroArch, PCSX2, DuckStation, PPSSPP…) sont listés dans la bibliothèque comme les autres.
+- Jouer lance l'émulateur avec le jeu en une action (ex. `Dolphin.exe -b -e "{rom}"`, `retroarch.exe -L <cœur>.dll "{rom}"`) ; temps de jeu et sessions suivis par le processus de l'émulateur.
+- Module src/platforms/emulators ; un émulateur = un profil de données (assets/emulators/<nom>.json : exécutable, modèle de commande, consoles, extensions, dossiers de sauvegarde).
+- Le joueur choisit l'exécutable et ses dossiers de jeux par console ; détection par extension (.iso, .chd, .rvz, .nds, .gba, .m3u…).
+- Hurbex ne fournit, ne télécharge, ne cherche ni ne pointe vers aucune ROM, BIOS ou firmware.
+- Après la v1.1 (va bien avec la manette et le mode TV).
+
+## Sauvegardes cloud (validé pour PLUS TARD, 25/10/2026)
+- Seulement pour les jeux sans cloud de plateforme (dossier local, émulateurs…), jamais pour ceux déjà synchronisés (Steam Cloud…).
+- Supabase Storage (fichiers zip, dossier privé par joueur, RLS) ; la base ne garde que l'index (jeu, date, taille, empreinte).
+- Offre gratuite ≈ 1 Go par projet, ≈ 50 Mo par fichier (à revérifier) → compresser, garder 2–3 versions, quota par joueur ; sinon Cloudflare R2 / Backblaze B2.
+- Envoi après la copie locale de fin de session si changement ; restauration avec copie de sécurité ; conflit entre deux PC → le joueur choisit. Option désactivée par défaut, compte requis. S'appuie sur SaveService.
+
 ## Compte
 - Création sans mot de passe : e-mail → code à 6 chiffres. Puis profil : photo, @username unique, bio de 140 caractères. RGPD respecté (confidentialité, suppression de compte, hébergement UE). Rapports de plantage seulement après accord.
 

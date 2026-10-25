@@ -1,4 +1,4 @@
-# Hurbex — installation des outils de développement (Windows 10/11 64 bits).
+﻿# Hurbex — installation des outils de développement (Windows 10/11 64 bits).
 # Lancer UNE fois dans PowerShell :  powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 # Ce script n'installe rien sans winget (fourni avec Windows) et ne touche pas au projet.
 
@@ -27,8 +27,17 @@ if (Test-Path $code) {
 Step "vcpkg (gestionnaire de bibliothèques C++)"
 $vcpkg = if ($env:VCPKG_ROOT) { $env:VCPKG_ROOT } else { "C:\dev\vcpkg" }
 if (-not (Test-Path "$vcpkg\vcpkg.exe")) {
-    git clone https://github.com/microsoft/vcpkg.git $vcpkg
+    # Dossier présent mais incomplet (clonage interrompu) : on le refait proprement.
+    if ((Test-Path $vcpkg) -and -not (Test-Path "$vcpkg\bootstrap-vcpkg.bat")) {
+        Write-Host "Dossier $vcpkg incomplet : suppression puis nouveau clonage."
+        Remove-Item -Recurse -Force $vcpkg
+    }
+    if (-not (Test-Path $vcpkg)) {
+        git clone https://github.com/microsoft/vcpkg.git $vcpkg
+        if ($LASTEXITCODE -ne 0) { throw "Le clonage de vcpkg a échoué (connexion ?). Relance le script." }
+    }
     & "$vcpkg\bootstrap-vcpkg.bat" -disableMetrics
+    if ($LASTEXITCODE -ne 0) { throw "bootstrap-vcpkg a échoué." }
 }
 [Environment]::SetEnvironmentVariable("VCPKG_ROOT", $vcpkg, "User")
 $env:VCPKG_ROOT = $vcpkg

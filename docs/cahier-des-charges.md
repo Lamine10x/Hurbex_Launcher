@@ -66,7 +66,7 @@ La v1 couvre tout ce qui marche sans serveur ; la v1.1 ajoute le compte et le so
 
 **Inclus en v1.1 (\~ fin janvier 2027)** : compte par code e-mail, profil en ligne, amis, chat, invitations, parties prévues, amis Steam, comptes de plateforme liés, wishlist avec meilleure offre légale, mode Étagère.
 
-**Plus tard** : manette et mode TV, émulateurs, export et import de la bibliothèque, captures F12, images complètes (bannière, logo), médiathèque (BD), dons.
+**Plus tard (après la v1.1)** : émulateurs (§6.13), sauvegardes cloud pour les jeux sans cloud de plateforme (§6.13), manette et mode TV, export et import de la bibliothèque, captures F12, images complètes (bannière, logo), médiathèque (BD), dons.
 
 **Exclu définitivement**
 
@@ -77,6 +77,7 @@ La v1 couvre tout ce qui marche sans serveur ; la v1.1 ajoute le compte et le so
 | Succès des plateformes | Remplacés par les badges et niveaux Hurbex |
 | Injection dans les jeux, contournement d'anti-triche, de connexion ou de protection | Risque de bannissement, conditions d'utilisation |
 | Liens ou recherche vers des sites de piratage | Illégal ; mettrait le projet open source en danger |
+| Fournir, télécharger ou chercher des ROM, BIOS ou firmwares d'émulateurs | Illégal ; seuls les fichiers du joueur sont utilisés |
 | Scraping de sites | Fragile et contraire aux conditions des boutiques ; API officielles à la place |
 | Saisie de mots de passe de plateforme dans Hurbex | Connexion uniquement sur les pages officielles |
 | Page « Performances » du launcher | Inutile : seules les performances du jeu comptent |
@@ -226,6 +227,36 @@ Chaque exigence a un identifiant pour la suivre pendant le développement et la 
 | F-CD-04 | Jeu fermé aussitôt : relancer en DirectX 11, en administrateur, voir les propriétés | v1 |
 | F-CD-05 | Easter eggs : code Konami (mode arcade), logo cliqué 5 fois | v1 |
 
+### 6.13 Plus tard : émulateurs et sauvegardes cloud
+
+Ces deux fonctions sont prévues après la v1.1. L'architecture est pensée pour les accueillir sans rien casser.
+
+**Émulateurs**
+
+| ID | Exigence | Version |
+| --- | --- | --- |
+| F-EM-01 | Les jeux jouables par émulateur apparaissent dans la bibliothèque comme les autres (jaquette, fiche, temps de jeu, collections) | Plus tard |
+| F-EM-02 | Le joueur choisit l'exécutable de chaque émulateur (Dolphin, RetroArch, PCSX2, DuckStation, PPSSPP…) et ses dossiers de jeux par console | Plus tard |
+| F-EM-03 | Détection des jeux par extension de fichier (.iso, .chd, .rvz, .nds, .gba, .m3u pour les jeux à plusieurs disques…), avec surveillance des dossiers | Plus tard |
+| F-EM-04 | Jouer lance l'émulateur avec le jeu en une seule action (ex. `Dolphin.exe -b -e "{rom}"`, `retroarch.exe -L <cœur>.dll "{rom}"`), en plein écran si demandé | Plus tard |
+| F-EM-05 | Chaque émulateur est décrit par un profil (exécutable, modèle de commande, consoles, extensions, dossiers de sauvegarde) : ajouter un émulateur = ajouter un profil | Plus tard |
+| F-EM-06 | Par jeu : choisir un autre émulateur ou un autre cœur RetroArch, ajouter des arguments | Plus tard |
+| F-EM-07 | Étiquette de console sur la jaquette (« GameCube · Dolphin ») et infos IGDB pour la bonne console | Plus tard |
+| F-EM-08 | Copie des sauvegardes de l'émulateur (cartes mémoire, sauvegardes d'état) comme pour les autres jeux | Plus tard |
+| F-EM-09 | Hurbex ne fournit, ne télécharge, ne cherche et ne pointe vers aucune ROM, BIOS ou firmware | Toujours |
+
+**Sauvegardes cloud** (seulement pour les jeux sans cloud de plateforme : dossier local, émulateurs, boutiques sans synchro)
+
+| ID | Exigence | Version |
+| --- | --- | --- |
+| F-SC-01 | Option facultative, désactivée par défaut, qui demande un compte | Plus tard |
+| F-SC-02 | Envoi après la copie locale de fin de session, seulement si la sauvegarde a changé (empreinte) ; fichiers compressés | Plus tard |
+| F-SC-03 | Jamais pour un jeu déjà synchronisé par son launcher (Steam Cloud…) | Plus tard |
+| F-SC-04 | Restauration avec copie de sécurité préalable ; en cas de conflit entre deux PC, le joueur choisit | Plus tard |
+| F-SC-05 | Garder les 2 ou 3 dernières versions par jeu, quota par joueur affiché | Plus tard |
+
+Stockage prévu : Supabase Storage (fichiers dans un dossier privé par joueur, règles d'accès), la base ne gardant que l'index (jeu, date, taille, empreinte). L'offre gratuite donne environ 1 Go de fichiers par projet et environ 50 Mo par fichier (à revérifier) ; au-delà, offre payante ou stockage moins cher (Cloudflare R2, Backblaze B2) derrière la même interface.
+
 ## 7. Exigences non fonctionnelles
 
 Les budgets de performance sont des exigences au même titre qu'une fonction : une version qui les dépasse ne sort pas.
@@ -325,6 +356,7 @@ Architecture en couches « ports et adaptateurs » : un cœur pur au centre, et 
 | `core/` | Types du domaine, règles, interfaces, bus d'événements | Rien |
 | `services/library`, `launch`, `sessions`, `saves`, `metadata`, `social` | Logique de chaque fonction | `core` |
 | `platforms/steam`, `epic`, `gog`, … `local` | Détection, lancement, mise à jour, launcher de chaque plateforme | `core` |
+| `platforms/emulators` (plus tard) | Jeux par émulateur, décrits par des profils `assets/emulators/*.json` | `core` |
 | `adapters/sqlite`, `http`, `images`, `audio`, `presentmon`, `discord`, `windows` | Accès techniques | `core` |
 | `ui/` | Modèles de vue et liaison RmlUi | `services`, `core` |
 | `app/` | Assemble tout au démarrage (seul endroit qui connaît tous les modules) | Tout |

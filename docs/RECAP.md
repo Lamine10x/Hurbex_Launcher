@@ -286,7 +286,17 @@ Si la première compilation MSVC signale une erreur, c'est normal : le code n'a 
 
 ---
 
-## 7. Liens
+## 7. Feuille de route après la v1.1 (décidée, pas encore codée)
+
+| Fonction | En bref | Où ce sera dans le code |
+|---|---|---|
+| Émulateurs | Les jeux d'émulateur (Dolphin, RetroArch, PCSX2, DuckStation, PPSSPP…) apparaissent dans la bibliothèque ; Jouer lance l'émulateur avec le jeu. Aucune ROM, BIOS ou firmware fourni ni cherché par Hurbex. | `src/platforms/emulators` + un profil par émulateur dans `assets/emulators/*.json` |
+| Sauvegardes cloud | Pour les jeux sans cloud de plateforme : envoi des sauvegardes compressées vers Supabase Storage après chaque partie, restauration avec copie de sécurité, option facultative avec compte. | `src/services/saves` + un adaptateur de stockage en ligne + `supabase/` |
+| Aussi prévu | Manette et mode TV, export/import, captures F12, images complètes, dons | — |
+
+Exigences détaillées : `cahier-des-charges.md` §6.13 (F-EM-01 à 09, F-SC-01 à 05). Règles pour l'IA : section « Roadmap » d'`AGENTS.md`.
+
+## 8. Liens
 - Maquette (canvas) : https://claude.ai/artifact/NfMgwYgvdsU9pixE2oftZi
 - Cahier des charges : https://claude.ai/artifact/9zqfCTE2xfigQsefTf5sDQ
 - Plan de travail : https://claude.ai/artifact/GHAs57bfrBNAPF2xvyUgnD
