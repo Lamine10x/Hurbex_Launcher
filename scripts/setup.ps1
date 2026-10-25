@@ -12,9 +12,18 @@ foreach ($t in $tools) {
 }
 
 Step "Compilateur MSVC : Build Tools for Visual Studio 2026 (charge 'Développement Desktop en C++')"
-winget install --id Microsoft.VisualStudio.BuildTools --exact --silent --accept-package-agreements `
-    --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
-Write-Host "Si winget ne trouve pas la version 2026, installe-la depuis https://visualstudio.microsoft.com/downloads/ (Outils pour Visual Studio)."
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$vc = $null
+if (Test-Path $vswhere) {
+    $vc = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+}
+if ($vc) {
+    Write-Host "Déjà installé : $vc (rien à faire)."
+} else {
+    winget install --id Microsoft.VisualStudio.BuildTools --exact --silent --accept-package-agreements `
+        --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+    Write-Host "Si l'installation échoue (code 0x80070070 = disque plein), libère 8 Go sur C: et relance."
+}
 
 Step "Extensions VS Code"
 $code = "$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code.cmd"
@@ -28,7 +37,7 @@ Step "vcpkg (gestionnaire de bibliothèques C++)"
 $vcpkg = if ($env:VCPKG_ROOT) { $env:VCPKG_ROOT } else { "C:\dev\vcpkg" }
 if (-not (Test-Path "$vcpkg\vcpkg.exe")) {
     # Dossier présent mais incomplet (clonage interrompu) : on le refait proprement.
-    if ((Test-Path $vcpkg) -and -not (Test-Path "$vcpkg\bootstrap-vcpkg.bat")) {
+    if ((Test-Path $vcpkg) -and -not (Test-Path "$vcpkg\scripts\bootstrap.ps1")) {
         Write-Host "Dossier $vcpkg incomplet : suppression puis nouveau clonage."
         Remove-Item -Recurse -Force $vcpkg
     }
