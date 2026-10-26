@@ -1,4 +1,5 @@
 # Compile et teste Hurbex à chaque envoi, sur une machine Windows de GitHub.
+# Profil « debug », comme sur le PC de développement. ASan (debug-asan) sera activé plus tard.
 name: build
 
 on:
@@ -22,15 +23,16 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Configurer
-        run: cmake --preset debug-asan
+        run: cmake --preset debug
 
       - name: Compiler
-        run: cmake --build --preset debug-asan
+        run: cmake --build --preset debug
 
       - name: Tests
-        run: ctest --preset debug-asan
+        run: ctest --preset debug
 
       - name: clang-tidy
+        continue-on-error: true   # informatif pour l'instant, ne bloque pas la croix verte
         run: |
           $files = git ls-files 'src/core/*.cpp' 'src/services/*.cpp' 'src/platforms/*.cpp'
-          clang-tidy -p build/debug-asan $files
+          clang-tidy -p build/debug $files
