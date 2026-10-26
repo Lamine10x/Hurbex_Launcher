@@ -18,7 +18,7 @@
       "owner": "msvc-link",
       "pattern": [
         {
-          "regexp": "^(.*?)\\s*:\\s+(?:fatal\\s+)?(error)\\s+((?:LNK|D)\\d+)\\s*:\\s*(.*)$",
+          "regexp": "^(.*?)\\s*:\\s+(?:fatal\\s+|Command line\\s+)?(error)\\s+((?:LNK|D)\\d+)\\s*:\\s*(.*)$",
           "file": 1,
           "severity": 2,
           "code": 3,
