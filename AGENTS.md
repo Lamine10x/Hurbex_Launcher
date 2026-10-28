@@ -56,6 +56,7 @@ Specification (French): docs/cahier-des-charges.md · Work plan: docs/plan-de-tr
 - Never inject into a game, never bypass anti-cheat, login or protection
 - Never ask for a platform password; never link to or search piracy sites; no scraping
 - A game save is never overwritten without a safety copy
+- commits in english, format type: summary
 
 ## How we work
 - One visible step per session; propose a short plan before coding
