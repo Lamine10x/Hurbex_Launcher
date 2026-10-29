@@ -21,7 +21,8 @@
   "platform": {
     "steam": "Steam", "epic": "Epic Games", "gog": "GOG", "ubisoft": "Ubisoft Connect",
     "ea": "EA app", "battlenet": "Battle.net", "xbox": "Xbox", "riot": "Riot Client",
-    "hoyoplay": "HoYoPlay", "rockstar": "Rockstar Games", "local": "Dossier local"
+    "hoyoplay": "HoYoPlay", "rockstar": "Rockstar Games", "local": "Dossier local",
+    "demo": "Démo"
   },
   "error": {
     "platform_missing": "Plateforme introuvable",

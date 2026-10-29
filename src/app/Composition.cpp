@@ -3,6 +3,7 @@
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/core/Events.h"
 #include "hurbex/platforms/BattleNetPlatform.h"
+#include "hurbex/platforms/DemoPlatform.h"
 #include "hurbex/platforms/EaPlatform.h"
 #include "hurbex/platforms/EpicPlatform.h"
 #include "hurbex/platforms/GogPlatform.h"
@@ -16,10 +17,11 @@
 
 namespace hurbex {
 
-App::App(UiDispatcher& d) : dispatcher(d) {
+App::App(UiDispatcher& d, bool demo) : dispatcher(d) {
     const auto data = paths::dataDir();
-    storage = std::make_unique<SqliteStorage>(data / "hurbex.db");
-    registerPlatforms();
+    // Le mode démo a sa propre base : la vraie bibliothèque (hurbex.db) n'est jamais touchée.
+    storage = std::make_unique<SqliteStorage>(data / (demo ? "demo.db" : "hurbex.db"));
+    registerPlatforms(demo);
 
     library = std::make_unique<LibraryService>(platforms, *storage, bus);
     launch = std::make_unique<LaunchService>(platforms, system, bus);
@@ -41,7 +43,11 @@ App::App(UiDispatcher& d) : dispatcher(d) {
 
 App::~App() = default;
 
-void App::registerPlatforms() {
+void App::registerPlatforms(bool demo) {
+    if (demo) {
+        platforms.add(std::make_unique<DemoPlatform>());
+        return; // aucune vraie plateforme en mode démo
+    }
     platforms.add(std::make_unique<SteamPlatform>(system));
     platforms.add(std::make_unique<EpicPlatform>(
         system, paths::programData() / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"));

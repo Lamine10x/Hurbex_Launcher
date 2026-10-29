@@ -15,6 +15,7 @@ std::string_view toKey(PlatformId id) {
     case PlatformId::HoYoPlay: return "hoyoplay";
     case PlatformId::Rockstar: return "rockstar";
     case PlatformId::Local: return "local";
+    case PlatformId::Demo: return "demo";
     }
     return "unknown";
 }

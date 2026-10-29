@@ -135,7 +135,7 @@ std::vector<Game> SqliteStorage::loadGames() {
         Game g;
         g.id = s.text(0);
         const auto key = s.text(1);
-        for (int p = 0; p <= static_cast<int>(PlatformId::Local); ++p) {
+        for (int p = 0; p <= static_cast<int>(PlatformId::Demo); ++p) {
             if (toKey(static_cast<PlatformId>(p)) == key) {
                 g.platform = static_cast<PlatformId>(p);
             }

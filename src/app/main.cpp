@@ -17,6 +17,7 @@
 #include <windows.h>
 
 #include <array>
+#include <string_view>
 
 namespace {
 
@@ -43,9 +44,27 @@ std::string defaultLanguage() {
     return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_FRENCH ? "fr" : "en";
 }
 
+// La ligne de commande contient-elle exactement ce mot (ex. "--demo") ?
+bool hasArgument(std::string_view commandLine, std::string_view argument) {
+    constexpr std::string_view kSpaces = " \t";
+    while (!commandLine.empty()) {
+        const auto start = commandLine.find_first_not_of(kSpaces);
+        if (start == std::string_view::npos) {
+            break;
+        }
+        commandLine.remove_prefix(start);
+        const auto end = commandLine.find_first_of(kSpaces);
+        if (commandLine.substr(0, end) == argument) {
+            return true;
+        }
+        commandLine.remove_prefix(end == std::string_view::npos ? commandLine.size() : end);
+    }
+    return false;
+}
+
 } // namespace
 
-int APIENTRY WinMain(HINSTANCE, HINSTANCE, char*, int) {
+int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::SingleInstance instance;
     if (!instance.isFirst()) {
         return 0; // Hurbex est déjà ouvert
@@ -53,7 +72,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char*, int) {
 
     const auto exeDir = hurbex::paths::executableDir();
     hurbex::UiDispatcher dispatcher;
-    hurbex::App app(dispatcher);
+    hurbex::App app(dispatcher, hasArgument(commandLine != nullptr ? commandLine : "", "--demo"));
 
     hurbex::Translator translator;
     const std::string lang = app.storage->setting("language").value_or(defaultLanguage());

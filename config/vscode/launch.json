@@ -10,6 +10,15 @@
       "preLaunchTask": "Compiler (debug)"
     },
     {
+      "name": "Hurbex (démo)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/src/app/hurbex.exe",
+      "args": ["--demo"],
+      "cwd": "${workspaceFolder}/build/debug/src/app",
+      "preLaunchTask": "Compiler (debug)"
+    },
+    {
       "name": "Lancer les tests (debug)",
       "type": "cppvsdbg",
       "request": "launch",

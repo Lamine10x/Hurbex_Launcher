@@ -24,6 +24,7 @@ enum class PlatformId : std::uint8_t {
     HoYoPlay,
     Rockstar,
     Local,
+    Demo, // jeux fictifs du mode démo (hurbex.exe --demo) ; toujours en dernier
 };
 
 // Nom technique court ("steam", "epic"…), utilisé dans les GameId et la base.

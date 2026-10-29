@@ -20,7 +20,8 @@
 namespace hurbex {
 
 struct App {
-    explicit App(UiDispatcher& dispatcher);
+    // demo = true (hurbex.exe --demo) : base séparée demo.db et seulement les jeux fictifs.
+    App(UiDispatcher& dispatcher, bool demo);
     ~App();
     App(const App&) = delete;
     App& operator=(const App&) = delete;
@@ -40,7 +41,7 @@ struct App {
     ProcessWatcher watcher;
 
 private:
-    void registerPlatforms();
+    void registerPlatforms(bool demo);
     std::jthread worker_;
 };
 
