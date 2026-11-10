@@ -46,6 +46,10 @@ private:
     void onSelect(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onToggleFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args); // V, ←, →, Entrée
+    void play(int index);
+    void select(int index);
+    void toggleView();
     void updateCurrent();
 
     LibraryService& library_;

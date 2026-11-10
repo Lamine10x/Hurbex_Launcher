@@ -62,7 +62,7 @@ La v1 couvre tout ce qui marche sans serveur ; la v1.1 ajoute le compte et le so
 
 **Inclus en v1 (20 décembre 2026)** : bibliothèque des jeux installés sur 10 plateformes + dossier local, lancement direct, launchers fermés automatiquement, badge de mise à jour, fiche et propriétés, sessions et récap, FPS et HUD, sauvegardes, recherche, collections, statistiques, profil local avec badges, barre des tâches et notifications Windows, statut Discord, paramètres, français et anglais, sons, mises à jour d'Hurbex.
 
-**Inclus en v1.1 (\~ fin janvier 2027)** : compte par code e-mail, profil en ligne, amis, chat, invitations, parties prévues, amis Steam, comptes de plateforme liés, wishlist avec meilleure offre légale, mode Étagère.
+**Inclus en v1.1 (\~ fin janvier 2027)** : connexion avec son compte Discord, profil en ligne, amis (dont amis Discord et Steam), chat, invitations, parties prévues, comptes de plateforme liés, wishlist avec meilleure offre légale, mode Étagère.
 
 **Plus tard (après la v1.1)** : émulateurs (§6.13), sauvegardes cloud pour les jeux sans cloud de plateforme (§6.13), manette et mode TV, export et import de la bibliothèque, captures F12, images complètes (bannière, logo), médiathèque (BD), dons.
 
@@ -97,11 +97,11 @@ Chaque exigence a un identifiant pour la suivre pendant le développement et la 
 
 | ID      | Exigence                                                                                                                                                             | Version             |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| F-PL-01 | Écran d'accueil : « Commencer » sans compte, ou « J'ai déjà un compte »                                                                                              | v1 (compte en v1.1) |
+| F-PL-01 | Écran d'accueil : « Commencer » sans compte, ou « Se connecter avec Discord »                                                                                              | v1 (compte en v1.1) |
 | F-PL-02 | Analyse automatique des plateformes et d'un dossier de jeux choisi, avec progression visible                                                                         | v1                  |
 | F-PL-03 | Choix de l'exécutable quand un jeu en a plusieurs                                                                                                                    | v1                  |
 | F-PL-04 | Jaquette générée quand aucune info n'existe en ligne                                                                                                                 | v1                  |
-| F-PL-05 | Création de compte : e-mail, code à 6 chiffres (renvoi après 30 s), puis @username unique (3 à 20 caractères, a-z 0-9 \_ .), photo ou couleur, bio de 140 caractères | v1.1                |
+| F-PL-05 | Connexion avec Discord (OAuth2 officiel : la page de connexion de Discord s'ouvre dans le navigateur, aucun mot de passe dans Hurbex). À la première connexion, le compte Hurbex est créé avec le pseudo et l'avatar Discord (modifiables), puis @username Hurbex unique (3 à 20 caractères, a-z 0-9 \_ .) et bio de 140 caractères | v1.1 |
 
 ### 6.2 Bibliothèque (accueil)
 
@@ -178,7 +178,7 @@ Chaque exigence a un identifiant pour la suivre pendant le développement et la 
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | F-AM-01 | Hub : demandes d'ami, « En jeu maintenant » (jeu, depuis quand, badge « T'invite », Rejoindre, Message, Profil), tous les amis, parties prévues, activité des amis            | v1.1    |
 | F-AM-02 | Ajouter un ami par pseudo ; accepter ou refuser une demande                                                                                                                   | v1.1    |
-| F-AM-03 | Amis Steam trouvés via le compte Steam lié : « Ajouter » s'ils utilisent Hurbex, sinon « Inviter sur Hurbex »                                                                 | v1.1    |
+| F-AM-03 | Amis Discord : importés automatiquement si Discord accorde l'accès Social SDK (scope `relationships.read`) ; sinon, suggestions des joueurs Hurbex qui partagent un serveur Discord avec toi (scope `guilds`). Amis Steam via le compte Steam lié. Dans tous les cas : « Ajouter » s'ils utilisent Hurbex, sinon « Inviter sur Hurbex » (lien d'invitation) | v1.1 |
 | F-AM-04 | Panneau d'ami, onglet Profil : Rejoindre, pseudos de plateforme, jeux installés en commun avec Inviter, prévoir une partie (rappel 15 min avant pour les deux), temps comparé | v1.1    |
 | F-AM-05 | Panneau d'ami, onglet Messages : chat et invitations (Rejoindre, Plus tard) ; le chat ne s'ouvre que sur demande                                                              | v1.1    |
 | F-AM-06 | Rejoindre : lance le bon jeu directement quand il est installé                                                                                                                | v1.1    |
@@ -273,7 +273,7 @@ Les budgets de performance sont des exigences au même titre qu'une fonction : u
 | NF-SE-01 | Sécurité       | Aucune clé secrète dans l'appli ni dans le dépôt public ; appels aux API par une fonction serveur                          |
 | NF-SE-02 | Sécurité       | Aucun mot de passe de plateforme saisi dans Hurbex ; connexions sur les pages officielles                                  |
 | NF-SE-03 | Sécurité       | Aucune injection dans un jeu ; aucun contournement d'anti-triche, de connexion ou de protection                            |
-| NF-VP-01 | Vie privée     | RGPD : politique de confidentialité, suppression du compte en un clic, hébergement dans l'UE, données minimales            |
+| NF-VP-01 | Vie privée     | RGPD : politique de confidentialité, suppression du compte en un clic, hébergement dans l'UE, données minimales (de Discord : identifiant, pseudo, avatar, e-mail si fourni)            |
 | NF-VP-02 | Vie privée     | Rapports de plantage envoyés uniquement après accord du joueur                                                             |
 | NF-FI-01 | Fiabilité      | Aucune sauvegarde de jeu écrasée sans copie de sécurité ; base locale en mode WAL                                          |
 | NF-FI-02 | Fiabilité      | Hors ligne, tout le local reste utilisable ; le social se rétablit seul au retour du réseau                                |
@@ -329,6 +329,7 @@ Une application native C++20 en un seul processus ; le détail et les justificat
 | Jaquettes, logos, bannières                                  | SteamGridDB                                                                                  |
 | Prix et promos                                               | GG.deals (cité avec lien)                                                                    |
 | Emplacements des sauvegardes                                 | Manifeste communautaire de Ludusavi                                                          |
+| Compte Hurbex, amis Discord | Discord OAuth2 via Supabase Auth (`identify`, `guilds` ; `relationships.read` seulement si l'accès Social SDK est accordé) |
 | Amis Steam, identité de plateforme                           | Steam (connexion officielle, profils publics), Battle.net (OAuth 2.0), Epic Account Services |
 | Temps de jeu, sessions, FPS                                  | Mesurés par Hurbex                                                                           |
 
@@ -445,7 +446,7 @@ La v1 est acceptée quand ces scénarios passent tous sur 3 PC modestes, de bout
 - [ ] Activer « réduire les animations » dans Windows : Hurbex le respecte
 - [ ] Tout faire au clavier, de l'accueil au lancement d'un jeu
 
-**Pour la v1.1 en plus** : créer un compte par code e-mail, ajouter un ami, voir qu'il joue, le rejoindre sur le bon jeu, prévoir une partie et recevoir le rappel, ajouter un jeu à la wishlist et voir sa meilleure offre légale, supprimer son compte.
+**Pour la v1.1 en plus** : se connecter avec Discord, retrouver ses amis Discord, ajouter un ami, voir qu'il joue, le rejoindre sur le bon jeu, prévoir une partie et recevoir le rappel, ajouter un jeu à la wishlist et voir sa meilleure offre légale, supprimer son compte.
 
 ## 13. Risques
 
@@ -460,6 +461,7 @@ Le risque principal est le délai ; chaque risque a son plan B décidé à l'ava
 | PresentMon demande des droits                                                 | Pas de FPS              | FPS et HUD en option, activés une fois avec accord                                        |
 | Conditions d'une API (IGDB, GG.deals, SteamGridDB) qui changent               | Infos ou prix manquants | Cache local, jaquette générée, source de remplacement                                     |
 | Offre gratuite Supabase (pause après 1 semaine sans activité, limites)        | Social indisponible     | Tout le local continue de marcher ; passage à une offre payante ou à PocketBase si besoin |
+| Discord refuse l'accès Social SDK (lecture de la liste d'amis) | Pas d'import automatique des amis | Suggestions par serveurs Discord communs, ajout par pseudo et lien d'invitation |
 | Code généré par l'IA difficile à maintenir                                    | Projet bloqué           | Petits pas, explications systématiques, tests, `AGENTS.md` et journal tenus               |
 | Nom « Hurbex » déjà pris                                                      | Changement de nom       | Vérifier marque et domaine avant la sortie ; nom provisoire jusque-là                     |
 

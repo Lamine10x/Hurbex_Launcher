@@ -2,10 +2,15 @@
 project_id = "hurbex"
 
 [auth]
-# Connexion sans mot de passe : code à 6 chiffres par e-mail (F-PL-05).
 enable_signup = true
+# Retour dans Hurbex après la connexion (lien hurbex:// enregistré par l'installateur).
+additional_redirect_urls = ["hurbex://auth-callback"]
 
+# Connexion avec Discord uniquement (F-PL-05). Pas de code par e-mail.
 [auth.email]
-enable_confirmations = false
-otp_length = 6
-otp_expiry = 600
+enable_signup = false
+
+[auth.external.discord]
+enabled = true
+client_id = "env(DISCORD_CLIENT_ID)"
+secret = "env(DISCORD_CLIENT_SECRET)"

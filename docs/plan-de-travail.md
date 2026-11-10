@@ -21,7 +21,7 @@ Tout ce qui marche sans serveur entre dans la v1 ; tout ce qui demande un compte
 | Fiche et infos | Fiche, jaquettes et infos (IGDB, SteamGridDB), statistiques, dé, profil local avec badges et XP                                                                                                           |                                                                                                                                   | Images complètes (bannière, logo) |
 | Windows        | Barre des tâches, notifications, une seule instance, liens hurbex://, statut Discord                                                                                                                      |                                                                                                                                   |                                   |
 | Réglages       | Paramètres, premier lancement sans compte, français et anglais, animations, sons                                                                                                                          |                                                                                                                                   | Manette, mode TV                  |
-| En ligne       | Hors ligne par défaut                                                                                                                                                                                     | Compte par code e-mail, profil, amis, chat, invitations, parties prévues, amis Steam, comptes liés, wishlist et promos (GG.deals) |                                   |
+| En ligne       | Hors ligne par défaut                                                                                                                                                                                     | Connexion avec Discord, profil, amis, chat, invitations, parties prévues, amis Steam, comptes liés, wishlist et promos (GG.deals) |                                   |
 | Livraison      | Installateur, mises à jour (WinSparkle), rapports de plantage sur accord, page GitHub                                                                                                                     | Signature de code si budget                                                                                                       |                                   |
 
 Après la v1.1, deux grosses fonctions sont déjà décidées (voir cahier des charges §6.13) : **les émulateurs** (jeux d'émulateur dans la bibliothèque, Jouer lance l'émulateur avec le jeu) et **les sauvegardes cloud** pour les jeux sans cloud de plateforme (Supabase Storage).
@@ -117,8 +117,8 @@ Critère : budgets tenus sur tous les PC de test, aucun plantage connu.
 
 ### v1.1 · \~ 4 semaines après · En ligne
 
-- [ ] Supabase : compte par code e-mail, profil, règles d'accès, hébergement UE, suppression de compte
-- [ ] Amis : hub, panneau Profil / Messages, invitations, parties prévues, amis Steam
+- [ ] Supabase : connexion avec Discord (fournisseur Supabase Auth), profil, règles d'accès, hébergement UE, suppression de compte
+- [ ] Amis : hub, panneau Profil / Messages, invitations, parties prévues, amis Discord (ou serveurs communs) et amis Steam
 - [ ] Comptes liés (Steam, Battle.net, Epic) et pseudos
 - [ ] Wishlist avec meilleure offre légale (GG.deals), alertes, visibilité par les amis
 - [ ] Mode Étagère
@@ -134,7 +134,7 @@ Tout est gratuit ; les clés secrètes ne vont jamais dans le dépôt public, se
 | Compte développeur Twitch (pour IGDB)                       | Fiches des jeux                                                | Semaine 5 |
 | Clé SteamGridDB                                             | Jaquettes au choix                                             | Semaine 5 |
 | Projet Supabase gratuit (région UE)                         | Fonction serveur qui garde les clés dès la v1, comptes en v1.1 | Semaine 5 |
-| Application Discord (identifiant public)                    | Statut « Joue à X · via Hurbex »                               | Semaine 7 |
+| Application Discord (identifiant public + secret côté Supabase ; demande d'accès Social SDK pour les amis)                    | Statut « Joue à X · via Hurbex »                               | Semaine 7 |
 | 2 ou 3 amis testeurs avec un PC modeste                     | Bêta                                                           | Semaine 8 |
 | Clé Steam Web API, client Battle.net, Epic Account Services | Comptes liés et amis Steam                                     | v1.1      |
 | Clé GG.deals                                                | Wishlist et promos                                             | v1.1      |

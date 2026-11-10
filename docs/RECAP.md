@@ -177,7 +177,7 @@ Versions figées par `builtin-baseline` (`817892b0…`) dans `vcpkg.json`, tripl
 | `sessions/` | `SessionService` : enregistre chaque partie, temps de jeu total, dernière session. | fait + testé |
 | `saves/` | `SaveService` : copie, restauration avec copie de sécurité obligatoire, garder 5/10/20 copies. | fait + testé (manifeste Ludusavi : semaine 6) |
 | `metadata/` | `MetadataService` : fiche/jaquette via la fonction Supabase, cache local. | squelette (semaine 5) |
-| `social/` | `SocialService` (option `HURBEX_WITH_SOCIAL`) : compte par code e-mail, amis… | squelette (v1.1) |
+| `social/` | `SocialService` (option `HURBEX_WITH_SOCIAL`) : connexion avec Discord, amis… | squelette (v1.1) |
 
 ### `src/platforms/` — une boutique par dossier
 | Dossier | Détection | Lancement | État |
@@ -233,7 +233,7 @@ Versions figées par `builtin-baseline` (`817892b0…`) dans `vcpkg.json`, tripl
 | Fichier | Rôle |
 |---|---|
 | `README.md` | Rôle des deux bases, commandes. |
-| `config.toml` | Connexion par code à 6 chiffres. |
+| `config.toml` | Connexion avec Discord (fournisseur Supabase Auth). |
 | `migrations/20261025000000_init.sql` | Tables `profiles`, `friendships`, `presence`, `messages`, `invites`, `plans`, `wishlist` + RLS. |
 | `functions/metadata/index.ts` | Fiche IGDB, clé gardée côté serveur. |
 | `functions/deals/index.ts` | Meilleure offre légale GG.deals (v1.1). |
@@ -308,7 +308,8 @@ Exigences détaillées : `cahier-des-charges.md` §6.13 (F-EM-01 à 09, F-SC-01 
 - vcpkg en mode manifeste : https://learn.microsoft.com/vcpkg/concepts/manifest-mode
 - CMake Presets : https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html
 - Catch2 : https://github.com/catchorg/Catch2/blob/devel/docs/tutorial.md
-- Supabase Auth (code e-mail) : https://supabase.com/docs/guides/auth/auth-email-passwordless
+- Supabase Auth avec Discord : https://supabase.com/docs/guides/auth/social-login/auth-discord
+- Discord OAuth2 (scopes) : https://docs.discord.com/developers/topics/oauth2
 - Supabase RLS : https://supabase.com/docs/guides/database/postgres/row-level-security
 - Supabase Edge Functions : https://supabase.com/docs/guides/functions
 - AGENTS.md (format) : https://agents.md

@@ -51,6 +51,9 @@
     transition: transform opacity 0.26s cubic-out;
     cursor: pointer;
 }
+#carousel .card { flex-shrink: 0; } /* sinon les cartes s'écrasent pour tenir dans la largeur */
+.card.left { transform: rotateY(-35deg) scale(0.86); } /* à gauche, elles tournent dans l'autre sens */
+.card.spacer { visibility: hidden; } /* cale invisible (début et fin de liste) */
 .card.selected {
     transform: rotateY(0deg) scale(1.08);
     opacity: 1;
@@ -79,7 +82,16 @@
 .card .fav { position: absolute; top: 12dp; right: 12dp; width: 8dp; height: 8dp; border-radius: 4dp; background-color: #f2f2f2; }
 
 /* Vue grille (V). */
-#grid { display: flex; flex-wrap: wrap; padding: 24dp 44dp; }
+/* Elle occupe la place sous les filtres et défile quand il y a beaucoup de jeux. */
+#grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    position: absolute;
+    top: 350dp; bottom: 48dp; left: 0; right: 0;
+    padding: 0 44dp;
+    overflow-y: auto;
+}
 #grid .card {
     transform: none;
     opacity: 1;

@@ -11,7 +11,11 @@ endif()
 hurbex_set_warnings(hurbex)
 
 # Les écrans (ui/) et les ressources (assets/) sont copiés à côté de hurbex.exe.
-add_custom_command(TARGET hurbex POST_BUILD
+# Cible à part, refaite à CHAQUE compilation : modifier seulement un .rml ou un .rcss
+# suffit donc pour le voir (F8 recharge les styles). Avec un POST_BUILD, la copie
+# n'avait lieu que si le C++ changeait.
+add_custom_target(hurbex_ui_files ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/ui" "$<TARGET_FILE_DIR:hurbex>/ui"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:hurbex>/assets"
     COMMENT "Copie de ui/ et assets/ à côté de hurbex.exe")
+add_dependencies(hurbex hurbex_ui_files)

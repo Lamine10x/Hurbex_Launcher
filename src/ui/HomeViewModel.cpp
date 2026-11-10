@@ -2,6 +2,7 @@
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/DataModelHandle.h>
+#include <RmlUi/Core/Input.h>
 
 #include <chrono>
 
@@ -39,6 +40,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("select", &HomeViewModel::onSelect, this);
     ctor.BindEventCallback("toggle_favorite", &HomeViewModel::onToggleFavorite, this);
     ctor.BindEventCallback("toggle_view", &HomeViewModel::onToggleView, this);
+    ctor.BindEventCallback("key_down", &HomeViewModel::onKeyDown, this);
     model_ = ctor.GetModelHandle();
     refresh();
     return true;
@@ -61,7 +63,10 @@ void HomeViewModel::refresh() {
 }
 
 void HomeViewModel::onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
-    const int index = args.empty() ? selected_ : argIndex(args);
+    play(args.empty() ? selected_ : argIndex(args));
+}
+
+void HomeViewModel::play(int index) {
     if (index < 0 || index >= static_cast<int>(games_.size())) {
         return;
     }
@@ -73,12 +78,28 @@ void HomeViewModel::onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::Variant
 }
 
 void HomeViewModel::onSelect(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
-    const int index = argIndex(args);
-    if (index >= 0 && index < static_cast<int>(games_.size())) {
-        selected_ = index;
-        updateCurrent();
-        model_.DirtyVariable("selected");
-        model_.DirtyVariable("current");
+    select(argIndex(args));
+}
+
+void HomeViewModel::select(int index) {
+    if (index < 0 || index >= static_cast<int>(games_.size()) || index == selected_) {
+        return;
+    }
+    selected_ = index;
+    status_.clear(); // le message « Lancement… » concernait le jeu d'avant
+    updateCurrent();
+    model_.DirtyVariable("selected");
+    model_.DirtyVariable("current");
+    model_.DirtyVariable("status");
+}
+
+void HomeViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    switch (args.empty() ? Rml::Input::KI_UNKNOWN : args[0].Get<int>(Rml::Input::KI_UNKNOWN)) {
+    case Rml::Input::KI_V: toggleView(); break;
+    case Rml::Input::KI_LEFT: select(selected_ - 1); break;
+    case Rml::Input::KI_RIGHT: select(selected_ + 1); break;
+    case Rml::Input::KI_RETURN: play(selected_); break;
+    default: break;
     }
 }
 
@@ -100,6 +121,10 @@ void HomeViewModel::updateCurrent() {
 }
 
 void HomeViewModel::onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    toggleView();
+}
+
+void HomeViewModel::toggleView() {
     gridView_ = !gridView_;
     model_.DirtyVariable("grid_view");
 }

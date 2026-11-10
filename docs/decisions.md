@@ -62,7 +62,8 @@ But principal : un seul endroit pour lancer tous ses jeux installés, sans 10 la
 - Envoi après la copie locale de fin de session si changement ; restauration avec copie de sécurité ; conflit entre deux PC → le joueur choisit. Option désactivée par défaut, compte requis. S'appuie sur SaveService.
 
 ## Compte
-- Création sans mot de passe : e-mail → code à 6 chiffres. Puis profil : photo, @username unique, bio de 140 caractères. RGPD respecté (confidentialité, suppression de compte, hébergement UE). Rapports de plantage seulement après accord.
+- Connexion avec son compte DISCORD (décidé le 10/11/2026, remplace le code par e-mail) : OAuth2 officiel via Supabase Auth, page de Discord dans le navigateur, aucun mot de passe dans Hurbex. Compte créé à la première connexion avec pseudo et avatar Discord (modifiables), puis @username Hurbex unique et bio de 140 caractères.
+- Amis Discord : import automatique de la liste d'amis seulement si Discord accorde l'accès Social SDK (scope relationships.read, sur demande) ; sinon suggestions des joueurs Hurbex présents sur les mêmes serveurs Discord (scope guilds) ; toujours possible : ajout par pseudo et lien d'invitation. RGPD respecté (confidentialité, suppression de compte, hébergement UE). Rapports de plantage seulement après accord.
 
 ## Plateformes
 - Hurbex n'affiche QUE les jeux installés : jamais la liste des jeux possédés.

@@ -5,6 +5,8 @@ create table public.profiles (
     id uuid primary key references auth.users on delete cascade,
     username text unique not null check (username ~ '^[a-z0-9_.]{3,20}$'),
     bio text check (char_length(bio) <= 140),
+    discord_id text unique,          -- compte Discord utilisé pour se connecter
+    discord_username text,
     avatar_url text,
     accent_color text,
     status text,

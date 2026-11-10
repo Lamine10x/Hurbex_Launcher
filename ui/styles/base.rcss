@@ -15,6 +15,14 @@ body {
     margin: 0;
 }
 
+/* RmlUi n'a pas de feuille de style par défaut : sans cette règle, un div se met
+   « en ligne » comme un mot, et tout l'écran s'aligne sur une seule ligne. */
+div { display: block; }
+
+/* Barre de défilement discrète (grille de jeux). */
+scrollbarvertical { width: 6dp; }
+scrollbarvertical sliderbar { background-color: #262626; border-radius: 3dp; }
+
 .title {
     font-family: Anybody;
     font-weight: 800;

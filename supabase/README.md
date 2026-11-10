@@ -5,7 +5,7 @@ Hurbex utilise **deux bases** :
 | Base | Où | Contenu | Quand |
 |---|---|---|---|
 | SQLite | PC du joueur (`%LOCALAPPDATA%\Hurbex\hurbex.db`) | bibliothèque, temps de jeu, sessions, sauvegardes, réglages, cache | v1 |
-| Supabase (Postgres, offre gratuite, région UE) | en ligne | comptes (code e-mail), profils, amis, présence, chat, invitations, parties prévues, wishlist | v1.1 |
+| Supabase (Postgres, offre gratuite, région UE) | en ligne | comptes (connexion avec Discord), profils, amis, présence, chat, invitations, parties prévues, wishlist | v1.1 |
 
 Dès la v1, Supabase sert aussi à une seule chose : les **Edge Functions** qui gardent
 les clés secrètes d'IGDB / SteamGridDB / GG.deals. L'application n'a jamais de clé secrète.
@@ -26,3 +26,10 @@ supabase secrets set --env-file supabase/.env   # fichier ignoré par Git
 supabase functions deploy metadata
 ```
 Docs : https://supabase.com/docs/guides/local-development · https://supabase.com/docs/guides/functions · https://supabase.com/docs/guides/database/postgres/row-level-security
+
+## Connexion avec Discord
+1. Crée une application sur https://discord.com/developers/applications (onglet OAuth2) et ajoute l'adresse de rappel de Supabase : `https://<projet>.supabase.co/auth/v1/callback`.
+2. Dans Supabase : Authentication > Providers > Discord > colle le Client ID et le Client Secret (le secret reste chez Supabase, jamais dans l'application).
+3. Hurbex ouvre la page de connexion dans le navigateur ; le retour se fait par le lien `hurbex://auth-callback`.
+4. Amis Discord : le scope `relationships.read` demande l'accès au Social SDK de Discord (formulaire sur la page OAuth2 de la doc Discord). Sans cet accès, Hurbex propose les joueurs qui partagent un serveur Discord (scope `guilds`).
+Docs : https://supabase.com/docs/guides/auth/social-login/auth-discord · https://docs.discord.com/developers/topics/oauth2
