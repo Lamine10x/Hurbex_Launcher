@@ -1,0 +1,8 @@
+# Images
+
+| File | Origin | Licence |
+|---|---|---|
+| ambient-vignette.tga | drawn by `scripts/make_ui_images.py` (Hurbex) | MIT, like the code |
+| card-shadow.tga | drawn by `scripts/make_ui_images.py` (Hurbex) | MIT, like the code |
+
+Uncompressed 32-bit TGA: the only format the RmlUi DX11 backend reads.

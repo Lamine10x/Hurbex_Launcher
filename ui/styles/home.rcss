@@ -8,10 +8,12 @@
     z-index: -1;
     background-color: #000;
 }
+/* Pre-drawn vignette image, stretched (scripts/make_ui_images.py): a full-screen radial-gradient
+   halved the frame rate on a modest graphics chip (bench/README.md). */
 #ambient-shade {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
-    decorator: radial-gradient(ellipse farthest-corner at 55% 42%, #00000000 0%, #000000b4 55%, #000000 100%);
+    decorator: image(../../assets/images/ambient-vignette.tga fill);
 }
 
 #header {
@@ -50,6 +52,7 @@
 
 /* Carrousel : les cartes voisines tournent en perspective autour de la carte choisie. */
 #carousel {
+    position: relative; /* for #card-shadow */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -78,7 +81,18 @@
     opacity: 1;
     margin: 0 28dp;
     border-color: #f2f2f2;
-    box-shadow: #0008 0 18dp 40dp 0;
+}
+/* Shadow under the selected card: a pre-drawn soft image, drawn once behind the cards.
+   The selected card is always in the middle of the carousel, so the shadow never moves.
+   (A blurred box-shadow was recomputed at every frame: see bench/README.md.) */
+#card-shadow {
+    position: absolute;
+    left: 50%;
+    margin-left: -130dp;
+    width: 260dp;
+    top: 268dp;
+    height: 110dp;
+    decorator: image(../../assets/images/card-shadow.tga fill);
 }
 /* Glass: a diagonal reflection over the card art, like the .gloss of the mockup.
    It is a static gradient (no moving light), cheap to draw: one quad per card. */

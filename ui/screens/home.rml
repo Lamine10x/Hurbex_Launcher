@@ -59,6 +59,7 @@
         <!-- Carrousel : seulement les 9 cartes autour du jeu choisi (4 de chaque côté).
              Au début et à la fin de la liste, des cales invisibles gardent le jeu choisi au centre. -->
         <div id="carousel" data-if="!grid_view">
+            <div id="card-shadow"></div>
             <div class="card spacer" data-if="4 > selected"></div>
             <div class="card spacer" data-if="3 > selected"></div>
             <div class="card spacer" data-if="2 > selected"></div>

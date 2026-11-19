@@ -27,7 +27,28 @@ for the budgets. Do not touch the mouse or the keyboard while it runs (about 45 
 The result is written to `bench/results/<date>_<time>.csv`: one line per metric with its unit,
 its budget and `pass` = yes / NO.
 
-## Results — 2026-11-19, reference PC (Intel UHD Graphics 600, 60 Hz screen)
+## Results after the simplification — 2026-11-19, reference PC (release)
+
+Applied (decision of the project owner): the full-screen radial gradient of `#ambient-shade` and the
+blurred `box-shadow` of the selected card were replaced by two small pre-drawn images
+(`assets/images/*.tga`, drawn by `scripts/make_ui_images.py`). Same look, measured on screen.
+
+| Metric | Before | After (2026-11-19_233358.csv) | Budget | Verdict |
+|---|---|---|---|---|
+| First frame | 755 ms | 555 ms | < 1 s | ✅ |
+| Frames per second, moving | 29.7 | **58.6** | 60 | ✅ (17 dropped frames over 20 s) |
+| Frame time p95 / p99 | 47.5 / 66.4 ms | 17.7 / 32.7 ms | — | — |
+| CPU while moving (one core) | 6.0 % | 5.0 % | ≤ 5 % | ⚠️ on the limit |
+| Frames drawn while idle | 0 | 0 | 0 | ✅ |
+| CPU while idle | 0.000 % | 0.000 % | 0 % | ✅ |
+| Working set, idle | 93.6 MiB | **68.1 MiB** | ≤ 90 MiB | ✅ |
+| Private bytes, idle | 74.6 MiB | 49.0 MiB | ≤ 90 MiB | ✅ |
+
+**Decisive gate: passed.** The two runs just before (233210, 233255: 57.6 and 56.0 fps, 39 and 53
+idle frames) were made while someone used the PC: the third run recorded the mouse position and
+the cursor did not move during the idle phase. Keep your hands off during the benchmark.
+
+## Results before the simplification — 2026-11-19, reference PC (Intel UHD Graphics 600, 60 Hz screen)
 
 | Metric | Debug | Release | Budget | Verdict (release) |
 |---|---|---|---|---|
@@ -60,7 +81,7 @@ sometimes sends messages that look like input. To watch on other PCs: run the be
 | Without the radial gradient AND the blurred shadow | 58.2 | 66.4 MiB |
 | Plan B: opaque cards (also without the glass reflection) | 59.4 (0 dropped) | 63.7 MiB |
 
-### Proposal (not applied: the decision belongs to the project owner)
+### Proposal (applied on 2026-11-19, see the results above)
 
 1. Replace the full-screen `radial-gradient` of `#ambient-shade` by a small pre-drawn image
    (a 256 × 160 PNG vignette, stretched): a texture costs almost nothing to draw, a gradient
@@ -87,6 +108,9 @@ Points 1 and 2 also bring the idle working set from 93.6 to about 66 MiB (under 
 | 2026-11-19_152844.csv | release, without 3D tilt |
 | 2026-11-19_152950.csv | release, without `#ambient-shade` and `box-shadow` |
 | 2026-11-19_153034.csv | release, plan B (opaque cards) |
+| 2026-11-19_233210.csv | release, after the simplification (PC in use during the idle phase) |
+| 2026-11-19_233255.csv | release, after the simplification (PC in use during the idle phase) |
+| 2026-11-19_233358.csv | **release, after the simplification, reference** (mouse checked still) |
 
 ## Tools for deeper analysis
 

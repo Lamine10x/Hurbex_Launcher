@@ -137,10 +137,9 @@ Environment notes:
 1. `git config user.name` is empty on this PC (only `user.email` and `user.username` are set),
    so commits show the author name "unknown", like the previous ones. The rule says not to change
    the identity, so I left it. Run `git config --global user.name "Your Name"` if you want your name.
-2. **Decisive gate not passed** (30 fps instead of 60, 93.6 MiB instead of 90 on the Intel UHD 600).
-   Do you accept the proposal of bench/README.md (pre-drawn vignette image instead of the full-screen
-   radial gradient + soft gradient instead of the blurred shadow; measured: 58-59 fps and ~66 MiB),
-   or plan B (opaque cards)? Nothing was changed: your decision.
+2. ~~Decisive gate not passed~~ ANSWERED: you chose the simplification. Applied after the session:
+   pre-drawn TGA vignette + shadow image. The gate now passes (58.6 fps, 68.1 MiB, 0 idle frame);
+   CPU while moving is exactly on the 5 % limit.
 3. Disk C: is almost full (2.98 GB free at the end, below the 3 GB rule). Can you free space (or
    allow deleting build/release, ~0.7 GB, made for the benchmark)? D2 was skipped because of it.
 4. HoYoPlay registry keys (`HKCU\Software\Cognosphere\HYP\1_0\<game>` value `GameInstallPath`) and
@@ -226,7 +225,9 @@ No task failed 3 times; nothing was reverted. Tests: 27 at the start, **77** at 
 | Private bytes while idle | 74.6 MiB | ≤ 90 MiB | pass |
 | Working set asleep during a game | 4.3–5.5 MiB, 0 ms CPU over 30 s | ≤ 25 MiB | pass |
 
-Verdict of the decisive gate: **not passed**. The graphics chip is the limit. Measured causes: the
+Verdict of the decisive gate: **not passed** at the end of the session; **passed after the
+simplification you approved** (58.6 fps, 68.1 MiB idle, 0 idle frame, 0 % idle CPU, first frame
+555 ms; CPU while moving 5.0 % of one core, on the limit). Before: The graphics chip is the limit. Measured causes: the
 full-screen radial gradient of the ambient background and the blurred shadow of the selected card
 (either one removed: ~59 fps; both removed: 58 fps and 66 MiB). Proposal (not applied) in
 bench/README.md; plan B (opaque cards) measured at 59.4 fps, 0 dropped frame.

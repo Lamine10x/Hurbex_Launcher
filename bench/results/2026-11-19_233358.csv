@@ -1,0 +1,22 @@
+metric,value,unit,budget,pass
+build,release,,,
+screen_refresh,60.000,Hz,,
+first_frame,555.000,ms,< 1000,yes
+moving_duration,20.586,s,,
+moving_frames,1207.000,frames,,
+moving_fps,58.631,fps,>= 60 (or screen rate),yes
+frame_time_avg,16.863,ms,,
+frame_time_p95,17.718,ms,,
+frame_time_p99,32.668,ms,,
+frame_time_max,65.908,ms,,
+slow_frames_over_25ms,15.000,frames,,
+dropped_frames,17.000,frames,,
+moving_cpu_one_core,5.009,% of one core,<= 5,NO
+moving_peak_working_set,68.539,MiB,,
+idle_duration,20.008,s,,
+idle_frames,0.000,frames,0,yes
+idle_cpu,0.000,% of all cores,0,yes
+idle_cpu_one_core,0.000,% of one core,,
+idle_working_set,68.062,MiB,<= 90,yes
+idle_private_bytes,49.012,MiB,<= 90,yes
+peak_working_set,68.609,MiB,,

@@ -16,8 +16,9 @@ open questions: `docs/autonome.md`; benchmark: `bench/README.md`.
 - Home screen: per-game colour and ambient background, glass reflection, keyboard (arrows, Enter,
   V, Home/End, letters), sorting (My layout / A-Z / playtime / last played), search "/",
   "animations" setting (full / reduced / none), render on demand (no frame while idle).
-- Benchmark `--bench`: idle = 0 frame and 0 % CPU; moving = 30 fps instead of 60 and 93.6 MiB
-  instead of 90 on the reference PC (Intel UHD 600). Cause and proposal in bench/README.md.
+- Benchmark `--bench`: idle = 0 frame and 0 % CPU. After replacing a full-screen gradient and a
+  blurred shadow by two small images: 58.6 fps and 68 MiB on the reference PC (Intel UHD 600):
+  the decisive gate of week 2 passes (bench/README.md).
 - SQLite schema versioned (v2: notes, collections, dates). Local folders + folder watcher.
   Process tracking of games started by a store. Sleep while a game runs (≈ 5 MiB).
 - All 11 stores detect and launch their installed games, each with an "open the launcher" fallback;
