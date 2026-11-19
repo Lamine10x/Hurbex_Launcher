@@ -147,7 +147,9 @@ void HomeViewModel::play(int index) {
     }
     if (const auto game = library_.find(games_[static_cast<std::size_t>(index)].id)) {
         const auto result = launch_.play(*game);
-        status_ = result.ok ? tr_.tr("home.launching") : tr_.tr(result.error);
+        status_ = !result.ok              ? tr_.tr(result.error)
+                  : result.openedLauncher ? tr_.tr("home.launcher_opened")
+                                          : tr_.tr("home.launching");
         model_.DirtyVariable("status");
     }
 }

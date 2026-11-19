@@ -11,14 +11,23 @@ public:
 
     std::vector<Game> games;
     int launches = 0;
+    bool failDirect = false;                // the direct launch fails (to test the fallback)
+    std::vector<LaunchOptions> launchCalls; // every launch request, in order
     int closes = 0;
     std::optional<std::string> launcher;
 
     [[nodiscard]] PlatformId id() const override { return id_; }
     [[nodiscard]] bool isInstalled() const override { return true; }
     [[nodiscard]] std::vector<Game> detect() const override { return games; }
-    LaunchResult launch(const Game&, const LaunchOptions&) override {
+    LaunchResult launch(const Game&, const LaunchOptions& options) override {
         ++launches;
+        launchCalls.push_back(options);
+        if (failDirect && !options.openPlatformLauncher) {
+            return {.ok = false, .processId = std::nullopt, .error = "error.launch_failed"};
+        }
+        if (options.openPlatformLauncher) {
+            return {.ok = true, .processId = std::nullopt, .error = {}};
+        }
         return {.ok = true, .processId = 7, .error = {}};
     }
     [[nodiscard]] bool needsUpdate(const Game& g) const override { return g.needsUpdate; }

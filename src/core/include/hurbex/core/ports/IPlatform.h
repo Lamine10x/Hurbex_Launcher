@@ -23,6 +23,7 @@ struct LaunchResult {
     bool ok = false;
     std::optional<std::uint32_t> processId; // connu si Hurbex a lancé l'exécutable lui-même
     std::string error;                      // clé de traduction si !ok
+    bool openedLauncher = false; // the direct launch failed: the store's launcher was opened instead
 };
 
 class IPlatform {

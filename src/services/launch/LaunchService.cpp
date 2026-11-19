@@ -22,6 +22,17 @@ LaunchResult LaunchService::play(const Game& game, const LaunchOptions& options)
     }
 
     LaunchResult result = platform->launch(game, options);
+    if (!result.ok && !options.openPlatformLauncher && platform->launcherProcess()) {
+        // Fallback: the direct launch failed (missing file, changed command…): open the
+        // store's launcher so that the player can start the game from there.
+        LaunchOptions fallback = options;
+        fallback.openPlatformLauncher = true;
+        LaunchResult opened = platform->launch(game, fallback);
+        if (opened.ok) {
+            opened.openedLauncher = true;
+            result = opened;
+        }
+    }
     if (!result.ok) {
         return result;
     }

@@ -1,0 +1,92 @@
+// Tests of the "open the launcher" fallback (C2): automatic in LaunchService, and the
+// fallback command of every store (LaunchOptions.openPlatformLauncher).
+#include "FakePlatform.h"
+#include "FakeSystem.h"
+#include "TempDir.h"
+#include "hurbex/launch/LaunchService.h"
+#include "hurbex/platforms/BattleNetPlatform.h"
+#include "hurbex/platforms/EaPlatform.h"
+#include "hurbex/platforms/EpicPlatform.h"
+#include "hurbex/platforms/GogPlatform.h"
+#include "hurbex/platforms/HoYoPlayPlatform.h"
+#include "hurbex/platforms/RiotPlatform.h"
+#include "hurbex/platforms/RockstarPlatform.h"
+#include "hurbex/platforms/SteamPlatform.h"
+#include "hurbex/platforms/UbisoftPlatform.h"
+#include "hurbex/platforms/UninstallRegistry.h"
+#include "hurbex/platforms/XboxPlatform.h"
+
+#include <catch2/catch_test_macros.hpp>
+
+using namespace hurbex;
+
+TEST_CASE("Fallback: a failed direct launch opens the store's launcher") {
+    PlatformRegistry reg;
+    auto p = std::make_unique<test::FakePlatform>(PlatformId::Ubisoft);
+    auto* store = p.get();
+    store->launcher = "UbisoftConnect.exe";
+    store->failDirect = true;
+    reg.add(std::move(p));
+    test::FakeSystem sys;
+    EventBus bus;
+    LaunchService launch(reg, sys, bus);
+
+    const auto game = test::FakePlatform::game(PlatformId::Ubisoft, "5595", "Far Cry 5");
+    const auto result = launch.play(game);
+    CHECK(result.ok);
+    CHECK(result.openedLauncher); // the screen says "launcher opened"
+    REQUIRE(store->launchCalls.size() == 2);
+    CHECK_FALSE(store->launchCalls[0].openPlatformLauncher);
+    CHECK(store->launchCalls[1].openPlatformLauncher);
+    CHECK(launch.isRunning(game.id)); // the game may still be started from the launcher: followed
+
+    store->failDirect = false;
+    const auto direct = launch.play(test::FakePlatform::game(PlatformId::Ubisoft, "1", "Other"));
+    CHECK(direct.ok);
+    CHECK_FALSE(direct.openedLauncher);
+}
+
+TEST_CASE("Fallback: no launcher (local folder), the error is shown") {
+    PlatformRegistry reg;
+    auto p = std::make_unique<test::FakePlatform>(PlatformId::Local);
+    p->failDirect = true; // no launcher process: no fallback possible
+    reg.add(std::move(p));
+    test::FakeSystem sys;
+    EventBus bus;
+    LaunchService launch(reg, sys, bus);
+    const auto result = launch.play(test::FakePlatform::game(PlatformId::Local, "x", "Celeste"));
+    CHECK_FALSE(result.ok);
+    CHECK(result.error == "error.launch_failed");
+}
+
+TEST_CASE("Fallback: every store has an 'open the launcher' command") {
+    const test::TempDir dir;
+    test::FakeSystem sys;
+    sys.registry[std::string(RockstarPlatform::kRootKey) + "\\Launcher|InstallFolder"] = dir.path().string();
+    sys.registry[std::string(HoYoPlayPlatform::kGlobalKey) + "|InstallPath"] = dir.path().string();
+    sys.registry[std::string(kUninstallKey) + "\\Battle.net|DisplayName"] = "Battle.net";
+    sys.registry[std::string(kUninstallKey) + "\\Battle.net|InstallLocation"] = dir.path().string();
+    dir.write("riot/RiotClientInstalls.json", R"({"rc_default":"C:/Riot Games/Riot Client/RiotClientServices.exe"})");
+
+    std::vector<std::unique_ptr<IPlatform>> stores;
+    stores.push_back(std::make_unique<SteamPlatform>(sys));
+    stores.push_back(std::make_unique<EpicPlatform>(sys, dir.path()));
+    stores.push_back(std::make_unique<GogPlatform>(sys));
+    stores.push_back(std::make_unique<UbisoftPlatform>(sys));
+    stores.push_back(std::make_unique<EaPlatform>(sys));
+    stores.push_back(std::make_unique<BattleNetPlatform>(sys));
+    stores.push_back(std::make_unique<RiotPlatform>(sys, dir.path() / "riot"));
+    stores.push_back(std::make_unique<HoYoPlayPlatform>(sys));
+    stores.push_back(std::make_unique<RockstarPlatform>(sys));
+    stores.push_back(std::make_unique<XboxPlatform>(sys, std::vector<std::filesystem::path>{}));
+
+    Game game;
+    game.platformGameId = "42";
+    for (const auto& store : stores) {
+        INFO("platform " << toKey(store->id()));
+        const auto before = sys.openedUris.size() + sys.startedExes.size();
+        CHECK(store->launch(game, {.openPlatformLauncher = true}).ok);
+        CHECK(sys.openedUris.size() + sys.startedExes.size() == before + 1); // exactly one action
+        CHECK(store->launcherProcess().has_value());
+    }
+}

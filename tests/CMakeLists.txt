@@ -26,6 +26,7 @@ add_executable(hurbex_tests
     test_hoyoplay.cpp
     test_rockstar.cpp
     test_xbox.cpp
+    test_launch_fallback.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE

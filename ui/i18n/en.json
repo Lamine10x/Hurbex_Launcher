@@ -31,7 +31,8 @@
       "last_played": "Last played"
     },
     "no_match_title": "No game matches",
-    "no_match_body": "Try another name. Esc closes the search."
+    "no_match_body": "Try another name. Esc closes the search.",
+    "launcher_opened": "Direct launch failed: the launcher is open, start the game from there."
   },
   "platform": {
     "steam": "Steam",

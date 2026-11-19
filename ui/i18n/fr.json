@@ -31,7 +31,8 @@
       "last_played": "Dernier joué"
     },
     "no_match_title": "Aucun jeu ne correspond",
-    "no_match_body": "Essaie un autre nom. Échap pour fermer la recherche."
+    "no_match_body": "Essaie un autre nom. Échap pour fermer la recherche.",
+    "launcher_opened": "Lancement direct impossible : le launcher est ouvert, lance le jeu depuis là."
   },
   "platform": {
     "steam": "Steam",

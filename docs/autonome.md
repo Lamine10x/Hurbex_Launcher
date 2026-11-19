@@ -26,7 +26,7 @@ Environment notes:
 - [x] B4. Tracking of games launched by a platform (processId == 0)
 - [x] B5. Sleep during a game (minimised window, resources released)
 - [x] C1. Detection: Ubisoft, EA, Battle.net, Riot, HoYoPlay, Rockstar, then Xbox
-- [ ] C2. Direct launch per platform, fallback "open the launcher"
+- [x] C2. Direct launch per platform, fallback "open the launcher"
 - [ ] C3. "UPDATE" badge (Steam StateFlags and others)
 - [ ] C4. Launchers at Windows startup (read / remove / restore on request) + clean close after the game
 - [ ] D1. CI: re-enable debug-asan, update actions/checkout
@@ -102,6 +102,12 @@ Environment notes:
   MicrosoftGame.config + installed packages list (registry) -> AUMID, shell:AppsFolder. Only
   installed games (folder / exe / registered package must exist). Each platform already has its
   "open the launcher" fallback (see C2).
+- C2: every store answers `LaunchOptions.openPlatformLauncher` (Steam game page, Epic
+  ?action=show, goggalaxy://, uplay://, origin2://, battlenet://, Riot client, HoYoPlay
+  launcher.exe, Rockstar Launcher.exe, xbox://) - one test sweeps them all. LaunchService now
+  retries automatically with the launcher when the direct launch fails (only for stores that have a
+  launcher), `LaunchResult.openedLauncher` makes the home screen say so (fr + en). No login,
+  anti-cheat or DRM is ever bypassed: Ubisoft, Battle.net, Riot always go through their client.
 
 ## Questions for Bonfils
 
