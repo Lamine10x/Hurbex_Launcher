@@ -2,6 +2,7 @@
 
 #include "hurbex/core/Events.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace hurbex {
@@ -60,6 +61,7 @@ void LaunchService::abandon(const GameId& id) {
 
 void LaunchService::onGameExited(const GameId& id, std::optional<Clock::time_point> end) {
     Running run;
+    bool sameStoreStillPlaying = false;
     {
         std::scoped_lock lock(mutex_);
         const auto it = running_.find(id);
@@ -68,6 +70,9 @@ void LaunchService::onGameExited(const GameId& id, std::optional<Clock::time_poi
         }
         run = std::move(it->second);
         running_.erase(it);
+        // Never close a launcher during a game: another game of the same store may still run.
+        sameStoreStillPlaying = std::ranges::any_of(
+            running_, [&](const auto& entry) { return entry.second.game.platform == run.game.platform; });
     }
 
     Session session;
@@ -77,7 +82,7 @@ void LaunchService::onGameExited(const GameId& id, std::optional<Clock::time_poi
 
     // Refermer le launcher que Hurbex a ouvert. TODO (semaine 4) : attendre le
     // signal « synchro cloud terminée » de chaque plateforme avant de fermer.
-    if (settings_.closeLauncherAfterGame && !run.launcherWasOpenBefore) {
+    if (settings_.closeLauncherAfterGame && !run.launcherWasOpenBefore && !sameStoreStillPlaying) {
         if (IPlatform* platform = platforms_.find(run.game.platform)) {
             if (platform->launcherProcess() && platform->closeLauncher()) {
                 bus_.publish(events::LauncherFerme{run.game.platform, 0});

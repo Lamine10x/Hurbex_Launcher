@@ -27,17 +27,18 @@ add_executable(hurbex_tests
     test_rockstar.cpp
     test_xbox.cpp
     test_launch_fallback.cpp
+    test_startup.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE
     Catch2::Catch2WithMain
-    hurbex_core hurbex_library hurbex_launch hurbex_sessions hurbex_saves
+    hurbex_core hurbex_startup hurbex_library hurbex_launch hurbex_sessions hurbex_saves
     hurbex_platform_steam hurbex_platform_epic hurbex_platform_local hurbex_platform_demo hurbex_platform_gog hurbex_platform_ubisoft hurbex_platform_ea hurbex_platform_battlenet hurbex_platform_riot hurbex_platform_hoyoplay hurbex_platform_rockstar hurbex_platform_xbox
     hurbex_adapter_sqlite hurbex_ui_logic
     unofficial::sqlite3::sqlite3) # test_sqlite_schema.cpp builds "old" databases directly
 if(WIN32)
     # Windows adapters tested for real (folder watcher on a temporary folder).
-    target_sources(hurbex_tests PRIVATE test_folder_watcher.cpp)
+    target_sources(hurbex_tests PRIVATE test_folder_watcher.cpp test_startup_windows.cpp)
     target_link_libraries(hurbex_tests PRIVATE hurbex_adapter_windows)
 endif()
 hurbex_set_warnings(hurbex_tests)

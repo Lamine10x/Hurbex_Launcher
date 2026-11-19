@@ -28,7 +28,7 @@ Environment notes:
 - [x] C1. Detection: Ubisoft, EA, Battle.net, Riot, HoYoPlay, Rockstar, then Xbox
 - [x] C2. Direct launch per platform, fallback "open the launcher"
 - [x] C3. "UPDATE" badge (Steam StateFlags and others)
-- [ ] C4. Launchers at Windows startup (read / remove / restore on request) + clean close after the game
+- [x] C4. Launchers at Windows startup (read / remove / restore on request) + clean close after the game
 - [ ] D1. CI: re-enable debug-asan, update actions/checkout
 - [ ] D2. Simple clang-tidy fixes
 - [ ] D3. Update docs/RECAP.md
@@ -114,6 +114,14 @@ Environment notes:
   publishes MiseAJourRequise. Other stores: none writes a reliable "update needed" flag in a local
   file Hurbex may read (Epic, GOG, EA, Ubisoft, Battle.net, Riot, Rockstar, Xbox) - no badge for
   them rather than a wrong one (question for Bonfils).
+- C4: port `IStartupEntries` (core), adapter `StartupEntries` (reads HKCU/HKLM Run + the
+  StartupApproved state; setEnabled writes only HKCU StartupApproved like the Task Manager, never
+  deletes, never HKLM). Service `hurbex_startup/LauncherStartupService`: lists only store
+  launchers, disable/restore/restoreAll on request, remembers what Hurbex turned off
+  (setting startup.disabled_by_hurbex) so the player's own choices are kept. Not instantiated in
+  the app yet (Settings screen, week 7): no automatic call exists. Tested with a fake list; the real
+  list is only READ in one test. LaunchService no longer closes a launcher while another game of
+  the same store runs.
 
 ## Questions for Bonfils
 
