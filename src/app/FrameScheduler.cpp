@@ -75,11 +75,17 @@ FrameScheduler::~FrameScheduler() {
     g_window = nullptr;
 }
 
+void* FrameScheduler::window() const { return g_window; }
+
 bool FrameScheduler::needsFrame(bool uiWork) {
     const bool message = g_messageSeen;
     g_messageSeen = false;
     // Without the hook (should not happen), draw every turn like before: never a frozen screen.
     return hook_ == nullptr || pending_ || message || uiWork;
+}
+
+void FrameScheduler::frameSkipped(const Rml::Context& context) {
+    pending_ = context.GetNextUpdateDelay() < kNothingScheduled;
 }
 
 void FrameScheduler::frameDrawn(const Rml::Context& context) {

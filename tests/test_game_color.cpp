@@ -53,3 +53,28 @@ TEST_CASE("Animations setting: read, write and cycle") {
     CHECK(ambientSeconds(AnimationLevel::Full) == 0.6F);
     CHECK(ambientSeconds(AnimationLevel::None) == 0.0F);
 }
+
+#include "hurbex/ui/GameSleep.h"
+
+TEST_CASE("Sleep during a game: sleep on the first game, wake after the last") {
+    GameSleepPolicy policy;
+    using Action = GameSleepPolicy::Action;
+    CHECK(policy.gameStarted() == Action::Sleep);
+    CHECK(policy.sleeping());
+    CHECK(policy.gameStarted() == Action::None); // a second game at the same time
+    CHECK(policy.gameEnded() == Action::None);   // one game still running
+    CHECK(policy.sleeping());
+    CHECK(policy.gameEnded() == Action::Wake);
+    CHECK_FALSE(policy.sleeping());
+    CHECK(policy.gameEnded() == Action::Wake); // an extra end (never started): harmless
+    CHECK(policy.runningGames() == 0);
+
+    CHECK(policy.gameStarted() == Action::Sleep);
+    policy.wokenByPlayer(); // opened from the taskbar during the game
+    CHECK_FALSE(policy.sleeping());
+    CHECK(policy.gameEnded() == Action::Wake); // still brought back at the end
+
+    GameSleepPolicy off(false);
+    CHECK(off.gameStarted() == Action::None);
+    CHECK(off.gameEnded() == Action::None);
+}

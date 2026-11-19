@@ -24,7 +24,7 @@ Environment notes:
 - [x] B2. GOG detection (registry) + direct launch
 - [x] B3. Local folders setting + folder watcher (ReadDirectoryChangesW)
 - [x] B4. Tracking of games launched by a platform (processId == 0)
-- [ ] B5. Sleep during a game (minimised window, resources released)
+- [x] B5. Sleep during a game (minimised window, resources released)
 - [ ] C1. Detection: Ubisoft, EA, Battle.net, Riot, HoYoPlay, Rockstar, then Xbox
 - [ ] C2. Direct launch per platform, fallback "open the launcher"
 - [ ] C3. "UPDATE" badge (Steam StateFlags and others)
@@ -84,6 +84,13 @@ Environment notes:
   a launcher -> game relaunch for 15 s, ends at the real exit, gives up after 3 min (no session).
   App: polling thread every 2 s ONLY while searching, then ProcessWatcher (event-driven).
   LaunchService: setActualStart / onGameExited(end) / abandon. Not verified with a real game.
+- B5: `GameSleepPolicy` (ui/logic, tested: sleep on the first game, wake after the last, two games
+  at once, opened by hand). `WindowSleep` (app): minimise, Rml::ReleaseTextures +
+  ReleaseFontResources, K32EmptyWorkingSet; wake = restore + bring to front. While minimised the
+  loop updates RmlUi but draws nothing. Measured (release, demo game): working set 87.6 MiB ->
+  4.3 MiB asleep, 5.5 MiB after 30 s, CPU 0 ms over 30 s; screen intact after restore. Not done:
+  the D3D11 device/swap chain stay alive (private bytes 68.6 MiB) - releasing them needs changes
+  in the RmlUi backend (third_party, "do not modify").
 
 ## Questions for Bonfils
 

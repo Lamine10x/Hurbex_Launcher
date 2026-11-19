@@ -7,10 +7,12 @@
 #include "Composition.h"
 #include "FrameScheduler.h"
 #include "UiDispatcher.h"
+#include "WindowSleep.h"
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/SingleInstance.h"
 #include "hurbex/core/Events.h"
 #include "hurbex/ui/HomeView.h"
+#include "hurbex/ui/GameSleep.h"
 #include "hurbex/ui/HomeViewModel.h"
 #include "hurbex/ui/TranslatingSystemInterface.h"
 #include "hurbex/ui/Translator.h"
@@ -180,6 +182,21 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     const std::string framesLabel = translator.tr("debug.frames");
     bool running = true;
 
+    // Sleep during a game (GameSleep.h): minimised and memory freed, back when the game ends.
+    hurbex::GameSleepPolicy sleepPolicy(!bench);
+    hurbex::WindowSleep windowSleep(frames.window());
+    // Both events are published on the UI thread (play() from a click, the end through UiDispatcher).
+    app.bus.subscribe<hurbex::events::PartieCommencee>([&](const hurbex::events::PartieCommencee&) {
+        if (sleepPolicy.gameStarted() == hurbex::GameSleepPolicy::Action::Sleep) {
+            windowSleep.sleep();
+        }
+    });
+    app.bus.subscribe<hurbex::events::PartieTerminee>([&](const hurbex::events::PartieTerminee&) {
+        if (sleepPolicy.gameEnded() == hurbex::GameSleepPolicy::Action::Wake) {
+            windowSleep.wake();
+        }
+    });
+
     // Benchmark (Bench.h): the carousel goes right to the last game, then back to the first, etc.
     std::unique_ptr<hurbex::Bench> benchmark;
     if (bench) {
@@ -205,6 +222,16 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         const bool uiWork = dispatcher.drain(); // may set running = false (end of the benchmark)
         if (!frames.needsFrame(uiWork)) {
             continue; // woke up for nothing (backend timer): nothing to draw
+        }
+        if (windowSleep.minimised()) {
+            // Minimised: keep the data and the animations up to date, but draw nothing
+            // (no GPU work). The window shown again sends messages: a frame is drawn then.
+            context->Update();
+            frames.frameSkipped(*context);
+            continue;
+        }
+        if (sleepPolicy.sleeping()) {
+            sleepPolicy.wokenByPlayer(); // shown again by the player during the game
         }
         if (frameCounter != nullptr) {
             frameCounter->SetClass("visible", g_shortcuts.showFrameCounter);

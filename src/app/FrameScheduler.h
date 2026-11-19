@@ -36,8 +36,12 @@ public:
 
     // After drawing: remembers whether RmlUi still has something moving.
     void frameDrawn(const Rml::Context& context);
+    // Same, when the window is minimised and nothing was drawn.
+    void frameSkipped(const Rml::Context& context);
 
     [[nodiscard]] std::uint64_t framesDrawn() const { return frames_; }
+    // The Hurbex window (HWND), found when the scheduler is created.
+    [[nodiscard]] void* window() const;
     // True while an animation runs (the next frame is expected one screen refresh later).
     [[nodiscard]] bool animating() const { return pending_ && frames_ > 0; }
 
