@@ -1,0 +1,54 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/session.rcss"/>
+</head>
+<!-- Session screen (design/captures/Session.png): launching, playing, recap.
+     Data and actions: SessionViewModel (data model "session"). -->
+<body id="session-doc" data-model="session" data-event-keydown="key(ev.key_identifier)">
+    <div id="glow" data-style-background-color="art"></div>
+    <div id="glow-shade"></div>
+
+    <!-- Launching: shown a moment, then Hurbex goes to sleep. Space, Esc or a click skips it. -->
+    <div class="centre" data-if="state == 'launching'" data-event-click="skip()">
+        <div class="label">session.launching</div>
+        <div class="title name">{{ name }}</div>
+        <div class="bar"><div class="fill"></div></div>
+        <div class="note-card" data-if="note != ''">
+            <div class="label">game.note_title</div>
+            <div>{{ note }}</div>
+        </div>
+        <div class="skip muted">
+            <span>session.skip</span> <span class="key">session.space</span> <span class="key">session.esc</span>
+            <span>session.or_click</span>
+        </div>
+    </div>
+
+    <!-- Playing: the player opened Hurbex during the game. -->
+    <div class="centre" data-if="state == 'playing'">
+        <div class="label">session.playing</div>
+        <div class="title name">{{ name }}</div>
+        <div class="muted">session.since <span>{{ started_at }}</span></div>
+        <span class="button ghost" data-event-click="close()">session.back_library</span>
+    </div>
+
+    <!-- Recap: when the game ends. -->
+    <div class="centre recap" data-if="state == 'recap'">
+        <div class="label">session.recap</div>
+        <div class="title name">{{ name }}</div>
+        <div class="figures">
+            <div class="figure"><div class="value">{{ duration }}</div><div class="label">session.this_session</div></div>
+            <div class="figure"><div class="value">{{ total }}</div><div class="label">session.total</div></div>
+            <div class="figure"><div class="value">{{ session_count }}</div><div class="label">session.sessions</div></div>
+            <div class="figure" data-if="fps != ''"><div class="value">{{ fps }}</div><div class="label">session.average_fps</div></div>
+        </div>
+        <div class="extra" data-if="extra != ''">{{ extra }}</div>
+        <div class="note-edit">
+            <div class="label">session.note_next_time</div>
+            <textarea rows="3" data-value="note" data-event-change="note_changed(ev.value)"></textarea>
+        </div>
+        <button data-event-click="close()">session.continue</button>
+    </div>
+</body>
+</rml>

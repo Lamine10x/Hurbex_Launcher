@@ -145,5 +145,22 @@
     "change_group": "Change group",
     "esc": "ESC",
     "close": "Close"
+  },
+  "session": {
+    "launching": "LAUNCHING",
+    "skip": "Skip",
+    "space": "SPACE",
+    "esc": "ESC",
+    "or_click": "or click",
+    "playing": "PLAYING",
+    "since": "Since",
+    "back_library": "Back to the library",
+    "recap": "GAME OVER",
+    "this_session": "THIS SESSION",
+    "total": "IN TOTAL",
+    "sessions": "SESSIONS",
+    "average_fps": "AVERAGE FPS",
+    "note_next_time": "FOR NEXT TIME",
+    "continue": "Continue"
   }
 }

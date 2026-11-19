@@ -145,5 +145,22 @@
     "change_group": "Changer de groupe",
     "esc": "ÉCHAP",
     "close": "Fermer"
+  },
+  "session": {
+    "launching": "LANCEMENT",
+    "skip": "Passer",
+    "space": "ESPACE",
+    "esc": "ÉCHAP",
+    "or_click": "ou clic",
+    "playing": "EN JEU",
+    "since": "Depuis",
+    "back_library": "Revenir à la bibliothèque",
+    "recap": "FIN DE PARTIE",
+    "this_session": "CETTE SESSION",
+    "total": "AU TOTAL",
+    "sessions": "SESSIONS",
+    "average_fps": "FPS MOYEN",
+    "note_next_time": "POUR LA PROCHAINE FOIS",
+    "continue": "Continuer"
   }
 }

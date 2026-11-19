@@ -55,3 +55,16 @@ TEST_CASE("A launcher opened by the player is never closed") {
     launch.onGameExited(game.id);
     CHECK(steam->closes == 0);
 }
+
+TEST_CASE("Launch service lists the running games") {
+    PlatformRegistry reg;
+    reg.add(std::make_unique<test::FakePlatform>(PlatformId::Steam));
+    test::FakeSystem sys;
+    EventBus bus;
+    LaunchService launch(reg, sys, bus);
+    CHECK(launch.runningGames().empty());
+    REQUIRE(launch.play(test::FakePlatform::game(PlatformId::Steam, "570", "Dota 2")).ok);
+    CHECK(launch.runningGames() == std::vector<GameId>{"steam:570"});
+    launch.onGameExited("steam:570");
+    CHECK(launch.runningGames().empty());
+}

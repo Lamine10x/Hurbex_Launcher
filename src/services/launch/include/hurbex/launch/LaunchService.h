@@ -14,6 +14,7 @@
 #include <mutex>
 #include <optional>
 #include <unordered_map>
+#include <vector>
 
 namespace hurbex {
 
@@ -42,6 +43,7 @@ public:
 
     void setSettings(const LaunchSettings& settings) { settings_ = settings; }
     [[nodiscard]] bool isRunning(const GameId& id) const;
+    [[nodiscard]] std::vector<GameId> runningGames() const;
 
 private:
     struct Running {

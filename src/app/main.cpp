@@ -20,6 +20,7 @@
 #include "hurbex/ui/HomeViewModel.h"
 #include "hurbex/ui/NavViewModel.h"
 #include "hurbex/ui/PaletteViewModel.h"
+#include "hurbex/ui/SessionViewModel.h"
 #include "hurbex/ui/ScreenHost.h"
 #include "hurbex/ui/TranslatingSystemInterface.h"
 #include "hurbex/ui/Translator.h"
@@ -29,6 +30,9 @@
 #include <windows.h>
 
 #include <array>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
 #include <cstdint>
 #include <filesystem>
 #include <chrono>
@@ -47,6 +51,7 @@ struct ShortcutTargets {
     hurbex::IStorage* storage = nullptr;
     bool showFrameCounter = false; // F9 (debug builds)
     hurbex::PaletteViewModel* palette = nullptr; // Ctrl K
+    hurbex::LaunchService* launch = nullptr;     // F7 (debug): end the running games
 };
 ShortcutTargets g_shortcuts;
 
@@ -72,6 +77,13 @@ bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int modifie
         return false;
     }
 #ifndef NDEBUG
+    if (key == Rml::Input::KI_F7 && g_shortcuts.launch != nullptr) {
+        // F7 (debug): pretend the running games ended (demo games never end on their own).
+        for (const auto& id : g_shortcuts.launch->runningGames()) {
+            g_shortcuts.launch->onGameExited(id);
+        }
+        return false;
+    }
     if (key == Rml::Input::KI_F9) { // F9: shows / hides the number of frames drawn (render on demand check)
         g_shortcuts.showFrameCounter = !g_shortcuts.showFrameCounter;
         return false;
@@ -274,6 +286,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     }
     nav.setPaletteOpener([&palette] { palette.open(); });
     g_shortcuts.palette = &palette;
+    g_shortcuts.launch = app.launch.get();
 
     screens.show(hurbex::Screen::Home);
 
@@ -290,17 +303,61 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     // Sleep during a game (GameSleep.h): minimised and memory freed, back when the game ends.
     hurbex::GameSleepPolicy sleepPolicy(!bench);
     hurbex::WindowSleep windowSleep(frames.window());
+    // Session screen (session.rml): "launching" for a moment, then sleep; recap at the end.
+    hurbex::SessionViewModel sessionScreen(*app.library, *app.sessions, *app.storage, translator);
+    sessionScreen.bind(*context);
+    Rml::ElementDocument* sessionDoc = context->LoadDocument(screenFile("session.rml"));
+    if (sessionDoc != nullptr) {
+        sessionDoc->Hide();
+    }
+    sessionScreen.setVisibility([&screens, sessionDoc](bool visible) {
+        if (sessionDoc == nullptr) {
+            return;
+        }
+        if (visible) {
+            sessionDoc->Show(Rml::ModalFlag::None, Rml::FocusFlag::Document);
+        } else {
+            sessionDoc->Hide();
+            if (Rml::ElementDocument* current = screens.document(screens.current())) {
+                current->Focus();
+            }
+        }
+    });
+    sessionScreen.setOnLaunchDone([&windowSleep] { windowSleep.sleep(); });
+    std::jthread launchTimer; // ends the launching screen; replaced (stopped) at each launch
+
     // Both events are published on the UI thread (play() from a click, the end through UiDispatcher).
-    app.bus.subscribe<hurbex::events::PartieCommencee>([&](const hurbex::events::PartieCommencee&) {
-        if (sleepPolicy.gameStarted() == hurbex::GameSleepPolicy::Action::Sleep) {
-            windowSleep.sleep();
-        }
-    });
-    app.bus.subscribe<hurbex::events::PartieTerminee>([&](const hurbex::events::PartieTerminee&) {
-        if (sleepPolicy.gameEnded() == hurbex::GameSleepPolicy::Action::Wake) {
-            windowSleep.wake();
-        }
-    });
+    if (!bench) {
+        app.bus.subscribe<hurbex::events::PartieCommencee>([&](const hurbex::events::PartieCommencee& e) {
+            if (sleepPolicy.gameStarted() != hurbex::GameSleepPolicy::Action::Sleep) {
+                return; // a second game at the same time: already asleep
+            }
+            // How long the launching screen stays, from the animations setting.
+            const auto level = home.animationLevel();
+            const auto shown = level == hurbex::AnimationLevel::Full      ? std::chrono::milliseconds(2500)
+                               : level == hurbex::AnimationLevel::Reduced ? std::chrono::milliseconds(800)
+                                                                          : std::chrono::milliseconds(0);
+            sessionScreen.gameStarted(e.game, e.at);
+            if (shown.count() == 0) {
+                sessionScreen.launchTimeUp();
+                return;
+            }
+            launchTimer = std::jthread([&dispatcher, &sessionScreen, shown](std::stop_token stop) {
+                std::mutex m;
+                std::condition_variable_any cv;
+                std::unique_lock lock(m);
+                if (!cv.wait_for(lock, stop, shown, [] { return false; }) && !stop.stop_requested()) {
+                    dispatcher.post([&sessionScreen] { sessionScreen.launchTimeUp(); });
+                }
+            });
+        });
+        app.bus.subscribe<hurbex::events::PartieTerminee>([&](const hurbex::events::PartieTerminee& e) {
+            if (sleepPolicy.gameEnded() == hurbex::GameSleepPolicy::Action::Wake) {
+                windowSleep.wake();
+            }
+            sessionScreen.gameEnded(e.session);
+        });
+    }
 
     // Benchmark (Bench.h): the carousel goes right to the last game, then back to the first, etc.
     std::unique_ptr<hurbex::Bench> benchmark;
@@ -337,6 +394,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         }
         if (sleepPolicy.sleeping()) {
             sleepPolicy.wokenByPlayer(); // shown again by the player during the game
+            sessionScreen.windowShownDuringGame();
         }
         if (frameCounter != nullptr) {
             frameCounter->SetClass("visible", g_shortcuts.showFrameCounter);

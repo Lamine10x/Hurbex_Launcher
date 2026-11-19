@@ -1,0 +1,91 @@
+/* Session screen (design/captures/Session.png). Above the header, below the palette. */
+
+body#session-doc {
+    z-index: 15;
+    background-color: #000;
+}
+#glow {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    opacity: 0.7;
+}
+#glow-shade {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    decorator: image(../../assets/images/ambient-vignette.tga fill);
+}
+
+.centre {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 720dp;
+    margin-left: -360dp;
+    margin-top: -40dp;
+    text-align: center;
+}
+.centre.recap { margin-top: -210dp; }
+.centre .name { font-size: 46dp; margin: 6dp 0 14dp 0; }
+
+/* Launching bar: grows from 0 to full while the screen is shown (one transform animation). */
+.bar {
+    width: 320dp;
+    height: 4dp;
+    margin: 0 auto 26dp auto;
+    border-radius: 2dp;
+    background-color: #ffffff26;
+}
+.bar .fill {
+    width: 100%;
+    height: 4dp;
+    border-radius: 2dp;
+    background-color: #f2f2f2;
+    transform-origin: 0% 50%;
+    animation: 2.5s linear-in-out 1 fill-bar;
+}
+@keyframes fill-bar {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+.note-card {
+    display: inline-block;
+    padding: 14dp 20dp;
+    margin-bottom: 22dp;
+    border-radius: 14dp;
+    background-color: #00000066;
+}
+.note-card .label { margin-bottom: 6dp; }
+.skip .key, .key {
+    display: inline-block;
+    padding: 2dp 7dp;
+    border-radius: 4dp;
+    background-color: #00000088;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 10dp;
+}
+
+.figures { display: flex; justify-content: center; margin: 10dp 0 24dp 0; }
+.figure {
+    width: 150dp;
+    padding: 16dp 0;
+    margin: 0 6dp;
+    border-radius: 16dp;
+    background-color: #00000066;
+}
+.figure .value { font-family: Oxanium; font-weight: 700; font-size: 22dp; margin-bottom: 4dp; }
+.extra { margin-bottom: 18dp; color: #f2f2f2; }
+.note-edit { width: 520dp; margin: 0 auto 22dp auto; text-align: left; }
+.note-edit .label { margin-bottom: 8dp; }
+.note-edit textarea {
+    display: block;
+    width: 100%;
+    height: 70dp;
+    padding: 10dp 12dp;
+    border-radius: 12dp;
+    background-color: #000000aa;
+    border: 1dp #ffffff26;
+    color: #f2f2f2;
+}
+.skip .key { margin: 0 4dp; }

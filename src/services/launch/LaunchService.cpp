@@ -93,6 +93,15 @@ void LaunchService::onGameExited(const GameId& id, std::optional<Clock::time_poi
     bus_.publish(events::PartieTerminee{session});
 }
 
+std::vector<GameId> LaunchService::runningGames() const {
+    std::scoped_lock lock(mutex_);
+    std::vector<GameId> ids;
+    for (const auto& [id, run] : running_) {
+        ids.push_back(id);
+    }
+    return ids;
+}
+
 bool LaunchService::isRunning(const GameId& id) const {
     std::scoped_lock lock(mutex_);
     return running_.contains(id);

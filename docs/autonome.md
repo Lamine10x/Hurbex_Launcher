@@ -58,7 +58,12 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   statistics, profile, settings, platforms), case/accent-insensitive. Up/Down, Tab (other group),
   Enter, Esc, click. Ctrl K from any screen; header "Search" button. "/" stays the home name filter
   (task A4). Friends group of the mockup: v1.1.
-- [ ] F4. Session: launch overlay and end-of-session recap
+- [x] F4. Session: launch overlay and end-of-session recap
+  session.rml (z-index 15) + SessionViewModel: "launching" (name, bar, note; Space/Esc/click
+  skips) shown 2.5 s / 0.8 s / 0 s depending on the animations setting, THEN Hurbex sleeps;
+  "playing" when the player reopens Hurbex during the game; "recap" at the end (this session, total,
+  sessions, FPS if known, note for next time). Glow = plain colour + vignette image (no full-screen
+  gradient). Debug key F7 ends the running games (demo games never end). Not in benchmark mode.
 - [ ] F5. Statistics
 - [ ] F6. Profile: level, XP, badges
 - [ ] F7. Notifications panel
