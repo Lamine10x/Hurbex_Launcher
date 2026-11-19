@@ -138,3 +138,30 @@ TEST_CASE("Game settings: properties saved per game and used to launch") {
     CHECK(options.runAsAdministrator);
     CHECK(options.openPlatformLauncher);
 }
+
+#include "hurbex/ui/Palette.h"
+
+TEST_CASE("Palette: games then actions, filtered without case or accents") {
+    const std::vector<PaletteAction> actions = {{"stats", "See my statistics", "Playtime and calendar"},
+                                                {"settings", "Settings", "Language, animations"}};
+    auto all = paletteResults(sample(), actions, "");
+    REQUIRE(all.size() == 6 + 2); // at most 6 games, then every action
+    CHECK(all[5].kind == PaletteEntry::Kind::Game);
+    CHECK(all[6].kind == PaletteEntry::Kind::Action);
+
+    const auto found = paletteResults(sample(), actions, "ELAN");
+    REQUIRE(found.size() == 1);
+    CHECK(found[0].title == "\xC3\x89lan Vital");
+
+    const auto statsOnly = paletteResults(sample(), actions, "calendar"); // the hint matches too
+    REQUIRE(statsOnly.size() == 1);
+    CHECK(statsOnly[0].id == "stats");
+
+    CHECK(paletteResults(sample(), actions, "xyz").empty());
+    CHECK(paletteResults(sample(), actions, "", 2).size() == 2 + 2);
+
+    // Tab: from the games to the first action, and back.
+    CHECK(nextGroup(all, 0) == 6);
+    CHECK(nextGroup(all, 7) == 0);
+    CHECK(nextGroup({}, 3) == 0);
+}

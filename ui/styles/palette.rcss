@@ -1,0 +1,93 @@
+/* Command palette (design/captures/Commande.png). */
+
+body#palette-doc {
+    background-color: transparent;
+    z-index: 20; /* above the header (10) */
+}
+#backdrop {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background-color: #000000c8;
+}
+#esc-hint {
+    position: absolute;
+    top: 18dp; right: 18dp;
+    padding: 6dp 10dp;
+    border-radius: 6dp;
+    background-color: #262626;
+    color: #f2f2f2;
+}
+#panel {
+    position: absolute;
+    top: 110dp;
+    left: 50%;
+    width: 680dp;
+    margin-left: -340dp;
+    border-radius: 24dp;
+    background-color: #0e0e0e;
+    border: 1dp #ffffff1a;
+}
+#search-row {
+    display: flex;
+    align-items: center;
+    padding: 18dp 22dp;
+    border-bottom: 1dp #ffffff12;
+}
+#palette-input {
+    flex: 1;
+    font-size: 20dp;
+    color: #f2f2f2;
+    background-color: transparent;
+}
+.key {
+    display: inline-block;
+    padding: 2dp 7dp;
+    border-radius: 4dp;
+    background-color: #262626;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 10dp;
+    letter-spacing: 1dp;
+    color: #a3a3a3;
+}
+#results { padding: 8dp 10dp; max-height: 440dp; overflow-y: auto; }
+#results .group { margin: 12dp 12dp 6dp 12dp; }
+#results .empty { padding: 18dp 12dp; }
+#results .row {
+    display: flex;
+    align-items: center;
+    padding: 9dp 12dp;
+    border-radius: 12dp;
+    cursor: pointer;
+}
+#results .row.selected { background-color: #1c1c1c; }
+#results .row:hover { background-color: #161616; }
+.thumb {
+    display: inline-block;
+    width: 30dp;
+    height: 40dp;
+    margin-right: 14dp;
+    border-radius: 5dp;
+    flex-shrink: 0;
+}
+.thumb.action {
+    width: 30dp;
+    height: 30dp;
+    border-radius: 15dp;
+    background-color: #1c1c1c;
+    border: 1dp #262626;
+}
+.texts { flex: 1; }
+.title-line { display: block; font-size: 15dp; }
+.hint { display: block; font-size: 12dp; color: #a3a3a3; }
+.verb { color: #a3a3a3; font-size: 13dp; }
+.verb .key { margin-left: 6dp; }
+#help {
+    padding: 12dp 22dp;
+    border-top: 1dp #ffffff12;
+    color: #a3a3a3;
+    font-size: 12dp;
+}
+#help .key { margin-right: 8dp; }
+#help span { margin-right: 18dp; }
+#help .key { margin-right: 8dp; }

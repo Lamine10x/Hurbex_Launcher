@@ -19,6 +19,7 @@
 #include "hurbex/ui/GameViewModel.h"
 #include "hurbex/ui/HomeViewModel.h"
 #include "hurbex/ui/NavViewModel.h"
+#include "hurbex/ui/PaletteViewModel.h"
 #include "hurbex/ui/ScreenHost.h"
 #include "hurbex/ui/TranslatingSystemInterface.h"
 #include "hurbex/ui/Translator.h"
@@ -45,14 +46,24 @@ struct ShortcutTargets {
     hurbex::HomeViewModel* home = nullptr;
     hurbex::IStorage* storage = nullptr;
     bool showFrameCounter = false; // F9 (debug builds)
+    hurbex::PaletteViewModel* palette = nullptr; // Ctrl K
 };
 ShortcutTargets g_shortcuts;
 
 // Raccourcis globaux. Renvoie false si la touche est « consommée ».
-bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int /*modifiers*/, float /*dpRatio*/,
+bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int modifiers, float /*dpRatio*/,
                bool priority) {
     if (!priority) {
         return true;
+    }
+    // Ctrl K, from any screen: command palette (opens, or closes if already open).
+    if (key == Rml::Input::KI_K && (modifiers & Rml::Input::KM_CTRL) != 0 && g_shortcuts.palette != nullptr) {
+        if (g_shortcuts.palette->isOpen()) {
+            g_shortcuts.palette->close();
+        } else {
+            g_shortcuts.palette->open();
+        }
+        return false;
     }
     if (key == Rml::Input::KI_F8) { // F8 : recharger les styles pendant le développement
         for (int i = 0; i < context->GetNumDocuments(); ++i) {
@@ -237,6 +248,32 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     screens.setGameOpener([&gamePage](const hurbex::GameId& id) { gamePage.open(id); });
     app.bus.subscribe<hurbex::events::PartieTerminee>(
         [&gamePage](const hurbex::events::PartieTerminee&) { gamePage.refresh(); });
+
+    // Command palette (Ctrl K or the header's Search button), a document above every screen.
+    hurbex::PaletteViewModel palette(*app.library, *app.launch, *app.sessions, gameSettings, screens, translator);
+    palette.bind(*context);
+    Rml::ElementDocument* paletteDoc = context->LoadDocument(screenFile("palette.rml"));
+    palette.setVisibility([&screens, paletteDoc](bool visible) {
+        if (paletteDoc == nullptr) {
+            return;
+        }
+        if (visible) {
+            paletteDoc->Show(Rml::ModalFlag::Modal, Rml::FocusFlag::None);
+            if (Rml::Element* input = paletteDoc->GetElementById("palette-input")) {
+                input->Focus();
+            }
+        } else {
+            paletteDoc->Hide();
+            if (Rml::ElementDocument* current = screens.document(screens.current())) {
+                current->Focus(); // keyboard back to the screen below
+            }
+        }
+    });
+    if (paletteDoc != nullptr) {
+        paletteDoc->Hide();
+    }
+    nav.setPaletteOpener([&palette] { palette.open(); });
+    g_shortcuts.palette = &palette;
 
     screens.show(hurbex::Screen::Home);
 

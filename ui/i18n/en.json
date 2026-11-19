@@ -119,5 +119,31 @@
     "minute": "min",
     "gigabyte": "GB",
     "megabyte": "MB"
+  },
+  "palette": {
+    "resume": "Resume",
+    "resume_hint": "Your last game, launched directly",
+    "stats": "See my statistics",
+    "stats_hint": "Playtime and calendar",
+    "profile": "My profile",
+    "profile_hint": "Level, XP and badges",
+    "settings": "Settings",
+    "settings_hint": "Language, animations, saves, launchers",
+    "platforms": "Platforms",
+    "platforms_hint": "Stores found on this PC",
+    "group_games": "GAMES",
+    "group_actions": "ACTIONS",
+    "open": "Open",
+    "nothing": "Nothing matches.",
+    "esc_close": "ESC · Close",
+    "shortcut": "CTRL K",
+    "arrows": "UP DOWN",
+    "navigate": "Navigate",
+    "enter": "ENTER",
+    "validate": "Run",
+    "tab": "TAB",
+    "change_group": "Change group",
+    "esc": "ESC",
+    "close": "Close"
   }
 }

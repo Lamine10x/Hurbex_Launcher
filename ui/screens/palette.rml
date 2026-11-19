@@ -1,0 +1,41 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/palette.rcss"/>
+</head>
+<!-- Command palette (design/captures/Commande.png), above every screen.
+     Data and actions: PaletteViewModel (data model "palette"). -->
+<body id="palette-doc" data-model="palette">
+    <div id="backdrop" data-event-click="close()"></div>
+    <span id="esc-hint" class="label">palette.esc_close</span>
+    <div id="panel">
+        <div id="search-row">
+            <input id="palette-input" type="text" data-value="query" data-attr-placeholder="'…'"
+                   data-event-change="changed(ev.value)" data-event-keydown="key(ev.key_identifier)"/>
+            <span class="key">palette.shortcut</span>
+        </div>
+        <div id="results">
+            <div class="muted empty" data-if="rows.size == 0">palette.nothing</div>
+            <div data-for="r, i : rows">
+                <div class="group label" data-if="r.first_of_group">{{ r.group }}</div>
+                <div class="row" data-class-selected="i == selected" data-event-click="run(i)">
+                    <span class="thumb" data-if="r.game" data-style-decorator="r.art"></span>
+                    <span class="thumb action" data-if="!r.game"></span>
+                    <span class="texts">
+                        <span class="title-line">{{ r.title }}</span>
+                        <span class="hint">{{ r.hint }}</span>
+                    </span>
+                    <span class="verb" data-if="i == selected">{{ r.verb }} <span class="key">palette.enter</span></span>
+                </div>
+            </div>
+        </div>
+        <div id="help">
+            <span class="key">palette.arrows</span><span>palette.navigate</span>
+            <span class="key">palette.enter</span><span>palette.validate</span>
+            <span class="key">palette.tab</span><span>palette.change_group</span>
+            <span class="key">palette.esc</span><span>palette.close</span>
+        </div>
+    </div>
+</body>
+</rml>

@@ -52,7 +52,12 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   by GameSettings (library service, tested) and used by Play on home AND on the page. Saves: copy
   now / restore (SaveService on the worker; safety copy before restore). Format helpers tested.
   Not done: description, screenshots, "Invite" (metadata week 5 / social v1.1).
-- [ ] F3. Command palette (/ and Ctrl K): games and actions
+- [x] F3. Command palette (Ctrl K): games and actions
+  palette.rml (z-index 20, modal, dark backdrop) + PaletteViewModel; results by `paletteResults`
+  (ui/logic, tested): up to 6 games (most recently played first) then actions (resume last game,
+  statistics, profile, settings, platforms), case/accent-insensitive. Up/Down, Tab (other group),
+  Enter, Esc, click. Ctrl K from any screen; header "Search" button. "/" stays the home name filter
+  (task A4). Friends group of the mockup: v1.1.
 - [ ] F4. Session: launch overlay and end-of-session recap
 - [ ] F5. Statistics
 - [ ] F6. Profile: level, XP, badges

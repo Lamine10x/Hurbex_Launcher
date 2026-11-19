@@ -119,5 +119,31 @@
     "minute": "min",
     "gigabyte": "Go",
     "megabyte": "Mo"
+  },
+  "palette": {
+    "resume": "Reprendre",
+    "resume_hint": "Ta dernière partie, lancée directement",
+    "stats": "Voir mes statistiques",
+    "stats_hint": "Temps de jeu et calendrier",
+    "profile": "Mon profil",
+    "profile_hint": "Niveau, XP et badges",
+    "settings": "Paramètres",
+    "settings_hint": "Langue, animations, sauvegardes, launchers",
+    "platforms": "Plateformes",
+    "platforms_hint": "Boutiques détectées sur ce PC",
+    "group_games": "JEUX",
+    "group_actions": "ACTIONS",
+    "open": "Ouvrir",
+    "nothing": "Rien ne correspond.",
+    "esc_close": "ÉCHAP · Fermer",
+    "shortcut": "CTRL K",
+    "arrows": "HAUT BAS",
+    "navigate": "Naviguer",
+    "enter": "ENTRÉE",
+    "validate": "Valider",
+    "tab": "TAB",
+    "change_group": "Changer de groupe",
+    "esc": "ÉCHAP",
+    "close": "Fermer"
   }
 }
