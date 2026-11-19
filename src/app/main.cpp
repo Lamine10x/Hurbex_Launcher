@@ -4,6 +4,7 @@
 // 3. Boucle : attend un événement Windows (0 % CPU au repos), met à jour, dessine.
 
 #include "Composition.h"
+#include "FrameScheduler.h"
 #include "UiDispatcher.h"
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/SingleInstance.h"
@@ -29,6 +30,7 @@ constexpr int kHeight = 800;
 struct ShortcutTargets {
     hurbex::HomeViewModel* home = nullptr;
     hurbex::IStorage* storage = nullptr;
+    bool showFrameCounter = false; // F9 (debug builds)
 };
 ShortcutTargets g_shortcuts;
 
@@ -45,6 +47,10 @@ bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int /*modif
         return false;
     }
 #ifndef NDEBUG
+    if (key == Rml::Input::KI_F9) { // F9: shows / hides the number of frames drawn (render on demand check)
+        g_shortcuts.showFrameCounter = !g_shortcuts.showFrameCounter;
+        return false;
+    }
     // F11 (debug builds only; F10 is a system key on Windows): cycles the "animations" setting Full -> Reduced -> None,
     // saved in the database, until the Settings screen exists (week 7).
     if (key == Rml::Input::KI_F11 && g_shortcuts.home != nullptr && g_shortcuts.storage != nullptr) {
@@ -125,7 +131,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     home.setAnimationLevel(
         hurbex::parseAnimationLevel(app.storage->setting(std::string(hurbex::kAnimationSettingKey)).value_or("full")));
     home.bind(*context);
-    g_shortcuts = {&home, app.storage.get()};
+    g_shortcuts = {&home, app.storage.get(), false};
     app.bus.subscribe<hurbex::events::PartieTerminee>(
         [&](const hurbex::events::PartieTerminee&) { home.refresh(); });
 
@@ -142,16 +148,30 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
     app.refreshLibraryInBackground([&home] { home.refresh(); });
 
+    // Render on demand (FrameScheduler.h): no frame is drawn while nothing moves.
+    hurbex::FrameScheduler frames;
+    Rml::Element* frameCounter = doc->GetElementById("frame-counter");
+    const std::string framesLabel = translator.tr("debug.frames");
     bool running = true;
     while (running) {
         // power_save = true : la boucle dort tant qu'il ne se passe rien (0 % CPU).
         running = Backend::ProcessEvents(context, &onKeyDown, true);
-        dispatcher.drain();
+        const bool uiWork = dispatcher.drain();
+        if (!frames.needsFrame(uiWork)) {
+            continue; // woke up for nothing (backend timer): nothing to draw
+        }
+        if (frameCounter != nullptr) {
+            frameCounter->SetClass("visible", g_shortcuts.showFrameCounter);
+            if (g_shortcuts.showFrameCounter) {
+                frameCounter->SetInnerRML(framesLabel + " " + std::to_string(frames.framesDrawn() + 1));
+            }
+        }
         context->Update();
         homeView.afterUpdate();
         Backend::BeginFrame();
         context->Render();
         Backend::PresentFrame();
+        frames.frameDrawn(*context);
     }
 
     home.setView(nullptr);

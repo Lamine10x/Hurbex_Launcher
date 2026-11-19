@@ -17,7 +17,7 @@ Environment notes:
 - [x] A3. Grid sorting (A→Z, My layout, playtime, last played) + letter jump, in a tested service
 - [x] A4. Search "/" (case- and accent-insensitive), Esc closes, logic in the service
 - [x] A5. Glass effect (diagonal sheen, light edge) + single "animations" setting (Full / Reduced / None)
-- [ ] A6. Render on demand: no frame when nothing moves; frame counter on F9 (debug)
+- [x] A6. Render on demand: no frame when nothing moves; frame counter on F9 (debug)
 - [ ] A7. Benchmark `--bench` (with `--demo`), bench/run.ps1, bench/README.md, run it
 - [ ] A8. Update the "Benchmark" command in AGENTS.md
 - [ ] B1. Versioned SQLite schema (schema_version + migrations)
@@ -49,6 +49,12 @@ Environment notes:
   transition, the ambient colour changes at once. No Settings screen yet: debug builds cycle it
   with F11 (F10 is a Windows system key and never reaches the app). The moving light sweep of the
   mockup was left out on purpose (it needs clipping per card; see the benchmark first).
+- A6: `src/app/FrameScheduler` decides each loop turn whether to draw. A WH_GETMESSAGE hook on the
+  UI thread only (never another process) flags messages for the Hurbex window; ignored: the
+  backend's 10 s wake-up timer, timers, title-bar mouse moves, helper windows, and WM_MOUSEMOVE
+  repeated at the same position (Windows sends those when other windows change - that was 2 frames/s
+  while idle). A frame is also drawn while RmlUi has an animation scheduled and when UiDispatcher
+  ran work. F9 (debug) shows "Frames drawn N". Checked: counter unchanged after 15 s idle.
 
 ## Questions for Bonfils
 

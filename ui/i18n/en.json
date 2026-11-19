@@ -55,5 +55,8 @@
   "status": {
     "online": "ONLINE",
     "offline": "OFFLINE"
+  },
+  "debug": {
+    "frames": "Frames drawn"
   }
 }

@@ -14,7 +14,7 @@ void UiDispatcher::post(std::function<void()> work) {
     PostThreadMessageW(uiThreadId_, WM_NULL, 0, 0); // réveille la boucle en veille (power_save)
 }
 
-void UiDispatcher::drain() {
+bool UiDispatcher::drain() {
     std::vector<std::function<void()>> work;
     {
         std::scoped_lock lock(mutex_);
@@ -23,6 +23,7 @@ void UiDispatcher::drain() {
     for (auto& w : work) {
         w();
     }
+    return !work.empty();
 }
 
 } // namespace hurbex

@@ -55,5 +55,8 @@
   "status": {
     "online": "EN LIGNE",
     "offline": "HORS LIGNE"
+  },
+  "debug": {
+    "frames": "Images dessinées"
   }
 }

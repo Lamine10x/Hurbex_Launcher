@@ -17,7 +17,8 @@ public:
     void post(std::function<void()> work);
 
     // Depuis le fil de l'interface, à chaque tour de boucle.
-    void drain();
+    // Returns true if some work was run (then the screen may have changed).
+    bool drain();
 
 private:
     std::uint32_t uiThreadId_;

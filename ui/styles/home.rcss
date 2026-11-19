@@ -141,6 +141,18 @@
     left: 48dp; bottom: 18dp;
 }
 
+/* Frame counter (F9, debug builds). */
+#frame-counter {
+    display: none;
+    position: absolute;
+    right: 24dp; bottom: 18dp;
+    padding: 4dp 10dp;
+    border-radius: 6dp;
+    background-color: #000000c0;
+    color: #f2f2f2;
+}
+#frame-counter.visible { display: block; }
+
 /* "Animations" setting (one setting, stored in the database under ui.animations).
    Reduced: same effects, shorter. None: no 3D tilt and no transition at all. */
 body.anim-reduced .card { transition: transform opacity 0.14s cubic-out; }

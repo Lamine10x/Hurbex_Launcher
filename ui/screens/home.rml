@@ -90,5 +90,7 @@
     </div>
 
     <div id="footer" class="label">home.shortcuts</div>
+    <!-- Debug builds: F9 shows the number of frames drawn (it must not move while nothing moves). -->
+    <div id="frame-counter" class="label"></div>
 </body>
 </rml>
