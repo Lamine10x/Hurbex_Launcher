@@ -64,6 +64,7 @@ Specification (French): docs/cahier-des-charges.md · Work plan: docs/plan-de-tr
 - Build, run the tests, then tell me what to check on screen
 - Explain every new file as if to a beginner (I am learning C++) — answer me in French
 - One commit per working step; one line in JOURNAL.md at the end
+- Commits use the owner's git identity, no AI co-author or AI mention; push to main after each green task; repository docs are written in English.
 
 ## Roadmap after v1.1 (planned, NOT to build yet — keep the architecture ready for it)
 Details: docs/cahier-des-charges.md §6.13 and docs/decisions.md.
