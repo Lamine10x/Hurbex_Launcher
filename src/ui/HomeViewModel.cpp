@@ -5,11 +5,21 @@
 #include <RmlUi/Core/Input.h>
 
 #include <chrono>
+#include <format>
 
 namespace hurbex {
 namespace {
 
 int argIndex(const Rml::VariantList& args) { return args.empty() ? -1 : args[0].Get<int>(-1); }
+
+// Duration of the ambient colour change (base.rcss: 600 ms is the "slow" duration).
+constexpr float kAmbientSeconds = 0.6F;
+
+// RCSS decorator of a card: a diagonal gradient from the game's light colour to its dark colour.
+Rml::String cardArt(const GameId& id) {
+    const GameColors colours = gameColors(id);
+    return std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
+}
 
 } // namespace
 
@@ -29,6 +39,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
         card.RegisterMember("playtime", &GameCardVM::playtime);
         card.RegisterMember("needs_update", &GameCardVM::needsUpdate);
         card.RegisterMember("favorite", &GameCardVM::favorite);
+        card.RegisterMember("art", &GameCardVM::art);
     }
     ctor.RegisterArray<std::vector<GameCardVM>>();
     ctor.Bind("games", &games_);
@@ -51,15 +62,30 @@ void HomeViewModel::refresh() {
     for (const auto& g : library_.games({.favoritesOnly = false, .showHidden = false, .sort = LibrarySort::MyLayout})) {
         const auto hours = std::chrono::duration_cast<std::chrono::hours>(sessions_.totalPlaytime(g.id)).count();
         games_.push_back(GameCardVM{g.id, g.name, tr_.tr("platform." + std::string(toKey(g.platform))),
-                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite});
+                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite, cardArt(g.id)});
     }
     if (selected_ >= static_cast<int>(games_.size())) {
         selected_ = games_.empty() ? 0 : static_cast<int>(games_.size()) - 1;
     }
     updateCurrent();
+    showCurrentColour(kAmbientSeconds);
     if (model_) {
         model_.DirtyAllVariables();
     }
+}
+
+void HomeViewModel::setView(IHomeView* view) {
+    view_ = view;
+    shownColourOf_.clear();
+    showCurrentColour(0.0F); // first display: no animation from black
+}
+
+void HomeViewModel::showCurrentColour(float seconds) {
+    if (view_ == nullptr || current_.id.empty() || current_.id == shownColourOf_) {
+        return;
+    }
+    shownColourOf_ = current_.id;
+    view_->showAmbient(gameColors(current_.id).accent, seconds);
 }
 
 void HomeViewModel::onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
@@ -88,6 +114,7 @@ void HomeViewModel::select(int index) {
     selected_ = index;
     status_.clear(); // le message « Lancement… » concernait le jeu d'avant
     updateCurrent();
+    showCurrentColour(kAmbientSeconds);
     model_.DirtyVariable("selected");
     model_.DirtyVariable("current");
     model_.DirtyVariable("status");

@@ -1,0 +1,52 @@
+# Autonomous session — 2026-11-19
+
+Working log of an autonomous session (no human available). If the session stops,
+restart from the first unchecked box. Rules: one task at a time, build + tests green,
+one commit per task, push to main.
+
+Environment notes:
+- Build: Visual Studio 2022 Community (MSVC 14.43), Ninja, vcpkg in C:\dev\vcpkg.
+- `gh` is not installed: CI is not checked from this session ("CI not checked").
+- Free disk space on C: at start: 4.8 GB (checked before every build, limit 3 GB).
+
+## Tasks
+
+- [x] 0. Git and language rules in AGENTS.md
+- [x] A1. Per-game colour (stable colour from id, card gradient, ambient background, 600 ms)
+- [ ] A2. Keyboard: ←/→, Enter, V, Home/End, letter jump; double-click still works
+- [ ] A3. Grid sorting (A→Z, My layout, playtime, last played) + letter jump, in a tested service
+- [ ] A4. Search "/" (case- and accent-insensitive), Esc closes, logic in the service
+- [ ] A5. Glass effect (diagonal sheen, light edge) + single "animations" setting (Full / Reduced / None)
+- [ ] A6. Render on demand: no frame when nothing moves; frame counter on F9 (debug)
+- [ ] A7. Benchmark `--bench` (with `--demo`), bench/run.ps1, bench/README.md, run it
+- [ ] A8. Update the "Benchmark" command in AGENTS.md
+- [ ] B1. Versioned SQLite schema (schema_version + migrations)
+- [ ] B2. GOG detection (registry) + direct launch
+- [ ] B3. Local folders setting + folder watcher (ReadDirectoryChangesW)
+- [ ] B4. Tracking of games launched by a platform (processId == 0)
+- [ ] B5. Sleep during a game (minimised window, resources released)
+- [ ] C1. Detection: Ubisoft, EA, Battle.net, Riot, HoYoPlay, Rockstar, then Xbox
+- [ ] C2. Direct launch per platform, fallback "open the launcher"
+- [ ] C3. "UPDATE" badge (Steam StateFlags and others)
+- [ ] C4. Launchers at Windows startup (read / remove / restore on request) + clean close after the game
+- [ ] D1. CI: re-enable debug-asan, update actions/checkout
+- [ ] D2. Simple clang-tidy fixes
+- [ ] D3. Update docs/RECAP.md
+
+## Current task plan
+
+(filled in for each task)
+
+## Questions for Bonfils
+
+1. `git config user.name` is empty on this PC (only `user.email` and `user.username` are set),
+   so commits show the author name "unknown", like the previous ones. The rule says not to change
+   the identity, so I left it. Run `git config --global user.name "Your Name"` if you want your name.
+
+## To check on screen
+
+(filled in at the end)
+
+## Report
+
+(filled in at the end)

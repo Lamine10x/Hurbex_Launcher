@@ -1,5 +1,19 @@
 /* Accueil : en-tête, jeu choisi, carrousel 3D ou grille. Voir design/ecrans/Main.dc.html. */
 
+/* Ambient background: a glow in the colour of the selected game, behind everything.
+   Its background-color is animated by HomeView (600 ms); the shade keeps the edges black. */
+#ambient {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    z-index: -1;
+    background-color: #000;
+}
+#ambient-shade {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    decorator: radial-gradient(ellipse farthest-corner at 55% 42%, #00000000 0%, #000000b4 55%, #000000 100%);
+}
+
 #header {
     display: flex;
     align-items: center;

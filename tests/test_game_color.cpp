@@ -1,0 +1,38 @@
+// Tests of the per-game colour (src/ui/logic/GameColor.cpp).
+#include "hurbex/platforms/DemoPlatform.h"
+#include "hurbex/ui/GameColor.h"
+
+#include <catch2/catch_test_macros.hpp>
+
+#include <set>
+
+using namespace hurbex;
+
+TEST_CASE("Colour: the same id always gives the same colour") {
+    CHECK(gameColors("steam:570").accent == gameColors("steam:570").accent);
+    CHECK(gameColors("steam:570").deep == gameColors("steam:570").deep);
+    CHECK(stableHash("steam:570") == stableHash("steam:570"));
+    // FNV-1a reference values: the hash must not change between versions of Hurbex.
+    CHECK(stableHash("") == 2166136261U);
+    CHECK(stableHash("a") == 0xe40c292cU);
+}
+
+TEST_CASE("Colour: HSL to RGB matches the CSS formula") {
+    CHECK(hslToRgb(0, 1, 0.5) == Rgb{255, 0, 0});
+    CHECK(hslToRgb(120, 1, 0.5) == Rgb{0, 255, 0});
+    CHECK(hslToRgb(240, 1, 0.5) == Rgb{0, 0, 255});
+    CHECK(hslToRgb(0, 0, 1) == Rgb{255, 255, 255});
+    CHECK(hslToRgb(360, 1, 0.5) == Rgb{255, 0, 0}); // 360 degrees = 0 degrees
+    CHECK(toHex(Rgb{255, 8, 171}) == "#ff08ab");
+}
+
+TEST_CASE("Colour: demo games get varied colours, deep is darker than accent") {
+    std::set<std::string> accents;
+    for (const auto& g : DemoPlatform{}.detect()) {
+        const auto colours = gameColors(g.id);
+        CHECK(luminance(colours.deep) < luminance(colours.accent));
+        CHECK(luminance(colours.accent) < 200.0); // calm colours, never close to white
+        accents.insert(toHex(colours.accent));
+    }
+    CHECK(accents.size() >= 45); // 50 games: almost all different
+}

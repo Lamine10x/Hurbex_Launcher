@@ -7,6 +7,9 @@
 <!-- Vue de l'accueil. Les données et les actions viennent de HomeViewModel (src/ui).
      Les textes sont des clés de traduction (ui/i18n/*.json). -->
 <body data-model="home" data-event-keydown="key_down(ev.key_identifier)">
+    <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
+    <div id="ambient"><div id="ambient-shade"></div></div>
+
     <div id="header">
         <span class="title">HURBEX</span>
         <span class="nav active">nav.home</span>
@@ -50,6 +53,7 @@
             <div class="card spacer" data-if="1 > selected"></div>
             <div class="card" data-for="game, i : games" data-if="i >= selected - 4 && selected + 4 >= i"
                  data-class-selected="i == selected" data-class-left="selected > i"
+                 data-style-decorator="game.art"
                  data-event-click="select(i)" data-event-dblclick="play(i)">
                 <span class="badge" data-if="game.needs_update">home.update_badge</span>
                 <span class="fav" data-if="game.favorite"></span>
@@ -63,6 +67,7 @@
 
         <div id="grid" data-if="grid_view">
             <div class="card" data-for="game, i : games" data-class-selected="i == selected"
+                 data-style-decorator="game.art"
                  data-event-click="select(i)" data-event-dblclick="play(i)">
                 <span class="badge" data-if="game.needs_update">home.update_badge</span>
                 <div class="card-name">{{ game.name }}</div>

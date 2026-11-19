@@ -1,0 +1,3 @@
+# Pure screen logic used by the view-models (colours, formatting…).
+# No RmlUi and no Windows here, so this module is built everywhere and unit-tested.
+hurbex_module(hurbex_ui_logic SOURCES GameColor.cpp DEPS hurbex_core)

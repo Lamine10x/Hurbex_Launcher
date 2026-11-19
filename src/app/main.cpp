@@ -8,6 +8,7 @@
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/SingleInstance.h"
 #include "hurbex/core/Events.h"
+#include "hurbex/ui/HomeView.h"
 #include "hurbex/ui/HomeViewModel.h"
 #include "hurbex/ui/TranslatingSystemInterface.h"
 #include "hurbex/ui/Translator.h"
@@ -108,9 +109,15 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     app.bus.subscribe<hurbex::events::PartieTerminee>(
         [&](const hurbex::events::PartieTerminee&) { home.refresh(); });
 
-    if (Rml::ElementDocument* doc = context->LoadDocument((exeDir / "ui" / "screens" / "home.rml").string())) {
-        doc->Show();
+    Rml::ElementDocument* doc = context->LoadDocument((exeDir / "ui" / "screens" / "home.rml").string());
+    if (doc == nullptr) {
+        Rml::Shutdown();
+        Backend::Shutdown();
+        return 1;
     }
+    doc->Show();
+    hurbex::HomeView homeView(*doc);
+    home.setView(&homeView);
 
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
     app.refreshLibraryInBackground([&home] { home.refresh(); });
@@ -126,6 +133,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         Backend::PresentFrame();
     }
 
+    home.setView(nullptr);
     Rml::Shutdown();
     Backend::Shutdown();
     return 0;

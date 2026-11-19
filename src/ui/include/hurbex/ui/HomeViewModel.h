@@ -7,6 +7,7 @@
 #include "hurbex/launch/LaunchService.h"
 #include "hurbex/library/LibraryService.h"
 #include "hurbex/sessions/SessionService.h"
+#include "hurbex/ui/GameColor.h"
 #include "hurbex/ui/Translator.h"
 
 #include <RmlUi/Core/DataModelHandle.h>
@@ -29,6 +30,15 @@ struct GameCardVM {
     Rml::String playtime;  // « 12 h »
     bool needsUpdate = false;
     bool favorite = false;
+    Rml::String art;       // card gradient in the game's colour (RCSS decorator)
+};
+
+// What the view-model asks from the View (implemented by HomeView, faked in tests).
+class IHomeView {
+public:
+    virtual ~IHomeView() = default;
+    // The ambient background takes the colour of the selected game.
+    virtual void showAmbient(Rgb colour, float seconds) = 0;
 };
 
 class HomeViewModel {
@@ -41,6 +51,9 @@ public:
     // Relit la bibliothèque (après une analyse, une partie…) et met l'écran à jour.
     void refresh();
 
+    // Connects the View once home.rml is loaded (may stay null, e.g. before loading).
+    void setView(IHomeView* view);
+
 private:
     void onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSelect(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
@@ -51,6 +64,7 @@ private:
     void select(int index);
     void toggleView();
     void updateCurrent();
+    void showCurrentColour(float seconds);
 
     LibraryService& library_;
     LaunchService& launch_;
@@ -63,6 +77,8 @@ private:
     int selected_ = 0;
     bool gridView_ = false;     // V : carrousel <-> grille
     Rml::String status_;        // message bref (« Lancement de… »)
+    IHomeView* view_ = nullptr;
+    GameId shownColourOf_;      // game whose colour is currently on the ambient background
 };
 
 } // namespace hurbex
