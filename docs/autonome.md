@@ -25,7 +25,7 @@ Environment notes:
 - [x] B3. Local folders setting + folder watcher (ReadDirectoryChangesW)
 - [x] B4. Tracking of games launched by a platform (processId == 0)
 - [x] B5. Sleep during a game (minimised window, resources released)
-- [ ] C1. Detection: Ubisoft, EA, Battle.net, Riot, HoYoPlay, Rockstar, then Xbox
+- [x] C1. Detection: Ubisoft, EA, Battle.net, Riot, HoYoPlay, Rockstar, then Xbox
 - [ ] C2. Direct launch per platform, fallback "open the launcher"
 - [ ] C3. "UPDATE" badge (Steam StateFlags and others)
 - [ ] C4. Launchers at Windows startup (read / remove / restore on request) + clean close after the game
@@ -91,6 +91,17 @@ Environment notes:
   4.3 MiB asleep, 5.5 MiB after 30 s, CPU 0 ms over 30 s; screen intact after restore. Not done:
   the D3D11 device/swap chain stay alive (private bytes 68.6 MiB) - releasing them needs changes
   in the RmlUi backend (third_party, "do not modify").
+- C1 (one commit per platform, fixtures in tests/test_<platform>.cpp, NOT verified on a real PC):
+  shared helper `UninstallRegistry` (Apps & features, 3 registry lists, read only).
+  Ubisoft: registry Installs\<id>\InstallDir + "Uplay Install <id>" name; uplay://launch/<id>/0.
+  EA app: Apps & features (publisher Electronic Arts) + __Installer/installerdata.xml (content id,
+  exe); direct exe. Battle.net: Apps & features (Blizzard) + "--uid=" -> product code table;
+  Battle.net.exe --exec="launch <code>". Riot: ProgramData\Riot Games json + yaml;
+  RiotClientServices.exe --launch-product. HoYoPlay: HKCU Cognosphere\HYP_0 (keys to confirm);
+  direct exe. Rockstar: registry InstallFolder, Play*.exe first; direct exe. Xbox: .GamingRoot +
+  MicrosoftGame.config + installed packages list (registry) -> AUMID, shell:AppsFolder. Only
+  installed games (folder / exe / registered package must exist). Each platform already has its
+  "open the launcher" fallback (see C2).
 
 ## Questions for Bonfils
 

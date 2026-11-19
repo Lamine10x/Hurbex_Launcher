@@ -31,6 +31,22 @@ std::filesystem::path dataDir() {
 
 std::filesystem::path programData() { return knownFolder(FOLDERID_ProgramData); }
 
+std::vector<std::filesystem::path> fixedDrives() {
+    std::vector<std::filesystem::path> drives;
+    const DWORD mask = GetLogicalDrives();
+    for (int i = 0; i < 26; ++i) {
+        if ((mask & (1U << i)) == 0) {
+            continue;
+        }
+        const std::wstring root{static_cast<wchar_t>(L'A' + i), L':', L'\\'};
+        // Fixed disks only: never wake up a DVD drive or a network share at start-up.
+        if (GetDriveTypeW(root.c_str()) == DRIVE_FIXED) {
+            drives.emplace_back(root);
+        }
+    }
+    return drives;
+}
+
 std::filesystem::path executableDir() {
     std::wstring buffer(MAX_PATH, L'\0');
     DWORD n = 0;

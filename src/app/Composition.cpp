@@ -64,7 +64,7 @@ void App::registerPlatforms(bool demo) {
     platforms.add(std::make_unique<UbisoftPlatform>(system));
     platforms.add(std::make_unique<EaPlatform>(system));
     platforms.add(std::make_unique<BattleNetPlatform>(system));
-    platforms.add(std::make_unique<XboxPlatform>(system));
+    platforms.add(std::make_unique<XboxPlatform>(system, paths::fixedDrives()));
     platforms.add(std::make_unique<RiotPlatform>(system, paths::programData() / "Riot Games"));
     platforms.add(std::make_unique<HoYoPlayPlatform>(system));
     platforms.add(std::make_unique<RockstarPlatform>(system));
