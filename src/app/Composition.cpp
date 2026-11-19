@@ -65,7 +65,7 @@ void App::registerPlatforms(bool demo) {
     platforms.add(std::make_unique<EaPlatform>(system));
     platforms.add(std::make_unique<BattleNetPlatform>(system));
     platforms.add(std::make_unique<XboxPlatform>(system));
-    platforms.add(std::make_unique<RiotPlatform>(system));
+    platforms.add(std::make_unique<RiotPlatform>(system, paths::programData() / "Riot Games"));
     platforms.add(std::make_unique<HoYoPlayPlatform>(system));
     platforms.add(std::make_unique<RockstarPlatform>(system));
     // Local games folders: setting "local.folders" (one folder per line). The first-launch

@@ -1,17 +1,126 @@
 #include "hurbex/platforms/RiotPlatform.h"
 
+#include "hurbex/core/Utf8Path.h"
+
+#include <array>
+#include <fstream>
+#include <sstream>
+#include <system_error>
+#include <utility>
+#include <yyjson.h>
+
+namespace fs = std::filesystem;
+
 namespace hurbex {
+namespace {
 
-RiotPlatform::RiotPlatform(ISystem& system) : ExecutablePlatform(system, PlatformId::Riot, "RiotClientServices.exe") {}
-
-bool RiotPlatform::isInstalled() const {
-    // TODO (semaine 4) : vérifier la présence de Riot Client (voir l'en-tête).
-    return false;
+std::string readFile(const fs::path& file) {
+    std::ifstream in(file, std::ios::binary);
+    std::ostringstream text;
+    text << in.rdbuf();
+    return text.str();
 }
 
+// Display names of the Riot products (the folder only gives a technical id).
+constexpr std::array<std::pair<std::string_view, std::string_view>, 4> kNames = {{
+    {"valorant", "VALORANT"},
+    {"league_of_legends", "League of Legends"},
+    {"bacon", "Legends of Runeterra"},
+    {"lion", "2XKO"},
+}};
+
+std::string displayName(std::string_view product) {
+    for (const auto& [id, name] : kNames) {
+        if (id == product) {
+            return std::string(name);
+        }
+    }
+    return std::string(product);
+}
+
+constexpr std::string_view kPatchline = ".live";
+
+} // namespace
+
+RiotPlatform::RiotPlatform(ISystem& system, fs::path riotData)
+    : ExecutablePlatform(system, PlatformId::Riot, "RiotClientServices.exe"), riotData_(std::move(riotData)) {}
+
+std::optional<std::string> RiotPlatform::installPath(std::string_view yaml) {
+    constexpr std::string_view kKey = "product_install_full_path:";
+    const auto start = yaml.find(kKey);
+    if (start == std::string_view::npos) {
+        return std::nullopt;
+    }
+    auto value = yaml.substr(start + kKey.size());
+    value = value.substr(0, value.find_first_of("\r\n"));
+    const auto first = value.find_first_not_of(" \t\"'");
+    const auto last = value.find_last_not_of(" \t\"'");
+    if (first == std::string_view::npos) {
+        return std::nullopt;
+    }
+    return std::string(value.substr(first, last - first + 1));
+}
+
+std::optional<std::string> RiotPlatform::clientPath(std::string_view json) {
+    yyjson_doc* doc = yyjson_read(json.data(), json.size(), 0);
+    if (doc == nullptr) {
+        return std::nullopt;
+    }
+    std::optional<std::string> path;
+    if (const char* v = yyjson_get_str(yyjson_obj_get(yyjson_doc_get_root(doc), "rc_default"))) {
+        path = v;
+    }
+    yyjson_doc_free(doc);
+    return path;
+}
+
+std::optional<fs::path> RiotPlatform::clientExe() const {
+    const auto path = clientPath(readFile(riotData_ / "RiotClientInstalls.json"));
+    if (!path) {
+        return std::nullopt;
+    }
+    return pathFromUtf8(*path);
+}
+
+bool RiotPlatform::isInstalled() const { return clientExe().has_value(); }
+
 std::vector<Game> RiotPlatform::detect() const {
-    // TODO (semaine 4) : lire les jeux installés de Riot Client (voir l'en-tête).
-    return {};
+    std::vector<Game> games;
+    std::error_code ec;
+    for (const auto& entry : fs::directory_iterator(riotData_ / "Metadata", ec)) {
+        const std::string folder = pathToUtf8(entry.path().filename());
+        if (!entry.is_directory(ec) || !folder.ends_with(kPatchline) || folder == "Riot Client.live") {
+            continue; // other patchlines (PBE) and the Riot Client itself are not games
+        }
+        const std::string product = folder.substr(0, folder.size() - kPatchline.size());
+        const auto path =
+            installPath(readFile(entry.path() / (folder + ".product_settings.yaml")));
+        if (!path || !fs::is_directory(pathFromUtf8(*path), ec)) {
+            continue; // uninstalled
+        }
+        Game g;
+        g.platform = PlatformId::Riot;
+        g.platformGameId = product;
+        g.id = makeGameId(g.platform, product);
+        g.name = displayName(product);
+        g.installDir = pathFromUtf8(*path);
+        games.push_back(std::move(g)); // the game process is found by the tracker in installDir
+    }
+    return games;
+}
+
+LaunchResult RiotPlatform::launch(const Game& game, const LaunchOptions& options) {
+    const auto exe = clientExe();
+    if (!exe) {
+        return {.ok = false, .processId = std::nullopt, .error = "error.platform_missing"};
+    }
+    const std::string arguments = options.openPlatformLauncher
+                                      ? std::string()
+                                      : "--launch-product=" + game.platformGameId + " --launch-patchline=live";
+    if (!system_.startProcess(*exe, arguments, exe->parent_path(), false)) {
+        return {.ok = false, .processId = std::nullopt, .error = "error.launch_failed"};
+    }
+    return {.ok = true, .processId = std::nullopt, .error = {}};
 }
 
 } // namespace hurbex
