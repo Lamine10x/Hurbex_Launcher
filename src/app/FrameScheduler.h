@@ -38,6 +38,8 @@ public:
     void frameDrawn(const Rml::Context& context);
 
     [[nodiscard]] std::uint64_t framesDrawn() const { return frames_; }
+    // True while an animation runs (the next frame is expected one screen refresh later).
+    [[nodiscard]] bool animating() const { return pending_ && frames_ > 0; }
 
 private:
     void* hook_ = nullptr; // HHOOK, kept as void* so this header does not include <windows.h>

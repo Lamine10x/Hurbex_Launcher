@@ -1,5 +1,5 @@
 # L'application : le seul endroit qui connaît tous les modules et les assemble.
-add_executable(hurbex WIN32 main.cpp Composition.cpp UiDispatcher.cpp FrameScheduler.cpp hurbex.manifest)
+add_executable(hurbex WIN32 main.cpp Composition.cpp UiDispatcher.cpp FrameScheduler.cpp Bench.cpp hurbex.manifest)
 target_link_libraries(hurbex PRIVATE
     hurbex_core hurbex_library hurbex_launch hurbex_sessions hurbex_saves hurbex_metadata
     hurbex_platforms hurbex_adapter_sqlite hurbex_adapter_windows hurbex_adapter_http

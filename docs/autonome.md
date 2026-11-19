@@ -18,7 +18,7 @@ Environment notes:
 - [x] A4. Search "/" (case- and accent-insensitive), Esc closes, logic in the service
 - [x] A5. Glass effect (diagonal sheen, light edge) + single "animations" setting (Full / Reduced / None)
 - [x] A6. Render on demand: no frame when nothing moves; frame counter on F9 (debug)
-- [ ] A7. Benchmark `--bench` (with `--demo`), bench/run.ps1, bench/README.md, run it
+- [x] A7. Benchmark `--bench` (with `--demo`), bench/run.ps1, bench/README.md, run it
 - [ ] A8. Update the "Benchmark" command in AGENTS.md
 - [ ] B1. Versioned SQLite schema (schema_version + migrations)
 - [ ] B2. GOG detection (registry) + direct launch
@@ -55,6 +55,11 @@ Environment notes:
   repeated at the same position (Windows sends those when other windows change - that was 2 frames/s
   while idle). A frame is also drawn while RmlUi has an animation scheduled and when UiDispatcher
   ran work. F9 (debug) shows "Frames drawn N". Checked: counter unchanged after 15 s idle.
+- A7: `--bench` (forces demo mode) in `src/app/Bench`, memory/CPU in `adapters/windows/ProcessStats`.
+  Run with bench/run.ps1 on debug AND release (release built for this: build/release, ~0.7 GB).
+  Gate: NOT passed (30 fps instead of 60, 93.6 MiB instead of 90). Idle: 0 frame, 0 % CPU. GPU-bound
+  (Intel UHD 600, 6 % of one core). Cause measured: full-screen radial gradient + blurred shadow.
+  Proposal written in bench/README.md, not applied.
 
 ## Questions for Bonfils
 

@@ -67,6 +67,8 @@ public:
 
     // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
     void moveSelection(int delta);
+    [[nodiscard]] int selectedIndex() const { return selected_; }
+    [[nodiscard]] int gameCount() const { return static_cast<int>(games_.size()); }
 
     // The "animations" setting (read from the database by src/app at start-up).
     void setAnimationLevel(AnimationLevel level);

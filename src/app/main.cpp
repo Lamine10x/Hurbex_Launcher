@@ -3,6 +3,7 @@
 // 2. Assemble les modules (Composition.cpp).
 // 3. Boucle : attend un événement Windows (0 % CPU au repos), met à jour, dessine.
 
+#include "Bench.h"
 #include "Composition.h"
 #include "FrameScheduler.h"
 #include "UiDispatcher.h"
@@ -19,6 +20,9 @@
 #include <windows.h>
 
 #include <array>
+#include <chrono>
+#include <memory>
+#include <optional>
 #include <string_view>
 
 namespace {
@@ -86,6 +90,20 @@ bool hasArgument(std::string_view commandLine, std::string_view argument) {
     return false;
 }
 
+// Value of an argument written "--name=value" (no spaces in the value), if present.
+std::optional<std::string> argumentValue(std::string_view commandLine, std::string_view prefix) {
+    const auto start = commandLine.find(prefix);
+    if (start == std::string_view::npos) {
+        return std::nullopt;
+    }
+    auto value = commandLine.substr(start + prefix.size());
+    value = value.substr(0, value.find_first_of(" 	"));
+    if (value.size() >= 2 && value.front() == '"' && value.back() == '"') {
+        value = value.substr(1, value.size() - 2);
+    }
+    return std::string(value);
+}
+
 } // namespace
 
 int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
@@ -94,9 +112,13 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         return 0; // Hurbex est déjà ouvert
     }
 
+    const auto startTime = std::chrono::steady_clock::now(); // for the "first frame < 1 s" budget
+    const std::string_view arguments = commandLine != nullptr ? commandLine : "";
+    // --bench always uses the demo games (it never touches the real library).
+    const bool bench = hasArgument(arguments, "--bench");
     const auto exeDir = hurbex::paths::executableDir();
     hurbex::UiDispatcher dispatcher;
-    hurbex::App app(dispatcher, hasArgument(commandLine != nullptr ? commandLine : "", "--demo"));
+    hurbex::App app(dispatcher, bench || hasArgument(arguments, "--demo"));
 
     hurbex::Translator translator;
     const std::string lang = app.storage->setting("language").value_or(defaultLanguage());
@@ -130,6 +152,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::HomeViewModel home(*app.library, *app.launch, *app.sessions, translator);
     home.setAnimationLevel(
         hurbex::parseAnimationLevel(app.storage->setting(std::string(hurbex::kAnimationSettingKey)).value_or("full")));
+    if (bench) {
+        home.setAnimationLevel(hurbex::AnimationLevel::Full); // always measure the full effects (not saved)
+    }
     home.bind(*context);
     g_shortcuts = {&home, app.storage.get(), false};
     app.bus.subscribe<hurbex::events::PartieTerminee>(
@@ -153,10 +178,30 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     Rml::Element* frameCounter = doc->GetElementById("frame-counter");
     const std::string framesLabel = translator.tr("debug.frames");
     bool running = true;
+
+    // Benchmark (Bench.h): the carousel goes right to the last game, then back to the first, etc.
+    std::unique_ptr<hurbex::Bench> benchmark;
+    if (bench) {
+        hurbex::Bench::Options options;
+        options.outputDir = argumentValue(arguments, "--bench-out=").value_or((hurbex::paths::dataDir() / "bench").string());
+        int direction = 1;
+        benchmark = std::make_unique<hurbex::Bench>(
+            dispatcher, options,
+            [&home, direction]() mutable {
+                const int next = home.selectedIndex() + direction;
+                if (next < 0 || next >= home.gameCount()) {
+                    direction = -direction;
+                }
+                home.moveSelection(direction);
+            },
+            [&running] { running = false; });
+        benchmark->start();
+    }
+
     while (running) {
         // power_save = true : la boucle dort tant qu'il ne se passe rien (0 % CPU).
         running = Backend::ProcessEvents(context, &onKeyDown, true);
-        const bool uiWork = dispatcher.drain();
+        const bool uiWork = dispatcher.drain(); // may set running = false (end of the benchmark)
         if (!frames.needsFrame(uiWork)) {
             continue; // woke up for nothing (backend timer): nothing to draw
         }
@@ -171,8 +216,17 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         Backend::BeginFrame();
         context->Render();
         Backend::PresentFrame();
+        const bool continuing = frames.animating();
         frames.frameDrawn(*context);
+        if (benchmark) {
+            if (frames.framesDrawn() == 1) {
+                benchmark->setFirstFrame(std::chrono::duration_cast<std::chrono::milliseconds>(
+                    std::chrono::steady_clock::now() - startTime));
+            }
+            benchmark->onFrame(continuing);
+        }
     }
+    benchmark.reset(); // stops its timer thread before the view-model goes away
 
     home.setView(nullptr);
     g_shortcuts = {};
