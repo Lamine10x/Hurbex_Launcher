@@ -41,7 +41,9 @@ App::App(UiDispatcher& d, bool demo) : dispatcher(d) {
     library->loadFromStorage(); // instantané : l'écran s'affiche avec les jeux connus
 }
 
-App::~App() = default;
+App::~App() {
+    folderWatcher.stop(); // before the library it calls goes away
+}
 
 void App::registerPlatforms(bool demo) {
     if (demo) {
@@ -59,8 +61,24 @@ void App::registerPlatforms(bool demo) {
     platforms.add(std::make_unique<RiotPlatform>(system));
     platforms.add(std::make_unique<HoYoPlayPlatform>(system));
     platforms.add(std::make_unique<RockstarPlatform>(system));
-    // TODO (semaine 3) : dossiers locaux choisis au premier lancement (réglage "local.folders").
-    platforms.add(std::make_unique<LocalPlatform>(system, std::vector<std::filesystem::path>{}));
+    // Local games folders: setting "local.folders" (one folder per line). The first-launch
+    // screen that lets the player choose them comes in week 7; until then the setting can be
+    // written with DB Browser for SQLite.
+    auto local = std::make_unique<LocalPlatform>(
+        system, LocalPlatform::parseFolders(storage->setting(std::string(LocalPlatform::kFoldersSetting)).value_or("")));
+    local_ = local.get();
+    platforms.add(std::move(local));
+}
+
+void App::watchLocalFolders(std::function<void()> onDone) {
+    if (local_ == nullptr) {
+        return;
+    }
+    // Called on the watcher's thread, once per burst of changes: rescan there (not on the UI thread).
+    folderWatcher.watch(local_->folders(), [this, done = std::move(onDone)] {
+        library->refresh();
+        dispatcher.post(done);
+    });
 }
 
 void App::refreshLibraryInBackground(std::function<void()> onDone) {

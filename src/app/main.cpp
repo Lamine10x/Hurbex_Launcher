@@ -172,6 +172,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
 
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
     app.refreshLibraryInBackground([&home] { home.refresh(); });
+    app.watchLocalFolders([&home] { home.refresh(); });
 
     // Render on demand (FrameScheduler.h): no frame is drawn while nothing moves.
     hurbex::FrameScheduler frames;

@@ -4,6 +4,7 @@
 // écrit les noms concrets (SqliteStorage, SteamPlatform…).
 
 #include "UiDispatcher.h"
+#include "hurbex/adapters/FolderWatcher.h"
 #include "hurbex/adapters/ProcessWatcher.h"
 #include "hurbex/adapters/SqliteStorage.h"
 #include "hurbex/adapters/WindowsSystem.h"
@@ -29,6 +30,10 @@ struct App {
     // Analyse les plateformes sur un fil à part ; onDone est appelé sur le fil de l'interface.
     void refreshLibraryInBackground(std::function<void()> onDone);
 
+    // Rescans the library each time the local games folders change (copy, delete, rename).
+    // onDone is called on the UI thread after each rescan.
+    void watchLocalFolders(std::function<void()> onDone);
+
     UiDispatcher& dispatcher;
     EventBus bus;
     WindowsSystem system;
@@ -39,9 +44,11 @@ struct App {
     std::unique_ptr<SessionService> sessions;
     std::unique_ptr<SaveService> saves;
     ProcessWatcher watcher;
+    FolderWatcher folderWatcher;
 
 private:
     void registerPlatforms(bool demo);
+    class LocalPlatform* local_ = nullptr; // owned by `platforms`; null in demo mode
     std::jthread worker_;
 };
 

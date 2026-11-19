@@ -23,3 +23,19 @@ TEST_CASE("Local folder: one subfolder = one game, biggest exe except installers
     CHECK(local.launch(games[0], {}).ok);
     CHECK(sys.startedExes.size() == 1);
 }
+
+TEST_CASE("Local folder: the local.folders setting, one folder per line") {
+    const auto folders = LocalPlatform::parseFolders("C:/Jeux\r\n  D:/Games/Itch  \n\nC:/Jeux\n\xC3\x89mulation/PC\n");
+    REQUIRE(folders.size() == 3); // empty lines and duplicates ignored
+    CHECK(folders[0] == std::filesystem::path("C:/Jeux"));
+    CHECK(folders[1] == std::filesystem::path("D:/Games/Itch"));
+    CHECK(folders[2] == std::filesystem::path(u8"\u00C9mulation/PC")); // accents kept (UTF-8)
+    CHECK(LocalPlatform::parseFolders(LocalPlatform::formatFolders(folders)) == folders); // round-trip
+    CHECK(LocalPlatform::parseFolders("").empty());
+
+    test::FakeSystem sys;
+    LocalPlatform local(sys, {});
+    CHECK_FALSE(local.isInstalled());
+    local.setFolders(folders);
+    CHECK(local.isInstalled());
+}

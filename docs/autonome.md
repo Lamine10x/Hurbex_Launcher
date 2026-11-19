@@ -22,7 +22,7 @@ Environment notes:
 - [x] A8. Update the "Benchmark" command in AGENTS.md
 - [x] B1. Versioned SQLite schema (schema_version + migrations)
 - [x] B2. GOG detection (registry) + direct launch
-- [ ] B3. Local folders setting + folder watcher (ReadDirectoryChangesW)
+- [x] B3. Local folders setting + folder watcher (ReadDirectoryChangesW)
 - [ ] B4. Tracking of games launched by a platform (processId == 0)
 - [ ] B5. Sleep during a game (minimised window, resources released)
 - [ ] C1. Detection: Ubisoft, EA, Battle.net, Riot, HoYoPlay, Rockstar, then Xbox
@@ -70,6 +70,13 @@ Environment notes:
   (dependsOn) and missing executables; launches the exe directly with launchParam/workingDir;
   fallback `openPlatformLauncher` opens goggalaxy://openGameView/<id>. Helper core/Utf8Path.h.
   Not verified on a real PC.
+- B3: setting `local.folders` (one folder per line, UTF-8) read at start-up by Composition.
+  Port `IFolderWatcher` (core) + `FolderWatcher` (adapters/windows): one thread, ReadDirectoryChangesW
+  on every folder + a stop event, no polling; a burst of changes gives ONE rescan after 1.5 s of
+  quiet. The rescan runs on the watcher thread, the screen refresh goes through UiDispatcher.
+  LibraryService::refresh is now serialised (start-up scan + watcher). Tests: setting parsing, real
+  watcher on a TempDir (run 5 times, stable). Limit: a deleted watched folder stops its watch until
+  the next start.
 
 ## Questions for Bonfils
 

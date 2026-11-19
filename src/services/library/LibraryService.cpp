@@ -17,6 +17,7 @@ void LibraryService::loadFromStorage() {
 }
 
 void LibraryService::refresh() {
+    std::scoped_lock scan(refreshMutex_);
     // 1. Ce que les plateformes voient maintenant (lecture des fichiers locaux).
     std::vector<Game> detected;
     for (const auto& platform : platforms_.all()) {

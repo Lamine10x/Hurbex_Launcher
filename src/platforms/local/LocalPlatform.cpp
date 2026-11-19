@@ -1,5 +1,7 @@
 #include "hurbex/platforms/LocalPlatform.h"
 
+#include "hurbex/core/Utf8Path.h"
+
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -27,6 +29,56 @@ bool looksLikeTool(const std::string& filename) {
 
 LocalPlatform::LocalPlatform(ISystem& system, std::vector<fs::path> folders)
     : ExecutablePlatform(system, PlatformId::Local, std::nullopt), folders_(std::move(folders)) {}
+
+std::vector<fs::path> LocalPlatform::parseFolders(std::string_view setting) {
+    std::vector<fs::path> folders;
+    while (!setting.empty()) {
+        const auto end = setting.find('\n');
+        auto line = setting.substr(0, end);
+        setting.remove_prefix(end == std::string_view::npos ? setting.size() : end + 1);
+        // Spaces and the '\r' of Windows line ends around a line are not part of the path.
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t')) {
+            line.remove_suffix(1);
+        }
+        while (!line.empty() && (line.front() == ' ' || line.front() == '\t')) {
+            line.remove_prefix(1);
+        }
+        if (line.empty()) {
+            continue;
+        }
+        auto folder = pathFromUtf8(line);
+        if (std::ranges::find(folders, folder) == folders.end()) { // the same folder twice = once
+            folders.push_back(std::move(folder));
+        }
+    }
+    return folders;
+}
+
+std::string LocalPlatform::formatFolders(const std::vector<fs::path>& folders) {
+    std::string text;
+    for (const auto& folder : folders) {
+        if (!text.empty()) {
+            text += '\n';
+        }
+        text += pathToUtf8(folder);
+    }
+    return text;
+}
+
+bool LocalPlatform::isInstalled() const {
+    std::scoped_lock lock(mutex_);
+    return !folders_.empty();
+}
+
+void LocalPlatform::setFolders(std::vector<fs::path> folders) {
+    std::scoped_lock lock(mutex_);
+    folders_ = std::move(folders);
+}
+
+std::vector<fs::path> LocalPlatform::folders() const {
+    std::scoped_lock lock(mutex_);
+    return folders_;
+}
 
 fs::path LocalPlatform::pickExecutable(const fs::path& gameDir) {
     fs::path best;
@@ -59,7 +111,7 @@ fs::path LocalPlatform::pickExecutable(const fs::path& gameDir) {
 std::vector<Game> LocalPlatform::detect() const {
     std::vector<Game> games;
     std::error_code ec;
-    for (const auto& folder : folders_) {
+    for (const auto& folder : folders()) {
         for (const auto& entry : fs::directory_iterator(folder, ec)) {
             if (!entry.is_directory(ec)) {
                 continue;
@@ -72,7 +124,7 @@ std::vector<Game> LocalPlatform::detect() const {
             g.platform = PlatformId::Local;
             g.platformGameId = exe.generic_string();
             g.id = makeGameId(PlatformId::Local, g.platformGameId);
-            g.name = entry.path().filename().string();
+            g.name = pathToUtf8(entry.path().filename());
             g.installDir = entry.path();
             g.executable = exe;
             games.push_back(std::move(g));

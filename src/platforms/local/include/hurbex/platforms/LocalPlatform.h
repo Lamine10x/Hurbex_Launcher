@@ -5,6 +5,9 @@
 #include "hurbex/platforms/ExecutablePlatform.h"
 
 #include <filesystem>
+#include <mutex>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace hurbex {
@@ -13,15 +16,23 @@ class LocalPlatform final : public ExecutablePlatform {
 public:
     LocalPlatform(ISystem& system, std::vector<std::filesystem::path> folders);
 
-    [[nodiscard]] bool isInstalled() const override { return !folders_.empty(); }
+    // Setting "local.folders" of the database: one folder per line, UTF-8.
+    static constexpr std::string_view kFoldersSetting = "local.folders";
+    [[nodiscard]] static std::vector<std::filesystem::path> parseFolders(std::string_view setting);
+    [[nodiscard]] static std::string formatFolders(const std::vector<std::filesystem::path>& folders);
+
+    [[nodiscard]] bool isInstalled() const override;
     [[nodiscard]] std::vector<Game> detect() const override;
     [[nodiscard]] bool needsUpdate(const Game&) const override { return false; } // jamais pour le dossier local
 
-    void setFolders(std::vector<std::filesystem::path> folders) { folders_ = std::move(folders); }
+    // Thread-safe: the scan runs on a worker thread, the folders are changed from the UI.
+    void setFolders(std::vector<std::filesystem::path> folders);
+    [[nodiscard]] std::vector<std::filesystem::path> folders() const;
 
     static std::filesystem::path pickExecutable(const std::filesystem::path& gameDir);
 
 private:
+    mutable std::mutex mutex_;
     std::vector<std::filesystem::path> folders_;
 };
 

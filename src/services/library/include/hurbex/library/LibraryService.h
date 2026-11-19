@@ -51,6 +51,7 @@ private:
     IStorage& storage_;
     EventBus& bus_;
     mutable std::mutex mutex_;
+    std::mutex refreshMutex_; // two scans (start-up + folder watcher) never run at the same time
     std::vector<Game> games_;
 };
 

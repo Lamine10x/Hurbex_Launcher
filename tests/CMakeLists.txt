@@ -26,6 +26,11 @@ target_link_libraries(hurbex_tests PRIVATE
     hurbex_platform_steam hurbex_platform_epic hurbex_platform_local hurbex_platform_demo hurbex_platform_gog
     hurbex_adapter_sqlite hurbex_ui_logic
     unofficial::sqlite3::sqlite3) # test_sqlite_schema.cpp builds "old" databases directly
+if(WIN32)
+    # Windows adapters tested for real (folder watcher on a temporary folder).
+    target_sources(hurbex_tests PRIVATE test_folder_watcher.cpp)
+    target_link_libraries(hurbex_tests PRIVATE hurbex_adapter_windows)
+endif()
 hurbex_set_warnings(hurbex_tests)
 
 # Test names are ASCII only: ctest passes them through the Windows console code page.
