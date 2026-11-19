@@ -3,6 +3,7 @@
 #include "hurbex/platforms/Vdf.h"
 
 #include <charconv>
+#include <cstdint>
 #include <fstream>
 #include <set>
 #include <sstream>
@@ -13,9 +14,22 @@ namespace fs = std::filesystem;
 namespace hurbex {
 namespace {
 
-// Bits de StateFlags dans les appmanifest.
+// Bits de StateFlags dans les appmanifest (EAppState of the Steamworks SDK).
 constexpr unsigned kUpdateRequired = 2;
 constexpr unsigned kFullyInstalled = 4;
+constexpr unsigned kUpdateRunning = 256;
+constexpr unsigned kUpdatePaused = 512;
+constexpr unsigned kUpdateStarted = 1024;
+// Any of these means "the game has to be updated before it can be played".
+constexpr unsigned kAnyUpdate = kUpdateRequired | kUpdateRunning | kUpdatePaused | kUpdateStarted;
+
+std::uint64_t number(const std::optional<std::string>& text) {
+    std::uint64_t value = 0;
+    if (text) {
+        std::from_chars(text->data(), text->data() + text->size(), value); // invalid text = 0
+    }
+    return value;
+}
 
 // Entrées Steam qui ne sont pas des jeux.
 const std::set<std::string> kNotGames = {"228980" /* Steamworks Common Redistributables */};
@@ -69,7 +83,11 @@ std::optional<Game> SteamPlatform::parseAppManifest(std::string_view text, const
     if (const auto f = app->value("stateflags")) {
         std::from_chars(f->data(), f->data() + f->size(), flags); // valeur invalide = 0
     }
-    const bool updateRequired = (flags & kUpdateRequired) != 0;
+    // An update is also waiting when Steam still has bytes to download for an installed game
+    // (queued or scheduled update): BytesToDownload > BytesDownloaded.
+    const auto toDownload = number(app->value("bytestodownload"));
+    const auto downloaded = number(app->value("bytesdownloaded"));
+    const bool updateRequired = (flags & kAnyUpdate) != 0 || (toDownload > 0 && downloaded < toDownload);
     const fs::path gameDir = libraryDir / "steamapps" / "common" / *installDir;
     std::error_code ec;
     // Installé = drapeau « complet », ou mise à jour en attente d'un jeu déjà présent sur le disque.

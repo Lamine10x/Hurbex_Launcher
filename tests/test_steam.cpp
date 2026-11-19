@@ -58,3 +58,22 @@ TEST_CASE("Steam: clean close only when Steam is running") {
     CHECK(platform.closeLauncher());
     CHECK(sys.openedUris.back() == "steam://exit");
 }
+
+TEST_CASE("Steam: UPDATE badge from the state flags and the bytes left to download") {
+    const auto manifest = [](const std::string& flags, const std::string& extra = "") {
+        return "\"AppState\" { \"appid\" \"570\" \"name\" \"Dota 2\" \"installdir\" \"dota 2 beta\" "
+               "\"StateFlags\" \"" + flags + "\" " + extra + " }";
+    };
+    const std::filesystem::path lib = "C:/Steam";
+    CHECK_FALSE(SteamPlatform::parseAppManifest(manifest("4"), lib)->needsUpdate);       // ready to play
+    CHECK(SteamPlatform::parseAppManifest(manifest("6"), lib)->needsUpdate);             // update required
+    CHECK(SteamPlatform::parseAppManifest(manifest("1028"), lib)->needsUpdate);          // update started
+    CHECK(SteamPlatform::parseAppManifest(manifest("516"), lib)->needsUpdate);           // update paused
+    CHECK(SteamPlatform::parseAppManifest(
+              manifest("4", "\"BytesToDownload\" \"5000\" \"BytesDownloaded\" \"1200\""), lib)
+              ->needsUpdate); // queued update
+    CHECK_FALSE(SteamPlatform::parseAppManifest(
+                    manifest("4", "\"BytesToDownload\" \"5000\" \"BytesDownloaded\" \"5000\""), lib)
+                    ->needsUpdate); // finished
+    CHECK_FALSE(SteamPlatform::parseAppManifest(manifest("abc"), lib)); // broken flags: not installed
+}
