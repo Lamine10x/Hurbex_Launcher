@@ -24,12 +24,13 @@ add_executable(hurbex_tests
     test_battlenet.cpp
     test_riot.cpp
     test_hoyoplay.cpp
+    test_rockstar.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE
     Catch2::Catch2WithMain
     hurbex_core hurbex_library hurbex_launch hurbex_sessions hurbex_saves
-    hurbex_platform_steam hurbex_platform_epic hurbex_platform_local hurbex_platform_demo hurbex_platform_gog hurbex_platform_ubisoft hurbex_platform_ea hurbex_platform_battlenet hurbex_platform_riot hurbex_platform_hoyoplay
+    hurbex_platform_steam hurbex_platform_epic hurbex_platform_local hurbex_platform_demo hurbex_platform_gog hurbex_platform_ubisoft hurbex_platform_ea hurbex_platform_battlenet hurbex_platform_riot hurbex_platform_hoyoplay hurbex_platform_rockstar
     hurbex_adapter_sqlite hurbex_ui_logic
     unofficial::sqlite3::sqlite3) # test_sqlite_schema.cpp builds "old" databases directly
 if(WIN32)
