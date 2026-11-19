@@ -4,6 +4,9 @@ function(hurbex_set_warnings target)
         target_compile_options(${target} PRIVATE /W4 /WX /permissive- /utf-8 /Zc:__cplusplus /EHsc)
         if(HURBEX_ASAN)
             target_compile_options(${target} PRIVATE /fsanitize=address)
+            # The vcpkg libraries are built without ASan: the container annotations of the
+            # standard library must be off everywhere, or ASan reports false errors.
+            target_compile_definitions(${target} PRIVATE _DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION)
         endif()
     else()
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)

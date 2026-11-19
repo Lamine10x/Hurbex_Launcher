@@ -29,7 +29,7 @@ Environment notes:
 - [x] C2. Direct launch per platform, fallback "open the launcher"
 - [x] C3. "UPDATE" badge (Steam StateFlags and others)
 - [x] C4. Launchers at Windows startup (read / remove / restore on request) + clean close after the game
-- [ ] D1. CI: re-enable debug-asan, update actions/checkout
+- [x] D1. CI: re-enable debug-asan, update actions/checkout
 - [ ] D2. Simple clang-tidy fixes
 - [ ] D3. Update docs/RECAP.md
 
@@ -122,6 +122,15 @@ Environment notes:
   the app yet (Settings screen, week 7): no automatic call exists. Tested with a fake list; the real
   list is only READ in one test. LaunchService no longer closes a launcher while another game of
   the same store runs.
+- D1: preset debug-asan without /RTC1 (CMAKE_C/CXX_FLAGS_DEBUG "/Zi /Ob0 /Od"); with HURBEX_ASAN,
+  _DISABLE_VECTOR_ANNOTATION and _DISABLE_STRING_ANNOTATION (vcpkg libs have no ASan). Workflow
+  (config/github, the source): matrix debug + debug-asan, actions/checkout@v5, clang-tidy on the
+  debug job only, comments in English. .github's newer msvc-matcher.json was copied back into
+  config/github first so install-config.ps1 does not undo it. install-config.ps1 fixed: it copied
+  config\github INTO an existing .github (nested .github\github, .vscodescode); it now copies the
+  content. Checked locally: debug-asan build + 77/77 tests, and the app driven 15 s under ASan
+  (keys, search, play/sleep, restore, close): no report. build/debug-asan deleted afterwards.
+  Note: ASAN_OPTIONS uses ":" as separator, so log_path cannot contain "C:" (use a relative path).
 
 ## Questions for Bonfils
 

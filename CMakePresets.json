@@ -24,7 +24,12 @@
       "name": "debug-asan",
       "displayName": "Debug + AddressSanitizer",
       "inherits": "base",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "HURBEX_ASAN": "ON" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "HURBEX_ASAN": "ON",
+        "CMAKE_C_FLAGS_DEBUG": "/Zi /Ob0 /Od",
+        "CMAKE_CXX_FLAGS_DEBUG": "/Zi /Ob0 /Od"
+      }
     },
     {
       "name": "release",

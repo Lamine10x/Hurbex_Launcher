@@ -1,5 +1,6 @@
-# Compile et teste Hurbex à chaque envoi, sur une machine Windows de GitHub.
-# Profil « debug », comme sur le PC de développement. ASan (debug-asan) sera activé plus tard.
+# Builds and tests Hurbex on every push, on a GitHub Windows machine.
+# Two presets: "debug" (like the development PC) and "debug-asan" (AddressSanitizer:
+# finds memory errors such as reading outside a buffer or using freed memory).
 name: build
 
 on:
@@ -9,10 +10,14 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, debug-asan]
     env:
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: vcpkg
         run: |
@@ -22,20 +27,21 @@ jobs:
       - name: MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Afficher les erreurs du compilateur en haut du run
+      - name: Show compiler errors at the top of the run
         run: echo "::add-matcher::.github/msvc-matcher.json"
 
-      - name: Configurer
-        run: cmake --preset debug
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
 
-      - name: Compiler
-        run: cmake --build --preset debug
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
 
       - name: Tests
-        run: ctest --preset debug
+        run: ctest --preset ${{ matrix.preset }}
 
       - name: clang-tidy
-        continue-on-error: true # informatif pour l'instant, ne bloque pas la croix verte
+        if: matrix.preset == 'debug'
+        continue-on-error: true # informative for now, does not block the green tick
         run: |
           $files = git ls-files 'src/core/*.cpp' 'src/services/*.cpp' 'src/platforms/*.cpp'
           clang-tidy -p build/debug $files
