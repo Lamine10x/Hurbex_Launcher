@@ -15,9 +15,6 @@ namespace {
 
 int argIndex(const Rml::VariantList& args) { return args.empty() ? -1 : args[0].Get<int>(-1); }
 
-// Duration of the ambient colour change (base.rcss: 600 ms is the "slow" duration).
-constexpr float kAmbientSeconds = 0.6F;
-
 // RCSS decorator of a card: a diagonal gradient from the game's light colour to its dark colour.
 Rml::String cardArt(const GameId& id) {
     const GameColors colours = gameColors(id);
@@ -67,6 +64,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("search_open", &searchOpen_);
     ctor.Bind("query", &query_);
     ctor.Bind("search_placeholder", &searchPlaceholder_);
+    ctor.Bind("animations", &animations_);
     ctor.BindEventCallback("play", &HomeViewModel::onPlay, this);
     ctor.BindEventCallback("select", &HomeViewModel::onSelect, this);
     ctor.BindEventCallback("toggle_favorite", &HomeViewModel::onToggleFavorite, this);
@@ -116,7 +114,7 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
     }
     sortLabel_ = tr_.tr(sortKey(sort_));
     updateCurrent();
-    showCurrentColour(kAmbientSeconds);
+    showCurrentColour(ambientSeconds(animationLevel_));
     if (gridView_ && view_ != nullptr) {
         view_->revealSelected();
     }
@@ -169,11 +167,19 @@ void HomeViewModel::select(int index) {
     selected_ = index;
     status_.clear(); // le message « Lancement… » concernait le jeu d'avant
     updateCurrent();
-    showCurrentColour(kAmbientSeconds);
+    showCurrentColour(ambientSeconds(animationLevel_));
     dirtySelection();
 }
 
 void HomeViewModel::moveSelection(int delta) { select(selected_ + delta); }
+
+void HomeViewModel::setAnimationLevel(AnimationLevel level) {
+    animationLevel_ = level;
+    animations_ = toString(level);
+    if (model_) {
+        model_.DirtyVariable("animations");
+    }
+}
 
 void HomeViewModel::dirtySelection() {
     if (gridView_ && view_ != nullptr) {

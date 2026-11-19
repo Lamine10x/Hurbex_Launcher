@@ -13,6 +13,7 @@
 #include "hurbex/library/LibraryQuery.h"
 #include "hurbex/library/LibraryService.h"
 #include "hurbex/sessions/SessionService.h"
+#include "hurbex/ui/AnimationLevel.h"
 #include "hurbex/ui/GameColor.h"
 #include "hurbex/ui/Translator.h"
 
@@ -67,6 +68,10 @@ public:
     // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
     void moveSelection(int delta);
 
+    // The "animations" setting (read from the database by src/app at start-up).
+    void setAnimationLevel(AnimationLevel level);
+    [[nodiscard]] AnimationLevel animationLevel() const { return animationLevel_; }
+
 private:
     void onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSelect(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
@@ -108,6 +113,8 @@ private:
     bool searchOpen_ = false;
     Rml::String query_;         // text typed in the search box
     Rml::String searchPlaceholder_;
+    AnimationLevel animationLevel_ = AnimationLevel::Full;
+    Rml::String animations_ = "full"; // same, as text for the RML classes (anim-reduced, anim-none)
     IHomeView* view_ = nullptr;
     GameId shownColourOf_;      // game whose colour is currently on the ambient background
 };

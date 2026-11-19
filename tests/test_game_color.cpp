@@ -36,3 +36,20 @@ TEST_CASE("Colour: demo games get varied colours, deep is darker than accent") {
     }
     CHECK(accents.size() >= 45); // 50 games: almost all different
 }
+
+#include "hurbex/ui/AnimationLevel.h"
+
+TEST_CASE("Animations setting: read, write and cycle") {
+    CHECK(parseAnimationLevel("full") == AnimationLevel::Full);
+    CHECK(parseAnimationLevel("reduced") == AnimationLevel::Reduced);
+    CHECK(parseAnimationLevel("none") == AnimationLevel::None);
+    CHECK(parseAnimationLevel("") == AnimationLevel::Full);       // new installation
+    CHECK(parseAnimationLevel("garbage") == AnimationLevel::Full); // broken value
+    for (const auto level : {AnimationLevel::Full, AnimationLevel::Reduced, AnimationLevel::None}) {
+        CHECK(parseAnimationLevel(toString(level)) == level); // round-trip through the database
+    }
+    CHECK(nextAnimationLevel(AnimationLevel::Full) == AnimationLevel::Reduced);
+    CHECK(nextAnimationLevel(AnimationLevel::None) == AnimationLevel::Full);
+    CHECK(ambientSeconds(AnimationLevel::Full) == 0.6F);
+    CHECK(ambientSeconds(AnimationLevel::None) == 0.0F);
+}

@@ -16,7 +16,7 @@ Environment notes:
 - [x] A2. Keyboard: ←/→, Enter, V, Home/End, letter jump; double-click still works
 - [x] A3. Grid sorting (A→Z, My layout, playtime, last played) + letter jump, in a tested service
 - [x] A4. Search "/" (case- and accent-insensitive), Esc closes, logic in the service
-- [ ] A5. Glass effect (diagonal sheen, light edge) + single "animations" setting (Full / Reduced / None)
+- [x] A5. Glass effect (diagonal sheen, light edge) + single "animations" setting (Full / Reduced / None)
 - [ ] A6. Render on demand: no frame when nothing moves; frame counter on F9 (debug)
 - [ ] A7. Benchmark `--bench` (with `--demo`), bench/run.ps1, bench/README.md, run it
 - [ ] A8. Update the "Benchmark" command in AGENTS.md
@@ -43,6 +43,12 @@ Environment notes:
   Keys: Left/Right, Home/End, Enter, V, letters (V excluded: it toggles the view), "/" opens the
   search, Esc closes it, Up/Down move in the results. Sort chip cycles My layout -> A-Z -> Playtime
   -> Last played. Committed as one logic commit + one screen commit (the view-model holds the three).
+- A5: `.gloss` layer on each card (static 115deg gradient + light top edge, from Main.dc.html),
+  light 1dp border. Setting `ui.animations` (full/reduced/none) parsed by `AnimationLevel`
+  (tested), applied as body classes `anim-reduced` / `anim-none`; None removes the tilt and every
+  transition, the ambient colour changes at once. No Settings screen yet: debug builds cycle it
+  with F11 (F10 is a Windows system key and never reaches the app). The moving light sweep of the
+  mockup was left out on purpose (it needs clipping per card; see the benchmark first).
 
 ## Questions for Bonfils
 

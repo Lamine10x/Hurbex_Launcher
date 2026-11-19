@@ -25,6 +25,13 @@ namespace {
 constexpr int kWidth = 1280;
 constexpr int kHeight = 800;
 
+// What the global shortcuts need (onKeyDown is a plain function given to the backend).
+struct ShortcutTargets {
+    hurbex::HomeViewModel* home = nullptr;
+    hurbex::IStorage* storage = nullptr;
+};
+ShortcutTargets g_shortcuts;
+
 // Raccourcis globaux. Renvoie false si la touche est « consommée ».
 bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int /*modifiers*/, float /*dpRatio*/,
                bool priority) {
@@ -37,6 +44,16 @@ bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int /*modif
         }
         return false;
     }
+#ifndef NDEBUG
+    // F11 (debug builds only; F10 is a system key on Windows): cycles the "animations" setting Full -> Reduced -> None,
+    // saved in the database, until the Settings screen exists (week 7).
+    if (key == Rml::Input::KI_F11 && g_shortcuts.home != nullptr && g_shortcuts.storage != nullptr) {
+        const auto level = hurbex::nextAnimationLevel(g_shortcuts.home->animationLevel());
+        g_shortcuts.home->setAnimationLevel(level);
+        g_shortcuts.storage->setSetting(std::string(hurbex::kAnimationSettingKey), hurbex::toString(level));
+        return false;
+    }
+#endif
     return true;
 }
 
@@ -105,7 +122,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
 
     // MVVM : le modèle de vue est créé AVANT de charger l'écran qui l'utilise.
     hurbex::HomeViewModel home(*app.library, *app.launch, *app.sessions, translator);
+    home.setAnimationLevel(
+        hurbex::parseAnimationLevel(app.storage->setting(std::string(hurbex::kAnimationSettingKey)).value_or("full")));
     home.bind(*context);
+    g_shortcuts = {&home, app.storage.get()};
     app.bus.subscribe<hurbex::events::PartieTerminee>(
         [&](const hurbex::events::PartieTerminee&) { home.refresh(); });
 
@@ -135,6 +155,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     }
 
     home.setView(nullptr);
+    g_shortcuts = {};
     Rml::Shutdown();
     Backend::Shutdown();
     return 0;

@@ -64,7 +64,7 @@
     border-radius: 14dp;
     background-color: #161616;
     decorator: vertical-gradient(#2a2a2a #0b0b0b);
-    border: 1dp #262626;
+    border: 1dp #ffffff26; /* glass: a thin light edge (design/ecrans/Main.dc.html, inset 1px white 14 %) */
     transform: rotateY(35deg) scale(0.86);
     opacity: 0.55;
     transition: transform opacity 0.26s cubic-out;
@@ -80,6 +80,19 @@
     border-color: #f2f2f2;
     box-shadow: #0008 0 18dp 40dp 0;
 }
+/* Glass: a diagonal reflection over the card art, like the .gloss of the mockup.
+   It is a static gradient (no moving light), cheap to draw: one quad per card. */
+.card .gloss {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: 13dp;
+    border-top: 1dp #ffffff1f; /* the top edge catches the light */
+    decorator: linear-gradient(115deg, #ffffff00 38%, #ffffff33 46%, #ffffff0a 52%, #ffffff00 57%);
+}
+.card.selected .gloss {
+    decorator: linear-gradient(115deg, #ffffff00 34%, #ffffff40 45%, #ffffff10 52%, #ffffff00 58%);
+}
+
 .card .card-name {
     position: absolute;
     left: 14dp; right: 14dp; bottom: 14dp;
@@ -127,3 +140,12 @@
     position: absolute;
     left: 48dp; bottom: 18dp;
 }
+
+/* "Animations" setting (one setting, stored in the database under ui.animations).
+   Reduced: same effects, shorter. None: no 3D tilt and no transition at all. */
+body.anim-reduced .card { transition: transform opacity 0.14s cubic-out; }
+body.anim-reduced button, body.anim-reduced .button { transition: background-color 0.1s linear-out; }
+body.anim-none * { transition: none; }
+body.anim-none #carousel .card { transform: scale(0.86); }
+body.anim-none #carousel .card.selected { transform: scale(1.08); }
+body.anim-none button:hover, body.anim-none .button:hover, body.anim-none button:active, body.anim-none .button:active { transform: none; }
