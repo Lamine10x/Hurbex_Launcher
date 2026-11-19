@@ -137,11 +137,137 @@ Environment notes:
 1. `git config user.name` is empty on this PC (only `user.email` and `user.username` are set),
    so commits show the author name "unknown", like the previous ones. The rule says not to change
    the identity, so I left it. Run `git config --global user.name "Your Name"` if you want your name.
+2. **Decisive gate not passed** (30 fps instead of 60, 93.6 MiB instead of 90 on the Intel UHD 600).
+   Do you accept the proposal of bench/README.md (pre-drawn vignette image instead of the full-screen
+   radial gradient + soft gradient instead of the blurred shadow; measured: 58-59 fps and ~66 MiB),
+   or plan B (opaque cards)? Nothing was changed: your decision.
+3. Disk C: is almost full (2.98 GB free at the end, below the 3 GB rule). Can you free space (or
+   allow deleting build/release, ~0.7 GB, made for the benchmark)? D2 was skipped because of it.
+4. HoYoPlay registry keys (`HKCU\Software\Cognosphere\HYP\1_0\<game>` value `GameInstallPath`) and
+   the EA app fallback link `origin2://library/open` and Xbox fallback `xbox://` come from public
+   descriptions, not from a real PC: to confirm when someone has these launchers installed.
+5. Update badge: only Steam writes a reliable "update needed" flag in local files. OK to show no
+   badge for the other stores (rather than a wrong one)?
+6. Local games folders: there is no screen yet to choose them (week 7). Until then the setting
+   `local.folders` (one folder per line) can be added with DB Browser for SQLite in
+   %LOCALAPPDATA%\Hurbex\hurbex.db. OK, or do you want a temporary command-line option?
+7. The "animations" setting is changed with F11 in debug builds only (F10 is a Windows system key).
+   Fine until the Settings screen?
+8. `.vscode\vscode` is an old nested copy made by the previous install-config.ps1 (fixed now). It is
+   ignored by git; you can delete it by hand (I may not delete files outside build/).
+9. Sleep during a game: memory goes to ~5 MiB, but the Direct3D device stays alive (private bytes
+   ~69 MiB) because the RmlUi backend in third_party must not be modified. May I change the
+   backend copy (or wrap it) in a later session to release the GPU completely?
 
 ## To check on screen
 
-(filled in at the end)
+Run `build\debug\src\app\hurbex.exe --demo` (build first: `cmake --build --preset debug`).
+1. Colours: each card has its own gradient colour; the background glow takes the colour of the
+   selected game and fades in about 0.6 s when you move. Everything else stays black and white.
+2. Glass: a diagonal light reflection on every card, a thin light edge; the selected card has a
+   stronger reflection.
+3. Keyboard: Left/Right move (the carousel follows), Home/End = first/last game, Enter = Play
+   ("Launching…"), double-click still plays, a letter (e.g. K) jumps to the first game with that
+   letter (press it again: next one), V = grid/carousel; in the grid the selection stays visible.
+4. Sort chip "Sort: My layout": click it to cycle A-Z, Playtime, Last played; the counter "3 / 50".
+5. Search: press "/", type "zep" -> only the Zephine games; type "zzz" -> "No game matches"; Esc
+   closes the search and all games come back with the same game selected; accents and capitals are
+   ignored ("ÉLAN" = "elan").
+6. F9 (debug): "Frames drawn N" bottom right. Do not touch anything for 10 s: N must not change.
+   Move the mouse or a key: it increases only while something moves.
+7. F11 (debug): animations Full -> Reduced (faster) -> None (no 3D tilt, cards flat, colour changes
+   at once). Restart Hurbex: the choice is kept. Press F11 until Full again.
+8. Press Enter on a demo game: Hurbex minimises itself (sleep). Click it in the taskbar: the screen
+   comes back intact (fonts, colours, reflections).
+9. Benchmark (hands off, ~45 s): `powershell -ExecutionPolicy Bypass -File bench/run.ps1 -Preset release`
+   (needs `cmake --preset release` and `cmake --build --preset release` first).
+10. Platforms: nothing to see without real games (all "not verified on a real PC").
 
 ## Report
 
-(filled in at the end)
+### Tasks
+| Task | Result |
+|---|---|
+| 0 Git and language rules | done |
+| A1 Per-game colour, ambient background | done |
+| A2 Keyboard | done |
+| A3 Sorting + letter jump (tested service) | done |
+| A4 Search "/" (tested service) | done |
+| A5 Glass effect + animations setting | done (static reflection; no moving light sweep, on purpose) |
+| A6 Render on demand + F9 counter | done (0 frame while idle, checked) |
+| A7 Benchmark | done and run; **gate not passed** (see below) |
+| A8 Benchmark command in AGENTS.md | done |
+| B1 Versioned SQLite schema | done |
+| B2 GOG | done (not verified on a real PC) |
+| B3 Local folders + folder watcher | done |
+| B4 Tracking of games started by a store | done (not verified with a real game) |
+| B5 Sleep during a game | done (RAM part; Direct3D device not released, see question 9) |
+| C1 Ubisoft, EA, Battle.net, Riot, HoYoPlay, Rockstar, Xbox | done, one commit each (none verified on a real PC) |
+| C2 Direct launch + "open the launcher" fallback | done |
+| C3 Update badge | done for Steam only (others expose nothing reliable) |
+| C4 Launchers at Windows start-up + clean close | done (service + adapter, never called automatically) |
+| D1 CI debug-asan + checkout | done, checked locally (77/77 under ASan) |
+| D2 clang-tidy fixes | **skipped**: disk below 3 GB, no compiling allowed any more |
+| D3 RECAP.md | done (changed sections in English) |
+
+No task failed 3 times; nothing was reverted. Tests: 27 at the start, **77** at the end, all green
+(debug and debug-asan). Build: no warning (/W4 /WX).
+
+### Benchmark (reference PC: Intel UHD Graphics 600, 60 Hz) — release build
+| Measure | Value | Budget | Verdict |
+|---|---|---|---|
+| First frame | 755 ms | < 1 s | pass |
+| Frames per second while moving | 29.7 | 60 | **fail** |
+| Dropped frames (20 s) | 567 | — | one frame out of two |
+| CPU while moving | 6 % of one core | ≤ 5 % | fail (just over) |
+| Frames while idle | 0 | 0 | pass |
+| CPU while idle | 0.000 % | 0 % | pass |
+| Working set while idle | 93.6 MiB | ≤ 90 MiB | **fail** |
+| Private bytes while idle | 74.6 MiB | ≤ 90 MiB | pass |
+| Working set asleep during a game | 4.3–5.5 MiB, 0 ms CPU over 30 s | ≤ 25 MiB | pass |
+
+Verdict of the decisive gate: **not passed**. The graphics chip is the limit. Measured causes: the
+full-screen radial gradient of the ambient background and the blurred shadow of the selected card
+(either one removed: ~59 fps; both removed: 58 fps and 66 MiB). Proposal (not applied) in
+bench/README.md; plan B (opaque cards) measured at 59.4 fps, 0 dropped frame.
+
+### CI after the last push
+CI not checked: `gh` is not installed, and the repository is not readable through the public
+GitHub API from here. Please open the Actions tab: two jobs now (debug, debug-asan).
+
+### Other notes
+- Disk: 4.9 GB free at the start, 2.98 GB at the end (build/release ~0.7 GB was made for the
+  benchmark; build/debug-asan was built for the ASan check and deleted).
+- Your real `%LOCALAPPDATA%\Hurbex\hurbex.db` was never opened. It will be migrated to schema v2
+  automatically the next time you start Hurbex (all data kept; tested from a v1 database).
+- Only `demo.db` was used (its "animations" setting was reset to Full).
+
+### Commits of the session (git log --oneline)
+```
+d2c6943 docs: update the recap after the autonomous session
+82d3632 ci: run the tests with AddressSanitizer too
+8676c4d feat: manage store launchers at Windows startup on request
+66db307 feat: show the update badge for queued and paused Steam updates
+7eba29d feat: open the store launcher when a direct launch fails
+fe1f317 feat: detect and launch Xbox and Microsoft Store games
+ab42be3 feat: detect and launch Rockstar games
+0f6311c feat: detect and launch HoYoPlay games
+2c477b5 feat: detect and launch Riot Client games
+79b655e feat: detect and launch Battle.net games
+b088a54 feat: detect and launch EA app games
+d96fa20 feat: detect and launch Ubisoft Connect games
+8f39125 feat: sleep while a game runs and come back at the end
+634a871 feat: track games started by their platform
+76d469d feat: watch local game folders and rescan on change
+5ec5394 feat: detect and launch GOG games
+8c7d62f feat: add versioned SQLite schema with notes and collections
+a921b49 docs: add benchmark command to AGENTS.md
+9b90bde feat: add benchmark mode and first results
+216a8b5 feat: render frames on demand only
+3615f25 feat: add glass effect and animations setting
+4d6892c feat: add keyboard, sorting and search to the home screen
+32a1504 feat: add library sorting, letter jump and search queries
+e2b3fd7 feat: add per-game colour and ambient background
+11f818d docs: add git and language rules
+(+ this report: docs: add autonomous session report)
+```
