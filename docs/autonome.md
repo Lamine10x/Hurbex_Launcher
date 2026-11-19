@@ -30,8 +30,8 @@ Environment notes:
 - [x] C3. "UPDATE" badge (Steam StateFlags and others)
 - [x] C4. Launchers at Windows startup (read / remove / restore on request) + clean close after the game
 - [x] D1. CI: re-enable debug-asan, update actions/checkout
-- [ ] D2. Simple clang-tidy fixes
-- [ ] D3. Update docs/RECAP.md
+- [ ] D2. Simple clang-tidy fixes — SKIPPED: free disk space fell to 2.98 GB (< 3 GB) with build/debug-asan already deleted (rule 6: no more compiling)
+- [x] D3. Update docs/RECAP.md
 
 ## Task notes (plan and result per task)
 

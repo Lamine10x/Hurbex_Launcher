@@ -6,6 +6,26 @@ et testées (22 tests). Le reste est marqué `TODO (semaine N)` selon le plan de
 
 ---
 
+## 0. Update — 19 November 2026 (autonomous session, written in English)
+
+State: **the home screen prototype (week 2) is finished, the week 3 and week 4 foundations are
+written and tested with fake data**. No real game was available: every platform is "not verified
+on a real PC". 77 automatic tests, all green (also under AddressSanitizer). Details, numbers and
+open questions: `docs/autonome.md`; benchmark: `bench/README.md`.
+
+- Home screen: per-game colour and ambient background, glass reflection, keyboard (arrows, Enter,
+  V, Home/End, letters), sorting (My layout / A-Z / playtime / last played), search "/",
+  "animations" setting (full / reduced / none), render on demand (no frame while idle).
+- Benchmark `--bench`: idle = 0 frame and 0 % CPU; moving = 30 fps instead of 60 and 93.6 MiB
+  instead of 90 on the reference PC (Intel UHD 600). Cause and proposal in bench/README.md.
+- SQLite schema versioned (v2: notes, collections, dates). Local folders + folder watcher.
+  Process tracking of games started by a store. Sleep while a game runs (≈ 5 MiB).
+- All 11 stores detect and launch their installed games, each with an "open the launcher" fallback;
+  Steam update badge extended; store launchers at Windows start-up (read, change on request only).
+- CI: debug + debug-asan jobs.
+
+---
+
 ## 1. Ce qui a été fait
 
 1. **Squelette complet du projet** : 230 fichiers, organisés en couches « ports et adaptateurs » + MVVM, comme décidé dans le cahier des charges §9.1.
@@ -154,65 +174,84 @@ Versions figées par `builtin-baseline` (`817892b0…`) dans `vcpkg.json`, tripl
 | `HurbexWarnings.cmake` | `/W4 /WX /permissive- /utf-8`, AddressSanitizer, définitions Unicode. |
 | `HurbexModule.cmake` | `hurbex_module()` : crée un module (bibliothèque + dossier d'en-têtes publics). |
 
-### `src/core/` — le cœur (ne dépend de rien)
-| Fichier | Rôle |
+### `src/core/` — the core (depends on nothing) — updated 2026-11-19
+| File | Role |
 |---|---|
-| `Types.h/.cpp` | `GameId`, `PlatformId` (11 plateformes), `toKey`, `makeGameId`. |
-| `Game.h` | Un jeu installé (+ favori, masqué, ordre « Ma disposition », mise à jour requise). |
-| `Session.h` | Une partie : début, fin, FPS moyen, 1 % bas, RAM libérée. |
-| `SaveCopy.h` | Une copie de sauvegarde. |
-| `Events.h` | Tous les événements entre modules. |
-| `EventBus.h` | Publier / s'abonner, sûr entre fils. |
-| `PlatformRegistry.h/.cpp` | Registre des plateformes. |
-| `ports/IPlatform.h` | `detect`, `launch`, `needsUpdate`, `launcherProcess`, `closeLauncher`. |
-| `ports/ISystem.h` | Ce dont les plateformes ont besoin de Windows (URI, processus, registre). |
-| `ports/IStorage.h` | La base locale. |
-| `ports/INetwork.h` | HTTP asynchrone. |
+| `Types.h/.cpp` | `GameId`, `PlatformId` (11 stores + Demo), `toKey`, `makeGameId`. |
+| `Game.h` | An installed game (+ favourite, hidden, "My layout" order, update needed). |
+| `Session.h` | One game session: start, end, average FPS, 1 % low, RAM freed. |
+| `SaveCopy.h` | A copy of a game's saves. |
+| `Collection.h` | A collection made by the player (name, order). |
+| `Utf8Path.h` | `pathFromUtf8` / `pathToUtf8`: paths with accents read from the registry or JSON. |
+| `Events.h` | Every event between modules. |
+| `EventBus.h` | Publish / subscribe, thread-safe. |
+| `PlatformRegistry.h/.cpp` | Registry of the stores. |
+| `ports/IPlatform.h` | `detect`, `launch` (with `openPlatformLauncher` fallback, `openedLauncher` result), `needsUpdate`, `launcherProcess`, `closeLauncher`. |
+| `ports/ISystem.h` | What the stores need from Windows: URIs, processes (`runningProcesses`), registry (values and sub-keys). |
+| `ports/IStorage.h` | The local database (games, sessions, saves, settings, notes, collections). |
+| `ports/IFolderWatcher.h` | Tells when the local games folders change. |
+| `ports/IStartupEntries.h` | Programs started with Windows (read, turn off/on). |
+| `ports/INetwork.h` | Asynchronous HTTP. |
 
-### `src/services/` — la logique
-| Dossier | Contenu | État |
+### `src/services/` — the logic — updated 2026-11-19
+| Folder | Content | State |
 |---|---|---|
-| `library/` | `LibraryService` : fusion des jeux de toutes les plateformes, choix du joueur gardés, masquer, glisser-déposer. | fait + testé |
-| `launch/` | `LaunchService` : lance, note le début, à la fin publie `PartieTerminee` et referme le launcher **seulement s'il a été ouvert par Hurbex**. | fait + testé (attente synchro cloud : semaine 4) |
-| `sessions/` | `SessionService` : enregistre chaque partie, temps de jeu total, dernière session. | fait + testé |
-| `saves/` | `SaveService` : copie, restauration avec copie de sécurité obligatoire, garder 5/10/20 copies. | fait + testé (manifeste Ludusavi : semaine 6) |
-| `metadata/` | `MetadataService` : fiche/jaquette via la fonction Supabase, cache local. | squelette (semaine 5) |
-| `social/` | `SocialService` (option `HURBEX_WITH_SOCIAL`) : connexion avec Discord, amis… | squelette (v1.1) |
+| `library/` | `LibraryService` (merge of all stores, player's choices kept, one scan at a time) + `LibraryQuery` (sorts, letter jump, search without case/accents). | done + tested |
+| `launch/` | `LaunchService` (launch, automatic "open the launcher" fallback, real start/end times, never closes a launcher during a game of the same store) + `GameProcessTracker` (finds a game started by its store in its install folder, follows launcher -> game relaunches). | done + tested |
+| `sessions/` | `SessionService`: records each session, total playtime, last session. | done + tested |
+| `saves/` | `SaveService`: copy, restore with mandatory safety copy, keep 5/10/20 copies. | done + tested (Ludusavi manifest: week 6) |
+| `startup/` | `LauncherStartupService`: store launchers started with Windows, turned off/on only on request, remembers what Hurbex changed. | done + tested (screen: week 7) |
+| `metadata/` | `MetadataService`: game info/cover through the Supabase function, local cache. | skeleton (week 5) |
+| `social/` | `SocialService` (option `HURBEX_WITH_SOCIAL`): Discord login, friends… | skeleton (v1.1) |
 
-### `src/platforms/` — une boutique par dossier
-| Dossier | Détection | Lancement | État |
-|---|---|---|---|
-| `common/` | — | `ExecutablePlatform` : lance un .exe, ferme poliment le launcher | fait |
-| `steam/` | `libraryfolders.vdf` + `appmanifest_*.acf` (lecteur `Vdf`) | `steam://rungameid/…`, `steam://exit` | fait + testé |
-| `epic/` | manifestes `*.item` (ProgramData) | `com.epicgames.launcher://apps/…?action=launch&silent=true` | fait + testé |
-| `local/` | sous-dossiers d'un dossier choisi, plus gros .exe | exécutable | fait + testé |
-| `gog/` `ubisoft/` `ea/` `battlenet/` `xbox/` `riot/` `hoyoplay/` `rockstar/` | indiquée dans chaque en-tête | indiqué dans chaque en-tête | squelettes (semaine 4) |
-
-### `src/adapters/` — accès techniques
-| Dossier | Contenu | État |
+### `src/platforms/` — one store per folder — updated 2026-11-19
+All detect only INSTALLED games and are tested with fixtures; none verified on a real PC yet.
+| Folder | Detection | Launch (fallback "open the launcher") |
 |---|---|---|
-| `sqlite/` | `SqliteStorage` : schéma v1 (games, sessions, saves, notes, collections, settings), WAL, migrations | fait + testé |
-| `windows/` | `WindowsSystem` (ISystem), `AppPaths` (%LOCALAPPDATA%\Hurbex), `SingleInstance`, `ProcessWatcher` (fin d'un jeu sans boucle d'attente), `TrayIcon` | fait ; menu de la barre des tâches : semaine 6 |
-| `http/` | `WinHttpNetwork` (INetwork) | squelette (semaine 5) |
-| `images/` | `WicImageDecoder` | squelette (semaine 5) |
-| `audio/` | `SoundPlayer` (miniaudio, sons préchargés) | fait |
-| `presentmon/` | `FpsMonitor` | squelette (semaine 6) |
-| `discord/` | `DiscordPresence` | squelette (semaine 7) |
+| `common/` | `UninstallRegistry` (Apps & features list) | `ExecutablePlatform`: starts an .exe, closes the launcher politely |
+| `steam/` | `libraryfolders.vdf` + `appmanifest_*.acf`; update badge from StateFlags and bytes left | `steam://rungameid/…` (game page) |
+| `epic/` | `*.item` manifests (ProgramData) | `com.epicgames.launcher://…?action=launch&silent=true` (`?action=show`) |
+| `gog/` | registry `GOG.com\Games\<id>` (DLC skipped) | game .exe with launchParam (`goggalaxy://openGameView/<id>`) |
+| `ubisoft/` | registry `Ubisoft\Launcher\Installs\<id>` | `uplay://launch/<id>/0` (`uplay://`) |
+| `ea/` | Apps & features (Electronic Arts) + `__Installer\installerdata.xml` | game .exe (`origin2://library/open`) |
+| `battlenet/` | Apps & features (Blizzard) + `--uid=` -> product code | `Battle.net.exe --exec="launch <code>"` (`battlenet://<code>`) |
+| `riot/` | `ProgramData\Riot Games` json + yaml | `RiotClientServices.exe --launch-product=… --launch-patchline=live` (client alone) |
+| `hoyoplay/` | registry `HKCU\Software\Cognosphere\HYP\1_0` (to confirm) | game .exe (HoYoPlay `launcher.exe`) |
+| `rockstar/` | registry `Rockstar Games\<title>\InstallFolder` | `Play*.exe` or biggest .exe (Rockstar `Launcher.exe`) |
+| `xbox/` | `.GamingRoot` + `MicrosoftGame.config` + installed packages | `shell:AppsFolder\<AUMID>` (`xbox://`) |
+| `local/` | sub-folders of the folders of setting `local.folders`, biggest .exe | the .exe |
+| `demo/` | 50 fake games (`--demo`) | nothing |
 
-### `src/ui/` — modèles de vue (MVVM)
-| Fichier | Rôle |
-|---|---|
-| `Translator` | Charge `ui/i18n/<langue>.json`. |
-| `TranslatingSystemInterface` | Traduit automatiquement chaque texte des écrans RML. |
-| `HomeViewModel` | Données (jeux, jeu choisi, vue grille) et actions (jouer, choisir, favori, changer de vue) de l'accueil. |
+### `src/adapters/` — technical access — updated 2026-11-19
+| Folder | Content | State |
+|---|---|---|
+| `sqlite/` | `SqliteStorage`: versioned schema (`schema_version`, migrations v1 -> v2), WAL, notes and collections | done + tested |
+| `windows/` | `WindowsSystem` (ISystem, process list, registry sub-keys), `AppPaths` (+ fixed drives), `SingleInstance`, `ProcessWatcher`, `FolderWatcher` (ReadDirectoryChangesW thread), `StartupEntries` (Run keys, Task Manager style), `ProcessStats` (RAM/CPU for the benchmark), `TrayIcon` | done; tray menu: week 6 |
+| `http/` | `WinHttpNetwork` (INetwork) | skeleton (week 5) |
+| `images/` | `WicImageDecoder` | skeleton (week 5) |
+| `audio/` | `SoundPlayer` (miniaudio, preloaded sounds) | done |
+| `presentmon/` | `FpsMonitor` | skeleton (week 6) |
+| `discord/` | `DiscordPresence` | skeleton (week 7) |
 
-### `src/app/` — l'application
-| Fichier | Rôle |
+### `src/ui/` — view-models (MVVM) — updated 2026-11-19
+| File | Role |
 |---|---|
-| `main.cpp` | Ouvre la fenêtre, charge polices et traductions, boucle qui dort au repos (0 % CPU). F8 recharge les styles. |
-| `Composition.h/.cpp` | Crée tous les modules et inscrit les 11 plateformes (seul endroit qui connaît leurs noms). |
-| `UiDispatcher.h/.cpp` | Ramène les résultats des autres fils sur le fil de l'interface. |
-| `hurbex.manifest` | Haute densité d'écran, UTF-8, jamais de droits administrateur. |
+| `Translator` | Loads `ui/i18n/<language>.json`. |
+| `TranslatingSystemInterface` | Translates every text of the RML screens. |
+| `HomeViewModel` | Data and actions of the home screen: cards, selection, keyboard, sort, search, animations setting. |
+| `HomeView` | The few element operations of the home screen: ambient colour animation, grid scrolling, search focus. |
+| `logic/` (`hurbex_ui_logic`, no RmlUi, tested) | `GameColor` (stable colour per game), `AnimationLevel` (full/reduced/none), `GameSleep` (sleep during a game). |
+
+### `src/app/` — the application — updated 2026-11-19
+| File | Role |
+|---|---|
+| `main.cpp` | Opens the window, loads fonts and translations, render-on-demand loop. Debug keys: F8 reload styles, F9 frame counter, F11 animations setting. `--demo`, `--bench`. |
+| `Composition.h/.cpp` | Creates every module, registers the 11 stores + local + demo, local folders watcher, process tracker thread. |
+| `UiDispatcher.h/.cpp` | Brings the results of other threads back to the UI thread. |
+| `FrameScheduler.h/.cpp` | Decides when a frame is needed (hook on our own thread's messages). |
+| `Bench.h/.cpp` | Benchmark mode (`--demo --bench`), writes a CSV. |
+| `WindowSleep.h/.cpp` | Minimise and free memory while a game runs, come back at the end. |
+| `hurbex.manifest` | High DPI, UTF-8, never administrator rights. |
 
 ### `ui/` — la Vue
 | Fichier | Rôle |
@@ -245,20 +284,21 @@ Versions figées par `builtin-baseline` (`817892b0…`) dans `vcpkg.json`, tripl
 | `rmlui_backends/` | Backend officiel RmlUi 6.3 Win32 + DX11 (7 fichiers, MIT) + sa compilation. Ne pas modifier. |
 | `README.md` | Origine et licence du code copié. |
 
-### `tests/`
-| Fichier | Ce qui est vérifié |
+### `tests/` — updated 2026-11-19
+77 test cases (`ctest --preset debug`), all green, also under `debug-asan`.
+| Files | What is checked |
 |---|---|
-| `test_event_bus.cpp` | livraison, filtrage par type, désabonnement |
-| `test_platform_registry.cpp` | recherche, doublon refusé, identifiants |
-| `test_vdf.cpp` | lecteur Valve, texte cassé refusé |
-| `test_steam.cpp` | plusieurs bibliothèques, redistribuables ignorés, mise à jour, téléchargement en cours, URI, fermeture |
-| `test_epic.cpp` | manifeste, installation incomplète, URI silencieuse |
-| `test_local.cpp` | choix du bon .exe, lancement |
-| `test_library.cpp` | nouveaux / retirés, favoris gardés, masqués, « Ma disposition », mise à jour |
-| `test_launch_sessions.cpp` | temps de jeu, launcher fermé seulement s'il a été ouvert par Hurbex |
-| `test_saves.cpp` | restauration avec copie de sécurité |
-| `test_sqlite.cpp` | aller-retour jeux, sessions, réglages |
-| `fakes/` | faux système, fausse base, fausse plateforme, dossier temporaire |
+| `test_event_bus`, `test_platform_registry` | events, registry of the stores |
+| `test_vdf`, `test_steam`, `test_epic`, `test_gog`, `test_ubisoft`, `test_ea`, `test_battlenet`, `test_riot`, `test_hoyoplay`, `test_rockstar`, `test_xbox`, `test_local`, `test_demo` | detection and launch of each store with fixtures |
+| `test_launch_fallback` | automatic "open the launcher" fallback, every store's fallback command |
+| `test_library`, `test_library_query` | merge, favourites, hidden, layout, sorts, letter jump, search |
+| `test_launch_sessions`, `test_process_tracker` | playtime, launcher closed only if Hurbex opened it, process tracking |
+| `test_saves` | restore with safety copy |
+| `test_sqlite`, `test_sqlite_schema` | round-trips, migrations from an empty and from a v1 database |
+| `test_game_color` | game colours, animations setting, sleep policy |
+| `test_startup`, `test_startup_windows` | launchers at Windows start-up (fake list; real list read only) |
+| `test_folder_watcher` | real folder watcher on a temporary folder |
+| `fakes/` | fake system, fake database, fake store, fake start-up list, temporary folder |
 
 ### Autres dossiers
 | Dossier | Contenu |
