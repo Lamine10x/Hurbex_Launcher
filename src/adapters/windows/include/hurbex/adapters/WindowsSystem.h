@@ -17,6 +17,7 @@ public:
     std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe, const std::string& arguments,
                                               const std::filesystem::path& workingDir, bool elevated) override;
     [[nodiscard]] bool isProcessRunning(const std::string& exeName) const override;
+    [[nodiscard]] std::vector<ProcessInfo> runningProcesses() const override;
     bool requestClose(const std::string& exeName) override;
     [[nodiscard]] std::optional<std::string> registryString(RegistryRoot root, const std::string& key,
                                                             const std::string& value) const override;

@@ -1,1 +1,1 @@
-hurbex_module(hurbex_launch SOURCES LaunchService.cpp DEPS hurbex_core)
+hurbex_module(hurbex_launch SOURCES LaunchService.cpp GameProcessTracker.cpp DEPS hurbex_core)

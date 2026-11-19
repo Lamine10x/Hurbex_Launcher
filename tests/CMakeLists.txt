@@ -18,6 +18,7 @@ add_executable(hurbex_tests
     test_library_query.cpp
     test_sqlite_schema.cpp
     test_gog.cpp
+    test_process_tracker.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE

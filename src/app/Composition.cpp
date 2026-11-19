@@ -31,12 +31,19 @@ App::App(UiDispatcher& d, bool demo) : dispatcher(d) {
     // Quand un jeu lancé directement démarre, on surveille sa fin.
     bus.subscribe<events::PartieCommencee>([this](const events::PartieCommencee& e) {
         if (e.processId == 0) {
-            return; // lancé par la plateforme : voir ProcessWatcher (TODO semaine 3)
+            // Started by its platform: find the game's process in its install folder.
+            const auto game = library->find(e.game);
+            if (!game || !tracker.track(*game, e.at)) {
+                return; // no install folder (demo games): nothing to follow
+            }
+            wakeTracker();
+            return;
         }
         watcher.watch(e.processId, [this, id = e.game] {
             dispatcher.post([this, id] { launch->onGameExited(id); });
         });
     });
+    startTrackerThread();
 
     library->loadFromStorage(); // instantané : l'écran s'affiche avec les jeux connus
 }
@@ -79,6 +86,59 @@ void App::watchLocalFolders(std::function<void()> onDone) {
         library->refresh();
         dispatcher.post(done);
     });
+}
+
+void App::wakeTracker() {
+    {
+        std::scoped_lock lock(trackerMutex_);
+        trackerWakeRequested_ = true;
+    }
+    trackerWake_.notify_all();
+}
+
+void App::startTrackerThread() {
+    trackerThread_ = std::jthread([this](std::stop_token stop) {
+        while (!stop.stop_requested()) {
+            {
+                std::unique_lock lock(trackerMutex_);
+                // Poll every 2 s while searching; otherwise sleep until a launch or an exit wakes us.
+                const auto wait = tracker.needsPolling() ? std::chrono::seconds(2) : std::chrono::hours(1);
+                trackerWake_.wait_for(lock, stop, wait, [this] { return trackerWakeRequested_; });
+                trackerWakeRequested_ = false;
+            }
+            if (stop.stop_requested() || !tracker.needsPolling()) {
+                continue;
+            }
+            for (const auto& update : tracker.tick(system.runningProcesses(), Clock::now())) {
+                handle(update);
+            }
+        }
+    });
+}
+
+void App::handle(const GameProcessTracker::Update& u) {
+    using Kind = GameProcessTracker::Update::Kind;
+    switch (u.kind) {
+    case Kind::Started:
+        dispatcher.post([this, id = u.game, at = u.at] { launch->setActualStart(id, at); });
+        watchTracked(u.game, u.pid);
+        break;
+    case Kind::Relaunched: watchTracked(u.game, u.pid); break;
+    case Kind::Ended: dispatcher.post([this, id = u.game, at = u.at] { launch->onGameExited(id, at); }); break;
+    case Kind::GaveUp: dispatcher.post([this, id = u.game] { launch->abandon(id); }); break;
+    }
+}
+
+void App::watchTracked(const GameId& id, std::uint32_t pid) {
+    // Event-driven from here (no polling while the game runs).
+    const bool watching = watcher.watch(pid, [this, id, pid] {
+        tracker.processExited(id, pid, Clock::now());
+        wakeTracker();
+    });
+    if (!watching) { // already gone (a very short launcher)
+        tracker.processExited(id, pid, Clock::now());
+        wakeTracker();
+    }
 }
 
 void App::refreshLibraryInBackground(std::function<void()> onDone) {

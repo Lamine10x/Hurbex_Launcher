@@ -2,6 +2,7 @@
 // Port « système » : ce dont les plateformes ont besoin de Windows.
 // Implémenté par src/adapters/windows ; remplacé par un faux dans les tests.
 
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -11,6 +12,13 @@
 namespace hurbex {
 
 enum class RegistryRoot : std::uint8_t { CurrentUser, LocalMachine };
+
+// A program running on the PC (used to find a game started by its platform).
+struct ProcessInfo {
+    std::uint32_t pid = 0;
+    std::filesystem::path exe;                    // full path of the executable
+    std::chrono::system_clock::time_point started; // when Windows started it
+};
 
 class ISystem {
 public:
@@ -26,6 +34,9 @@ public:
                                                       bool elevated) = 0;
 
     [[nodiscard]] virtual bool isProcessRunning(const std::string& exeName) const = 0;
+
+    // Every process Hurbex is allowed to look at (read only: name, path, start time).
+    [[nodiscard]] virtual std::vector<ProcessInfo> runningProcesses() const = 0;
 
     // Demande poliment à un programme de se fermer (WM_CLOSE), sans le tuer.
     virtual bool requestClose(const std::string& exeName) = 0;

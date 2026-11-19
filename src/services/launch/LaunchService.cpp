@@ -35,7 +35,19 @@ LaunchResult LaunchService::play(const Game& game, const LaunchOptions& options)
     return result;
 }
 
-void LaunchService::onGameExited(const GameId& id) {
+void LaunchService::setActualStart(const GameId& id, Clock::time_point start) {
+    std::scoped_lock lock(mutex_);
+    if (const auto it = running_.find(id); it != running_.end()) {
+        it->second.start = start;
+    }
+}
+
+void LaunchService::abandon(const GameId& id) {
+    std::scoped_lock lock(mutex_);
+    running_.erase(id);
+}
+
+void LaunchService::onGameExited(const GameId& id, std::optional<Clock::time_point> end) {
     Running run;
     {
         std::scoped_lock lock(mutex_);
@@ -50,7 +62,7 @@ void LaunchService::onGameExited(const GameId& id) {
     Session session;
     session.game = id;
     session.start = run.start;
-    session.end = now_();
+    session.end = end.value_or(now_());
 
     // Refermer le launcher que Hurbex a ouvert. TODO (semaine 4) : attendre le
     // signal « synchro cloud terminée » de chaque plateforme avant de fermer.

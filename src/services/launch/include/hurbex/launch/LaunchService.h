@@ -12,6 +12,7 @@
 
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 
 namespace hurbex {
@@ -29,7 +30,15 @@ public:
     LaunchResult play(const Game& game, const LaunchOptions& options = {});
 
     // Appelé par le surveillant de processus quand le jeu se ferme.
-    void onGameExited(const GameId& id);
+    // `end`: when the game really ended (known by the process tracker); default = now.
+    void onGameExited(const GameId& id, std::optional<Clock::time_point> end = std::nullopt);
+
+    // The platform started the game later than the click (update, login…): the session
+    // starts when the game process really started (playtime exact to the minute).
+    void setActualStart(const GameId& id, Clock::time_point start);
+
+    // The game process was never found (launch cancelled in the store): no session recorded.
+    void abandon(const GameId& id);
 
     void setSettings(const LaunchSettings& settings) { settings_ = settings; }
     [[nodiscard]] bool isRunning(const GameId& id) const;

@@ -19,6 +19,7 @@ public:
     std::set<std::string> running;
     std::vector<std::string> closeRequests;
     std::map<std::string, std::string> registry;
+    std::vector<ProcessInfo> processes;
 
     bool openUri(const std::string& uri) override {
         openedUris.push_back(uri);
@@ -32,6 +33,7 @@ public:
         return 4242;
     }
     [[nodiscard]] bool isProcessRunning(const std::string& exe) const override { return running.contains(exe); }
+    [[nodiscard]] std::vector<ProcessInfo> runningProcesses() const override { return processes; }
     bool requestClose(const std::string& exe) override {
         closeRequests.push_back(exe);
         return running.erase(exe) > 0;

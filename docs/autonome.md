@@ -23,7 +23,7 @@ Environment notes:
 - [x] B1. Versioned SQLite schema (schema_version + migrations)
 - [x] B2. GOG detection (registry) + direct launch
 - [x] B3. Local folders setting + folder watcher (ReadDirectoryChangesW)
-- [ ] B4. Tracking of games launched by a platform (processId == 0)
+- [x] B4. Tracking of games launched by a platform (processId == 0)
 - [ ] B5. Sleep during a game (minimised window, resources released)
 - [ ] C1. Detection: Ubisoft, EA, Battle.net, Riot, HoYoPlay, Rockstar, then Xbox
 - [ ] C2. Direct launch per platform, fallback "open the launcher"
@@ -77,6 +77,13 @@ Environment notes:
   LibraryService::refresh is now serialised (start-up scan + watcher). Tests: setting parsing, real
   watcher on a TempDir (run 5 times, stable). Limit: a deleted watched folder stops its watch until
   the next start.
+- B4: ISystem gained `runningProcesses()` (Toolhelp + QueryFullProcessImageName, least rights,
+  protected processes skipped). `GameProcessTracker` (services/launch, pure + tested): finds the
+  game process inside the install folder (case-insensitive, crash reporters/updaters ignored, the
+  game's own exe preferred), session starts when that process started (not at the click), follows
+  a launcher -> game relaunch for 15 s, ends at the real exit, gives up after 3 min (no session).
+  App: polling thread every 2 s ONLY while searching, then ProcessWatcher (event-driven).
+  LaunchService: setActualStart / onGameExited(end) / abandon. Not verified with a real game.
 
 ## Questions for Bonfils
 

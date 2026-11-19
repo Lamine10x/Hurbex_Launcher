@@ -10,12 +10,15 @@
 #include "hurbex/adapters/WindowsSystem.h"
 #include "hurbex/core/EventBus.h"
 #include "hurbex/core/PlatformRegistry.h"
+#include "hurbex/launch/GameProcessTracker.h"
 #include "hurbex/launch/LaunchService.h"
 #include "hurbex/library/LibraryService.h"
 #include "hurbex/saves/SaveService.h"
 #include "hurbex/sessions/SessionService.h"
 
+#include <condition_variable>
 #include <memory>
+#include <mutex>
 #include <thread>
 
 namespace hurbex {
@@ -45,11 +48,24 @@ struct App {
     std::unique_ptr<SaveService> saves;
     ProcessWatcher watcher;
     FolderWatcher folderWatcher;
+    GameProcessTracker tracker; // games started by their platform (no process id known)
 
 private:
     void registerPlatforms(bool demo);
     class LocalPlatform* local_ = nullptr; // owned by `platforms`; null in demo mode
+
+    // Process tracking of platform launches (GameProcessTracker.h). The thread polls every
+    // 2 s ONLY while a game is being searched; otherwise it sleeps until woken up.
+    void startTrackerThread();
+    void wakeTracker();
+    void handle(const GameProcessTracker::Update& update);
+    void watchTracked(const GameId& id, std::uint32_t pid);
+    std::mutex trackerMutex_;
+    std::condition_variable_any trackerWake_;
+    bool trackerWakeRequested_ = false;
+
     std::jthread worker_;
+    std::jthread trackerThread_; // last member: stopped and joined first
 };
 
 } // namespace hurbex
