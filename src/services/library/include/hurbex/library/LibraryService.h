@@ -7,20 +7,22 @@
 #include "hurbex/core/Game.h"
 #include "hurbex/core/PlatformRegistry.h"
 #include "hurbex/core/ports/IStorage.h"
+#include "hurbex/library/LibraryQuery.h"
 
 #include <cstddef>
 #include <mutex>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace hurbex {
-
-enum class LibrarySort { AToZ, MyLayout };
 
 struct LibraryFilter {
     bool favoritesOnly = false;
     bool showHidden = false; // filtre « Masqués · N »
     LibrarySort sort = LibrarySort::AToZ;
+    std::string search;                  // name contains this text (case and accents ignored)
+    const GameStatsById* stats = nullptr; // needed by the Playtime and LastPlayed sorts
 };
 
 class LibraryService {

@@ -100,21 +100,10 @@ std::vector<Game> LibraryService::games(const LibraryFilter& filter) const {
             out.push_back(g);
         }
     }
-    if (filter.sort == LibrarySort::AToZ) {
-        std::ranges::sort(out, [](const Game& a, const Game& b) { return a.name < b.name; });
-    } else {
-        // Les jeux pas encore placés (-1) vont à la fin, par ordre alphabétique.
-        std::ranges::sort(out, [](const Game& a, const Game& b) {
-            const bool aPlaced = a.customOrder >= 0;
-            const bool bPlaced = b.customOrder >= 0;
-            if (aPlaced != bPlaced) {
-                return aPlaced;
-            }
-            if (aPlaced && a.customOrder != b.customOrder) {
-                return a.customOrder < b.customOrder;
-            }
-            return a.name < b.name;
-        });
+    static const GameStatsById kNoStats;
+    sortGames(out, filter.sort, filter.stats != nullptr ? *filter.stats : kNoStats);
+    if (!filter.search.empty()) {
+        out = filterByName(std::move(out), filter.search);
     }
     return out;
 }

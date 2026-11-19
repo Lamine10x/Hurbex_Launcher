@@ -15,6 +15,7 @@ add_executable(hurbex_tests
     test_sqlite.cpp
     test_demo.cpp
     test_game_color.cpp
+    test_library_query.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE
