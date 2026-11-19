@@ -2,8 +2,11 @@
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/DataModelHandle.h>
+#include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Input.h>
 
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <format>
 
@@ -19,6 +22,19 @@ constexpr float kAmbientSeconds = 0.6F;
 Rml::String cardArt(const GameId& id) {
     const GameColors colours = gameColors(id);
     return std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
+}
+
+// Translation key of each sort, in the order of the "sort" chip.
+constexpr std::array kSortOrder = {LibrarySort::MyLayout, LibrarySort::AToZ, LibrarySort::Playtime,
+                                   LibrarySort::LastPlayed};
+std::string sortKey(LibrarySort sort) {
+    switch (sort) {
+    case LibrarySort::AToZ: return "home.sort.a_z";
+    case LibrarySort::MyLayout: return "home.sort.my_layout";
+    case LibrarySort::Playtime: return "home.sort.playtime";
+    case LibrarySort::LastPlayed: return "home.sort.last_played";
+    }
+    return "home.sort.a_z";
 }
 
 } // namespace
@@ -47,28 +63,63 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("current", &current_);
     ctor.Bind("grid_view", &gridView_);
     ctor.Bind("status", &status_);
+    ctor.Bind("sort_label", &sortLabel_);
+    ctor.Bind("search_open", &searchOpen_);
+    ctor.Bind("query", &query_);
+    ctor.Bind("search_placeholder", &searchPlaceholder_);
     ctor.BindEventCallback("play", &HomeViewModel::onPlay, this);
     ctor.BindEventCallback("select", &HomeViewModel::onSelect, this);
     ctor.BindEventCallback("toggle_favorite", &HomeViewModel::onToggleFavorite, this);
     ctor.BindEventCallback("toggle_view", &HomeViewModel::onToggleView, this);
     ctor.BindEventCallback("key_down", &HomeViewModel::onKeyDown, this);
+    ctor.BindEventCallback("text_input", &HomeViewModel::onTextInput, this);
+    ctor.BindEventCallback("cycle_sort", &HomeViewModel::onCycleSort, this);
+    ctor.BindEventCallback("search_focus", &HomeViewModel::onSearchFocus, this);
+    ctor.BindEventCallback("search_blur", &HomeViewModel::onSearchBlur, this);
+    ctor.BindEventCallback("search_changed", &HomeViewModel::onSearchChanged, this);
+    ctor.BindEventCallback("search_key", &HomeViewModel::onSearchKey, this);
     model_ = ctor.GetModelHandle();
+    searchPlaceholder_ = tr_.tr("nav.search");
     refresh();
     return true;
 }
 
 void HomeViewModel::refresh() {
+    // Playtime and last session of every game, for the "Playtime" / "Last played" sorts.
+    stats_.clear();
+    for (const auto& g : library_.games({.showHidden = false})) {
+        GameStats s;
+        s.playtime = sessions_.totalPlaytime(g.id);
+        if (const auto last = sessions_.lastSession(g.id)) {
+            s.lastPlayed = last->end;
+        }
+        stats_.emplace(g.id, s);
+    }
+    rebuildList(current_.id);
+}
+
+void HomeViewModel::rebuildList(const GameId& keepSelected) {
+    list_ = library_.games({.showHidden = false, .sort = sort_, .search = query_, .stats = &stats_});
     games_.clear();
-    for (const auto& g : library_.games({.favoritesOnly = false, .showHidden = false, .sort = LibrarySort::MyLayout})) {
-        const auto hours = std::chrono::duration_cast<std::chrono::hours>(sessions_.totalPlaytime(g.id)).count();
+    games_.reserve(list_.size());
+    for (const auto& g : list_) {
+        const auto hours = std::chrono::duration_cast<std::chrono::hours>(stats_[g.id].playtime).count();
         games_.push_back(GameCardVM{g.id, g.name, tr_.tr("platform." + std::string(toKey(g.platform))),
                                     std::to_string(hours) + " h", g.needsUpdate, g.favorite, cardArt(g.id)});
     }
-    if (selected_ >= static_cast<int>(games_.size())) {
+    // The same game stays selected after a new sort or a new scan, when it is still in the list.
+    const auto it = std::ranges::find(list_, keepSelected, &Game::id);
+    if (it != list_.end()) {
+        selected_ = static_cast<int>(it - list_.begin());
+    } else if (selected_ >= static_cast<int>(games_.size())) {
         selected_ = games_.empty() ? 0 : static_cast<int>(games_.size()) - 1;
     }
+    sortLabel_ = tr_.tr(sortKey(sort_));
     updateCurrent();
     showCurrentColour(kAmbientSeconds);
+    if (gridView_ && view_ != nullptr) {
+        view_->revealSelected();
+    }
     if (model_) {
         model_.DirtyAllVariables();
     }
@@ -108,26 +159,156 @@ void HomeViewModel::onSelect(Rml::DataModelHandle, Rml::Event&, const Rml::Varia
 }
 
 void HomeViewModel::select(int index) {
-    if (index < 0 || index >= static_cast<int>(games_.size()) || index == selected_) {
+    if (games_.empty()) {
+        return;
+    }
+    index = std::clamp(index, 0, static_cast<int>(games_.size()) - 1);
+    if (index == selected_) {
         return;
     }
     selected_ = index;
     status_.clear(); // le message « Lancement… » concernait le jeu d'avant
     updateCurrent();
     showCurrentColour(kAmbientSeconds);
-    model_.DirtyVariable("selected");
-    model_.DirtyVariable("current");
-    model_.DirtyVariable("status");
+    dirtySelection();
+}
+
+void HomeViewModel::moveSelection(int delta) { select(selected_ + delta); }
+
+void HomeViewModel::dirtySelection() {
+    if (gridView_ && view_ != nullptr) {
+        view_->revealSelected();
+    }
+    if (model_) {
+        model_.DirtyVariable("selected");
+        model_.DirtyVariable("current");
+        model_.DirtyVariable("status");
+    }
 }
 
 void HomeViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
     switch (args.empty() ? Rml::Input::KI_UNKNOWN : args[0].Get<int>(Rml::Input::KI_UNKNOWN)) {
-    case Rml::Input::KI_V: toggleView(); break;
-    case Rml::Input::KI_LEFT: select(selected_ - 1); break;
-    case Rml::Input::KI_RIGHT: select(selected_ + 1); break;
-    case Rml::Input::KI_RETURN: play(selected_); break;
+    case Rml::Input::KI_V:
+        if (!searchOpen_) { // while searching, V is a letter of the query
+            toggleView();
+        }
+        break;
+    case Rml::Input::KI_LEFT: moveSelection(-1); break;
+    case Rml::Input::KI_RIGHT: moveSelection(+1); break;
+    case Rml::Input::KI_HOME:
+        if (!searchOpen_) {
+            select(0);
+        }
+        break;
+    case Rml::Input::KI_END:
+        if (!searchOpen_) {
+            select(static_cast<int>(games_.size()) - 1);
+        }
+        break;
+    case Rml::Input::KI_RETURN:
+    case Rml::Input::KI_NUMPADENTER:
+        if (!searchOpen_) { // in the search box, Enter is handled by onSearchKey
+            play(selected_);
+        }
+        break;
     default: break;
     }
+}
+
+// Keys typed in the search box. The text box of RmlUi stops most keys there,
+// so Esc and Enter never reach the body: they are handled here.
+void HomeViewModel::onSearchKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args) {
+    switch (args.empty() ? Rml::Input::KI_UNKNOWN : args[0].Get<int>(Rml::Input::KI_UNKNOWN)) {
+    case Rml::Input::KI_ESCAPE:
+        closeSearch();
+        event.StopPropagation();
+        break;
+    case Rml::Input::KI_RETURN:
+    case Rml::Input::KI_NUMPADENTER:
+        play(selected_);
+        closeSearch();
+        event.StopPropagation();
+        break;
+    case Rml::Input::KI_UP: moveSelection(-1); event.StopPropagation(); break;
+    case Rml::Input::KI_DOWN: moveSelection(+1); event.StopPropagation(); break;
+    default: break;
+    }
+}
+
+void HomeViewModel::onTextInput(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    if (searchOpen_ || args.empty()) {
+        return; // the text goes to the search box
+    }
+    const auto text = args[0].Get<Rml::String>();
+    if (text == "/") {
+        openSearch();
+        return;
+    }
+    // A letter (with or without accent) jumps to a game. "v" is kept for carousel/grid.
+    const std::string letter = foldForSearch(text);
+    if (letter.size() != 1 || letter[0] < 'a' || letter[0] > 'z' || letter == "v") {
+        return;
+    }
+    const std::optional<std::size_t> current =
+        selected_ < static_cast<int>(list_.size()) ? std::optional<std::size_t>(selected_) : std::nullopt;
+    if (const auto index = jumpToLetter(list_, letter, current)) {
+        select(static_cast<int>(*index));
+    }
+}
+
+void HomeViewModel::onCycleSort(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    const auto it = std::ranges::find(kSortOrder, sort_);
+    const auto next = (it == kSortOrder.end() || it + 1 == kSortOrder.end()) ? kSortOrder.begin() : it + 1;
+    sort_ = *next;
+    rebuildList(current_.id);
+}
+
+void HomeViewModel::openSearch() {
+    if (searchOpen_) {
+        return;
+    }
+    searchOpen_ = true;
+    if (model_) {
+        model_.DirtyVariable("search_open");
+    }
+    if (view_ != nullptr) {
+        view_->focusSearch(true);
+    }
+}
+
+void HomeViewModel::closeSearch() {
+    const bool hadQuery = !query_.empty();
+    searchOpen_ = false;
+    query_.clear();
+    if (model_) {
+        model_.DirtyVariable("search_open");
+        model_.DirtyVariable("query");
+    }
+    if (view_ != nullptr) {
+        view_->focusSearch(false);
+    }
+    if (hadQuery) {
+        rebuildList(current_.id); // all the games come back, the chosen one stays selected
+    }
+}
+
+void HomeViewModel::onSearchFocus(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { openSearch(); }
+
+void HomeViewModel::onSearchBlur(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (query_.empty() && searchOpen_) {
+        searchOpen_ = false;
+        model_.DirtyVariable("search_open");
+    }
+}
+
+void HomeViewModel::onSearchChanged(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const auto value = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+    if (value == query_) {
+        return; // e.g. the box was cleared by Esc: nothing new to search
+    }
+    query_ = value;
+    selected_ = 0; // the best match first
+    rebuildList({});
 }
 
 void HomeViewModel::onToggleFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
@@ -138,6 +319,7 @@ void HomeViewModel::onToggleFavorite(Rml::DataModelHandle, Rml::Event&, const Rm
     auto& card = games_[static_cast<std::size_t>(index)];
     library_.setFavorite(card.id, !card.favorite);
     card.favorite = !card.favorite;
+    list_[static_cast<std::size_t>(index)].favorite = card.favorite;
     updateCurrent();
     model_.DirtyVariable("games");
     model_.DirtyVariable("current");
@@ -153,6 +335,9 @@ void HomeViewModel::onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::V
 
 void HomeViewModel::toggleView() {
     gridView_ = !gridView_;
+    if (gridView_ && view_ != nullptr) {
+        view_->revealSelected();
+    }
     model_.DirtyVariable("grid_view");
 }
 

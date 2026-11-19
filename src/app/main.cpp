@@ -128,6 +128,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         running = Backend::ProcessEvents(context, &onKeyDown, true);
         dispatcher.drain();
         context->Update();
+        homeView.afterUpdate();
         Backend::BeginFrame();
         context->Render();
         Backend::PresentFrame();

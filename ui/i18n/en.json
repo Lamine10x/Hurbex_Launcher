@@ -1,8 +1,14 @@
 {
-  "app": { "title": "Hurbex" },
+  "app": {
+    "title": "Hurbex"
+  },
   "nav": {
-    "home": "Home", "friends": "Friends", "stats": "Stats",
-    "wishlist": "Wishlist", "settings": "Settings", "search": "Search… ( / )"
+    "home": "Home",
+    "friends": "Friends",
+    "stats": "Stats",
+    "wishlist": "Wishlist",
+    "settings": "Settings",
+    "search": "Search… ( / )"
   },
   "home": {
     "play": "Play",
@@ -16,12 +22,29 @@
     "playtime": "Playtime",
     "empty_title": "No games found yet",
     "empty_body": "Hurbex is scanning your platforms. You can also pick a games folder.",
-    "shortcuts": "Enter Play · Right-click Actions · / Search"
+    "shortcuts": "Arrows Choose · Enter or double-click Play · V Grid · Letter Jump · / Search · Esc Close",
+    "sort": {
+      "prefix": "Sort:",
+      "a_z": "A-Z",
+      "my_layout": "My layout",
+      "playtime": "Playtime",
+      "last_played": "Last played"
+    },
+    "no_match_title": "No game matches",
+    "no_match_body": "Try another name. Esc closes the search."
   },
   "platform": {
-    "steam": "Steam", "epic": "Epic Games", "gog": "GOG", "ubisoft": "Ubisoft Connect",
-    "ea": "EA app", "battlenet": "Battle.net", "xbox": "Xbox", "riot": "Riot Client",
-    "hoyoplay": "HoYoPlay", "rockstar": "Rockstar Games", "local": "Local folder",
+    "steam": "Steam",
+    "epic": "Epic Games",
+    "gog": "GOG",
+    "ubisoft": "Ubisoft Connect",
+    "ea": "EA app",
+    "battlenet": "Battle.net",
+    "xbox": "Xbox",
+    "riot": "Riot Client",
+    "hoyoplay": "HoYoPlay",
+    "rockstar": "Rockstar Games",
+    "local": "Local folder",
     "demo": "Demo"
   },
   "error": {
@@ -29,5 +52,8 @@
     "executable_missing": "Executable not found",
     "launch_failed": "The game could not start"
   },
-  "status": { "online": "ONLINE", "offline": "OFFLINE" }
+  "status": {
+    "online": "ONLINE",
+    "offline": "OFFLINE"
+  }
 }

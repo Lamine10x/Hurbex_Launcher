@@ -20,9 +20,16 @@ public:
     explicit HomeView(Rml::ElementDocument& document);
 
     void showAmbient(Rgb colour, float seconds) override;
+    void revealSelected() override;
+    void focusSearch(bool focus) override;
+
+    // To call after Rml::Context::Update(): the cards created by the data bindings
+    // exist only from then on, so the scrolling asked by revealSelected() happens here.
+    void afterUpdate();
 
 private:
     Rml::ElementDocument& document_;
+    bool revealPending_ = false;
 };
 
 } // namespace hurbex

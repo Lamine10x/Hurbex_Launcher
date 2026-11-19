@@ -6,7 +6,8 @@
 </head>
 <!-- Vue de l'accueil. Les données et les actions viennent de HomeViewModel (src/ui).
      Les textes sont des clés de traduction (ui/i18n/*.json). -->
-<body data-model="home" data-event-keydown="key_down(ev.key_identifier)">
+<body data-model="home" data-event-keydown="key_down(ev.key_identifier)"
+      data-event-textinput="text_input(ev.text)">
     <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
     <div id="ambient"><div id="ambient-shade"></div></div>
 
@@ -17,12 +18,20 @@
         <span class="nav">nav.stats</span>
         <span class="nav">nav.wishlist</span>
         <span class="nav">nav.settings</span>
-        <div class="search">nav.search</div>
+        <!-- Search: "/" gives it the focus, Esc closes it. Filtering is done by the library service. -->
+        <input id="search-input" class="search" type="text" data-class-open="search_open"
+               data-value="query" data-attr-placeholder="search_placeholder"
+               data-event-change="search_changed(ev.value)" data-event-keydown="search_key(ev.key_identifier)"
+               data-event-focus="search_focus()" data-event-blur="search_blur()"/>
     </div>
 
-    <div id="empty" data-if="games.size == 0">
+    <div id="empty" data-if="games.size == 0 && query == ''">
         <div class="title">home.empty_title</div>
         <div class="muted">home.empty_body</div>
+    </div>
+    <div id="empty" data-if="games.size == 0 && query != ''">
+        <div class="title">home.no_match_title</div>
+        <div class="muted">home.no_match_body</div>
     </div>
 
     <div data-if="games.size > 0">
@@ -42,6 +51,8 @@
             <span class="chip active">home.all</span>
             <span class="chip">home.favorites</span>
             <span class="chip" data-event-click="toggle_view()">home.view_toggle</span>
+            <span class="chip sort" data-event-click="cycle_sort()"><span>home.sort.prefix</span> {{ sort_label }}</span>
+            <span class="chip count">{{ games.size > 0 ? selected + 1 : 0 }} / {{ games.size }}</span>
         </div>
 
         <!-- Carrousel : seulement les 9 cartes autour du jeu choisi (4 de chaque côté).

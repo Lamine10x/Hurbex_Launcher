@@ -3,6 +3,7 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Property.h>
+#include <RmlUi/Core/ScrollTypes.h>
 #include <RmlUi/Core/Tween.h>
 
 namespace hurbex {
@@ -28,6 +29,31 @@ void HomeView::showAmbient(Rgb colour, float seconds) {
     }
     // Starts from the current colour, even in the middle of another animation.
     ambient->Animate("background-color", target, seconds, Rml::Tween{Rml::Tween::Cubic, Rml::Tween::Out});
+}
+
+void HomeView::revealSelected() { revealPending_ = true; }
+
+void HomeView::afterUpdate() {
+    if (!revealPending_) {
+        return;
+    }
+    revealPending_ = false;
+    if (Rml::Element* card = document_.QuerySelector("#grid .card.selected")) {
+        card->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest));
+    }
+}
+
+void HomeView::focusSearch(bool focus) {
+    Rml::Element* input = document_.GetElementById("search-input");
+    if (input == nullptr) {
+        return;
+    }
+    if (focus) {
+        input->Focus();
+    } else {
+        input->Blur();
+        document_.Focus(); // the keyboard goes back to the screen (arrows, letters…)
+    }
 }
 
 } // namespace hurbex

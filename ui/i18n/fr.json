@@ -1,8 +1,14 @@
 {
-  "app": { "title": "Hurbex" },
+  "app": {
+    "title": "Hurbex"
+  },
   "nav": {
-    "home": "Accueil", "friends": "Amis", "stats": "Statistiques",
-    "wishlist": "Wishlist", "settings": "Paramètres", "search": "Rechercher… ( / )"
+    "home": "Accueil",
+    "friends": "Amis",
+    "stats": "Statistiques",
+    "wishlist": "Wishlist",
+    "settings": "Paramètres",
+    "search": "Rechercher… ( / )"
   },
   "home": {
     "play": "Jouer",
@@ -16,12 +22,29 @@
     "playtime": "Temps de jeu",
     "empty_title": "Aucun jeu trouvé pour l'instant",
     "empty_body": "Hurbex analyse tes plateformes. Tu peux aussi choisir un dossier de jeux.",
-    "shortcuts": "Entrée Jouer · Clic droit Actions · / Rechercher"
+    "shortcuts": "Flèches Choisir · Entrée ou double-clic Jouer · V Grille · Lettre Aller à · / Rechercher · Échap Fermer",
+    "sort": {
+      "prefix": "Tri :",
+      "a_z": "A-Z",
+      "my_layout": "Ma disposition",
+      "playtime": "Temps de jeu",
+      "last_played": "Dernier joué"
+    },
+    "no_match_title": "Aucun jeu ne correspond",
+    "no_match_body": "Essaie un autre nom. Échap pour fermer la recherche."
   },
   "platform": {
-    "steam": "Steam", "epic": "Epic Games", "gog": "GOG", "ubisoft": "Ubisoft Connect",
-    "ea": "EA app", "battlenet": "Battle.net", "xbox": "Xbox", "riot": "Riot Client",
-    "hoyoplay": "HoYoPlay", "rockstar": "Rockstar Games", "local": "Dossier local",
+    "steam": "Steam",
+    "epic": "Epic Games",
+    "gog": "GOG",
+    "ubisoft": "Ubisoft Connect",
+    "ea": "EA app",
+    "battlenet": "Battle.net",
+    "xbox": "Xbox",
+    "riot": "Riot Client",
+    "hoyoplay": "HoYoPlay",
+    "rockstar": "Rockstar Games",
+    "local": "Dossier local",
     "demo": "Démo"
   },
   "error": {
@@ -29,5 +52,8 @@
     "executable_missing": "Exécutable introuvable",
     "launch_failed": "Le jeu n'a pas pu démarrer"
   },
-  "status": { "online": "EN LIGNE", "offline": "HORS LIGNE" }
+  "status": {
+    "online": "EN LIGNE",
+    "offline": "HORS LIGNE"
+  }
 }

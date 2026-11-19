@@ -13,9 +13,9 @@ Environment notes:
 
 - [x] 0. Git and language rules in AGENTS.md
 - [x] A1. Per-game colour (stable colour from id, card gradient, ambient background, 600 ms)
-- [ ] A2. Keyboard: ←/→, Enter, V, Home/End, letter jump; double-click still works
-- [ ] A3. Grid sorting (A→Z, My layout, playtime, last played) + letter jump, in a tested service
-- [ ] A4. Search "/" (case- and accent-insensitive), Esc closes, logic in the service
+- [x] A2. Keyboard: ←/→, Enter, V, Home/End, letter jump; double-click still works
+- [x] A3. Grid sorting (A→Z, My layout, playtime, last played) + letter jump, in a tested service
+- [x] A4. Search "/" (case- and accent-insensitive), Esc closes, logic in the service
 - [ ] A5. Glass effect (diagonal sheen, light edge) + single "animations" setting (Full / Reduced / None)
 - [ ] A6. Render on demand: no frame when nothing moves; frame counter on F9 (debug)
 - [ ] A7. Benchmark `--bench` (with `--demo`), bench/run.ps1, bench/README.md, run it
@@ -33,9 +33,16 @@ Environment notes:
 - [ ] D2. Simple clang-tidy fixes
 - [ ] D3. Update docs/RECAP.md
 
-## Current task plan
+## Task notes (plan and result per task)
 
-(filled in for each task)
+- A1: pure module `hurbex_ui_logic` (src/ui/logic, GameColor: FNV-1a hash -> hue, muted HSL), card
+  gradient through `data-style-decorator`, ambient = `#ambient` background-color animated by
+  `HomeView` (RmlUi transitions do not run on inline styles, so `Element::Animate` is used, 600 ms).
+- A2-A4: logic in `LibraryQuery` (library service): accent/case folding, 4 sorts, letter jump, name
+  filter (tests/test_library_query.cpp). Screen: `HomeViewModel` + `HomeView` (focus, grid scroll).
+  Keys: Left/Right, Home/End, Enter, V, letters (V excluded: it toggles the view), "/" opens the
+  search, Esc closes it, Up/Down move in the results. Sort chip cycles My layout -> A-Z -> Playtime
+  -> Last played. Committed as one logic commit + one screen commit (the view-model holds the three).
 
 ## Questions for Bonfils
 

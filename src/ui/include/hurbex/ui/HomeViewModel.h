@@ -3,8 +3,14 @@
 // le jeu choisi, et les actions (jouer, favori, changer de vue).
 // Il ne contient AUCUNE règle métier : il transforme les données des services
 // en données d'écran, et transmet les actions aux services.
+//
+// Keyboard (A2): Left/Right move the selection, Enter plays, V switches carousel/grid,
+// Home/End go to the first/last game, a letter jumps to the first game starting with it,
+// "/" opens the search and Esc closes it. Sorting, letter jump and search are computed
+// by the library service (LibraryQuery.h), not here.
 
 #include "hurbex/launch/LaunchService.h"
+#include "hurbex/library/LibraryQuery.h"
 #include "hurbex/library/LibraryService.h"
 #include "hurbex/sessions/SessionService.h"
 #include "hurbex/ui/GameColor.h"
@@ -33,12 +39,16 @@ struct GameCardVM {
     Rml::String art;       // card gradient in the game's colour (RCSS decorator)
 };
 
-// What the view-model asks from the View (implemented by HomeView, faked in tests).
+// What the view-model asks from the View (implemented by HomeView).
 class IHomeView {
 public:
     virtual ~IHomeView() = default;
     // The ambient background takes the colour of the selected game.
     virtual void showAmbient(Rgb colour, float seconds) = 0;
+    // Scrolls the grid so that the selected card is visible.
+    virtual void revealSelected() = 0;
+    // Gives (true) or removes (false) the keyboard focus to the search box.
+    virtual void focusSearch(bool focus) = 0;
 };
 
 class HomeViewModel {
@@ -54,17 +64,31 @@ public:
     // Connects the View once home.rml is loaded (may stay null, e.g. before loading).
     void setView(IHomeView* view);
 
+    // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
+    void moveSelection(int delta);
+
 private:
     void onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSelect(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onToggleFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args); // V, ←, →, Entrée
+    void onTextInput(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args); // letters, "/"
+    void onCycleSort(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onSearchFocus(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onSearchBlur(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onSearchChanged(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onSearchKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args); // Esc, Enter, Up, Down
+
     void play(int index);
     void select(int index);
     void toggleView();
+    void openSearch();
+    void closeSearch();
+    void rebuildList(const GameId& keepSelected);
     void updateCurrent();
     void showCurrentColour(float seconds);
+    void dirtySelection();
 
     LibraryService& library_;
     LaunchService& launch_;
@@ -72,11 +96,18 @@ private:
     const Translator& tr_;
 
     Rml::DataModelHandle model_;
+    std::vector<Game> list_;    // games shown, in display order (sorted and filtered)
     std::vector<GameCardVM> games_;
+    GameStatsById stats_;       // playtime and last session of every game
     GameCardVM current_;        // copie du jeu choisi (affiché en grand)
     int selected_ = 0;
     bool gridView_ = false;     // V : carrousel <-> grille
     Rml::String status_;        // message bref (« Lancement de… »)
+    LibrarySort sort_ = LibrarySort::MyLayout;
+    Rml::String sortLabel_;     // translated name of the current sort
+    bool searchOpen_ = false;
+    Rml::String query_;         // text typed in the search box
+    Rml::String searchPlaceholder_;
     IHomeView* view_ = nullptr;
     GameId shownColourOf_;      // game whose colour is currently on the ambient background
 };
