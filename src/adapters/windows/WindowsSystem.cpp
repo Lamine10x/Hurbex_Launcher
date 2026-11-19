@@ -138,4 +138,25 @@ std::optional<std::string> WindowsSystem::registryString(RegistryRoot root, cons
     return toUtf8(data);
 }
 
+std::vector<std::string> WindowsSystem::registrySubkeys(RegistryRoot root, const std::string& key) const {
+    const HKEY hive = root == RegistryRoot::CurrentUser ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE;
+    std::vector<std::string> names;
+    HKEY opened = nullptr;
+    // Read only (KEY_READ): Hurbex never writes in the registry of the stores.
+    if (RegOpenKeyExW(hive, toWide(key).c_str(), 0, KEY_READ, &opened) != ERROR_SUCCESS) {
+        return names;
+    }
+    std::wstring name(256, L'\0'); // registry key names are at most 255 characters
+    for (DWORD index = 0;; ++index) {
+        auto length = static_cast<DWORD>(name.size());
+        const LSTATUS rc = RegEnumKeyExW(opened, index, name.data(), &length, nullptr, nullptr, nullptr, nullptr);
+        if (rc != ERROR_SUCCESS) {
+            break; // ERROR_NO_MORE_ITEMS: done
+        }
+        names.push_back(toUtf8(std::wstring_view(name.data(), length)));
+    }
+    RegCloseKey(opened);
+    return names;
+}
+
 } // namespace hurbex

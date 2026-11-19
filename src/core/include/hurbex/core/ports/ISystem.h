@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace hurbex {
 
@@ -31,6 +32,9 @@ public:
 
     [[nodiscard]] virtual std::optional<std::string> registryString(RegistryRoot root, const std::string& key,
                                                                     const std::string& value) const = 0;
+
+    // Names of the sub-keys of a registry key (GOG.com\Games\<id>…). Empty if the key does not exist.
+    [[nodiscard]] virtual std::vector<std::string> registrySubkeys(RegistryRoot root, const std::string& key) const = 0;
 };
 
 } // namespace hurbex

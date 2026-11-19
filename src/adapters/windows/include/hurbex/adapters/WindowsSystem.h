@@ -20,6 +20,7 @@ public:
     bool requestClose(const std::string& exeName) override;
     [[nodiscard]] std::optional<std::string> registryString(RegistryRoot root, const std::string& key,
                                                             const std::string& value) const override;
+    [[nodiscard]] std::vector<std::string> registrySubkeys(RegistryRoot root, const std::string& key) const override;
 };
 
 } // namespace hurbex

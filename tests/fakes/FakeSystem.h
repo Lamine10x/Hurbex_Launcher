@@ -14,6 +14,8 @@ class FakeSystem final : public ISystem {
 public:
     std::vector<std::string> openedUris;
     std::vector<std::filesystem::path> startedExes;
+    std::vector<std::string> startedArguments;
+    std::vector<std::filesystem::path> startedFolders;
     std::set<std::string> running;
     std::vector<std::string> closeRequests;
     std::map<std::string, std::string> registry;
@@ -22,9 +24,11 @@ public:
         openedUris.push_back(uri);
         return true;
     }
-    std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe, const std::string&,
-                                              const std::filesystem::path&, bool) override {
+    std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe, const std::string& arguments,
+                                              const std::filesystem::path& folder, bool) override {
         startedExes.push_back(exe);
+        startedArguments.push_back(arguments);
+        startedFolders.push_back(folder);
         return 4242;
     }
     [[nodiscard]] bool isProcessRunning(const std::string& exe) const override { return running.contains(exe); }
@@ -36,6 +40,18 @@ public:
                                                             const std::string& value) const override {
         const auto it = registry.find(key + "|" + value);
         return it == registry.end() ? std::nullopt : std::optional<std::string>(it->second);
+    }
+    // Sub-keys are deduced from the values: "A\\B\\C|name" makes C a sub-key of A\\B.
+    [[nodiscard]] std::vector<std::string> registrySubkeys(RegistryRoot, const std::string& key) const override {
+        std::set<std::string> names;
+        const std::string prefix = key + "\\";
+        for (const auto& [path, data] : registry) {
+            if (path.starts_with(prefix)) {
+                const auto rest = path.substr(prefix.size());
+                names.insert(rest.substr(0, rest.find_first_of("\\|")));
+            }
+        }
+        return {names.begin(), names.end()};
     }
 };
 

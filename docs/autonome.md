@@ -21,7 +21,7 @@ Environment notes:
 - [x] A7. Benchmark `--bench` (with `--demo`), bench/run.ps1, bench/README.md, run it
 - [x] A8. Update the "Benchmark" command in AGENTS.md
 - [x] B1. Versioned SQLite schema (schema_version + migrations)
-- [ ] B2. GOG detection (registry) + direct launch
+- [x] B2. GOG detection (registry) + direct launch
 - [ ] B3. Local folders setting + folder watcher (ReadDirectoryChangesW)
 - [ ] B4. Tracking of games launched by a platform (processId == 0)
 - [ ] B5. Sleep during a game (minimised window, resources released)
@@ -65,6 +65,11 @@ Environment notes:
   migration (rollback on error), a database from a newer Hurbex is refused. IStorage gained notes
   and collections. Tests: empty DB, real v1 DB with data, newer DB, notes/collections.
   Your real hurbex.db will be migrated to v2 the next time you start Hurbex (not touched here).
+- B2: ISystem gained `registrySubkeys` (read-only RegEnumKeyExW; FakeSystem deduces sub-keys).
+  GOG reads HKLM\SOFTWARE\WOW6432Node\GOG.com\Games\<id> (gameName, path, exe), skips DLC
+  (dependsOn) and missing executables; launches the exe directly with launchParam/workingDir;
+  fallback `openPlatformLauncher` opens goggalaxy://openGameView/<id>. Helper core/Utf8Path.h.
+  Not verified on a real PC.
 
 ## Questions for Bonfils
 
