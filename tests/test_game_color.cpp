@@ -78,3 +78,14 @@ TEST_CASE("Sleep during a game: sleep on the first game, wake after the last") {
     CHECK(off.gameStarted() == Action::None);
     CHECK(off.gameEnded() == Action::None);
 }
+
+#include "hurbex/ui/Screen.h"
+
+TEST_CASE("Screens: names round-trip, Back goes to the right parent") {
+    for (const Screen s : kAllScreens) {
+        CHECK(screenFromKey(screenKey(s)) == s);
+    }
+    CHECK_FALSE(screenFromKey("friends")); // v1.1, not a screen of this version
+    CHECK(parentScreen(Screen::Game) == Screen::Home);
+    CHECK(parentScreen(Screen::Platforms) == Screen::Settings);
+}

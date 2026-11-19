@@ -1,0 +1,77 @@
+/* Header above every screen (design/captures/Main.png, top bar). */
+
+body#header-doc {
+    background-color: transparent; /* the screen below shows through (ambient colour) */
+    height: 64dp;
+    z-index: 10; /* not "auto": RmlUi then never pulls a focused screen in front of the header */
+}
+
+#header {
+    display: flex;
+    align-items: center;
+    height: 64dp;
+    padding: 0 28dp;
+    border-bottom: 1dp #ffffff14;
+}
+#header .logo { font-size: 22dp; margin-right: 36dp; }
+#header .nav {
+    margin-right: 22dp;
+    color: #a3a3a3;
+    cursor: pointer;
+    transition: color 0.14s cubic-out;
+}
+#header .nav:hover { color: #f2f2f2; }
+#header .nav.active { color: #f2f2f2; }
+#header .spacer { flex: 1; }
+
+#header .command {
+    display: flex;
+    align-items: center;
+    padding: 8dp 10dp 8dp 16dp;
+    margin-right: 22dp;
+    border-radius: 999dp;
+    background-color: #0b0b0bcc;
+    color: #a3a3a3;
+    cursor: pointer;
+}
+#header .command:hover { color: #f2f2f2; }
+#header .command .key {
+    margin-left: 18dp;
+    padding: 2dp 8dp;
+    border-radius: 6dp;
+    background-color: #262626;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 11dp;
+    letter-spacing: 1dp;
+}
+
+#header .bell { position: relative; }
+#header .bell .count {
+    position: absolute;
+    top: -8dp; right: -12dp;
+    min-width: 16dp;
+    padding: 1dp 4dp;
+    border-radius: 8dp;
+    background-color: #f2f2f2;
+    color: #000;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 10dp;
+    text-align: center;
+}
+
+#header .avatar {
+    width: 38dp;
+    height: 38dp;
+    line-height: 38dp;
+    border-radius: 19dp;
+    background-color: #f2f2f2;
+    color: #000;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 13dp;
+    text-align: center;
+    cursor: pointer;
+}
+#header .avatar.active { border: 2dp #a3a3a3; }

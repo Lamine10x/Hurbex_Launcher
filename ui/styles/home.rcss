@@ -16,29 +16,27 @@
     decorator: image(../../assets/images/ambient-vignette.tga fill);
 }
 
-#header {
-    display: flex;
-    align-items: center;
-    height: 64dp;
-    padding: 0 32dp;
-    border-bottom: 1dp #262626;
-}
-#header .title { font-size: 22dp; margin-right: 32dp; }
-#header .nav { margin-right: 20dp; color: #a3a3a3; cursor: pointer; }
-#header .nav.active { color: #f2f2f2; }
-#header .search {
-    margin-left: auto;
-    width: 260dp;
-    padding: 8dp 14dp;
+#header-space { height: 64dp; }
+
+/* Name filter of the home screen, at the end of the filters row. */
+#filters .search {
+    display: inline-block;
+    vertical-align: middle;
+    width: 220dp;
+    margin-left: 8dp;
+    padding: 4dp 12dp;
     border-radius: 999dp;
-    background-color: #0b0b0b;
+    background-color: #0b0b0bcc;
     border: 1dp #262626;
+    font-size: 13dp;
     color: #f2f2f2;
     cursor: text;
     transition: border-color 0.14s cubic-out;
 }
-#header .search:placeholder-shown { color: #a3a3a3; }
-#header .search.open { border-color: #f2f2f2; }
+#filters .search:placeholder-shown { color: #a3a3a3; }
+#filters .search.open { border-color: #f2f2f2; }
+#no-match { position: absolute; top: 420dp; left: 0; right: 0; text-align: center; }
+#no-match .title { font-size: 24dp; margin-bottom: 10dp; }
 
 #hero { padding: 36dp 48dp 12dp 48dp; height: 210dp; }
 #hero .name { font-size: 40dp; margin: 8dp 0 10dp 0; }

@@ -8,7 +8,12 @@
     "stats": "Statistiques",
     "wishlist": "Wishlist",
     "settings": "Paramètres",
-    "search": "Rechercher… ( / )"
+    "search": "Rechercher… ( / )",
+    "search_short": "Rechercher",
+    "search_key": "CTRL K",
+    "notifications": "Notifications",
+    "profile_initials": "MOI",
+    "profile": "Profil"
   },
   "home": {
     "play": "Jouer",

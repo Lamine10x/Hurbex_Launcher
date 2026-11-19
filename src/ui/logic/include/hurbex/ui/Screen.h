@@ -1,0 +1,22 @@
+#pragma once
+// The screens of Hurbex and their short names (used by the header's data bindings,
+// e.g. data-class-active="screen == 'stats'"). Pure logic: tested without RmlUi.
+
+#include <array>
+#include <optional>
+#include <string_view>
+
+namespace hurbex {
+
+enum class Screen { Home, Game, Stats, Profile, Settings, Platforms, Welcome };
+
+inline constexpr std::array kAllScreens = {Screen::Home,     Screen::Game,      Screen::Stats,  Screen::Profile,
+                                           Screen::Settings, Screen::Platforms, Screen::Welcome};
+
+[[nodiscard]] std::string_view screenKey(Screen screen);
+[[nodiscard]] std::optional<Screen> screenFromKey(std::string_view key);
+
+// The screen the "Back" action and Esc go to (the game page goes back home, etc.).
+[[nodiscard]] Screen parentScreen(Screen screen);
+
+} // namespace hurbex

@@ -1,0 +1,66 @@
+#include "hurbex/ui/NavViewModel.h"
+
+#include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/DataModelHandle.h>
+
+namespace hurbex {
+
+NavViewModel::NavViewModel(INavigator& navigator, const Translator& tr) : navigator_(navigator), tr_(tr) {
+    initials_ = tr_.tr("nav.profile_initials");
+}
+
+bool NavViewModel::bind(Rml::Context& context) {
+    Rml::DataModelConstructor ctor = context.CreateDataModel("nav");
+    if (!ctor) {
+        return false;
+    }
+    ctor.Bind("screen", &screen_);
+    ctor.Bind("unread", &unread_);
+    ctor.Bind("initials", &initials_);
+    ctor.BindEventCallback("go", &NavViewModel::onGo, this);
+    ctor.BindEventCallback("search", &NavViewModel::onSearch, this);
+    ctor.BindEventCallback("notifications", &NavViewModel::onNotifications, this);
+    model_ = ctor.GetModelHandle();
+    navigator_.onScreenChanged([this](Screen s) {
+        screen_ = Rml::String(screenKey(s));
+        model_.DirtyVariable("screen");
+    });
+    return true;
+}
+
+void NavViewModel::onGo(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    if (args.empty()) {
+        return;
+    }
+    if (const auto screen = screenFromKey(args[0].Get<Rml::String>())) {
+        navigator_.show(*screen);
+    }
+}
+
+void NavViewModel::onSearch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (openPalette_) {
+        openPalette_();
+    }
+}
+
+void NavViewModel::onNotifications(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (toggleNotifications_) {
+        toggleNotifications_();
+    }
+}
+
+void NavViewModel::setUnreadCount(int count) {
+    unread_ = count;
+    if (model_) {
+        model_.DirtyVariable("unread");
+    }
+}
+
+void NavViewModel::setProfileInitials(const Rml::String& initials) {
+    initials_ = initials;
+    if (model_) {
+        model_.DirtyVariable("initials");
+    }
+}
+
+} // namespace hurbex

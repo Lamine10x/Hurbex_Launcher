@@ -1,0 +1,27 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/header.rcss"/>
+</head>
+<!-- Header shown above every screen (its own document, always in front).
+     Data and actions: NavViewModel (data model "nav"). Friends and Wishlist are v1.1. -->
+<body id="header-doc" data-model="nav">
+    <div id="header">
+        <span class="title logo">HURBEX</span>
+        <span class="nav" data-class-active="screen == 'home' || screen == 'game'" data-event-click="go('home')">nav.home</span>
+        <span class="nav" data-class-active="screen == 'stats'" data-event-click="go('stats')">nav.stats</span>
+        <span class="spacer"></span>
+        <span class="command" data-event-click="search()">
+            <span>nav.search_short</span><span class="key">nav.search_key</span>
+        </span>
+        <span class="nav icon" data-class-active="screen == 'settings' || screen == 'platforms'"
+              data-event-click="go('settings')">nav.settings</span>
+        <span class="nav icon bell" data-event-click="notifications()">
+            <span>nav.notifications</span>
+            <span class="count" data-if="unread > 0">{{ unread }}</span>
+        </span>
+        <span class="avatar" data-class-active="screen == 'profile'" data-event-click="go('profile')">{{ initials }}</span>
+    </div>
+</body>
+</rml>

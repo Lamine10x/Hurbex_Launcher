@@ -33,6 +33,30 @@ Environment notes:
 - [ ] D2. Simple clang-tidy fixes — SKIPPED: free disk space fell to 2.98 GB (< 3 GB) with build/debug-asan already deleted (rule 6: no more compiling)
 - [x] D3. Update docs/RECAP.md
 
+## Session 2 — complete v1 front end (asked on 2026-11-19 evening, autonomous)
+
+Screens of design/ that are app screens in v1. Animations and Identite are reference boards,
+Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wishlist are v1.1
+(optional social module, hidden without it, AGENTS.md).
+
+- [x] F1. Frame: shared header document + navigation between screens
+  header.rml (data model "nav", NavViewModel) is its own document with z-index 10 (RmlUi pulls a
+  focused document to the front unless its z-index is set). ScreenHost (View) shows one screen
+  document, hides the others, gives it the keyboard focus. Screen names in ui/logic (tested).
+  The home name filter moved from the header to the filters row (still "/" and Esc).
+- [ ] F2. Game page (Fiche): overview, sessions, properties, saves
+- [ ] F3. Command palette (/ and Ctrl K): games and actions
+- [ ] F4. Session: launch overlay and end-of-session recap
+- [ ] F5. Statistics
+- [ ] F6. Profile: level, XP, badges
+- [ ] F7. Notifications panel
+- [ ] F8. Settings
+- [ ] F9. Welcome (first launch)
+- [ ] F10. Difficult cases (Etats)
+- [ ] F11. Platforms
+
+Note: build/release (made by me for the benchmark, 744 MB) was deleted to get back above 3 GB.
+
 ## Task notes (plan and result per task)
 
 - A1: pure module `hurbex_ui_logic` (src/ui/logic, GameColor: FNV-1a hash -> hue, muted HSL), card
