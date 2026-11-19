@@ -90,4 +90,5 @@ Details: docs/cahier-des-charges.md §6.13 and docs/decisions.md.
 - Tests: ctest --preset debug
 - Optimized build: cmake --preset release && cmake --build --preset release
 - Supabase (v1.1): supabase start / supabase db push / supabase functions deploy metadata
-- Benchmark: (to be completed in week 2, see bench/README.md)
+- Benchmark: cmake --build --preset release, then powershell -ExecutionPolicy Bypass -File bench/run.ps1 -Preset release (about 45 s, hands off; writes bench/results/<date>_<time>.csv, see bench/README.md)
+- Demo screen checks: build/debug/src/app/hurbex.exe --demo (debug keys: F8 reload styles, F9 frame counter, F11 cycle the animations setting)

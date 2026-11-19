@@ -19,7 +19,7 @@ Environment notes:
 - [x] A5. Glass effect (diagonal sheen, light edge) + single "animations" setting (Full / Reduced / None)
 - [x] A6. Render on demand: no frame when nothing moves; frame counter on F9 (debug)
 - [x] A7. Benchmark `--bench` (with `--demo`), bench/run.ps1, bench/README.md, run it
-- [ ] A8. Update the "Benchmark" command in AGENTS.md
+- [x] A8. Update the "Benchmark" command in AGENTS.md
 - [ ] B1. Versioned SQLite schema (schema_version + migrations)
 - [ ] B2. GOG detection (registry) + direct launch
 - [ ] B3. Local folders setting + folder watcher (ReadDirectoryChangesW)
