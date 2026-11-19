@@ -16,13 +16,15 @@ add_executable(hurbex_tests
     test_demo.cpp
     test_game_color.cpp
     test_library_query.cpp
+    test_sqlite_schema.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE
     Catch2::Catch2WithMain
     hurbex_core hurbex_library hurbex_launch hurbex_sessions hurbex_saves
     hurbex_platform_steam hurbex_platform_epic hurbex_platform_local hurbex_platform_demo
-    hurbex_adapter_sqlite hurbex_ui_logic)
+    hurbex_adapter_sqlite hurbex_ui_logic
+    unofficial::sqlite3::sqlite3) # test_sqlite_schema.cpp builds "old" databases directly
 hurbex_set_warnings(hurbex_tests)
 
 # Test names are ASCII only: ctest passes them through the Windows console code page.

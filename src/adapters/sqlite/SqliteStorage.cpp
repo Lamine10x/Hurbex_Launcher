@@ -1,5 +1,6 @@
 #include "hurbex/adapters/SqliteStorage.h"
 
+#include <array>
 #include <chrono>
 #include <sqlite3.h>
 #include <stdexcept>
@@ -8,8 +9,43 @@
 namespace hurbex {
 namespace {
 
-// Version du schéma. Pour changer la base : ajouter une étape dans migrate() et augmenter ce nombre.
-constexpr int kSchemaVersion = 1;
+// Versioned schema. To change the database: ADD a migration at the end of this list
+// (never edit an old one: some PCs already ran it). Each migration runs once, in a
+// transaction, and is recorded in the table schema_version.
+struct Migration {
+    int version;
+    const char* sql;
+};
+
+constexpr std::array kMigrations = {
+    // v1 (October 2026): first schema.
+    Migration{1, R"sql(
+        CREATE TABLE games (
+            id TEXT PRIMARY KEY, platform TEXT NOT NULL, platform_game_id TEXT NOT NULL,
+            name TEXT NOT NULL, install_dir TEXT, executable TEXT,
+            needs_update INTEGER NOT NULL DEFAULT 0, favorite INTEGER NOT NULL DEFAULT 0,
+            hidden INTEGER NOT NULL DEFAULT 0, custom_order INTEGER NOT NULL DEFAULT -1);
+        CREATE TABLE sessions (
+            id INTEGER PRIMARY KEY, game_id TEXT NOT NULL, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
+            avg_fps REAL, low1_fps REAL, freed_ram INTEGER NOT NULL DEFAULT 0);
+        CREATE INDEX sessions_game ON sessions(game_id);
+        CREATE TABLE saves (
+            id INTEGER PRIMARY KEY, game_id TEXT NOT NULL, created_ms INTEGER NOT NULL,
+            location TEXT NOT NULL, size_bytes INTEGER NOT NULL, automatic INTEGER NOT NULL);
+        CREATE TABLE notes (game_id TEXT PRIMARY KEY, text TEXT NOT NULL);
+        CREATE TABLE collections (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+        CREATE TABLE collection_games (collection_id INTEGER NOT NULL, game_id TEXT NOT NULL,
+            PRIMARY KEY (collection_id, game_id));
+        CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);)sql"},
+    // v2 (November 2026, week 3): date a game was found, note date, order of the collections.
+    Migration{2, R"sql(
+        ALTER TABLE games ADD COLUMN added_ms INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE notes ADD COLUMN updated_ms INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE collections ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE collection_games ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
+        CREATE INDEX saves_game ON saves(game_id);
+        CREATE INDEX collection_games_game ON collection_games(game_id);)sql"},
+};
 
 std::int64_t toMs(Clock::time_point t) {
     return std::chrono::duration_cast<std::chrono::milliseconds>(t.time_since_epoch()).count();
@@ -97,33 +133,56 @@ void SqliteStorage::exec(const char* sql) {
     }
 }
 
-void SqliteStorage::migrate() {
+int SqliteStorage::schemaVersion() {
+    std::scoped_lock lock(mutex_);
+    return readVersion();
+}
+
+int SqliteStorage::latestSchemaVersion() { return kMigrations.back().version; }
+
+int SqliteStorage::readVersion() {
+    // Databases made before the schema_version table only have PRAGMA user_version (v1).
+    Statement table(db_.get(), "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'schema_version'");
+    table.step();
+    if (table.integer(0) > 0) {
+        Statement v(db_.get(), "SELECT coalesce(max(version), 0) FROM schema_version");
+        v.step();
+        return static_cast<int>(v.integer(0));
+    }
     Statement v(db_.get(), "PRAGMA user_version;");
     v.step();
-    const auto version = v.integer(0);
-    if (version < 1) {
-        exec(R"sql(
-            BEGIN;
-            CREATE TABLE games (
-                id TEXT PRIMARY KEY, platform TEXT NOT NULL, platform_game_id TEXT NOT NULL,
-                name TEXT NOT NULL, install_dir TEXT, executable TEXT,
-                needs_update INTEGER NOT NULL DEFAULT 0, favorite INTEGER NOT NULL DEFAULT 0,
-                hidden INTEGER NOT NULL DEFAULT 0, custom_order INTEGER NOT NULL DEFAULT -1);
-            CREATE TABLE sessions (
-                id INTEGER PRIMARY KEY, game_id TEXT NOT NULL, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
-                avg_fps REAL, low1_fps REAL, freed_ram INTEGER NOT NULL DEFAULT 0);
-            CREATE INDEX sessions_game ON sessions(game_id);
-            CREATE TABLE saves (
-                id INTEGER PRIMARY KEY, game_id TEXT NOT NULL, created_ms INTEGER NOT NULL,
-                location TEXT NOT NULL, size_bytes INTEGER NOT NULL, automatic INTEGER NOT NULL);
-            CREATE TABLE notes (game_id TEXT PRIMARY KEY, text TEXT NOT NULL);
-            CREATE TABLE collections (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-            CREATE TABLE collection_games (collection_id INTEGER NOT NULL, game_id TEXT NOT NULL,
-                PRIMARY KEY (collection_id, game_id));
-            CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-            COMMIT;)sql");
+    return static_cast<int>(v.integer(0));
+}
+
+void SqliteStorage::migrate() {
+    const int current = readVersion();
+    if (current > latestSchemaVersion()) {
+        // Made by a newer Hurbex: do not touch it (an older version could damage it).
+        throw std::runtime_error("SQLite: database made by a newer version of Hurbex");
     }
-    exec(("PRAGMA user_version=" + std::to_string(kSchemaVersion) + ";").c_str());
+    exec("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY, applied_ms INTEGER NOT NULL);");
+    const auto now = toMs(Clock::now());
+    if (current > 0) {
+        // Old database: remember the version it already had (applied before this table existed).
+        Statement s(db_.get(), "INSERT OR IGNORE INTO schema_version VALUES (?1, ?2)");
+        s.bind(1, std::int64_t{current}).bind(2, now).step();
+    }
+    for (const Migration& m : kMigrations) {
+        if (m.version <= current) {
+            continue;
+        }
+        exec("BEGIN;");
+        try {
+            exec(m.sql);
+            Statement s(db_.get(), "INSERT INTO schema_version VALUES (?1, ?2)");
+            s.bind(1, std::int64_t{m.version}).bind(2, now).step();
+            exec(("PRAGMA user_version=" + std::to_string(m.version) + ";").c_str());
+            exec("COMMIT;");
+        } catch (...) {
+            exec("ROLLBACK;"); // all or nothing: the database stays at the previous version
+            throw;
+        }
+    }
 }
 
 std::vector<Game> SqliteStorage::loadGames() {
@@ -155,14 +214,17 @@ std::vector<Game> SqliteStorage::loadGames() {
 
 void SqliteStorage::upsertGame(const Game& g) {
     std::scoped_lock lock(mutex_);
+    // added_ms is written only the first time (the day Hurbex found the game).
     Statement s(db_.get(),
-                "INSERT INTO games VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) ON CONFLICT(id) DO UPDATE SET "
+                "INSERT INTO games (id, platform, platform_game_id, name, install_dir, executable, needs_update, "
+                "favorite, hidden, custom_order, added_ms) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11) "
+                "ON CONFLICT(id) DO UPDATE SET "
                 "platform=?2, platform_game_id=?3, name=?4, install_dir=?5, executable=?6, needs_update=?7, "
                 "favorite=?8, hidden=?9, custom_order=?10");
     s.bind(1, g.id).bind(2, std::string(toKey(g.platform))).bind(3, g.platformGameId).bind(4, g.name);
     s.bind(5, g.installDir.generic_string()).bind(6, g.executable.generic_string());
     s.bind(7, std::int64_t{g.needsUpdate}).bind(8, std::int64_t{g.favorite}).bind(9, std::int64_t{g.hidden});
-    s.bind(10, std::int64_t{g.customOrder});
+    s.bind(10, std::int64_t{g.customOrder}).bind(11, toMs(Clock::now()));
     s.step();
 }
 
@@ -236,6 +298,84 @@ void SqliteStorage::setSetting(const std::string& key, const std::string& value)
     std::scoped_lock lock(mutex_);
     Statement s(db_.get(), "INSERT INTO settings VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2");
     s.bind(1, key).bind(2, value).step();
+}
+
+} // namespace hurbex
+
+namespace hurbex {
+
+std::string SqliteStorage::note(const GameId& id) {
+    std::scoped_lock lock(mutex_);
+    Statement s(db_.get(), "SELECT text FROM notes WHERE game_id = ?1");
+    s.bind(1, id);
+    return s.step() ? s.text(0) : std::string();
+}
+
+void SqliteStorage::setNote(const GameId& id, const std::string& text) {
+    std::scoped_lock lock(mutex_);
+    if (text.empty()) {
+        Statement s(db_.get(), "DELETE FROM notes WHERE game_id = ?1");
+        s.bind(1, id).step();
+        return;
+    }
+    Statement s(db_.get(), "INSERT INTO notes (game_id, text, updated_ms) VALUES (?1, ?2, ?3) "
+                           "ON CONFLICT(game_id) DO UPDATE SET text = ?2, updated_ms = ?3");
+    s.bind(1, id).bind(2, text).bind(3, toMs(Clock::now())).step();
+}
+
+std::vector<Collection> SqliteStorage::collections() {
+    std::scoped_lock lock(mutex_);
+    std::vector<Collection> out;
+    Statement s(db_.get(), "SELECT id, name, position FROM collections ORDER BY position, id");
+    while (s.step()) {
+        out.push_back(Collection{s.integer(0), s.text(1), static_cast<int>(s.integer(2))});
+    }
+    return out;
+}
+
+Collection SqliteStorage::createCollection(const std::string& name) {
+    std::scoped_lock lock(mutex_);
+    Statement insert(db_.get(), "INSERT INTO collections (name, position) "
+                                "VALUES (?1, (SELECT coalesce(max(position) + 1, 0) FROM collections))");
+    insert.bind(1, name).step();
+    const std::int64_t id = sqlite3_last_insert_rowid(db_.get());
+    Statement read(db_.get(), "SELECT position FROM collections WHERE id = ?1");
+    read.bind(1, id).step();
+    return Collection{id, name, static_cast<int>(read.integer(0))};
+}
+
+void SqliteStorage::deleteCollection(std::int64_t collectionId) {
+    std::scoped_lock lock(mutex_);
+    exec("BEGIN;");
+    Statement members(db_.get(), "DELETE FROM collection_games WHERE collection_id = ?1");
+    members.bind(1, collectionId).step();
+    Statement list(db_.get(), "DELETE FROM collections WHERE id = ?1");
+    list.bind(1, collectionId).step();
+    exec("COMMIT;");
+}
+
+void SqliteStorage::addToCollection(std::int64_t collectionId, const GameId& game) {
+    std::scoped_lock lock(mutex_);
+    Statement s(db_.get(), "INSERT OR IGNORE INTO collection_games (collection_id, game_id, position) VALUES (?1, ?2, "
+                           "(SELECT coalesce(max(position) + 1, 0) FROM collection_games WHERE collection_id = ?1))");
+    s.bind(1, collectionId).bind(2, game).step();
+}
+
+void SqliteStorage::removeFromCollection(std::int64_t collectionId, const GameId& game) {
+    std::scoped_lock lock(mutex_);
+    Statement s(db_.get(), "DELETE FROM collection_games WHERE collection_id = ?1 AND game_id = ?2");
+    s.bind(1, collectionId).bind(2, game).step();
+}
+
+std::vector<GameId> SqliteStorage::gamesInCollection(std::int64_t collectionId) {
+    std::scoped_lock lock(mutex_);
+    std::vector<GameId> out;
+    Statement s(db_.get(), "SELECT game_id FROM collection_games WHERE collection_id = ?1 ORDER BY position");
+    s.bind(1, collectionId);
+    while (s.step()) {
+        out.push_back(s.text(0));
+    }
+    return out;
 }
 
 } // namespace hurbex

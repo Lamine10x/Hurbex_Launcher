@@ -20,7 +20,7 @@ Environment notes:
 - [x] A6. Render on demand: no frame when nothing moves; frame counter on F9 (debug)
 - [x] A7. Benchmark `--bench` (with `--demo`), bench/run.ps1, bench/README.md, run it
 - [x] A8. Update the "Benchmark" command in AGENTS.md
-- [ ] B1. Versioned SQLite schema (schema_version + migrations)
+- [x] B1. Versioned SQLite schema (schema_version + migrations)
 - [ ] B2. GOG detection (registry) + direct launch
 - [ ] B3. Local folders setting + folder watcher (ReadDirectoryChangesW)
 - [ ] B4. Tracking of games launched by a platform (processId == 0)
@@ -60,6 +60,11 @@ Environment notes:
   Gate: NOT passed (30 fps instead of 60, 93.6 MiB instead of 90). Idle: 0 frame, 0 % CPU. GPU-bound
   (Intel UHD 600, 6 % of one core). Cause measured: full-screen radial gradient + blurred shadow.
   Proposal written in bench/README.md, not applied.
+- B1: migrations list in SqliteStorage.cpp (v1 = old schema, v2 = added_ms, note date, collection
+  order, indexes), table `schema_version` + PRAGMA user_version kept in sync, one transaction per
+  migration (rollback on error), a database from a newer Hurbex is refused. IStorage gained notes
+  and collections. Tests: empty DB, real v1 DB with data, newer DB, notes/collections.
+  Your real hurbex.db will be migrated to v2 the next time you start Hurbex (not touched here).
 
 ## Questions for Bonfils
 

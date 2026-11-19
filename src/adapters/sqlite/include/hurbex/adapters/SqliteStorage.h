@@ -33,9 +33,24 @@ public:
     std::optional<std::string> setting(const std::string& key) override;
     void setSetting(const std::string& key, const std::string& value) override;
 
+    std::string note(const GameId& id) override;
+    void setNote(const GameId& id, const std::string& text) override;
+
+    std::vector<Collection> collections() override;
+    Collection createCollection(const std::string& name) override;
+    void deleteCollection(std::int64_t collectionId) override;
+    void addToCollection(std::int64_t collectionId, const GameId& game) override;
+    void removeFromCollection(std::int64_t collectionId, const GameId& game) override;
+    std::vector<GameId> gamesInCollection(std::int64_t collectionId) override;
+
+    // Version of the schema of this database, and the newest version this Hurbex knows.
+    [[nodiscard]] int schemaVersion();
+    [[nodiscard]] static int latestSchemaVersion();
+
 private:
     void exec(const char* sql);
     void migrate();
+    int readVersion();
 
     struct Closer {
         void operator()(sqlite3* db) const;

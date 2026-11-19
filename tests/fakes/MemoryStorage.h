@@ -41,6 +41,36 @@ public:
         return it == settings.end() ? std::nullopt : std::optional<std::string>(it->second);
     }
     void setSetting(const std::string& key, const std::string& value) override { settings[key] = value; }
+
+    std::map<GameId, std::string> notes;
+    std::vector<Collection> lists;
+    std::map<std::int64_t, std::vector<GameId>> members;
+
+    std::string note(const GameId& id) override { return notes.contains(id) ? notes[id] : std::string(); }
+    void setNote(const GameId& id, const std::string& text) override {
+        if (text.empty()) {
+            notes.erase(id);
+        } else {
+            notes[id] = text;
+        }
+    }
+    std::vector<Collection> collections() override { return lists; }
+    Collection createCollection(const std::string& name) override {
+        Collection c{static_cast<std::int64_t>(lists.size()) + 1, name, static_cast<int>(lists.size())};
+        lists.push_back(c);
+        return c;
+    }
+    void deleteCollection(std::int64_t id) override {
+        std::erase_if(lists, [id](const Collection& c) { return c.id == id; });
+        members.erase(id);
+    }
+    void addToCollection(std::int64_t id, const GameId& game) override {
+        if (std::ranges::find(members[id], game) == members[id].end()) {
+            members[id].push_back(game);
+        }
+    }
+    void removeFromCollection(std::int64_t id, const GameId& game) override { std::erase(members[id], game); }
+    std::vector<GameId> gamesInCollection(std::int64_t id) override { return members[id]; }
 };
 
 } // namespace hurbex::test

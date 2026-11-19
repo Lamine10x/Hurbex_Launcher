@@ -1,10 +1,12 @@
 #pragma once
 // Port « stockage » : la base locale. Implémenté par src/adapters/sqlite.
 
+#include "hurbex/core/Collection.h"
 #include "hurbex/core/Game.h"
 #include "hurbex/core/SaveCopy.h"
 #include "hurbex/core/Session.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -27,6 +29,18 @@ public:
 
     virtual std::optional<std::string> setting(const std::string& key) = 0;
     virtual void setSetting(const std::string& key, const std::string& value) = 0;
+
+    // "Where I was" note of a game (empty text = no note).
+    virtual std::string note(const GameId& id) = 0;
+    virtual void setNote(const GameId& id, const std::string& text) = 0;
+
+    // Collections of the player, in their display order.
+    virtual std::vector<Collection> collections() = 0;
+    virtual Collection createCollection(const std::string& name) = 0;
+    virtual void deleteCollection(std::int64_t collectionId) = 0;
+    virtual void addToCollection(std::int64_t collectionId, const GameId& game) = 0;
+    virtual void removeFromCollection(std::int64_t collectionId, const GameId& game) = 0;
+    virtual std::vector<GameId> gamesInCollection(std::int64_t collectionId) = 0;
 };
 
 } // namespace hurbex
