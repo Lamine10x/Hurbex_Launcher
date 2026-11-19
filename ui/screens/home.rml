@@ -34,6 +34,7 @@
             <button data-if="!current.needs_update" data-event-click="play()">home.play</button>
             <button data-if="current.needs_update" data-event-click="play()">home.update</button>
             <span class="button ghost" data-event-click="toggle_favorite()">home.favorite</span>
+            <span class="button ghost" data-event-click="open_page()">home.open_page</span>
             <span class="status">{{ status }}</span>
         </div>
     </div>

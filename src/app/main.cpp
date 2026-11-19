@@ -3,6 +3,7 @@
 // 2. Assemble les modules (Composition.cpp).
 // 3. Boucle : attend un événement Windows (0 % CPU au repos), met à jour, dessine.
 
+#include "BackgroundQueue.h"
 #include "Bench.h"
 #include "Composition.h"
 #include "FrameScheduler.h"
@@ -11,8 +12,11 @@
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/SingleInstance.h"
 #include "hurbex/core/Events.h"
+#include "hurbex/core/Utf8Path.h"
+#include "hurbex/library/GameSettings.h"
 #include "hurbex/ui/HomeView.h"
 #include "hurbex/ui/GameSleep.h"
+#include "hurbex/ui/GameViewModel.h"
 #include "hurbex/ui/HomeViewModel.h"
 #include "hurbex/ui/NavViewModel.h"
 #include "hurbex/ui/ScreenHost.h"
@@ -24,6 +28,8 @@
 #include <windows.h>
 
 #include <array>
+#include <cstdint>
+#include <filesystem>
 #include <chrono>
 #include <memory>
 #include <optional>
@@ -108,6 +114,23 @@ std::optional<std::string> argumentValue(std::string_view commandLine, std::stri
     return std::string(value);
 }
 
+// Total size of the files of a folder (run on the worker thread, never on the UI thread).
+std::uint64_t folderSize(const std::filesystem::path& folder) {
+    std::uint64_t total = 0;
+    std::error_code ec;
+    for (auto it = std::filesystem::recursive_directory_iterator(
+             folder, std::filesystem::directory_options::skip_permission_denied, ec);
+         it != std::filesystem::recursive_directory_iterator(); it.increment(ec)) {
+        if (ec) {
+            break;
+        }
+        if (it->is_regular_file(ec)) {
+            total += it->file_size(ec);
+        }
+    }
+    return total;
+}
+
 } // namespace
 
 int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
@@ -180,6 +203,41 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     nav.bind(*context);
     screens.setHeader(context->LoadDocument(screenFile("header.rml")));
     screens.add(hurbex::Screen::Home, doc);
+
+    // Game page. Disk work (folder size, save copies) runs on the background queue.
+    hurbex::BackgroundQueue background(dispatcher);
+    hurbex::GameSettings gameSettings(*app.storage);
+    home.setNavigator(&screens);
+    home.setGameSettings(&gameSettings);
+    hurbex::GameActions gameActions;
+    gameActions.openFolder = [&app](const std::filesystem::path& folder) {
+        app.system.openUri(hurbex::pathToUtf8(folder));
+    };
+    gameActions.folderSize = [&background](const std::filesystem::path& folder,
+                                           std::function<void(std::uint64_t)> done) {
+        auto bytes = std::make_shared<std::uint64_t>(0);
+        background.run([folder, bytes] { *bytes = folderSize(folder); }, [bytes, done] { done(*bytes); });
+    };
+    gameActions.backup = [&app, &background](const hurbex::GameId& id, const std::filesystem::path& folder,
+                                             std::function<void(bool)> done) {
+        auto ok = std::make_shared<bool>(false);
+        background.run([&app, id, folder, ok] { *ok = app.saves->backup(id, folder, false).has_value(); },
+                       [ok, done] { done(*ok); });
+    };
+    gameActions.restore = [&app, &background](const hurbex::SaveCopy& copy, const std::filesystem::path& folder,
+                                              std::function<void(bool)> done) {
+        auto ok = std::make_shared<bool>(false);
+        background.run([&app, copy, folder, ok] { *ok = app.saves->restore(copy, folder); },
+                       [ok, done] { done(*ok); });
+    };
+    hurbex::GameViewModel gamePage(*app.library, *app.launch, *app.sessions, *app.storage, gameSettings, screens,
+                                   translator, gameActions);
+    gamePage.bind(*context);
+    screens.add(hurbex::Screen::Game, context->LoadDocument(screenFile("game.rml")));
+    screens.setGameOpener([&gamePage](const hurbex::GameId& id) { gamePage.open(id); });
+    app.bus.subscribe<hurbex::events::PartieTerminee>(
+        [&gamePage](const hurbex::events::PartieTerminee&) { gamePage.refresh(); });
+
     screens.show(hurbex::Screen::Home);
 
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.

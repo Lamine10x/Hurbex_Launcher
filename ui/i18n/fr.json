@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "Hurbex"
+    "title": "Hurbex",
+    "locale": "fr"
   },
   "nav": {
     "home": "Accueil",
@@ -37,7 +38,8 @@
     },
     "no_match_title": "Aucun jeu ne correspond",
     "no_match_body": "Essaie un autre nom. Échap pour fermer la recherche.",
-    "launcher_opened": "Lancement direct impossible : le launcher est ouvert, lance le jeu depuis là."
+    "launcher_opened": "Lancement direct impossible : le launcher est ouvert, lance le jeu depuis là.",
+    "open_page": "Fiche du jeu"
   },
   "platform": {
     "steam": "Steam",
@@ -64,5 +66,58 @@
   },
   "debug": {
     "frames": "Images dessinées"
+  },
+  "game": {
+    "back": "Bibliothèque",
+    "hidden_tag": "MASQUÉ",
+    "hours_played": "h jouées",
+    "sessions_count": "sessions",
+    "last_played": "Dernière fois :",
+    "today": "aujourd'hui",
+    "days_ago": "j",
+    "never": "jamais",
+    "enter_key": "ENTRÉE",
+    "add_favorite": "Ajouter aux favoris",
+    "remove_favorite": "Retirer des favoris",
+    "open_launcher": "Ouvrir le launcher",
+    "tab_overview": "Aperçu",
+    "tab_sessions": "Sessions",
+    "tab_properties": "Propriétés",
+    "tab_saves": "Sauvegardes",
+    "note_title": "OÙ J'EN ÉTAIS",
+    "note_help": "Enregistré automatiquement.",
+    "collections": "COLLECTIONS",
+    "no_collections": "Aucune collection pour l'instant.",
+    "on_disk": "SUR TON DISQUE",
+    "size": "Taille",
+    "size_computing": "calcul…",
+    "open_folder": "Ouvrir le dossier",
+    "no_sessions": "Aucune partie enregistrée pour ce jeu.",
+    "col_date": "DATE",
+    "col_duration": "DURÉE",
+    "col_fps": "FPS MOYEN",
+    "prop_arguments": "ARGUMENTS DE LANCEMENT",
+    "prop_arguments_help": "Ajoutés à chaque lancement (ex. -windowed).",
+    "prop_save_folder": "DOSSIER DES SAUVEGARDES",
+    "prop_save_folder_help": "Hurbex en fait une copie après chaque partie, et avant chaque restauration.",
+    "prop_admin": "Lancer en tant qu'administrateur",
+    "prop_hidden": "Masquer ce jeu de la bibliothèque",
+    "saves_backup": "Copier maintenant",
+    "saves_help": "Une copie de sécurité est toujours faite avant une restauration.",
+    "saves_none": "Aucune copie pour l'instant.",
+    "saves_restore": "Restaurer",
+    "saves_auto": "automatique",
+    "saves_manual": "manuelle",
+    "saves_no_folder": "Indique d'abord le dossier des sauvegardes (onglet Propriétés).",
+    "saves_working": "Copie en cours…",
+    "saves_done": "Copie terminée.",
+    "saves_restored": "Sauvegarde restaurée.",
+    "saves_failed": "L'opération a échoué : rien n'a été écrasé."
+  },
+  "units": {
+    "hour": "h",
+    "minute": "min",
+    "gigabyte": "Go",
+    "megabyte": "Mo"
   }
 }

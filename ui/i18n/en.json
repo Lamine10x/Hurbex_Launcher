@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "Hurbex"
+    "title": "Hurbex",
+    "locale": "en"
   },
   "nav": {
     "home": "Home",
@@ -37,7 +38,8 @@
     },
     "no_match_title": "No game matches",
     "no_match_body": "Try another name. Esc closes the search.",
-    "launcher_opened": "Direct launch failed: the launcher is open, start the game from there."
+    "launcher_opened": "Direct launch failed: the launcher is open, start the game from there.",
+    "open_page": "Game page"
   },
   "platform": {
     "steam": "Steam",
@@ -64,5 +66,58 @@
   },
   "debug": {
     "frames": "Frames drawn"
+  },
+  "game": {
+    "back": "Library",
+    "hidden_tag": "HIDDEN",
+    "hours_played": "h played",
+    "sessions_count": "sessions",
+    "last_played": "Last played:",
+    "today": "today",
+    "days_ago": "d ago",
+    "never": "never",
+    "enter_key": "ENTER",
+    "add_favorite": "Add to favourites",
+    "remove_favorite": "Remove from favourites",
+    "open_launcher": "Open the launcher",
+    "tab_overview": "Overview",
+    "tab_sessions": "Sessions",
+    "tab_properties": "Properties",
+    "tab_saves": "Saves",
+    "note_title": "WHERE I WAS",
+    "note_help": "Saved automatically.",
+    "collections": "COLLECTIONS",
+    "no_collections": "No collection yet.",
+    "on_disk": "ON YOUR DISK",
+    "size": "Size",
+    "size_computing": "computing…",
+    "open_folder": "Open the folder",
+    "no_sessions": "No session recorded for this game.",
+    "col_date": "DATE",
+    "col_duration": "DURATION",
+    "col_fps": "AVERAGE FPS",
+    "prop_arguments": "LAUNCH ARGUMENTS",
+    "prop_arguments_help": "Added at every launch (e.g. -windowed).",
+    "prop_save_folder": "SAVES FOLDER",
+    "prop_save_folder_help": "Hurbex copies it after every session, and before every restore.",
+    "prop_admin": "Run as administrator",
+    "prop_hidden": "Hide this game from the library",
+    "saves_backup": "Copy now",
+    "saves_help": "A safety copy is always made before a restore.",
+    "saves_none": "No copy yet.",
+    "saves_restore": "Restore",
+    "saves_auto": "automatic",
+    "saves_manual": "manual",
+    "saves_no_folder": "Set the saves folder first (Properties tab).",
+    "saves_working": "Copying…",
+    "saves_done": "Copy done.",
+    "saves_restored": "Save restored.",
+    "saves_failed": "It failed: nothing was overwritten."
+  },
+  "units": {
+    "hour": "h",
+    "minute": "min",
+    "gigabyte": "GB",
+    "megabyte": "MB"
   }
 }

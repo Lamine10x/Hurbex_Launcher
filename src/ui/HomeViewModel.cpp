@@ -76,6 +76,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("search_blur", &HomeViewModel::onSearchBlur, this);
     ctor.BindEventCallback("search_changed", &HomeViewModel::onSearchChanged, this);
     ctor.BindEventCallback("search_key", &HomeViewModel::onSearchKey, this);
+    ctor.BindEventCallback("open_page", &HomeViewModel::onOpenPage, this);
     model_ = ctor.GetModelHandle();
     searchPlaceholder_ = tr_.tr("nav.search");
     refresh();
@@ -146,7 +147,7 @@ void HomeViewModel::play(int index) {
         return;
     }
     if (const auto game = library_.find(games_[static_cast<std::size_t>(index)].id)) {
-        const auto result = launch_.play(*game);
+        const auto result = launch_.play(*game, settings_ != nullptr ? settings_->launchOptions(game->id) : LaunchOptions{});
         status_ = !result.ok              ? tr_.tr(result.error)
                   : result.openedLauncher ? tr_.tr("home.launcher_opened")
                                           : tr_.tr("home.launching");
@@ -155,7 +156,18 @@ void HomeViewModel::play(int index) {
 }
 
 void HomeViewModel::onSelect(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
-    select(argIndex(args));
+    const int index = argIndex(args);
+    if (index == selected_ && navigator_ != nullptr && !games_.empty()) {
+        navigator_->openGame(games_[static_cast<std::size_t>(index)].id); // click on the chosen card: its page
+        return;
+    }
+    select(index);
+}
+
+void HomeViewModel::onOpenPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (navigator_ != nullptr && !games_.empty()) {
+        navigator_->openGame(games_[static_cast<std::size_t>(selected_)].id);
+    }
 }
 
 void HomeViewModel::select(int index) {

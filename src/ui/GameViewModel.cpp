@@ -1,0 +1,330 @@
+#include "hurbex/ui/GameViewModel.h"
+
+#include "hurbex/core/Utf8Path.h"
+#include "hurbex/ui/GameColor.h"
+
+#include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/DataModelHandle.h>
+#include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/Event.h>
+#include <RmlUi/Core/Input.h>
+
+#include <algorithm>
+#include <format>
+
+namespace hurbex {
+namespace {
+
+Rml::String argText(const Rml::VariantList& args) { return args.empty() ? Rml::String() : args[0].Get<Rml::String>(); }
+
+} // namespace
+
+GameViewModel::GameViewModel(LibraryService& library, LaunchService& launch, SessionService& sessions,
+                             IStorage& storage, GameSettings& settings, INavigator& navigator, const Translator& tr,
+                             GameActions actions)
+    : library_(library), launch_(launch), sessions_(sessions), storage_(storage), settings_(settings),
+      navigator_(navigator), tr_(tr), actions_(std::move(actions)) {}
+
+bool GameViewModel::bind(Rml::Context& context) {
+    Rml::DataModelConstructor ctor = context.CreateDataModel("game");
+    if (!ctor) {
+        return false;
+    }
+    if (auto row = ctor.RegisterStruct<SessionRowVM>()) {
+        row.RegisterMember("date", &SessionRowVM::date);
+        row.RegisterMember("duration", &SessionRowVM::duration);
+        row.RegisterMember("fps", &SessionRowVM::fps);
+    }
+    ctor.RegisterArray<std::vector<SessionRowVM>>();
+    if (auto chip = ctor.RegisterStruct<CollectionChipVM>()) {
+        chip.RegisterMember("index", &CollectionChipVM::index);
+        chip.RegisterMember("name", &CollectionChipVM::name);
+        chip.RegisterMember("member", &CollectionChipVM::member);
+    }
+    ctor.RegisterArray<std::vector<CollectionChipVM>>();
+    if (auto save = ctor.RegisterStruct<SaveRowVM>()) {
+        save.RegisterMember("date", &SaveRowVM::date);
+        save.RegisterMember("size", &SaveRowVM::size);
+        save.RegisterMember("kind", &SaveRowVM::kind);
+    }
+    ctor.RegisterArray<std::vector<SaveRowVM>>();
+
+    ctor.Bind("name", &name_);
+    ctor.Bind("platform", &platform_);
+    ctor.Bind("art", &art_);
+    ctor.Bind("hours", &hours_);
+    ctor.Bind("session_count", &sessionCount_);
+    ctor.Bind("last_played", &lastPlayed_);
+    ctor.Bind("folder", &folder_);
+    ctor.Bind("folder_size", &size_);
+    ctor.Bind("note", &note_);
+    ctor.Bind("tab", &tab_);
+    ctor.Bind("status", &status_);
+    ctor.Bind("favorite", &favorite_);
+    ctor.Bind("hidden", &hidden_);
+    ctor.Bind("needs_update", &needsUpdate_);
+    ctor.Bind("has_executable", &hasExecutable_);
+    ctor.Bind("arguments", &arguments_);
+    ctor.Bind("save_folder", &saveFolder_);
+    ctor.Bind("admin", &admin_);
+    ctor.Bind("sessions", &sessionRows_);
+    ctor.Bind("collections", &collections_);
+    ctor.Bind("saves", &saves_);
+    ctor.BindEventCallback("back", &GameViewModel::onBack, this);
+    ctor.BindEventCallback("play", &GameViewModel::onPlay, this);
+    ctor.BindEventCallback("play_launcher", &GameViewModel::onPlayLauncher, this);
+    ctor.BindEventCallback("favorite", &GameViewModel::onFavorite, this);
+    ctor.BindEventCallback("set_tab", &GameViewModel::onTab, this);
+    ctor.BindEventCallback("note_changed", &GameViewModel::onNote, this);
+    ctor.BindEventCallback("toggle_collection", &GameViewModel::onCollection, this);
+    ctor.BindEventCallback("open_folder", &GameViewModel::onOpenFolder, this);
+    ctor.BindEventCallback("arguments_changed", &GameViewModel::onArguments, this);
+    ctor.BindEventCallback("save_folder_changed", &GameViewModel::onSaveFolder, this);
+    ctor.BindEventCallback("toggle_admin", &GameViewModel::onAdmin, this);
+    ctor.BindEventCallback("toggle_hidden", &GameViewModel::onHidden, this);
+    ctor.BindEventCallback("backup", &GameViewModel::onBackup, this);
+    ctor.BindEventCallback("restore", &GameViewModel::onRestore, this);
+    ctor.BindEventCallback("key_down", &GameViewModel::onKeyDown, this);
+    model_ = ctor.GetModelHandle();
+    return true;
+}
+
+Units GameViewModel::units() const {
+    return Units{tr_.tr("units.hour"), tr_.tr("units.minute"), tr_.tr("units.gigabyte"), tr_.tr("units.megabyte")};
+}
+
+void GameViewModel::open(const GameId& id) {
+    if (const auto game = library_.find(id)) {
+        game_ = *game;
+    } else {
+        // A hidden game is not in the normal list: look among the hidden ones.
+        const auto hiddenGames = library_.games({.showHidden = true});
+        const auto it = std::ranges::find(hiddenGames, id, &Game::id);
+        if (it == hiddenGames.end()) {
+            return;
+        }
+        game_ = *it;
+    }
+    tab_ = "overview";
+    status_.clear();
+    refresh();
+}
+
+void GameViewModel::refresh() {
+    if (game_.id.empty()) {
+        return;
+    }
+    if (const auto fresh = library_.find(game_.id)) {
+        game_ = *fresh;
+    }
+    const std::string locale = tr_.tr("app.locale");
+    const Units u = units();
+
+    name_ = game_.name;
+    platform_ = tr_.tr("platform." + std::string(toKey(game_.platform)));
+    const GameColors colours = gameColors(game_.id);
+    art_ = std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
+    favorite_ = game_.favorite;
+    hidden_ = game_.hidden;
+    needsUpdate_ = game_.needsUpdate;
+    hasExecutable_ = !game_.executable.empty();
+    folder_ = pathToUtf8(game_.installDir);
+
+    // Sessions, newest first.
+    auto list = storage_.sessionsFor(game_.id);
+    std::ranges::sort(list, [](const Session& a, const Session& b) { return a.start > b.start; });
+    sessionRows_.clear();
+    for (const auto& s : list) {
+        sessionRows_.push_back(SessionRowVM{formatDateTime(s.start, locale), formatDuration(s.duration(), u),
+                                            s.averageFps ? std::format("{:.0f}", *s.averageFps) : Rml::String("-")});
+    }
+    sessionCount_ = static_cast<int>(list.size());
+    hours_ = formatHours(sessions_.totalPlaytime(game_.id));
+    if (const auto last = sessions_.lastSession(game_.id)) {
+        const int days = daysBetween(last->end, Clock::now());
+        lastPlayed_ = days == 0 ? tr_.tr("game.today") : std::format("{} {}", days, tr_.tr("game.days_ago"));
+    } else {
+        lastPlayed_ = tr_.tr("game.never");
+    }
+
+    note_ = storage_.note(game_.id);
+
+    collectionList_ = storage_.collections();
+    collections_.clear();
+    for (std::size_t i = 0; i < collectionList_.size(); ++i) {
+        const auto members = storage_.gamesInCollection(collectionList_[i].id);
+        collections_.push_back(CollectionChipVM{static_cast<int>(i), collectionList_[i].name,
+                                                std::ranges::find(members, game_.id) != members.end()});
+    }
+
+    properties_ = settings_.load(game_.id);
+    arguments_ = properties_.arguments;
+    saveFolder_ = pathToUtf8(properties_.saveFolder);
+    admin_ = properties_.runAsAdministrator;
+
+    copies_ = storage_.saveCopiesFor(game_.id);
+    saves_.clear();
+    for (const auto& c : copies_) {
+        saves_.push_back(SaveRowVM{formatDateTime(c.createdAt, locale), formatSize(c.sizeBytes, locale, u),
+                                   tr_.tr(c.automatic ? "game.saves_auto" : "game.saves_manual")});
+    }
+
+    // Size of the folder: computed on a worker thread, shown when known.
+    size_ = tr_.tr("game.size_computing");
+    if (actions_.folderSize && !game_.installDir.empty()) {
+        const GameId shown = game_.id;
+        actions_.folderSize(game_.installDir, [this, shown, locale, u](std::uint64_t bytes) {
+            if (shown == game_.id) {
+                size_ = formatSize(bytes, locale, u);
+                model_.DirtyVariable("folder_size");
+            }
+        });
+    } else {
+        size_ = "-";
+    }
+    if (model_) {
+        model_.DirtyAllVariables();
+    }
+}
+
+void GameViewModel::setStatus(const std::string& key) {
+    status_ = tr_.tr(key);
+    model_.DirtyVariable("status");
+}
+
+void GameViewModel::onBack(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    navigator_.show(parentScreen(Screen::Game));
+}
+
+void GameViewModel::play(bool viaLauncher) {
+    const auto result = launch_.play(game_, settings_.launchOptions(game_.id, viaLauncher));
+    if (!result.ok) {
+        setStatus(result.error);
+    } else {
+        setStatus(result.openedLauncher || viaLauncher ? "home.launcher_opened" : "home.launching");
+    }
+}
+
+void GameViewModel::onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { play(false); }
+void GameViewModel::onPlayLauncher(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { play(true); }
+
+void GameViewModel::onFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    favorite_ = !favorite_;
+    library_.setFavorite(game_.id, favorite_);
+    model_.DirtyVariable("favorite");
+}
+
+void GameViewModel::onTab(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    tab_ = argText(args);
+    model_.DirtyVariable("tab");
+}
+
+void GameViewModel::onNote(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const auto text = argText(args);
+    if (text == note_) {
+        return;
+    }
+    note_ = text;
+    storage_.setNote(game_.id, note_); // a few bytes in SQLite: instant
+}
+
+void GameViewModel::onCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const int i = args.empty() ? -1 : args[0].Get<int>(-1);
+    if (i < 0 || i >= static_cast<int>(collections_.size())) {
+        return;
+    }
+    auto& chip = collections_[static_cast<std::size_t>(i)];
+    if (chip.member) {
+        storage_.removeFromCollection(collectionList_[static_cast<std::size_t>(i)].id, game_.id);
+    } else {
+        storage_.addToCollection(collectionList_[static_cast<std::size_t>(i)].id, game_.id);
+    }
+    chip.member = !chip.member;
+    model_.DirtyVariable("collections");
+}
+
+void GameViewModel::onOpenFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (actions_.openFolder && !game_.installDir.empty()) {
+        actions_.openFolder(game_.installDir);
+    }
+}
+
+void GameViewModel::saveProperties() {
+    properties_.arguments = arguments_;
+    properties_.saveFolder = pathFromUtf8(saveFolder_);
+    properties_.runAsAdministrator = admin_;
+    settings_.save(game_.id, properties_);
+}
+
+void GameViewModel::onArguments(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    arguments_ = argText(args);
+    saveProperties();
+}
+
+void GameViewModel::onSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    saveFolder_ = argText(args);
+    saveProperties();
+}
+
+void GameViewModel::onAdmin(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    admin_ = !admin_;
+    saveProperties();
+    model_.DirtyVariable("admin");
+}
+
+void GameViewModel::onHidden(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    hidden_ = !hidden_;
+    library_.setHidden(game_.id, hidden_);
+    model_.DirtyVariable("hidden");
+}
+
+void GameViewModel::onBackup(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (properties_.saveFolder.empty() || !actions_.backup) {
+        setStatus("game.saves_no_folder");
+        return;
+    }
+    setStatus("game.saves_working");
+    const GameId id = game_.id;
+    actions_.backup(id, properties_.saveFolder, [this, id](bool ok) {
+        if (id == game_.id) {
+            refresh();
+            setStatus(ok ? "game.saves_done" : "game.saves_failed");
+        }
+    });
+}
+
+void GameViewModel::onRestore(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const int i = args.empty() ? -1 : args[0].Get<int>(-1);
+    if (i < 0 || i >= static_cast<int>(copies_.size()) || !actions_.restore) {
+        return;
+    }
+    if (properties_.saveFolder.empty()) {
+        setStatus("game.saves_no_folder");
+        return;
+    }
+    setStatus("game.saves_working");
+    const GameId id = game_.id;
+    // SaveService makes a safety copy of the current saves first (never overwritten without one).
+    actions_.restore(copies_[static_cast<std::size_t>(i)], properties_.saveFolder, [this, id](bool ok) {
+        if (id == game_.id) {
+            refresh();
+            setStatus(ok ? "game.saves_restored" : "game.saves_failed");
+        }
+    });
+}
+
+void GameViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args) {
+    // Keys typed in a text box (note, arguments…) belong to that box.
+    if (event.GetTargetElement() != nullptr && event.GetTargetElement()->GetTagName() != "body") {
+        return;
+    }
+    switch (args.empty() ? Rml::Input::KI_UNKNOWN : args[0].Get<int>(Rml::Input::KI_UNKNOWN)) {
+    case Rml::Input::KI_ESCAPE:
+    case Rml::Input::KI_BACK: navigator_.show(parentScreen(Screen::Game)); break;
+    case Rml::Input::KI_RETURN:
+    case Rml::Input::KI_NUMPADENTER: play(false); break;
+    default: break;
+    }
+}
+
+} // namespace hurbex

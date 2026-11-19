@@ -44,7 +44,14 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   focused document to the front unless its z-index is set). ScreenHost (View) shows one screen
   document, hides the others, gives it the keyboard focus. Screen names in ui/logic (tested).
   The home name filter moved from the header to the filters row (still "/" and Esc).
-- [ ] F2. Game page (Fiche): overview, sessions, properties, saves
+- [x] F2. Game page (Fiche): overview, sessions, properties, saves
+  game.rml + GameViewModel (data model "game"). Opened by "Game page" on the home hero or a click
+  on the already selected card; Esc/Back returns. Overview: "where I was" note (saved on change),
+  collections chips (toggle membership), folder + size computed on the BackgroundQueue worker,
+  open folder. Sessions table. Properties: arguments, saves folder, administrator, hide -> stored
+  by GameSettings (library service, tested) and used by Play on home AND on the page. Saves: copy
+  now / restore (SaveService on the worker; safety copy before restore). Format helpers tested.
+  Not done: description, screenshots, "Invite" (metadata week 5 / social v1.1).
 - [ ] F3. Command palette (/ and Ctrl K): games and actions
 - [ ] F4. Session: launch overlay and end-of-session recap
 - [ ] F5. Statistics

@@ -10,11 +10,13 @@
 // by the library service (LibraryQuery.h), not here.
 
 #include "hurbex/launch/LaunchService.h"
+#include "hurbex/library/GameSettings.h"
 #include "hurbex/library/LibraryQuery.h"
 #include "hurbex/library/LibraryService.h"
 #include "hurbex/sessions/SessionService.h"
 #include "hurbex/ui/AnimationLevel.h"
 #include "hurbex/ui/GameColor.h"
+#include "hurbex/ui/Navigator.h"
 #include "hurbex/ui/Translator.h"
 
 #include <RmlUi/Core/DataModelHandle.h>
@@ -64,6 +66,9 @@ public:
 
     // Connects the View once home.rml is loaded (may stay null, e.g. before loading).
     void setView(IHomeView* view);
+    // Navigation to the game page, and the per-game launch options (both optional).
+    void setNavigator(INavigator* navigator) { navigator_ = navigator; }
+    void setGameSettings(const GameSettings* settings) { settings_ = settings; }
 
     // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
     void moveSelection(int delta);
@@ -86,6 +91,7 @@ private:
     void onSearchBlur(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSearchChanged(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSearchKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args); // Esc, Enter, Up, Down
+    void onOpenPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
 
     void play(int index);
     void select(int index);
@@ -118,6 +124,8 @@ private:
     AnimationLevel animationLevel_ = AnimationLevel::Full;
     Rml::String animations_ = "full"; // same, as text for the RML classes (anim-reduced, anim-none)
     IHomeView* view_ = nullptr;
+    INavigator* navigator_ = nullptr;
+    const GameSettings* settings_ = nullptr;
     GameId shownColourOf_;      // game whose colour is currently on the ambient background
 };
 

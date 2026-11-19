@@ -119,3 +119,22 @@ TEST_CASE("LibraryService applies sort, stats and search together") {
     const auto found = library.games({.sort = LibrarySort::AToZ, .search = "ta"});
     CHECK(names(found) == std::vector<std::string>{"Beta"});
 }
+
+#include "hurbex/library/GameSettings.h"
+
+TEST_CASE("Game settings: properties saved per game and used to launch") {
+    test::MemoryStorage storage;
+    GameSettings settings(storage);
+    CHECK(settings.load("steam:570").arguments.empty());
+    settings.save("steam:570", {.arguments = "-novid -high", .runAsAdministrator = true, .saveFolder = "C:/Saves/Dota"});
+    const auto p = settings.load("steam:570");
+    CHECK(p.arguments == "-novid -high");
+    CHECK(p.runAsAdministrator);
+    CHECK(p.saveFolder == std::filesystem::path("C:/Saves/Dota"));
+    CHECK(settings.load("steam:620").arguments.empty()); // another game: its own properties
+
+    const auto options = settings.launchOptions("steam:570", true);
+    CHECK(options.extraArguments == "-novid -high");
+    CHECK(options.runAsAdministrator);
+    CHECK(options.openPlatformLauncher);
+}

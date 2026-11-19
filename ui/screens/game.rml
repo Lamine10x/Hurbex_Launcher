@@ -1,0 +1,129 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/game.rcss"/>
+</head>
+<!-- Game page (design/captures/Fiche.png). Data and actions: GameViewModel (data model "game").
+     Esc goes back to the library, Enter plays. -->
+<body data-model="game" data-event-keydown="key_down(ev.key_identifier)">
+    <div id="game-glow" data-style-decorator="art"></div>
+    <div id="game-glow-shade"></div>
+    <div id="header-space"></div>
+
+    <div id="page">
+        <span class="button ghost back" data-event-click="back()">game.back</span>
+
+        <div id="top">
+            <div class="cover" data-style-decorator="art">
+                <div class="gloss"></div>
+                <div class="cover-name">{{ name }}</div>
+            </div>
+            <div class="intro">
+                <div class="tags">
+                    <span class="tag">{{ platform }}</span>
+                    <span class="tag" data-if="needs_update">home.update_badge</span>
+                    <span class="tag" data-if="hidden">game.hidden_tag</span>
+                </div>
+                <div class="title name">{{ name }}</div>
+                <div class="stats">
+                    <span class="value">{{ hours }}</span><span class="unit">game.hours_played</span>
+                    <span class="value">{{ session_count }}</span><span class="unit">game.sessions_count</span>
+                    <span class="muted">game.last_played</span><span class="muted"> {{ last_played }}</span>
+                </div>
+                <div class="actions">
+                    <button class="play" data-event-click="play()">
+                        <span data-if="!needs_update">home.play</span><span data-if="needs_update">home.update</span>
+                        <span class="key">game.enter_key</span>
+                    </button>
+                    <span class="button ghost" data-class-on="favorite" data-event-click="favorite()">
+                        <span data-if="!favorite">game.add_favorite</span><span data-if="favorite">game.remove_favorite</span>
+                    </span>
+                    <span class="button ghost" data-event-click="play_launcher()">game.open_launcher</span>
+                    <span class="status">{{ status }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="tabs">
+            <span class="tab" data-class-active="tab == 'overview'" data-event-click="set_tab('overview')">game.tab_overview</span>
+            <span class="tab" data-class-active="tab == 'sessions'" data-event-click="set_tab('sessions')">game.tab_sessions</span>
+            <span class="tab" data-class-active="tab == 'properties'" data-event-click="set_tab('properties')">game.tab_properties</span>
+            <span class="tab" data-class-active="tab == 'saves'" data-event-click="set_tab('saves')">game.tab_saves</span>
+        </div>
+
+        <!-- Overview -->
+        <div class="pane columns" data-if="tab == 'overview'">
+            <div class="main">
+                <div class="label">game.note_title</div>
+                <textarea class="note" rows="4" data-value="note" data-event-change="note_changed(ev.value)"></textarea>
+                <div class="muted small">game.note_help</div>
+            </div>
+            <div class="side">
+                <div class="label">game.collections</div>
+                <div class="chips">
+                    <span class="chip" data-for="c : collections" data-class-active="c.member"
+                          data-event-click="toggle_collection(c.index)">{{ c.member ? '' : '+ ' }}{{ c.name }}</span>
+                    <span class="muted small" data-if="collections.size == 0">game.no_collections</span>
+                </div>
+                <div class="disk">
+                    <div class="label">game.on_disk</div>
+                    <div class="path">{{ folder }}</div>
+                    <div class="row"><span class="muted">game.size</span><span class="value">{{ folder_size }}</span></div>
+                    <span class="button ghost wide" data-event-click="open_folder()">game.open_folder</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sessions -->
+        <div class="pane" data-if="tab == 'sessions'">
+            <div class="muted" data-if="sessions.size == 0">game.no_sessions</div>
+            <div class="table" data-if="sessions.size > 0">
+                <div class="row head">
+                    <span class="c1 label">game.col_date</span><span class="c2 label">game.col_duration</span><span class="c3 label">game.col_fps</span>
+                </div>
+                <div class="row" data-for="s : sessions">
+                    <span class="c1">{{ s.date }}</span><span class="c2">{{ s.duration }}</span><span class="c3">{{ s.fps }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Properties -->
+        <div class="pane form" data-if="tab == 'properties'">
+            <div class="field">
+                <div class="label">game.prop_arguments</div>
+                <input type="text" class="text" data-value="arguments" data-event-change="arguments_changed(ev.value)"/>
+                <div class="muted small">game.prop_arguments_help</div>
+            </div>
+            <div class="field">
+                <div class="label">game.prop_save_folder</div>
+                <input type="text" class="text" data-value="save_folder" data-event-change="save_folder_changed(ev.value)"/>
+                <div class="muted small">game.prop_save_folder_help</div>
+            </div>
+            <div class="field toggle" data-event-click="toggle_admin()">
+                <span class="switch" data-class-on="admin"><span class="knob"></span></span>
+                <span>game.prop_admin</span>
+            </div>
+            <div class="field toggle" data-event-click="toggle_hidden()">
+                <span class="switch" data-class-on="hidden"><span class="knob"></span></span>
+                <span>game.prop_hidden</span>
+            </div>
+        </div>
+
+        <!-- Saves -->
+        <div class="pane" data-if="tab == 'saves'">
+            <div class="actions-row">
+                <span class="button ghost" data-event-click="backup()">game.saves_backup</span>
+                <span class="muted small">game.saves_help</span>
+            </div>
+            <div class="muted" data-if="saves.size == 0">game.saves_none</div>
+            <div class="table" data-if="saves.size > 0">
+                <div class="row" data-for="c, i : saves">
+                    <span class="c1">{{ c.date }}</span><span class="c2">{{ c.size }}</span><span class="c3 muted">{{ c.kind }}</span>
+                    <span class="button ghost small" data-event-click="restore(i)">game.saves_restore</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</rml>

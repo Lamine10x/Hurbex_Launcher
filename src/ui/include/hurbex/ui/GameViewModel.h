@@ -1,0 +1,118 @@
+#pragma once
+// View-model of the game page (ui/screens/game.rml, data model "game"):
+// overview (note, collections, folder), sessions, properties, saves.
+// No business logic: it reads the services and passes the actions on.
+// Everything that touches the disk (folder size, save copies) goes through GameActions,
+// which src/app runs on a worker thread and brings back on the UI thread.
+
+#include "hurbex/core/Game.h"
+#include "hurbex/core/SaveCopy.h"
+#include "hurbex/core/ports/IStorage.h"
+#include "hurbex/launch/LaunchService.h"
+#include "hurbex/library/GameSettings.h"
+#include "hurbex/library/LibraryService.h"
+#include "hurbex/sessions/SessionService.h"
+#include "hurbex/ui/Format.h"
+#include "hurbex/ui/Navigator.h"
+#include "hurbex/ui/Translator.h"
+
+#include <RmlUi/Core/DataModelHandle.h>
+#include <RmlUi/Core/Types.h>
+
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <vector>
+
+namespace Rml {
+class Context;
+}
+
+namespace hurbex {
+
+// Disk work asked by the page; every callback is called on the UI thread.
+struct GameActions {
+    std::function<void(const std::filesystem::path&)> openFolder;
+    std::function<void(const std::filesystem::path&, std::function<void(std::uint64_t)>)> folderSize;
+    std::function<void(const GameId&, const std::filesystem::path&, std::function<void(bool)>)> backup;
+    std::function<void(const SaveCopy&, const std::filesystem::path&, std::function<void(bool)>)> restore;
+};
+
+struct SessionRowVM {
+    Rml::String date;
+    Rml::String duration;
+    Rml::String fps;
+};
+
+struct CollectionChipVM {
+    int index = 0;
+    Rml::String name;
+    bool member = false;
+};
+
+struct SaveRowVM {
+    Rml::String date;
+    Rml::String size;
+    Rml::String kind; // translated: automatic / manual
+};
+
+class GameViewModel {
+public:
+    GameViewModel(LibraryService& library, LaunchService& launch, SessionService& sessions, IStorage& storage,
+                  GameSettings& settings, INavigator& navigator, const Translator& tr, GameActions actions);
+
+    bool bind(Rml::Context& context);
+
+    // Loads a game into the page (called just before the page is shown).
+    void open(const GameId& id);
+    // Reloads the shown game (after a session, a scan…).
+    void refresh();
+
+private:
+    void onBack(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onPlayLauncher(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onTab(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onNote(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onOpenFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onArguments(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onAdmin(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onHidden(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onBackup(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onRestore(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+
+    void play(bool viaLauncher);
+    void saveProperties();
+    void setStatus(const std::string& key);
+    [[nodiscard]] Units units() const;
+
+    LibraryService& library_;
+    LaunchService& launch_;
+    SessionService& sessions_;
+    IStorage& storage_;
+    GameSettings& settings_;
+    INavigator& navigator_;
+    const Translator& tr_;
+    GameActions actions_;
+    Rml::DataModelHandle model_;
+
+    Game game_;
+    GameProperties properties_;
+    std::vector<SaveCopy> copies_;
+    std::vector<Collection> collectionList_;
+
+    // Bound data.
+    Rml::String name_, platform_, art_, hours_, lastPlayed_, folder_, size_, note_, tab_ = "overview", status_;
+    Rml::String arguments_, saveFolder_;
+    int sessionCount_ = 0;
+    bool favorite_ = false, hidden_ = false, admin_ = false, needsUpdate_ = false, hasExecutable_ = false;
+    std::vector<SessionRowVM> sessionRows_;
+    std::vector<CollectionChipVM> collections_;
+    std::vector<SaveRowVM> saves_;
+};
+
+} // namespace hurbex

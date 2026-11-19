@@ -89,3 +89,25 @@ TEST_CASE("Screens: names round-trip, Back goes to the right parent") {
     CHECK(parentScreen(Screen::Game) == Screen::Home);
     CHECK(parentScreen(Screen::Platforms) == Screen::Settings);
 }
+
+#include "hurbex/ui/Format.h"
+
+TEST_CASE("Format: durations, sizes and days, in French and English") {
+    using namespace std::chrono_literals;
+    const Units fr{"h", "min", "Go", "Mo"};
+    const Units en{"h", "min", "GB", "MB"};
+    CHECK(formatDuration(45min, fr) == "45 min");
+    CHECK(formatDuration(2h + 5min + 40s, fr) == "2 h 05 min");
+    CHECK(formatDuration(0s, en) == "0 min");
+    CHECK(formatHours(78h + 59min) == "78");
+    CHECK(formatSize(41'231'686'042ULL, "fr", fr) == "38,4 Go");
+    CHECK(formatSize(41'231'686'042ULL, "en", en) == "38.4 GB");
+    CHECK(formatSize(820ULL * 1024 * 1024, "fr", fr) == "820 Mo");
+    const auto t0 = std::chrono::system_clock::time_point(1000h);
+    CHECK(daysBetween(t0, t0 + 73h) == 3);
+    CHECK(daysBetween(t0 + 5h, t0) == 0);
+    CHECK(isFrench("fr"));
+    CHECK_FALSE(isFrench("en"));
+    CHECK(formatDateTime(t0, "fr").size() == 16); // dd/mm/yyyy hh:mm
+    CHECK(formatDateTime(t0, "en")[4] == '-');    // yyyy-mm-dd hh:mm
+}
