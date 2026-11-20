@@ -62,4 +62,21 @@ int daysBetween(std::chrono::system_clock::time_point from, std::chrono::system_
     return static_cast<int>(std::chrono::duration_cast<std::chrono::hours>(to - from).count() / 24);
 }
 
+std::string upperTag(std::string text) {
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const auto c = static_cast<unsigned char>(text[i]);
+        if (c >= 'a' && c <= 'z') {
+            text[i] = static_cast<char>(c - 'a' + 'A');
+        } else if (c == 0xC3 && i + 1 < text.size()) {
+            // UTF-8 "à" (C3 A0) to "þ" (C3 BE), except "÷" (C3 B7): the capital is 0x20 lower.
+            const auto next = static_cast<unsigned char>(text[i + 1]);
+            if (next >= 0xA0 && next <= 0xBE && next != 0xB7) {
+                text[i + 1] = static_cast<char>(next - 0x20);
+            }
+            ++i;
+        }
+    }
+    return text;
+}
+
 } // namespace hurbex

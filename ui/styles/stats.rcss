@@ -7,7 +7,7 @@
     overflow-y: auto;
 }
 #top { display: flex; justify-content: space-between; align-items: center; width: 1000dp; margin-bottom: 30dp; }
-.big { font-size: 44dp; margin-bottom: 6dp; }
+.big { margin-bottom: 6dp; }
 .empty { margin-top: 40dp; }
 
 .segmented {
@@ -28,18 +28,19 @@
 }
 .segmented span.active { background-color: #f2f2f2; color: #000; }
 
-#figures { display: flex; margin-bottom: 24dp; }
-.figure { margin-right: 60dp; }
-.figure .value { margin-top: 18dp; font-family: Oxanium; font-weight: 700; font-size: 20dp; }
-#chips { margin-bottom: 36dp; }
+/* Figures as in the mockup: a small label, the value under it in Oxanium. */
+#figures { display: flex; margin-bottom: 22dp; font-size: 12dp; }
+.figure { margin-right: 56dp; }
+.figure .value { margin-top: 16dp; font-family: Oxanium; font-weight: 700; font-size: 14dp; }
+#chips { margin-bottom: 34dp; font-size: 13dp; }
 .pill {
     display: inline-block;
-    margin-right: 10dp;
-    padding: 9dp 14dp;
-    border-radius: 12dp;
+    margin-right: 8dp;
+    padding: 7dp 12dp;
+    border-radius: 14dp;
     background-color: #161616;
 }
-.pill .strong { font-weight: bold; color: #f2f2f2; margin-left: 6dp; }
+.pill .strong { font-weight: 600; color: #f2f2f2; margin-left: 6dp; }
 .section { margin-bottom: 12dp; }
 
 #calendar { display: flex; margin-bottom: 10dp; }
@@ -64,7 +65,7 @@
 
 #top-games .game { display: flex; align-items: center; width: 1000dp; margin-bottom: 14dp; }
 #top-games .thumb { width: 32dp; height: 42dp; border-radius: 6dp; margin-right: 14dp; flex-shrink: 0; }
-#top-games .name { width: 200dp; font-size: 16dp; }
+#top-games .name { width: 200dp; font-size: 14dp; }
 #top-games .track {
     flex: 1;
     height: 4dp;
@@ -73,4 +74,4 @@
     background-color: #262626;
 }
 #top-games .bar { display: block; height: 4dp; border-radius: 2dp; background-color: #f2f2f2; }
-#top-games .hours { width: 70dp; text-align: right; font-family: Oxanium; font-weight: 700; }
+#top-games .hours { width: 70dp; text-align: right; font-family: Oxanium; font-weight: 700; font-size: 13dp; }

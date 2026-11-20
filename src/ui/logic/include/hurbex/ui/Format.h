@@ -30,5 +30,8 @@ struct Units {
 [[nodiscard]] std::string formatSize(std::uint64_t bytes, std::string_view locale, const Units& units);
 // Whole days between two moments (never negative).
 [[nodiscard]] int daysBetween(std::chrono::system_clock::time_point from, std::chrono::system_clock::time_point to);
+// Capital letters for the small tags ("Démo" -> "DÉMO"): ASCII letters and the accented
+// letters of French (UTF-8 à to þ). RCSS text-transform leaves accented letters small.
+[[nodiscard]] std::string upperTag(std::string text);
 
 } // namespace hurbex

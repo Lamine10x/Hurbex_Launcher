@@ -10,10 +10,9 @@
 <body data-model="game" data-event-keydown="key_down(ev.key_identifier)">
     <div id="game-glow" data-style-decorator="art"></div>
     <div id="game-glow-shade"></div>
-    <div id="header-space"></div>
+    <span class="back" data-event-click="back()"><span class="icon i-back"></span><span>game.back</span></span>
 
     <div id="page">
-        <span class="button ghost back" data-event-click="back()"><span class="icon i-back"></span>game.back</span>
 
         <div id="top">
             <div class="cover" data-style-decorator="art">

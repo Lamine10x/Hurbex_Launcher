@@ -19,4 +19,8 @@ inline constexpr std::array kAllScreens = {Screen::Home,     Screen::Game,      
 // The screen the "Back" action and Esc go to (the game page goes back home, etc.).
 [[nodiscard]] Screen parentScreen(Screen screen);
 
+// Does this screen show the header (logo, tabs, search)? Only the two tab screens, Home and
+// Stats, as in the mockup; the other pages are full screen with a "Back" pill at the top left.
+[[nodiscard]] bool showsHeader(Screen screen);
+
 } // namespace hurbex

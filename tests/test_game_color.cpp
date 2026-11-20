@@ -88,9 +88,21 @@ TEST_CASE("Screens: names round-trip, Back goes to the right parent") {
     CHECK_FALSE(screenFromKey("friends")); // v1.1, not a screen of this version
     CHECK(parentScreen(Screen::Game) == Screen::Home);
     CHECK(parentScreen(Screen::Platforms) == Screen::Settings);
+    CHECK(showsHeader(Screen::Home));
+    CHECK(showsHeader(Screen::Stats));
+    CHECK_FALSE(showsHeader(Screen::Game));
+    CHECK_FALSE(showsHeader(Screen::Settings));
+    CHECK_FALSE(showsHeader(Screen::Welcome));
 }
 
 #include "hurbex/ui/Format.h"
+
+TEST_CASE("Format: capital tags keep the accents") {
+    CHECK(upperTag("Démo") == "DÉMO");
+    CHECK(upperTag("à finir · ça") == "À FINIR · ÇA");
+    CHECK(upperTag("Steam") == "STEAM");
+    CHECK(upperTag("") == "");
+}
 
 TEST_CASE("Format: durations, sizes and days, in French and English") {
     using namespace std::chrono_literals;

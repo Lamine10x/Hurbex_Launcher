@@ -240,7 +240,7 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
     for (const auto& g : list_) {
         const auto& stats = stats_[g.id];
         const auto hours = std::chrono::duration_cast<std::chrono::hours>(stats.playtime).count();
-        const std::string tag = upper(std::string(toKey(g.platform)));
+        const std::string tag = upperTag(tr_.tr("platform." + std::string(toKey(g.platform))));
         std::string sub = tr_.tr("home.never_played");
         if (stats.lastPlayed) {
             const int days = daysBetween(*stats.lastPlayed, now);

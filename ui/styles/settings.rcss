@@ -2,12 +2,12 @@
 
 #page {
     position: absolute;
-    top: 70dp; bottom: 0; left: 0; right: 0;
-    padding: 30dp 60dp 40dp 60dp;
+    top: 0; bottom: 0; left: 0; right: 0;
+    padding: 62dp 44dp 40dp 44dp;
     overflow-y: auto;
 }
-#menu { position: absolute; top: 30dp; left: 60dp; width: 270dp; }
-#menu .big { font-size: 40dp; margin-bottom: 22dp; }
+#menu { position: absolute; top: 62dp; left: 44dp; width: 240dp; }
+#menu .big { margin-bottom: 22dp; }
 #menu .item {
     padding: 12dp 16dp;
     margin-bottom: 4dp;

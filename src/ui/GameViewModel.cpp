@@ -124,7 +124,7 @@ void GameViewModel::refresh() {
     const Units u = units();
 
     name_ = game_.name;
-    platform_ = tr_.tr("platform." + std::string(toKey(game_.platform)));
+    platform_ = upperTag(tr_.tr("platform." + std::string(toKey(game_.platform))));
     const GameColors colours = gameColors(game_.id);
     art_ = std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
     favorite_ = game_.favorite;

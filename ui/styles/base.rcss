@@ -39,15 +39,16 @@ scrollbarvertical sliderbar { background-color: #262626; border-radius: 3dp; }
 
 .muted { color: #a3a3a3; }
 
+/* Buttons of the mockup: a white pill for the main action, dark pills for the others
+   (Rubik semibold, small). */
 button, .button {
     display: inline-block;
-    padding: 10dp 22dp;
+    padding: 9dp 18dp;
     border-radius: 999dp;
-    font-family: Oxanium;
-    font-weight: 700;
-    font-size: 14dp;
-    letter-spacing: 1dp;
-    color: #000;
+    font-family: Rubik;
+    font-weight: 600;
+    font-size: 13dp;
+    color: #0a0a0a;
     background-color: #f2f2f2;
     cursor: pointer;
     transition: background-color transform 0.14s cubic-out;
@@ -57,10 +58,9 @@ button:active, .button:active { transform: scale(0.97); }
 
 .ghost {
     color: #f2f2f2;
-    background-color: transparent;
-    border: 1dp #262626;
+    background-color: #161616;
 }
-.ghost:hover { background-color: #161616; }
+.ghost:hover { background-color: #262626; }
 
 .chip {
     display: inline-block;
@@ -104,3 +104,27 @@ button, .button { transition: background-color transform 0.14s back-out; }
 .anim-none * { transition: none; animation: none; }
 .anim-none button:hover, .anim-none .button:hover,
 .anim-none button:active, .anim-none .button:active { transform: none; }
+
+/* "Back" pill at the top left of the full-screen pages (game page, profile, settings…),
+   as in the mockup: arrow + name of the screen it goes back to. */
+.back {
+    position: absolute;
+    top: 14dp; left: 16dp;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 8dp;
+    height: 32dp;
+    padding: 0 14dp 0 10dp;
+    border-radius: 16dp;
+    background-color: #161616cc;
+    font-size: 13dp;
+    color: #f2f2f2;
+    cursor: pointer;
+    transition: background-color 0.2s cubic-out, transform 0.14s back-out;
+}
+.back:hover { background-color: #262626; }
+.back:active { transform: scale(0.94); }
+.back .icon { width: 16dp; height: 16dp; margin: 0; }
+/* Title of a page (Anybody, as in the mockup: 32 to 34 px). */
+.page-title { font-family: Anybody; font-weight: 800; font-size: 34dp; line-height: 1.1; }

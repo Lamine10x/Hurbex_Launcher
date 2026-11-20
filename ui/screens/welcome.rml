@@ -16,10 +16,10 @@
     </div>
 
     <div class="panel rise" data-if="step == 1">
-        <div class="logo title">HURBEX</div>
+        <div class="logo"><div class="square"></div><span class="title">HURBEX</span></div>
         <div class="title headline">welcome.headline</div>
         <div class="muted text">welcome.intro</div>
-        <button data-event-click="next()"><span>welcome.start</span><span class="icon i-play-dark"></span></button>
+        <button data-event-click="next()"><span>welcome.start</span><span class="icon i-arrow-right-dark"></span></button>
     </div>
 
     <div class="panel rise" data-if="step == 2">

@@ -24,6 +24,8 @@ std::optional<Screen> screenFromKey(std::string_view key) {
     return std::nullopt;
 }
 
+bool showsHeader(Screen screen) { return screen == Screen::Home || screen == Screen::Stats; }
+
 Screen parentScreen(Screen screen) {
     switch (screen) {
     case Screen::Platforms: return Screen::Settings; // opened from the Settings screen

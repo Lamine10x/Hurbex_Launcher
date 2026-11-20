@@ -8,10 +8,9 @@
 <!-- Platforms screen (design/captures/Plateformes.png). Data and actions: PlatformsViewModel
      (data model "platforms"). Esc goes back to Settings. Linked accounts come in v1.1. -->
 <body data-model="platforms" data-event-keydown="key(ev.key_identifier)">
-    <div id="header-space"></div>
+    <span class="back" data-event-click="back()"><span class="icon i-back"></span><span>platforms.back</span></span>
     <div id="page">
-        <span class="button ghost back" data-event-click="back()"><span class="icon i-back"></span>platforms.back</span>
-        <div class="title headline">platforms.title</div>
+        <div class="page-title headline">platforms.title</div>
         <div class="muted intro">platforms.intro</div>
 
         <div class="figures">

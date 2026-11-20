@@ -2,9 +2,17 @@
 
 #page {
     position: absolute;
-    top: 70dp; bottom: 0; left: 0; right: 0;
-    padding: 30dp 60dp 50dp 60dp;
+    top: 0; bottom: 0; left: 0; right: 0;
+    padding: 70dp 44dp 50dp 44dp;
     overflow-y: auto;
+}
+/* Coloured band at the top, fading to black (mockup: a gradient behind the identity). */
+#hero {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 300dp;
+    z-index: -1;
+    decorator: vertical-gradient(#1d2c55 #000000);
 }
 #identity { display: flex; align-items: center; margin-bottom: 36dp; }
 .avatar {
@@ -38,7 +46,7 @@
     font-size: 12dp;
     color: #000;
 }
-.who .big { font-size: 48dp; margin: 6dp 0 12dp 0; }
+.who .big { font-size: 40dp; margin: 6dp 0 12dp 0; }
 .name-input {
     display: block;
     width: 380dp;

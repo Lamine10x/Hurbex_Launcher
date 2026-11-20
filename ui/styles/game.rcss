@@ -13,16 +13,12 @@
     z-index: -1;
     decorator: image(../../assets/images/ambient-vignette.tga fill);
 }
-#header-space { height: 70dp; }
-
 #page {
     position: absolute;
-    top: 70dp; bottom: 0; left: 0; right: 0;
-    padding: 18dp 60dp 40dp 60dp;
+    top: 0; bottom: 0; left: 0; right: 0;
+    padding: 62dp 44dp 40dp 44dp;
     overflow-y: auto;
 }
-
-.back { margin-bottom: 18dp; }
 
 #top { display: flex; align-items: flex-end; margin-bottom: 26dp; }
 #top .cover {

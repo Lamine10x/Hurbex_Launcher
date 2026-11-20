@@ -10,7 +10,7 @@
     <div id="page">
         <div id="top">
             <div>
-                <div class="title big">stats.title</div>
+                <div class="page-title big">stats.title</div>
                 <div class="muted">stats.subtitle</div>
             </div>
             <div class="segmented">
