@@ -15,14 +15,14 @@
         <span class="dot" data-class-on="step >= 3"></span><span class="dot" data-class-on="step >= 4"></span>
     </div>
 
-    <div class="panel" data-if="step == 1">
+    <div class="panel rise" data-if="step == 1">
         <div class="logo title">HURBEX</div>
         <div class="title headline">welcome.headline</div>
         <div class="muted text">welcome.intro</div>
         <button data-event-click="next()"><span>welcome.start</span><span class="icon i-play-dark"></span></button>
     </div>
 
-    <div class="panel" data-if="step == 2">
+    <div class="panel rise" data-if="step == 2">
         <div class="label">welcome.step_name</div>
         <div class="title headline">welcome.name_question</div>
         <input type="text" class="text" data-value="name" data-event-change="name_changed(ev.value)"/>
@@ -33,7 +33,7 @@
         </div>
     </div>
 
-    <div class="panel" data-if="step == 3">
+    <div class="panel rise" data-if="step == 3">
         <div class="label">welcome.step_games</div>
         <div class="title headline">welcome.games_title</div>
         <div class="box"><span class="icon i-gamepad"></span>{{ platforms }}</div>
@@ -45,7 +45,7 @@
         </div>
     </div>
 
-    <div class="panel" data-if="step == 4">
+    <div class="panel rise" data-if="step == 4">
         <div class="label">welcome.step_style</div>
         <div class="title headline">welcome.style_title</div>
         <div class="segmented">

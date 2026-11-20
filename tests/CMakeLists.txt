@@ -34,6 +34,7 @@ add_executable(hurbex_tests
     test_platform_info.cpp
     test_home_filter.cpp
     test_menu_placement.cpp
+    test_motion.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE

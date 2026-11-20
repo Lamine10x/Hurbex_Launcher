@@ -27,7 +27,7 @@
             <div class="status muted" data-if="status != ''">{{ status }}</div>
 
             <!-- Library -->
-            <div data-if="section == 'library'">
+            <div class="cascade" data-if="section == 'library'">
                 <div class="label">settings.platforms</div>
                 <div class="box row">
                     <span class="icon i-gamepad"></span><span class="grow">{{ platforms }}</span>
@@ -60,7 +60,7 @@
             </div>
 
             <!-- Animations and sounds -->
-            <div data-if="section == 'look'">
+            <div class="cascade" data-if="section == 'look'">
                 <div class="label">settings.animations</div>
                 <div class="segmented">
                     <span data-class-active="animations == 'full'" data-event-click="set_animations('full')">settings.anim_full</span>
@@ -87,7 +87,7 @@
             </div>
 
             <!-- Game and performance -->
-            <div data-if="section == 'game'">
+            <div class="cascade" data-if="section == 'game'">
                 <div class="switch-row" data-event-click="toggle('close_launcher')">
                     <div class="grow"><div>settings.close_launcher</div><div class="muted small">settings.close_launcher_help</div></div>
                     <span class="switch" data-class-on="close_launcher"><span class="knob"></span></span>
@@ -99,7 +99,7 @@
             </div>
 
             <!-- Launchers started with Windows: changed only when the player clicks a switch. -->
-            <div data-if="section == 'startup'">
+            <div class="cascade" data-if="section == 'startup'">
                 <div class="muted spaced">settings.startup_help</div>
                 <div class="muted" data-if="launchers.size == 0">settings.startup_none</div>
                 <div class="switch-row" data-for="l, i : launchers" data-event-click="toggle_launcher(i)"
@@ -111,7 +111,7 @@
             </div>
 
             <!-- Keyboard shortcuts -->
-            <div data-if="section == 'keys'">
+            <div class="cascade" data-if="section == 'keys'">
                 <div class="keys">
                     <div class="row"><span class="key">settings.k_arrows</span><span>settings.k_arrows_text</span></div>
                     <div class="row"><span class="key">settings.k_enter</span><span>settings.k_enter_text</span></div>

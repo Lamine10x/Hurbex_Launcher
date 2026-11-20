@@ -93,3 +93,7 @@
 .step .label { margin-bottom: 8dp; }
 .step-title { font-family: Anybody; font-weight: 600; font-size: 16dp; margin-bottom: 8dp; }
 .step .muted { line-height: 1.5; }
+
+/* Hover: the card lifts 6 dp (design/captures/Animations.png, "Survol"). */
+.card, .step { transition: transform 0.14s cubic-out; }
+.card:hover, .step:hover { transform: translateY(-6dp); }

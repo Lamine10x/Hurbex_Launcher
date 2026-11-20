@@ -17,6 +17,7 @@
 #include "hurbex/core/Utf8Path.h"
 #include "hurbex/library/GameSettings.h"
 #include "hurbex/ui/HomeView.h"
+#include "hurbex/ui/Motion.h"
 #include "hurbex/ui/GameSleep.h"
 #include "hurbex/ui/GameViewModel.h"
 #include "hurbex/ui/HomeViewModel.h"
@@ -62,6 +63,7 @@ struct ShortcutTargets {
     bool showFrameCounter = false; // F9 (debug builds)
     hurbex::PaletteViewModel* palette = nullptr; // Ctrl K
     hurbex::LaunchService* launch = nullptr;     // F7 (debug): end the running games
+    std::function<void(hurbex::AnimationLevel)> applyAnimations; // F11 (debug)
 };
 ShortcutTargets g_shortcuts;
 
@@ -102,12 +104,21 @@ bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int modifie
     // saved in the database, until the Settings screen exists (week 7).
     if (key == Rml::Input::KI_F11 && g_shortcuts.home != nullptr && g_shortcuts.storage != nullptr) {
         const auto level = hurbex::nextAnimationLevel(g_shortcuts.home->animationLevel());
-        g_shortcuts.home->setAnimationLevel(level);
+        if (g_shortcuts.applyAnimations) {
+            g_shortcuts.applyAnimations(level);
+        }
         g_shortcuts.storage->setSetting(std::string(hurbex::kAnimationSettingKey), hurbex::toString(level));
         return false;
     }
 #endif
     return true;
+}
+
+// "Animation effects" switched off in Windows (Accessibility > Visual effects): the player's
+// choice for every program, used until Hurbex's own "animations" setting is chosen.
+bool windowsAnimationsOff() {
+    BOOL on = TRUE;
+    return SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &on, 0) != FALSE && on == FALSE;
 }
 
 std::string defaultLanguage() {
@@ -212,13 +223,23 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     // Platforms the player left out of the library (Platforms screen), before the first list.
     hurbex::PlatformsViewModel::applyExcluded(*app.library, *app.storage);
     hurbex::HomeViewModel home(*app.library, *app.launch, *app.sessions, translator);
-    home.setAnimationLevel(
-        hurbex::parseAnimationLevel(app.storage->setting(std::string(hurbex::kAnimationSettingKey)).value_or("full")));
+    home.setAnimationLevel(hurbex::parseAnimationLevel(
+        app.storage->setting(std::string(hurbex::kAnimationSettingKey)).value_or(windowsAnimationsOff() ? "none" : "full")));
     if (bench) {
         home.setAnimationLevel(hurbex::AnimationLevel::Full); // always measure the full effects (not saved)
     }
+    // Entrances of screens and panels, cascades (design/captures/Animations.png).
+    hurbex::Motion motion;
+    motion.setLevel(home.animationLevel());
     home.bind(*context);
     g_shortcuts = {&home, app.storage.get(), false};
+    // One place applies the "animations" setting everywhere (Settings, welcome, F11).
+    const auto applyAnimations = [&home, &motion, context](hurbex::AnimationLevel level) {
+        home.setAnimationLevel(level);
+        motion.setLevel(level);
+        motion.applyClasses(*context);
+    };
+    g_shortcuts.applyAnimations = applyAnimations;
     app.bus.subscribe<hurbex::events::PartieTerminee>(
         [&](const hurbex::events::PartieTerminee&) { home.refresh(); });
 
@@ -244,6 +265,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
 
     // Navigation: the header is its own document, every screen another one (ScreenHost.h).
     hurbex::ScreenHost screens(nullptr);
+    screens.setMotion(&motion);
     hurbex::NavViewModel nav(screens, translator);
     nav.bind(*context);
     screens.setHeader(context->LoadDocument(screenFile("header.rml")));
@@ -334,12 +356,13 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     if (notesDoc != nullptr) {
         notesDoc->Hide();
     }
-    notesPanel.setVisibility([&screens, notesDoc](bool visible) {
+    notesPanel.setVisibility([&screens, &motion, notesDoc](bool visible) {
         if (notesDoc == nullptr) {
             return;
         }
         if (visible) {
             notesDoc->Show(Rml::ModalFlag::None, Rml::FocusFlag::Document);
+            motion.enter(*notesDoc, hurbex::Motion::Entrance::Panel);
         } else {
             notesDoc->Hide();
             if (Rml::ElementDocument* current = screens.document(screens.current())) {
@@ -366,8 +389,8 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::StartupEntries startupEntries;
     hurbex::LauncherStartupService startupLaunchers(startupEntries, *app.storage);
     hurbex::SettingsActions settingsActions;
-    settingsActions.applyAnimations = [&home, &homeView](hurbex::AnimationLevel level) {
-        home.setAnimationLevel(level);
+    settingsActions.applyAnimations = [&applyAnimations, &homeView](hurbex::AnimationLevel level) {
+        applyAnimations(level);
         (void)homeView;
     };
     settingsActions.applySounds = [&sounds](bool on, int volume) {
@@ -445,13 +468,14 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::PaletteViewModel palette(*app.library, *app.launch, *app.sessions, gameSettings, screens, translator);
     palette.bind(*context);
     Rml::ElementDocument* paletteDoc = context->LoadDocument(screenFile("palette.rml"));
-    palette.setVisibility([&screens, &sounds, paletteDoc](bool visible) {
+    palette.setVisibility([&screens, &sounds, &motion, paletteDoc](bool visible) {
         if (paletteDoc == nullptr) {
             return;
         }
         if (visible) {
             sounds.play("ui/open.ogg");
             paletteDoc->Show(Rml::ModalFlag::Modal, Rml::FocusFlag::None);
+            motion.enter(*paletteDoc, hurbex::Motion::Entrance::Pop);
             if (Rml::Element* input = paletteDoc->GetElementById("palette-input")) {
                 input->Focus();
             }
@@ -498,12 +522,13 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     if (sessionDoc != nullptr) {
         sessionDoc->Hide();
     }
-    sessionScreen.setVisibility([&screens, sessionDoc](bool visible) {
+    sessionScreen.setVisibility([&screens, &motion, sessionDoc](bool visible) {
         if (sessionDoc == nullptr) {
             return;
         }
         if (visible) {
             sessionDoc->Show(Rml::ModalFlag::None, Rml::FocusFlag::Document);
+            motion.enter(*sessionDoc, hurbex::Motion::Entrance::Page);
         } else {
             sessionDoc->Hide();
             if (Rml::ElementDocument* current = screens.document(screens.current())) {
@@ -587,6 +612,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         benchmark->start();
     }
 
+    motion.applyClasses(*context); // every document is loaded now
     while (running) {
         // power_save = true : la boucle dort tant qu'il ne se passe rien (0 % CPU).
         running = Backend::ProcessEvents(context, &onKeyDown, true);
@@ -613,6 +639,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         }
         context->Update();
         homeView.afterUpdate();
+        motion.afterUpdate(*context);
         Backend::BeginFrame();
         context->Render();
         Backend::PresentFrame();

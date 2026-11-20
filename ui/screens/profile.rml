@@ -60,7 +60,7 @@
         </div>
 
         <div class="label">profile.badges</div>
-        <div id="badges">
+        <div id="badges" class="cascade">
             <div class="badge" data-for="b, i : badges" data-class-unlocked="b.unlocked"
                  data-class-selected="i == selected_badge" data-event-click="select_badge(i)">
                 <div class="medal"><span class="icon big alone i-medal-dark" data-if="b.unlocked"></span><span class="icon big alone i-locked" data-if="!b.unlocked"></span></div>

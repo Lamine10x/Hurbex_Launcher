@@ -22,4 +22,16 @@ inline constexpr std::string_view kAnimationSettingKey = "ui.animations";
 // Duration of the ambient colour change for this level, in seconds.
 [[nodiscard]] float ambientSeconds(AnimationLevel level);
 
+// Motion tokens of design/captures/Animations.png: Flash 140 ms (hover, press, switches),
+// Base 260 ms (appearing, tabs, menus), Wide 600 ms (carousel, panels, ambience),
+// Hero 900 ms (game launch, recap, badge unlocked).
+enum class MotionSpeed { Flash, Base, Wide, Hero };
+// Duration in seconds for this level: Full = the token, Reduced = shorter, None = 0 (no motion).
+[[nodiscard]] float motionSeconds(AnimationLevel level, MotionSpeed speed);
+// "Cascade": the items of a list enter one by one, 60 ms apart (30 ms when reduced, all at
+// once with None). After 10 items the rest enter together, so a long list never waits.
+[[nodiscard]] float cascadeDelay(AnimationLevel level, int index);
+// Full: things slide and grow while they fade in. Reduced: they only fade in.
+[[nodiscard]] bool motionMoves(AnimationLevel level);
+
 } // namespace hurbex

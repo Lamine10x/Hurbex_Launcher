@@ -3,6 +3,7 @@
 // start-up; ScreenHost shows one, hides the others, and keeps the header document on top.
 // It gives the keyboard focus to the visible screen (so its shortcuts work).
 
+#include "hurbex/ui/Motion.h"
 #include "hurbex/ui/Navigator.h"
 
 #include <array>
@@ -25,6 +26,8 @@ public:
     void add(Screen screen, Rml::ElementDocument* document);
     // Called before the game page is shown, to load the game.
     void setGameOpener(std::function<void(const GameId&)> opener) { gameOpener_ = std::move(opener); }
+    // Entrance of a screen that appears (fade and rise); optional.
+    void setMotion(Motion* motion) { motion_ = motion; }
 
     void show(Screen screen) override;
     [[nodiscard]] Screen current() const override { return current_; }
@@ -39,6 +42,7 @@ private:
     Screen current_ = Screen::Home;
     std::function<void(const GameId&)> gameOpener_;
     std::vector<std::function<void(Screen)>> listeners_;
+    Motion* motion_ = nullptr;
 };
 
 } // namespace hurbex

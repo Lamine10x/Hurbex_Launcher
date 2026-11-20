@@ -72,3 +72,35 @@ button:active, .button:active { transform: scale(0.97); }
     color: #a3a3a3;
 }
 .chip.active { color: #000; background-color: #f2f2f2; border-color: #f2f2f2; }
+
+/* Motion (design/captures/Animations.png): 140 / 260 / 600 / 900 ms, soft exit curve
+   (cubic-out) for what moves, a small rebound (back-out) for what is touched.
+   Screens, panels and ".cascade" lists are animated by src/ui/Motion.cpp; what a data-if
+   creates (menus, cards, steps) uses these keyframes: they play when the element appears. */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(10dp); }
+    to { opacity: 1; transform: translateY(0dp); }
+}
+@keyframes pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+}
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.rise { animation: 0.26s cubic-out 1 rise; }
+.pop { animation: 0.26s back-out 1 pop; }
+
+/* Press: sinks to 92 %, then comes back with a small rebound. */
+button:active, .button:active { transform: scale(0.92); }
+button, .button { transition: background-color transform 0.14s back-out; }
+
+/* The "animations" setting, set on every document by Motion::applyClasses.
+   Reduced: things only fade, faster. None: nothing moves, everything changes at once. */
+.anim-reduced .rise, .anim-reduced .pop { animation: 0.14s cubic-out 1 fade-in; }
+.anim-reduced button:hover, .anim-reduced .button:hover,
+.anim-reduced button:active, .anim-reduced .button:active { transform: none; }
+.anim-none * { transition: none; animation: none; }
+.anim-none button:hover, .anim-none .button:hover,
+.anim-none button:active, .anim-none .button:active { transform: none; }

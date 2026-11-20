@@ -27,7 +27,7 @@
     </div>
 
     <!-- Playing: the player opened Hurbex during the game. -->
-    <div class="centre" data-if="state == 'playing'">
+    <div class="centre rise" data-if="state == 'playing'">
         <div class="label">session.playing</div>
         <div class="title name">{{ name }}</div>
         <div class="muted">session.since <span>{{ started_at }}</span></div>
@@ -35,7 +35,7 @@
     </div>
 
     <!-- Recap: when the game ends. -->
-    <div class="centre recap" data-if="state == 'recap'" data-class-quick="quick_exit">
+    <div class="centre recap rise" data-if="state == 'recap'" data-class-quick="quick_exit">
         <div class="label">session.recap</div>
         <div class="title name">{{ name }}</div>
         <div class="figures">
@@ -46,7 +46,7 @@
         </div>
         <div class="extra" data-if="extra != ''">{{ extra }}</div>
         <!-- Difficult case: the game stopped after a few seconds (design/captures/Etats.png). -->
-        <div class="trouble" data-if="quick_exit">
+        <div class="trouble rise" data-if="quick_exit">
             <div class="label"><span class="icon small i-warning"></span>trouble.quick_label</div>
             <div class="quick-text">{{ quick_text }}</div>
             <div class="muted small">trouble.quick_help</div>

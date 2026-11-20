@@ -25,7 +25,7 @@
         </div>
 
         <div class="label section">platforms.section</div>
-        <div class="cards">
+        <div class="cards cascade">
             <div class="card" data-for="c : cards" data-class-off="!c.detected">
                 <div class="card-top">
                     <span class="badge">{{ c.badge }}</span>
@@ -33,7 +33,7 @@
                         <div class="name">{{ c.name }}</div>
                         <div class="muted small">{{ c.subtitle }}</div>
                     </div>
-                    <span class="pill" data-if="c.detected">platforms.detected_pill</span>
+                    <span class="pill pop" data-if="c.detected">platforms.detected_pill</span>
                 </div>
                 <div data-if="c.detected">
                     <div class="row"><span class="muted grow">platforms.games</span><span class="value">{{ c.games }}</span></div>
@@ -48,7 +48,7 @@
         </div>
 
         <div class="label section">platforms.how_title</div>
-        <div class="how">
+        <div class="how cascade">
             <div class="step"><div class="label">platforms.how1_label</div><div class="step-title">platforms.how1_title</div><div class="muted">platforms.how1_body</div></div>
             <div class="step"><div class="label">platforms.how2_label</div><div class="step-title">platforms.how2_title</div><div class="muted">platforms.how2_body</div></div>
             <div class="step"><div class="label">platforms.how3_label</div><div class="step-title">platforms.how3_title</div><div class="muted">platforms.how3_body</div></div>

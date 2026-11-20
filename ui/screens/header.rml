@@ -20,7 +20,7 @@
               data-event-click="go('settings')"><span class="icon i-settings"></span>nav.settings</span>
         <span class="nav bell" data-event-click="notifications()">
             <span class="icon i-notifications"></span><span>nav.notifications</span>
-            <span class="count" data-if="unread > 0">{{ unread }}</span>
+            <span class="count pop" data-if="unread > 0">{{ unread }}</span>
         </span>
         <span class="avatar" data-class-active="screen == 'profile'" data-event-click="go('profile')">{{ initials }}</span>
     </div>

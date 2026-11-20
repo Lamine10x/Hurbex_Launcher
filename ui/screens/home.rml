@@ -25,12 +25,12 @@
             <span class="button ghost" data-event-click="show_screen('settings')"><span class="icon i-folder"></span>trouble.choose_folder</span>
         </div>
     </div>
-    <div id="filter-empty" data-if="games.size == 0 && query == '' && filter != 'all'">
+    <div id="filter-empty" class="rise" data-if="games.size == 0 && query == '' && filter != 'all'">
         <div class="title">home.filter_empty_title</div>
         <div class="muted">home.filter_empty_body</div>
         <span class="button ghost see-all" data-event-click="set_filter('all')">home.see_all</span>
     </div>
-    <div id="no-match" data-if="games.size == 0 && query != ''">
+    <div id="no-match" class="rise" data-if="games.size == 0 && query != ''">
         <div class="title">home.no_match_title</div>
         <div class="muted">home.no_match_body</div>
     </div>
@@ -113,7 +113,7 @@
     </div>
 
     <!-- Right-click menu of a card (or the Menu key on the selected card). HomeView places it. -->
-    <div id="card-menu" data-if="menu_open" data-event-mousedown="menu_stop()">
+    <div id="card-menu" class="pop" data-if="menu_open" data-event-mousedown="menu_stop()">
         <div class="menu-title">{{ menu_name }}</div>
         <div class="item" data-event-click="menu_action('play')"><span class="icon i-play"></span><span class="grow">home.play</span><span class="key">home.menu_enter</span></div>
         <div class="item" data-event-click="menu_action('page')"><span class="icon i-gamepad"></span><span>home.open_page</span></div>

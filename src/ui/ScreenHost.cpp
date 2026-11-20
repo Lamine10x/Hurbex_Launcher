@@ -38,6 +38,9 @@ void ScreenHost::show(Screen screen) {
     next->Focus();
     const bool changed = screen != current_;
     current_ = screen;
+    if (changed && motion_ != nullptr) {
+        motion_->enter(*next, Motion::Entrance::Page);
+    }
     if (changed) {
         for (const auto& listener : listeners_) {
             listener(screen);
