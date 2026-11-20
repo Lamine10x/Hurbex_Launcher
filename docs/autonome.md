@@ -81,6 +81,9 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   and sort changes, palette open/close, tabs/switches, errors, launch, sleep, wake, new badge.
   Settings "ui.sounds" (on/off) and "ui.volume" (0-100); off in benchmark mode. Test: every sound
   decodes (skipped without an audio device).
+- [x] S2. Icons: 28 icons from Kenney "Game Icons" (CC0, via OpenGameArt), converted to 64 px TGA
+  (assets/icons, licence table in its README), classes in ui/styles/icons.rcss. Used in the header,
+  the home and game page buttons, the palette actions and the profile badges.
 - [ ] F7. Notifications panel
 - [ ] F8. Settings
 - [ ] F9. Welcome (first launch)

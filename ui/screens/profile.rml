@@ -2,6 +2,7 @@
 <head>
     <title>app.title</title>
     <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/profile.rcss"/>
 </head>
 <!-- Local profile (design/captures/Profil.png). Data: ProfileViewModel (data model "profile").
@@ -62,7 +63,8 @@
         <div id="badges">
             <div class="badge" data-for="b, i : badges" data-class-unlocked="b.unlocked"
                  data-class-selected="i == selected_badge" data-event-click="select_badge(i)">
-                <div class="medal">{{ b.xp }}</div>
+                <div class="medal"><span class="icon big alone i-medal-dark" data-if="b.unlocked"></span><span class="icon big alone i-locked" data-if="!b.unlocked"></span></div>
+                <div class="badge-xp">{{ b.xp }} XP</div>
                 <div class="badge-name">{{ b.name }}</div>
                 <div class="track" data-if="!b.unlocked"><div class="bar" data-style-width="b.progress"></div></div>
             </div>

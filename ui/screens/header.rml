@@ -2,6 +2,7 @@
 <head>
     <title>app.title</title>
     <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/header.rcss"/>
 </head>
 <!-- Header shown above every screen (its own document, always in front).
@@ -9,16 +10,16 @@
 <body id="header-doc" data-model="nav">
     <div id="header">
         <span class="title logo">HURBEX</span>
-        <span class="nav" data-class-active="screen == 'home' || screen == 'game'" data-event-click="go('home')">nav.home</span>
-        <span class="nav" data-class-active="screen == 'stats'" data-event-click="go('stats')">nav.stats</span>
+        <span class="nav" data-class-active="screen == 'home' || screen == 'game'" data-event-click="go('home')"><span class="icon i-home"></span>nav.home</span>
+        <span class="nav" data-class-active="screen == 'stats'" data-event-click="go('stats')"><span class="icon i-stats"></span>nav.stats</span>
         <span class="spacer"></span>
         <span class="command" data-event-click="search()">
-            <span>nav.search_short</span><span class="key">nav.search_key</span>
+            <span class="icon i-search"></span><span>nav.search_short</span><span class="key">nav.search_key</span>
         </span>
-        <span class="nav icon" data-class-active="screen == 'settings' || screen == 'platforms'"
-              data-event-click="go('settings')">nav.settings</span>
-        <span class="nav icon bell" data-event-click="notifications()">
-            <span>nav.notifications</span>
+        <span class="nav" data-class-active="screen == 'settings' || screen == 'platforms'"
+              data-event-click="go('settings')"><span class="icon i-settings"></span>nav.settings</span>
+        <span class="nav bell" data-event-click="notifications()">
+            <span class="icon i-notifications"></span><span>nav.notifications</span>
             <span class="count" data-if="unread > 0">{{ unread }}</span>
         </span>
         <span class="avatar" data-class-active="screen == 'profile'" data-event-click="go('profile')">{{ initials }}</span>

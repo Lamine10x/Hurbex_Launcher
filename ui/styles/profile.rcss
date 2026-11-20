@@ -93,7 +93,7 @@
 #badges { display: flex; flex-wrap: wrap; margin: 14dp 0 16dp 0; }
 .badge {
     width: 150dp;
-    height: 130dp;
+    height: 140dp;
     margin: 0 12dp 12dp 0;
     padding-top: 16dp;
     border-radius: 18dp;
@@ -117,7 +117,9 @@
     color: #a3a3a3;
 }
 .badge.unlocked .medal { background-color: #f2f2f2; color: #000; }
-.badge .badge-name { font-size: 13dp; color: #a3a3a3; margin-bottom: 8dp; }
+.badge .medal .icon { margin-top: 15dp; }
+.badge .badge-name { font-size: 13dp; color: #a3a3a3; margin-bottom: 2dp; }
+.badge .badge-xp { font-family: Oxanium; font-size: 10dp; color: #a3a3a3; margin-bottom: 6dp; }
 .badge.unlocked .badge-name { color: #f2f2f2; }
 .badge .track { width: 100dp; height: 3dp; margin: 0 auto; }
 .badge .track .bar { height: 3dp; }

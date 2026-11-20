@@ -31,6 +31,7 @@ struct PaletteRowVM {
     bool game = false;
     bool firstOfGroup = false;
     Rml::String group;   // translated group title, shown on the first row of a group
+    Rml::String icon;    // actions: decorator of their icon
 };
 
 class PaletteViewModel {

@@ -70,6 +70,7 @@ body#palette-doc {
     border-radius: 5dp;
     flex-shrink: 0;
 }
+.thumb.action .icon { width: 14dp; height: 14dp; margin: 8dp; }
 .thumb.action {
     width: 30dp;
     height: 30dp;

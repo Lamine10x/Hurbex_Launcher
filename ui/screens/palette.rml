@@ -2,6 +2,7 @@
 <head>
     <title>app.title</title>
     <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/palette.rcss"/>
 </head>
 <!-- Command palette (design/captures/Commande.png), above every screen.
@@ -21,7 +22,7 @@
                 <div class="group label" data-if="r.first_of_group">{{ r.group }}</div>
                 <div class="row" data-class-selected="i == selected" data-event-click="run(i)">
                     <span class="thumb" data-if="r.game" data-style-decorator="r.art"></span>
-                    <span class="thumb action" data-if="!r.game"></span>
+                    <span class="thumb action" data-if="!r.game"><span class="icon alone" data-style-decorator="r.icon"></span></span>
                     <span class="texts">
                         <span class="title-line">{{ r.title }}</span>
                         <span class="hint">{{ r.hint }}</span>

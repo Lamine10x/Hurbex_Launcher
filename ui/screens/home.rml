@@ -2,6 +2,7 @@
 <head>
     <title>app.title</title>
     <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/home.rcss"/>
 </head>
 <!-- Vue de l'accueil. Les données et les actions viennent de HomeViewModel (src/ui).
@@ -31,9 +32,9 @@
             <div class="meta muted">
                 <span>home.playtime</span><span>{{ current.playtime }}</span>
             </div>
-            <button data-if="!current.needs_update" data-event-click="play()">home.play</button>
+            <button data-if="!current.needs_update" data-event-click="play()"><span class="icon i-play-dark"></span>home.play</button>
             <button data-if="current.needs_update" data-event-click="play()">home.update</button>
-            <span class="button ghost" data-event-click="toggle_favorite()">home.favorite</span>
+            <span class="button ghost" data-event-click="toggle_favorite()"><span class="icon i-star"></span>home.favorite</span>
             <span class="button ghost" data-event-click="open_page()">home.open_page</span>
             <span class="status">{{ status }}</span>
         </div>
@@ -43,7 +44,7 @@
     <div id="filters" data-if="games.size > 0 || query != ''">
         <span class="chip active">home.all</span>
         <span class="chip">home.favorites</span>
-        <span class="chip" data-event-click="toggle_view()">home.view_toggle</span>
+        <span class="chip" data-event-click="toggle_view()"><span class="icon small i-grid" data-if="!grid_view"></span><span class="icon small i-carousel" data-if="grid_view"></span>home.view_toggle</span>
         <span class="chip sort" data-event-click="cycle_sort()"><span>home.sort.prefix</span> {{ sort_label }}</span>
         <span class="chip count">{{ games.size > 0 ? selected + 1 : 0 }} / {{ games.size }}</span>
         <!-- Filter by name: "/" gives it the focus, Esc closes it (logic: library service). -->

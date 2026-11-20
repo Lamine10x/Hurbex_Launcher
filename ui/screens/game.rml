@@ -2,6 +2,7 @@
 <head>
     <title>app.title</title>
     <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/game.rcss"/>
 </head>
 <!-- Game page (design/captures/Fiche.png). Data and actions: GameViewModel (data model "game").
@@ -12,7 +13,7 @@
     <div id="header-space"></div>
 
     <div id="page">
-        <span class="button ghost back" data-event-click="back()">game.back</span>
+        <span class="button ghost back" data-event-click="back()"><span class="icon i-back"></span>game.back</span>
 
         <div id="top">
             <div class="cover" data-style-decorator="art">
@@ -33,13 +34,13 @@
                 </div>
                 <div class="actions">
                     <button class="play" data-event-click="play()">
-                        <span data-if="!needs_update">home.play</span><span data-if="needs_update">home.update</span>
+                        <span class="icon i-play-dark"></span><span data-if="!needs_update">home.play</span><span data-if="needs_update">home.update</span>
                         <span class="key">game.enter_key</span>
                     </button>
-                    <span class="button ghost" data-class-on="favorite" data-event-click="favorite()">
+                    <span class="button ghost" data-class-on="favorite" data-event-click="favorite()"><span class="icon i-star"></span>
                         <span data-if="!favorite">game.add_favorite</span><span data-if="favorite">game.remove_favorite</span>
                     </span>
-                    <span class="button ghost" data-event-click="play_launcher()">game.open_launcher</span>
+                    <span class="button ghost" data-event-click="play_launcher()"><span class="icon i-gamepad"></span>game.open_launcher</span>
                     <span class="status">{{ status }}</span>
                 </div>
             </div>
@@ -70,7 +71,7 @@
                     <div class="label">game.on_disk</div>
                     <div class="path">{{ folder }}</div>
                     <div class="row"><span class="muted">game.size</span><span class="value">{{ folder_size }}</span></div>
-                    <span class="button ghost wide" data-event-click="open_folder()">game.open_folder</span>
+                    <span class="button ghost wide" data-event-click="open_folder()"><span class="icon i-folder"></span>game.open_folder</span>
                 </div>
             </div>
         </div>
@@ -113,14 +114,14 @@
         <!-- Saves -->
         <div class="pane" data-if="tab == 'saves'">
             <div class="actions-row">
-                <span class="button ghost" data-event-click="backup()">game.saves_backup</span>
+                <span class="button ghost" data-event-click="backup()"><span class="icon i-save"></span>game.saves_backup</span>
                 <span class="muted small">game.saves_help</span>
             </div>
             <div class="muted" data-if="saves.size == 0">game.saves_none</div>
             <div class="table" data-if="saves.size > 0">
                 <div class="row" data-for="c, i : saves">
                     <span class="c1">{{ c.date }}</span><span class="c2">{{ c.size }}</span><span class="c3 muted">{{ c.kind }}</span>
-                    <span class="button ghost small" data-event-click="restore(i)">game.saves_restore</span>
+                    <span class="button ghost small" data-event-click="restore(i)"><span class="icon i-restore"></span>game.saves_restore</span>
                 </div>
             </div>
         </div>

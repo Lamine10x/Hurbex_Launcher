@@ -29,6 +29,7 @@ bool PaletteViewModel::bind(Rml::Context& context) {
         row.RegisterMember("game", &PaletteRowVM::game);
         row.RegisterMember("first_of_group", &PaletteRowVM::firstOfGroup);
         row.RegisterMember("group", &PaletteRowVM::group);
+        row.RegisterMember("icon", &PaletteRowVM::icon);
     }
     ctor.RegisterArray<std::vector<PaletteRowVM>>();
     ctor.Bind("rows", &rows_);
@@ -106,6 +107,13 @@ void PaletteViewModel::rebuild() {
         } else {
             row.hint = e.hint;
             row.verb = tr_.tr("palette.open");
+            // Icon file per action (assets/icons); path relative to ui/screens/palette.rml.
+            const char* icon = e.id == "resume"     ? "play"
+                               : e.id == "stats"    ? "stats"
+                               : e.id == "profile"  ? "trophy"
+                               : e.id == "settings" ? "settings"
+                                                    : "gamepad";
+            row.icon = std::format("image(../../assets/icons/{}.tga fill)", icon);
         }
         rows_.push_back(std::move(row));
     }

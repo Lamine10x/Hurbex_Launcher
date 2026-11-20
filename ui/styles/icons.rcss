@@ -1,0 +1,40 @@
+/* Interface icons (assets/icons, Kenney "Game Icons", CC0). Usage: <span class="icon i-home"></span>.
+   Images are 64 x 64 and scaled down by the GPU: crisp at every display scale. */
+.icon {
+    display: inline-block;
+    width: 18dp;
+    height: 18dp;
+    vertical-align: middle;
+    margin-right: 8dp;
+}
+.icon.big { width: 26dp; height: 26dp; }
+.icon.alone { margin-right: 0; }
+.chip .icon.small { width: 12dp; height: 12dp; margin-right: 6dp; }
+.i-back { decorator: image(../../assets/icons/back.tga fill); }
+.i-carousel { decorator: image(../../assets/icons/carousel.tga fill); }
+.i-check { decorator: image(../../assets/icons/check.tga fill); }
+.i-check-dark { decorator: image(../../assets/icons/check-dark.tga fill); }
+.i-close { decorator: image(../../assets/icons/close.tga fill); }
+.i-folder { decorator: image(../../assets/icons/folder.tga fill); }
+.i-gamepad { decorator: image(../../assets/icons/gamepad.tga fill); }
+.i-grid { decorator: image(../../assets/icons/grid.tga fill); }
+.i-home { decorator: image(../../assets/icons/home.tga fill); }
+.i-locked { decorator: image(../../assets/icons/locked.tga fill); }
+.i-medal { decorator: image(../../assets/icons/medal.tga fill); }
+.i-medal-dark { decorator: image(../../assets/icons/medal-dark.tga fill); }
+.i-notifications { decorator: image(../../assets/icons/notifications.tga fill); }
+.i-play { decorator: image(../../assets/icons/play.tga fill); }
+.i-play-dark { decorator: image(../../assets/icons/play-dark.tga fill); }
+.i-plus { decorator: image(../../assets/icons/plus.tga fill); }
+.i-restore { decorator: image(../../assets/icons/restore.tga fill); }
+.i-save { decorator: image(../../assets/icons/save.tga fill); }
+.i-search { decorator: image(../../assets/icons/search.tga fill); }
+.i-settings { decorator: image(../../assets/icons/settings.tga fill); }
+.i-sound-off { decorator: image(../../assets/icons/sound-off.tga fill); }
+.i-sound-on { decorator: image(../../assets/icons/sound-on.tga fill); }
+.i-star { decorator: image(../../assets/icons/star.tga fill); }
+.i-star-dark { decorator: image(../../assets/icons/star-dark.tga fill); }
+.i-stats { decorator: image(../../assets/icons/stats.tga fill); }
+.i-trophy { decorator: image(../../assets/icons/trophy.tga fill); }
+.i-warning { decorator: image(../../assets/icons/warning.tga fill); }
+.i-wrench { decorator: image(../../assets/icons/wrench.tga fill); }

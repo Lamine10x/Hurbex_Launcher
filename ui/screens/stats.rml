@@ -2,6 +2,7 @@
 <head>
     <title>app.title</title>
     <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/stats.rcss"/>
 </head>
 <!-- Statistics (design/captures/Stats.png). Data: StatsViewModel (data model "stats"). -->
