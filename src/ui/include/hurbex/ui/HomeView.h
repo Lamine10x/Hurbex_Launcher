@@ -23,6 +23,7 @@ public:
     void revealSelected() override;
     void focusSearch(bool focus) override;
     void focusNewCollection() override;
+    void placeMenu(float x, float y, bool atSelectedCard) override;
 
     // To call after Rml::Context::Update(): the cards created by the data bindings
     // exist only from then on, so the scrolling asked by revealSelected() happens here.
@@ -32,6 +33,8 @@ private:
     Rml::ElementDocument& document_;
     bool revealPending_ = false;
     bool focusCollectionPending_ = false;
+    bool menuPending_ = false, menuAtSelected_ = false;
+    float menuX_ = 0, menuY_ = 0;
 };
 
 } // namespace hurbex

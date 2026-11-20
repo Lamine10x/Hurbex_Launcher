@@ -28,7 +28,7 @@
     "playtime": "Temps de jeu",
     "empty_title": "Aucun jeu trouvé pour l'instant",
     "empty_body": "Hurbex analyse tes plateformes. Tu peux aussi choisir un dossier de jeux.",
-    "shortcuts": "Flèches Choisir · Entrée ou double-clic Jouer · V Grille · Lettre Aller à · / Rechercher · Échap Fermer",
+    "shortcuts": "Flèches Choisir · Entrée ou double-clic Jouer · Clic droit Plus d'actions · V Grille · Lettre Aller à · / Rechercher · Échap Fermer",
     "sort": {
       "prefix": "Tri :",
       "a_z": "A-Z",
@@ -45,7 +45,11 @@
     "filter_empty_title": "Rien ici pour l'instant",
     "filter_empty_body": "Clic droit sur un jeu pour l'ajouter aux favoris ou à une collection.",
     "see_all": "Voir tous les jeux",
-    "delete_collection": "Supprimer ?"
+    "delete_collection": "Supprimer ?",
+    "menu_enter": "ENTRÉE",
+    "menu_hide": "Masquer le jeu",
+    "menu_unhide": "Ne plus masquer",
+    "menu_no_collection": "Crée une collection avec « + » dans la barre des filtres."
   },
   "platform": {
     "steam": "Steam",

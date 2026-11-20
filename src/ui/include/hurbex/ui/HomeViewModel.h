@@ -24,6 +24,7 @@
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Types.h>
 
+#include <filesystem>
 #include <functional>
 #include <string>
 #include <vector>
@@ -57,6 +58,16 @@ public:
     virtual void focusSearch(bool focus) = 0;
     // Gives the keyboard focus to the "new collection" box (once it exists).
     virtual void focusNewCollection() = 0;
+    // Places the right-click menu at (x, y) in pixels, or next to the selected card,
+    // kept inside the window (MenuPlacement.h).
+    virtual void placeMenu(float x, float y, bool atSelectedCard) = 0;
+};
+
+// A collection line of the right-click menu (tick = the game is in it).
+struct MenuCollectionVM {
+    int index = 0;
+    Rml::String name;
+    bool member = false;
 };
 
 // A collection chip of the filter bar.
@@ -84,6 +95,8 @@ public:
     void setSound(std::function<void(const char*)> sound) { sound_ = std::move(sound); }
     // The player's collections (filter chips); optional.
     void setStorage(IStorage* storage) { storage_ = storage; }
+    // Opens a game's folder in the Explorer (right-click menu); optional.
+    void setOpenFolder(std::function<void(const std::filesystem::path&)> open) { openFolder_ = std::move(open); }
 
     // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
     void moveSelection(int delta);
@@ -111,6 +124,9 @@ private:
     void onSetFilter(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onStartNewCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onDeleteCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onCardMouse(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args);
+    void onMenuAction(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onMenuCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onNewCollectionKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args);
 
     void play(int index);
@@ -125,6 +141,8 @@ private:
     void setFilter(const HomeFilter& filter);
     void readCollections();
     void createCollection();
+    void openMenu(int index, float x, float y, bool atSelectedCard);
+    void closeMenu();
     void stopAddingCollection();
 
     LibraryService& library_;
@@ -158,6 +176,13 @@ private:
     bool addingCollection_ = false;
     Rml::String newName_;          // typed in the "new collection" box
     Rml::String confirmDelete_;    // key of the collection whose delete button was clicked once
+    std::function<void(const std::filesystem::path&)> openFolder_;
+    // Right-click menu.
+    bool menuOpen_ = false, menuFavorite_ = false, menuHidden_ = false, menuHasFolder_ = false;
+    Game menuGame_;
+    Rml::String menuName_;
+    std::vector<MenuCollectionVM> menuCollections_;
+    std::vector<std::int64_t> menuCollectionIds_;
     Rml::String newCollectionPlaceholder_;
     std::function<void(const char*)> sound_;
     void playSound(const char* name) const {

@@ -7,7 +7,7 @@
 </head>
 <!-- Vue de l'accueil. Les données et les actions viennent de HomeViewModel (src/ui).
      Les textes sont des clés de traduction (ui/i18n/*.json). -->
-<body data-model="home" data-event-keydown="key_down(ev.key_identifier)"
+<body data-model="home" data-event-keydown="key_down(ev.key_identifier)" data-event-mousedown="body_mouse()"
       data-event-textinput="text_input(ev.text)"
       data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'">
     <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
@@ -87,7 +87,8 @@
             <div class="card" data-for="game, i : games" data-if="i >= selected - 4 && selected + 4 >= i"
                  data-class-selected="i == selected" data-class-left="selected > i"
                  data-style-decorator="game.art"
-                 data-event-click="select(i)" data-event-dblclick="play(i)">
+                 data-event-click="select(i)" data-event-dblclick="play(i)"
+                 data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)">
                 <div class="gloss"></div>
                 <span class="badge" data-if="game.needs_update">home.update_badge</span>
                 <span class="fav" data-if="game.favorite"></span>
@@ -102,12 +103,28 @@
         <div id="grid" data-if="grid_view">
             <div class="card" data-for="game, i : games" data-class-selected="i == selected"
                  data-style-decorator="game.art"
-                 data-event-click="select(i)" data-event-dblclick="play(i)">
+                 data-event-click="select(i)" data-event-dblclick="play(i)"
+                 data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)">
                 <div class="gloss"></div>
                 <span class="badge" data-if="game.needs_update">home.update_badge</span>
                 <div class="card-name">{{ game.name }}</div>
             </div>
         </div>
+    </div>
+
+    <!-- Right-click menu of a card (or the Menu key on the selected card). HomeView places it. -->
+    <div id="card-menu" data-if="menu_open" data-event-mousedown="menu_stop()">
+        <div class="menu-title">{{ menu_name }}</div>
+        <div class="item" data-event-click="menu_action('play')"><span class="icon i-play"></span><span class="grow">home.play</span><span class="key">home.menu_enter</span></div>
+        <div class="item" data-event-click="menu_action('page')"><span class="icon i-gamepad"></span><span>home.open_page</span></div>
+        <div class="item" data-event-click="menu_action('favorite')"><span class="icon i-star"></span><span data-if="!menu_favorite">game.add_favorite</span><span data-if="menu_favorite">game.remove_favorite</span></div>
+        <div class="separator"></div>
+        <div class="label sub">game.collections</div>
+        <div class="item" data-for="c : menu_collections" data-event-click="menu_collection(c.index)"><span class="tick" data-class-on="c.member"><span class="icon i-check-dark" data-if="c.member"></span></span><span>{{ c.name }}</span></div>
+        <div class="muted hint" data-if="menu_collections.size == 0">home.menu_no_collection</div>
+        <div class="separator"></div>
+        <div class="item" data-if="menu_has_folder" data-event-click="menu_action('folder')"><span class="icon i-folder"></span><span>game.open_folder</span></div>
+        <div class="item" data-event-click="menu_action('hide')"><span class="icon i-close"></span><span data-if="!menu_hidden">home.menu_hide</span><span data-if="menu_hidden">home.menu_unhide</span></div>
     </div>
 
     <div id="footer" class="label">home.shortcuts</div>

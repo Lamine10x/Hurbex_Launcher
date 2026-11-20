@@ -203,3 +203,51 @@ body.anim-none button:hover, body.anim-none .button:hover, body.anim-none button
 #filters .chip.remove { padding-left: 8dp; padding-right: 8dp; margin-left: -4dp; }
 #filters .chip.remove .icon { margin: 0; }
 #filters .chip.remove.confirm { border-color: #ffb347; color: #ffb347; padding-left: 12dp; padding-right: 12dp; }
+
+/* Right-click menu of a card (H2). Placed in pixels by HomeView. */
+#card-menu {
+    position: absolute;
+    z-index: 5;
+    width: 260dp;
+    padding: 6dp;
+    border-radius: 14dp;
+    background-color: #141414f5;
+    border: 1dp #ffffff22;
+    font-size: 14dp;
+}
+#card-menu .menu-title {
+    padding: 8dp 10dp 6dp 10dp;
+    font-family: Anybody;
+    font-weight: 600;
+    font-size: 15dp;
+}
+#card-menu .item {
+    display: flex;
+    align-items: center;
+    padding: 8dp 10dp;
+    border-radius: 8dp;
+    cursor: pointer;
+}
+#card-menu .item:hover { background-color: #ffffff14; }
+#card-menu .icon { width: 15dp; height: 15dp; margin-right: 10dp; }
+#card-menu .grow { flex: 1; }
+#card-menu .key {
+    padding: 1dp 6dp;
+    border-radius: 4dp;
+    background-color: #ffffff14;
+    font-family: Oxanium;
+    font-size: 10dp;
+    color: #a3a3a3;
+}
+#card-menu .separator { height: 1dp; margin: 5dp 4dp; background-color: #ffffff14; }
+#card-menu .sub { padding: 4dp 10dp 2dp 10dp; }
+#card-menu .hint { padding: 4dp 10dp 6dp 10dp; font-size: 12dp; }
+#card-menu .tick {
+    width: 15dp;
+    height: 15dp;
+    margin-right: 10dp;
+    border-radius: 4dp;
+    border: 1dp #ffffff44;
+}
+#card-menu .tick.on { background-color: #f2f2f2; border-color: #f2f2f2; }
+#card-menu .tick .icon { width: 11dp; height: 11dp; margin: 2dp; }

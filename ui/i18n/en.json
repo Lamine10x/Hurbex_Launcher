@@ -28,7 +28,7 @@
     "playtime": "Playtime",
     "empty_title": "No games found yet",
     "empty_body": "Hurbex is scanning your platforms. You can also pick a games folder.",
-    "shortcuts": "Arrows Choose · Enter or double-click Play · V Grid · Letter Jump · / Search · Esc Close",
+    "shortcuts": "Arrows Choose · Enter or double-click Play · Right-click More actions · V Grid · Letter Go to · / Search · Esc Close",
     "sort": {
       "prefix": "Sort:",
       "a_z": "A-Z",
@@ -45,7 +45,11 @@
     "filter_empty_title": "Nothing here yet",
     "filter_empty_body": "Right-click a game to add it to the favourites or to a collection.",
     "see_all": "See all games",
-    "delete_collection": "Delete?"
+    "delete_collection": "Delete?",
+    "menu_enter": "ENTER",
+    "menu_hide": "Hide the game",
+    "menu_unhide": "Show again",
+    "menu_no_collection": "Create a collection with \"+\" in the filter bar."
   },
   "platform": {
     "steam": "Steam",

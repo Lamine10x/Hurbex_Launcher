@@ -62,6 +62,18 @@ bool HomeViewModel::bind(Rml::Context& context) {
     }
     ctor.RegisterArray<std::vector<FilterChipVM>>();
     ctor.Bind("chips", &chips_);
+    if (auto line = ctor.RegisterStruct<MenuCollectionVM>()) {
+        line.RegisterMember("index", &MenuCollectionVM::index);
+        line.RegisterMember("name", &MenuCollectionVM::name);
+        line.RegisterMember("member", &MenuCollectionVM::member);
+    }
+    ctor.RegisterArray<std::vector<MenuCollectionVM>>();
+    ctor.Bind("menu_open", &menuOpen_);
+    ctor.Bind("menu_name", &menuName_);
+    ctor.Bind("menu_favorite", &menuFavorite_);
+    ctor.Bind("menu_hidden", &menuHidden_);
+    ctor.Bind("menu_has_folder", &menuHasFolder_);
+    ctor.Bind("menu_collections", &menuCollections_);
     ctor.Bind("filter", &filterKey_);
     ctor.Bind("hidden_count", &hiddenCount_);
     ctor.Bind("adding_collection", &addingCollection_);
@@ -94,6 +106,16 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("set_filter", &HomeViewModel::onSetFilter, this);
     ctor.BindEventCallback("start_new_collection", &HomeViewModel::onStartNewCollection, this);
     ctor.BindEventCallback("delete_collection", &HomeViewModel::onDeleteCollection, this);
+    ctor.BindEventCallback("card_mouse", &HomeViewModel::onCardMouse, this);
+    ctor.BindEventCallback("menu_action", &HomeViewModel::onMenuAction, this);
+    ctor.BindEventCallback("menu_collection", &HomeViewModel::onMenuCollection, this);
+    // A press inside the menu must not reach the body (which closes the menu).
+    ctor.BindEventCallback("menu_stop", [](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&) {
+        event.StopPropagation();
+    });
+    ctor.BindEventCallback("body_mouse", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        closeMenu();
+    });
     ctor.BindEventCallback("new_collection_blur", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         stopAddingCollection();
     });
@@ -303,6 +325,100 @@ void HomeViewModel::onNewCollectionKey(Rml::DataModelHandle, Rml::Event& event, 
     }
 }
 
+void HomeViewModel::onCardMouse(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args) {
+    // card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y): button 1 is the right button.
+    if (args.size() < 4 || args[1].Get<int>(0) != 1) {
+        return;
+    }
+    const int index = args[0].Get<int>(-1);
+    if (index < 0 || index >= static_cast<int>(list_.size())) {
+        return;
+    }
+    select(index);
+    openMenu(index, args[2].Get<float>(0.0F), args[3].Get<float>(0.0F), false);
+    event.StopPropagation(); // the body would close it at once
+}
+
+void HomeViewModel::openMenu(int index, float x, float y, bool atSelectedCard) {
+    menuGame_ = list_[static_cast<std::size_t>(index)];
+    menuName_ = menuGame_.name;
+    menuFavorite_ = menuGame_.favorite;
+    menuHidden_ = menuGame_.hidden;
+    menuHasFolder_ = !menuGame_.installDir.empty() && openFolder_ != nullptr;
+    menuCollections_.clear();
+    menuCollectionIds_.clear();
+    if (storage_ != nullptr) {
+        for (const auto& c : storage_->collections()) {
+            const auto members = storage_->gamesInCollection(c.id);
+            menuCollections_.push_back(MenuCollectionVM{static_cast<int>(menuCollections_.size()), c.name,
+                                                        std::ranges::find(members, menuGame_.id) != members.end()});
+            menuCollectionIds_.push_back(c.id);
+        }
+    }
+    menuOpen_ = true;
+    playSound("ui/open.ogg");
+    model_.DirtyAllVariables();
+    if (view_ != nullptr) {
+        view_->placeMenu(x, y, atSelectedCard);
+    }
+}
+
+void HomeViewModel::closeMenu() {
+    if (!menuOpen_) {
+        return;
+    }
+    menuOpen_ = false;
+    model_.DirtyVariable("menu_open");
+}
+
+void HomeViewModel::onMenuAction(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const Rml::String action = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+    const Game game = menuGame_;
+    closeMenu();
+    if (action == "play") {
+        const auto it = std::ranges::find(list_, game.id, &Game::id);
+        if (it != list_.end()) {
+            play(static_cast<int>(it - list_.begin()));
+        }
+    } else if (action == "page") {
+        if (navigator_ != nullptr) {
+            navigator_->openGame(game.id);
+        }
+    } else if (action == "favorite") {
+        library_.setFavorite(game.id, !game.favorite);
+        rebuildList(current_.id);
+    } else if (action == "hide") {
+        playSound("ui/toggle.ogg");
+        library_.setHidden(game.id, !game.hidden);
+        refresh(); // the game leaves (or comes back to) the list, the "Hidden" count changes
+    } else if (action == "folder") {
+        if (openFolder_ && !game.installDir.empty()) {
+            openFolder_(game.installDir);
+        }
+    }
+}
+
+void HomeViewModel::onMenuCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    // The menu stays open: several collections can be ticked in a row.
+    const int i = args.empty() ? -1 : args[0].Get<int>(-1);
+    if (i < 0 || i >= static_cast<int>(menuCollections_.size()) || storage_ == nullptr) {
+        return;
+    }
+    auto& line = menuCollections_[static_cast<std::size_t>(i)];
+    const auto id = menuCollectionIds_[static_cast<std::size_t>(i)];
+    if (line.member) {
+        storage_->removeFromCollection(id, menuGame_.id);
+    } else {
+        storage_->addToCollection(id, menuGame_.id);
+    }
+    line.member = !line.member;
+    playSound("ui/toggle.ogg");
+    model_.DirtyVariable("menu_collections");
+    if (filter_.kind == HomeFilterKind::Collection) {
+        rebuildList(current_.id); // the shown collection changed
+    }
+}
+
 void HomeViewModel::onOpenPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
     if (navigator_ != nullptr && !games_.empty()) {
         navigator_->openGame(games_[static_cast<std::size_t>(selected_)].id);
@@ -347,7 +463,19 @@ void HomeViewModel::dirtySelection() {
 }
 
 void HomeViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
-    switch (args.empty() ? Rml::Input::KI_UNKNOWN : args[0].Get<int>(Rml::Input::KI_UNKNOWN)) {
+    const int key = args.empty() ? Rml::Input::KI_UNKNOWN : args[0].Get<int>(Rml::Input::KI_UNKNOWN);
+    if (menuOpen_) {
+        if (key == Rml::Input::KI_ESCAPE) {
+            closeMenu();
+        }
+        return; // no other key while the menu is open
+    }
+    switch (key) {
+    case Rml::Input::KI_APPS:
+        if (!list_.empty()) {
+            openMenu(selected_, 0.0F, 0.0F, true);
+        }
+        break;
     case Rml::Input::KI_V:
         if (!searchOpen_) { // while searching, V is a letter of the query
             toggleView();

@@ -1,6 +1,9 @@
 #include "hurbex/ui/HomeView.h"
 
+#include "hurbex/ui/MenuPlacement.h"
+
 #include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Property.h>
 #include <RmlUi/Core/ScrollTypes.h>
@@ -35,7 +38,38 @@ void HomeView::revealSelected() { revealPending_ = true; }
 
 void HomeView::focusNewCollection() { focusCollectionPending_ = true; }
 
+void HomeView::placeMenu(float x, float y, bool atSelectedCard) {
+    menuPending_ = true;
+    menuX_ = x;
+    menuY_ = y;
+    menuAtSelected_ = atSelectedCard;
+}
+
 void HomeView::afterUpdate() {
+    if (menuPending_) {
+        // The menu exists and has its size only after the update: place it now, then update
+        // again so that this very frame shows it at the right place.
+        menuPending_ = false;
+        Rml::Element* menu = document_.GetElementById("card-menu");
+        if (menu != nullptr) {
+            if (menuAtSelected_) {
+                if (Rml::Element* card = document_.QuerySelector(".card.selected")) {
+                    const auto at = card->GetAbsoluteOffset(Rml::BoxArea::Border);
+                    const auto cardSize = card->GetBox().GetSize(Rml::BoxArea::Border);
+                    menuX_ = at.x + cardSize.x * 0.5F;
+                    menuY_ = at.y + cardSize.y * 0.3F;
+                }
+            }
+            const auto size = menu->GetBox().GetSize(Rml::BoxArea::Border);
+            const auto window = document_.GetContext()->GetDimensions();
+            const MenuBox placed = hurbex::placeMenu({menuX_, menuY_, size.x, size.y},
+                                                     {0, 0, static_cast<float>(window.x), static_cast<float>(window.y)},
+                                                     8.0F * document_.GetContext()->GetDensityIndependentPixelRatio());
+            menu->SetProperty(Rml::PropertyId::Left, Rml::Property(placed.x, Rml::Unit::PX));
+            menu->SetProperty(Rml::PropertyId::Top, Rml::Property(placed.y, Rml::Unit::PX));
+            document_.GetContext()->Update();
+        }
+    }
     if (focusCollectionPending_) {
         focusCollectionPending_ = false;
         if (Rml::Element* input = document_.GetElementById("new-collection")) {
