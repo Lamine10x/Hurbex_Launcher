@@ -1,6 +1,9 @@
 #pragma once
-// Décodage des jaquettes par WIC (intégré à Windows), directement à la taille d'affichage,
-// puis cache disque de miniatures. Remplacera stb_image dans le backend RmlUi. (Semaine 5)
+// Pictures read with WIC (Windows Imaging Component, part of Windows) and written as
+// uncompressed TGA, the only format the RmlUi DX11 backend reads.
+// Used for the covers chosen by the player (WicCoverImages implements the core port).
+
+#include "hurbex/core/ports/ICoverImages.h"
 
 #include <cstdint>
 #include <filesystem>
@@ -12,13 +15,38 @@ namespace hurbex {
 struct DecodedImage {
     int width = 0;
     int height = 0;
-    std::vector<std::uint8_t> rgba; // pixels RGBA 8 bits, prémultipliés
+    std::vector<std::uint8_t> rgba; // 8-bit RGBA pixels, row by row from the top, straight alpha
 };
+
+// A rectangle of a picture, in pixels.
+struct CropRect {
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+};
+
+// The largest middle part of a `width` × `height` picture that has the shape `ratio`
+// (width / height): a wide picture loses its sides, a tall one its top and bottom.
+[[nodiscard]] CropRect centreCrop(int width, int height, double ratio);
+
+// The bytes of an uncompressed 32-bit TGA file of this image (rows from the top).
+[[nodiscard]] std::vector<std::uint8_t> encodeTga(const DecodedImage& image);
 
 class WicImageDecoder {
 public:
-    // Décode et réduit l'image pour qu'elle tienne dans maxWidth × maxHeight.
-    std::optional<DecodedImage> decode(const std::filesystem::path& file, int maxWidth, int maxHeight);
+    // Reads the picture, keeps its middle part with the shape width:height and scales it to
+    // exactly width × height. Nothing when the file is not a picture WIC can read.
+    std::optional<DecodedImage> decodeCropped(const std::filesystem::path& file, int width, int height);
+};
+
+// The core port: picture -> 400 × 560 cover (5:7) -> TGA file.
+class WicCoverImages final : public ICoverImages {
+public:
+    bool makeCover(const std::filesystem::path& picture, const std::filesystem::path& target) override;
+
+    static constexpr int kWidth = 400;
+    static constexpr int kHeight = 560;
 };
 
 } // namespace hurbex

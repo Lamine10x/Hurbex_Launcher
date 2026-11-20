@@ -1,0 +1,101 @@
+// Tests of the covers chosen by the player (src/services/library/CoverService.cpp).
+#include "MemoryStorage.h"
+#include "TempDir.h"
+#include "hurbex/core/Utf8Path.h"
+#include "hurbex/library/CoverService.h"
+
+#include <catch2/catch_test_macros.hpp>
+
+#include <fstream>
+
+using namespace hurbex;
+using hurbex::test::TempDir;
+
+namespace {
+
+// Writes a small file instead of a real image; "broken.png" cannot be read.
+class FakeCoverImages final : public ICoverImages {
+public:
+    bool makeCover(const std::filesystem::path& picture, const std::filesystem::path& target) override {
+        ++calls;
+        if (picture.filename() == "broken.png") {
+            return false;
+        }
+        std::ofstream(target, std::ios::binary) << "TGA";
+        return true;
+    }
+    int calls = 0;
+};
+
+} // namespace
+
+TEST_CASE("Covers: none at first, then the imported one, kept in the database") {
+    TempDir dir;
+    test::MemoryStorage storage;
+    FakeCoverImages images;
+    CoverService covers(storage, images, dir.path() / "covers");
+
+    CHECK_FALSE(covers.cover("steam:620").has_value());
+    REQUIRE(covers.importCover("steam:620", dir.path() / "box.jpg"));
+    const auto file = covers.cover("steam:620");
+    REQUIRE(file.has_value());
+    CHECK(std::filesystem::exists(*file));
+    CHECK(file->parent_path() == dir.path() / "covers");
+    CHECK(storage.settings["game.steam:620.cover"] == pathToUtf8(*file));
+
+    // A new service (Hurbex restarted) finds it again.
+    CoverService again(storage, images, dir.path() / "covers");
+    CHECK(again.cover("steam:620") == file);
+}
+
+TEST_CASE("Covers: a new import gets a new file and removes the old one") {
+    TempDir dir;
+    test::MemoryStorage storage;
+    FakeCoverImages images;
+    CoverService covers(storage, images, dir.path() / "covers");
+
+    REQUIRE(covers.importCover("epic:fn", dir.path() / "a.png"));
+    const auto first = *covers.cover("epic:fn");
+    REQUIRE(covers.importCover("epic:fn", dir.path() / "b.png"));
+    const auto second = *covers.cover("epic:fn");
+    CHECK(first != second);
+    CHECK_FALSE(std::filesystem::exists(first));
+    CHECK(std::filesystem::exists(second));
+}
+
+TEST_CASE("Covers: an unreadable picture keeps the old cover; reset brings the gradient back") {
+    TempDir dir;
+    test::MemoryStorage storage;
+    FakeCoverImages images;
+    CoverService covers(storage, images, dir.path() / "covers");
+
+    REQUIRE(covers.importCover("local:game", dir.path() / "good.png"));
+    const auto kept = *covers.cover("local:game");
+    CHECK_FALSE(covers.importCover("local:game", dir.path() / "broken.png"));
+    CHECK(covers.cover("local:game") == kept);
+
+    covers.resetCover("local:game");
+    CHECK_FALSE(covers.cover("local:game").has_value());
+    CHECK_FALSE(std::filesystem::exists(kept));
+}
+
+TEST_CASE("Covers: the player's own picture is never removed, a file deleted by hand is forgotten") {
+    TempDir dir;
+    dir.write("pictures/mine.tga", "mine");
+    test::MemoryStorage storage;
+    storage.settings["game.gog:1.cover"] = pathToUtf8(dir.path() / "pictures" / "mine.tga");
+    FakeCoverImages images;
+    CoverService covers(storage, images, dir.path() / "covers");
+
+    covers.resetCover("gog:1"); // the file is outside the covers folder: it stays
+    CHECK(std::filesystem::exists(dir.path() / "pictures" / "mine.tga"));
+
+    REQUIRE(covers.importCover("gog:2", dir.path() / "x.png"));
+    std::filesystem::remove(*covers.cover("gog:2"));
+    CHECK_FALSE(covers.cover("gog:2").has_value());
+}
+
+TEST_CASE("Covers: file names keep only letters and digits of the game id") {
+    CHECK(CoverService::fileName("steam:620", 42) == "steam-620-42.tga");
+    CHECK(CoverService::fileName("local:D:/Jeux/Été/x.exe", 1).find_first_of(":/\\") == std::string::npos);
+}

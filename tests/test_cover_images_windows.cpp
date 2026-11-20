@@ -1,0 +1,63 @@
+// Tests of the cover pictures (src/adapters/images): crop, TGA bytes, and a real picture read
+// by WIC (a small BMP written by the test).
+#include "TempDir.h"
+#include "hurbex/adapters/WicImageDecoder.h"
+
+#include <catch2/catch_test_macros.hpp>
+
+#include <fstream>
+
+using namespace hurbex;
+using hurbex::test::TempDir;
+
+TEST_CASE("Cover crop: a wide picture loses its sides, a tall one its top and bottom") {
+    const auto wide = centreCrop(1000, 700, 5.0 / 7.0);
+    CHECK(wide.height == 700);
+    CHECK(wide.width == 500);
+    CHECK(wide.x == 250);
+    CHECK(wide.y == 0);
+    const auto tall = centreCrop(500, 1400, 5.0 / 7.0);
+    CHECK(tall.width == 500);
+    CHECK(tall.height == 700);
+    CHECK(tall.y == 350);
+    CHECK(centreCrop(0, 10, 1.0).width == 0);
+}
+
+TEST_CASE("Cover TGA: 18-byte header, rows from the top, pixels in blue-green-red-alpha order") {
+    const DecodedImage image{2, 1, {255, 0, 0, 255, 0, 0, 255, 128}};
+    const auto bytes = encodeTga(image);
+    REQUIRE(bytes.size() == 18 + 8);
+    CHECK(bytes[2] == 2);
+    CHECK(bytes[12] == 2);
+    CHECK(bytes[14] == 1);
+    CHECK(bytes[16] == 32);
+    CHECK(bytes[17] == 0x28);
+    CHECK(bytes[18] == 0);   // first pixel: red -> B 0, G 0, R 255
+    CHECK(bytes[20] == 255);
+    CHECK(bytes[22] == 255); // second pixel: blue
+    CHECK(bytes[25] == 128); // its alpha
+}
+
+TEST_CASE("Cover pictures: a real picture becomes a 400 x 560 TGA, a text file is refused") {
+    TempDir dir;
+    // 4 x 2 BMP, 24 bits, rows from the bottom: the smallest picture WIC reads for sure.
+    std::vector<unsigned char> bmp = {'B', 'M', 0, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0, 40, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0,
+                                      1, 0, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    for (int i = 0; i < 8; ++i) {
+        bmp.insert(bmp.end(), {0, 0, 200}); // red pixels (BMP is blue, green, red)
+    }
+    const auto size = static_cast<unsigned>(bmp.size());
+    bmp[2] = static_cast<unsigned char>(size & 0xFF);
+    bmp[3] = static_cast<unsigned char>(size >> 8);
+    std::ofstream(dir.path() / "red.bmp", std::ios::binary).write(reinterpret_cast<const char*>(bmp.data()), bmp.size());
+    dir.write("notes.txt", "not a picture");
+
+    WicCoverImages covers;
+    REQUIRE(covers.makeCover(dir.path() / "red.bmp", dir.path() / "cover.tga"));
+    CHECK(std::filesystem::file_size(dir.path() / "cover.tga") == 18 + 400 * 560 * 4);
+    std::ifstream in(dir.path() / "cover.tga", std::ios::binary);
+    std::vector<char> head(22);
+    in.read(head.data(), 22);
+    CHECK(static_cast<unsigned char>(head[20]) > 150); // red channel of the first pixel
+    CHECK_FALSE(covers.makeCover(dir.path() / "notes.txt", dir.path() / "bad.tga"));
+}
