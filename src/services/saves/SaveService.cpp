@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <ctime>
 #include <format>
 #include <system_error>
 #include <vector>
@@ -19,6 +20,22 @@ std::string folderName(const GameId& id) {
     std::ranges::replace_if(out, [](char c) { return c == ':' || c == '/' || c == '\\' || c == '*' || c == '?' ||
                                                      c == '"' || c == '<' || c == '>' || c == '|'; }, '_');
     return out;
+}
+
+// "20261120-001502": folder name of a copy, in local time. Written by hand on purpose:
+// std::format("{:%Y%m%d-%H%M%S}") on a system_clock time also looks up the time-zone
+// database of the C++ library, and that failed ("string too long") for a few minutes
+// after midnight on the development PC (2026-11-20, test "Saves: backup…").
+std::string folderStamp(std::chrono::system_clock::time_point when) {
+    const std::time_t t = std::chrono::system_clock::to_time_t(when);
+    std::tm local{};
+#ifdef _WIN32
+    localtime_s(&local, &t);
+#else
+    localtime_r(&t, &local);
+#endif
+    return std::format("{:04}{:02}{:02}-{:02}{:02}{:02}", local.tm_year + 1900, local.tm_mon + 1, local.tm_mday,
+                       local.tm_hour, local.tm_min, local.tm_sec);
 }
 
 std::uint64_t folderSize(const fs::path& dir) {
@@ -43,7 +60,7 @@ std::optional<SaveCopy> SaveService::backup(const GameId& game, const fs::path& 
         return std::nullopt;
     }
     const auto now = std::chrono::system_clock::now();
-    const auto stamp = std::format("{:%Y%m%d-%H%M%S}", std::chrono::floor<std::chrono::seconds>(now));
+    const auto stamp = folderStamp(now);
     fs::path target = root_ / folderName(game) / stamp;
     for (int n = 2; fs::exists(target, ec); ++n) {
         target = root_ / folderName(game) / std::format("{}-{}", stamp, n);
