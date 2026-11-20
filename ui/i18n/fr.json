@@ -389,7 +389,13 @@
     "hidden_show": "Les voir",
     "see_home": "Voir l'accueil",
     "folder_game": "jeu",
-    "folder_games": "jeux"
+    "folder_games": "jeux",
+    "export_title": "Exporter mes données",
+    "export_help": "Bibliothèque, temps de jeu, sessions, notes et collections : un fichier JSON et un CSV pour un tableur. Rien n’est envoyé.",
+    "export_button": "Exporter…",
+    "export_running": "Choisis où enregistrer l’export…",
+    "export_done": "Export enregistré :",
+    "export_failed": "Impossible d’écrire l’export à cet endroit."
   },
   "welcome": {
     "headline": "Ta bibliothèque de jeux, en local, et rien d'autre.",
@@ -458,6 +464,8 @@
   },
   "files": {
     "pictures": "Images",
-    "programs": "Programmes"
+    "programs": "Programmes",
+    "export": "Export Hurbex (JSON)",
+    "png": "Image PNG"
   }
 }

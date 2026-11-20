@@ -54,6 +54,17 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.RegisterArray<std::vector<FolderRowVM>>();
     ctor.Bind("folders", &folderRows_);
     ctor.Bind("hidden_count", &hiddenCount_);
+    ctor.BindEventCallback("export_data", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (!actions_.exportData) {
+            return;
+        }
+        status_ = tr_.tr("settings.export_running");
+        model_.DirtyVariable("status");
+        actions_.exportData([this](bool picked, bool ok, const std::string& file) {
+            status_ = !picked ? std::string() : ok ? tr_.tr("settings.export_done") + " " + file : tr_.tr("settings.export_failed");
+            model_.DirtyVariable("status");
+        });
+    });
     ctor.BindEventCallback("show_hidden", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         if (actions_.showHiddenGames) {
             actions_.showHiddenGames();

@@ -17,7 +17,9 @@
 #include "hurbex/adapters/SingleInstance.h"
 #include "hurbex/core/Events.h"
 #include "hurbex/core/Utf8Path.h"
+#include "hurbex/export/DataExport.h"
 #include "hurbex/library/CoverService.h"
+#include "hurbex/ui/Format.h"
 #include "hurbex/library/GameSettings.h"
 #include "hurbex/ui/HomeView.h"
 #include "hurbex/ui/Motion.h"
@@ -50,6 +52,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <chrono>
+#include <format>
 #include <memory>
 #include <optional>
 #include <string_view>
@@ -293,12 +296,16 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     };
     home.setCoverLookup(coverOf);
     home.refresh(); // the cards were built before the covers and the storage were known
-    // The Windows "Open" window, owned by the Hurbex window (the active window of this thread).
-    const auto pickFile = [&translator](hurbex::FileKind kind) {
-        hurbex::FilePicker picker(GetActiveWindow(), hurbex::pathFromUtf8(translator.tr("files.pictures")).wstring(),
-                                  hurbex::pathFromUtf8(translator.tr("files.programs")).wstring());
-        return picker.pickFile(kind, {});
+    // The Windows "Open" and "Save as" windows, owned by the Hurbex window (the active window
+    // of this thread), with translated file filters.
+    const auto makePicker = [&translator] {
+        const auto wide = [&translator](const char* key) { return hurbex::pathFromUtf8(translator.tr(key)).wstring(); };
+        return hurbex::FilePicker(GetActiveWindow(), {.pictures = wide("files.pictures"),
+                                                      .programs = wide("files.programs"),
+                                                      .exportFile = wide("files.export"),
+                                                      .png = wide("files.png")});
     };
+    const auto pickFile = [makePicker](hurbex::FileKind kind) { return makePicker().pickFile(kind, {}); };
     home.refresh(); // with the collections
     hurbex::GameActions gameActions;
     gameActions.openFolder = [&app](const std::filesystem::path& folder) {
@@ -338,10 +345,8 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         });
     };
     gameActions.cover = coverOf;
-    gameActions.pickProgram = [&translator](const std::filesystem::path& folder) {
-        hurbex::FilePicker picker(GetActiveWindow(), hurbex::pathFromUtf8(translator.tr("files.pictures")).wstring(),
-                                  hurbex::pathFromUtf8(translator.tr("files.programs")).wstring());
-        return picker.pickFile(hurbex::FileKind::Program, folder);
+    gameActions.pickProgram = [makePicker](const std::filesystem::path& folder) {
+        return makePicker().pickFile(hurbex::FileKind::Program, folder);
     };
     gameActions.changeCover = [&covers, &background, &home, pickFile](const hurbex::GameId& id,
                                                                      std::function<void(bool, bool)> done) {
@@ -466,6 +471,25 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             }
         }
         return count;
+    };
+    // Export of the player's data (Settings > Library): "Save as", then the files are written on
+    // a worker thread (JSON + CSV with the separator of the player's spreadsheets).
+    settingsActions.exportData = [&app, &background, &translator, makePicker](
+                                     std::function<void(bool picked, bool ok, std::string file)> done) {
+        const auto today = std::format("{:%Y-%m-%d}", std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now()));
+        const auto file = makePicker().pickSaveFile(hurbex::FileKind::Export, "hurbex-export-" + today);
+        if (!file) {
+            done(false, false, {});
+            return;
+        }
+        const char separator = hurbex::isFrench(translator.tr("app.locale")) ? ';' : ',';
+        auto ok = std::make_shared<bool>(false);
+        background.run(
+            [&app, file, separator, ok] {
+                hurbex::DataExport exporter(*app.storage);
+                *ok = hurbex::DataExport::write(exporter.collect(), *file, separator);
+            },
+            [ok, file, done] { done(true, *ok, hurbex::pathToUtf8(*file)); });
     };
     settingsActions.hiddenGames = [&app] { return static_cast<int>(app.library->games({.showHidden = true}).size()); };
     settingsActions.showHiddenGames = [&home, &screens] {

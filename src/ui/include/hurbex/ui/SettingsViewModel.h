@@ -36,6 +36,9 @@ struct SettingsActions {
     std::function<int()> hiddenGames;
     // Shows the hidden games on the home screen.
     std::function<void()> showHiddenGames;
+    // Exports the player's data: asks where ("Save as"), writes the files, then done(picked, ok,
+    // file) on the UI thread (picked = false when the player cancelled).
+    std::function<void(std::function<void(bool, bool, std::string)>)> exportData;
 };
 
 // A row of "Games folders": the path and how many games Hurbex found in it.

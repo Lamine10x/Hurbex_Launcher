@@ -67,6 +67,10 @@
                     <div class="grow"><div>settings.metadata_online</div><div class="muted small">settings.metadata_online_help</div></div>
                     <span class="switch" data-class-on="metadata_online"><span class="knob"></span></span>
                 </div>
+                <div class="switch-row locked">
+                    <div class="grow"><div>settings.export_title</div><div class="muted small">settings.export_help</div></div>
+                    <span class="button ghost small" data-event-click="export_data()">settings.export_button</span>
+                </div>
             </div>
 
             <!-- Animations and sounds -->
