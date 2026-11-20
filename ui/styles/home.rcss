@@ -312,6 +312,7 @@
     margin-left: -125dp;
     margin-top: -175dp;
     cursor: pointer;
+    perspective: 700dp;
     transform: translateX(0dp) translateZ(-280dp) rotateY(0deg);
     transition: transform 0.6s cubic-out;
 }
@@ -330,20 +331,28 @@
     top: 0; right: 0; bottom: 0; left: 0;
     border-radius: 16dp;
     border: 1dp #ffffff24;
-    transform: translateY(0dp);
+    /* Always these three transforms (here, on hover, in "bob" and in HomeView's tilt toward
+       the mouse): RmlUi can only interpolate between lists of the same transforms. The depth
+       of the tilt comes from the card's perspective (.cv): a perspective() inside the list
+       breaks RmlUi's interpolation. */
+    transform: rotateX(0deg) rotateY(0deg) translateY(0dp);
     transition: transform 0.35s back-out;
 }
-/* The cards on the sides rise a little under the mouse. */
-.cv:hover .in { transform: translateY(-8dp); }
+/* Under the mouse a card rises and leans toward it (HomeView); a light spot follows. */
+.cv:hover .in { transform: rotateX(0deg) rotateY(0deg) translateY(-8dp); animation: none; }
+.cv .spot, #grid .spot {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: 15dp;
+}
 /* The chosen card floats once, slowly, after it arrives (one cycle only: an endless loop
    would draw frames all the time, against the 0 % CPU budget at rest). */
 @keyframes bob {
-    0% { transform: translateY(0dp); }
-    50% { transform: translateY(-6dp); }
-    100% { transform: translateY(0dp); }
+    0% { transform: rotateX(0deg) rotateY(0deg) translateY(0dp); }
+    50% { transform: rotateX(0deg) rotateY(0deg) translateY(-6dp); }
+    100% { transform: rotateX(0deg) rotateY(0deg) translateY(0dp); }
 }
 .cv[pos="0"] .in { animation: 5s 0.6s sine-in-out 1 bob; }
-.cv[pos="0"]:hover .in { transform: translateY(0dp); }
 /* Darker the further from the centre (the mockup's brightness 0.61 / 0.47 / 0.33). A colour
    with transparency, not "opacity": in RmlUi a child's opacity replaces its parent's. */
 .cv .dim {
@@ -454,16 +463,16 @@
     padding: 6dp 6dp 20dp 6dp;
     overflow: hidden auto;
 }
-#grid .tile { width: 136dp; display: flex; flex-direction: column; gap: 8dp; cursor: pointer; }
+#grid .tile { width: 136dp; display: flex; flex-direction: column; gap: 8dp; cursor: pointer; perspective: 900dp; }
 #grid .cover {
     position: relative;
     height: 190dp; /* 5:7, like a box cover */
     border-radius: 12dp;
     border: 1dp #ffffff1f;
-    transform: translateY(0dp) rotate(0deg);
+    transform: rotateX(0deg) rotateY(0deg) translateY(0dp) rotate(0deg);
     transition: transform 0.3s back-out;
 }
-#grid .tile:hover .cover { transform: translateY(-6dp) rotate(-1deg); }
+#grid .tile:hover .cover { transform: rotateX(0deg) rotateY(0deg) translateY(-6dp) rotate(-1deg); }
 /* The chosen tile: a light ring around the cover (a border would move the tiles). */
 #grid .tile .cover .gloss { border-radius: 11dp; }
 #grid .ptag, #grid .updt {

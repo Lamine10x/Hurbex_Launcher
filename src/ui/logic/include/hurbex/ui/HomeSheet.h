@@ -26,4 +26,15 @@ namespace hurbex {
 // About 3 seconds for 50 games.
 [[nodiscard]] double diceMoveTime(int move, int moves);
 
+// A card under the mouse leans toward it (mockup: up to 7 degrees) and a light spot follows
+// the mouse. `x` and `y` are the mouse position on the card, from 0 to 1 (0.5 = centre);
+// wide cards lean less sideways (factor 320 / width). Angles in degrees, spot in percent.
+struct CardTilt {
+    float rotateX = 0; // top toward the viewer when the mouse is at the top
+    float rotateY = 0;
+    float spotX = 50;
+    float spotY = 50;
+};
+[[nodiscard]] CardTilt cardTilt(float x, float y, float widthDp);
+
 } // namespace hurbex

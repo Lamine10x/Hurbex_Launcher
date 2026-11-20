@@ -9,6 +9,8 @@
 
 #include "hurbex/ui/HomeViewModel.h"
 
+#include <RmlUi/Core/EventListener.h>
+
 #include <functional>
 #include <vector>
 
@@ -18,9 +20,12 @@ class ElementDocument;
 
 namespace hurbex {
 
-class HomeView final : public IHomeView {
+class HomeView final : public IHomeView, private Rml::EventListener {
 public:
     explicit HomeView(Rml::ElementDocument& document);
+    ~HomeView() override;
+    HomeView(const HomeView&) = delete;
+    HomeView& operator=(const HomeView&) = delete;
 
     void showAmbient(Rgb colour, float seconds) override;
     void revealSelected() override;
@@ -49,6 +54,11 @@ private:
     std::vector<Timed> timed_; // kept in time order
     float cardsScale_ = 0;      // scale last given to the carousel (#cards)
     void fitCarousel();
+
+    // Cards leaning toward the mouse (HomeSheet.h, cardTilt), with "Full" animations only.
+    void ProcessEvent(Rml::Event& event) override;
+    void untilt();
+    Rml::ObserverPtr<Rml::Element> tilted_; // card (.cv or .tile) leaning now
 };
 
 } // namespace hurbex

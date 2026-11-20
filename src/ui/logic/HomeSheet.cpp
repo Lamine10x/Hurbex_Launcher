@@ -29,6 +29,14 @@ int diceMoves(int gameCount, unsigned random) {
     return moves;
 }
 
+CardTilt cardTilt(float x, float y, float widthDp) {
+    constexpr float kMaxDegrees = 7.0F;
+    x = std::clamp(x, 0.0F, 1.0F) - 0.5F;
+    y = std::clamp(y, 0.0F, 1.0F) - 0.5F;
+    const float k = widthDp > 0 ? std::min(1.0F, 320.0F / widthDp) : 1.0F;
+    return CardTilt{-y * 2 * kMaxDegrees, x * 2 * kMaxDegrees * k, (x + 0.5F) * 100, (y + 0.5F) * 100};
+}
+
 double diceMoveTime(int move, int moves) {
     double ms = 0.0;
     for (int k = 1; k <= move; ++k) {

@@ -41,3 +41,16 @@ TEST_CASE("Dice: fast at first, slower on the last moves, about 3 s for 50 games
     CHECK(lastStep > diceMoveTime(45, 49) - diceMoveTime(44, 49));
     CHECK(diceMoveTime(49, 49) < 3.5);
 }
+
+TEST_CASE("Card tilt: leans toward the mouse, 7 degrees at most, spot under the mouse") {
+    const auto centre = cardTilt(0.5F, 0.5F, 250);
+    CHECK(centre.rotateX == 0.0F);
+    CHECK(centre.rotateY == 0.0F);
+    const auto corner = cardTilt(1.0F, 0.0F, 250); // top right
+    CHECK(corner.rotateX == Catch::Approx(7.0));
+    CHECK(corner.rotateY == Catch::Approx(7.0));
+    CHECK(corner.spotX == Catch::Approx(100.0));
+    CHECK(corner.spotY == Catch::Approx(0.0));
+    CHECK(cardTilt(1.0F, 0.5F, 640).rotateY == Catch::Approx(3.5)); // a wide card leans less
+    CHECK(cardTilt(3.0F, -2.0F, 250).rotateX == Catch::Approx(7.0)); // outside: kept at the edge
+}

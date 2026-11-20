@@ -144,6 +144,7 @@
                         <span class="ptag">{{ game.tag }}</span>
                         <span class="updt" data-if="game.needs_update">home.update_badge</span>
                         <span class="t">{{ game.name }}</span>
+                        <div class="spot"></div>
                         <div class="dim"></div>
                     </div>
                     <div class="ring" data-if="picked && i == selected"></div>
@@ -165,6 +166,7 @@
                          data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
                         <div class="cover" data-style-decorator="game.art">
                             <div class="gloss"></div>
+                            <div class="spot"></div>
                             <span class="ptag">{{ game.tag }}</span>
                             <span class="updt" data-if="game.needs_update">home.update_badge</span>
                             <div class="ring" data-if="picked && i == selected"></div>

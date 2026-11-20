@@ -1,5 +1,6 @@
 #include "hurbex/ui/HomeView.h"
 
+#include "hurbex/ui/HomeSheet.h"
 #include "hurbex/ui/MenuPlacement.h"
 
 #include <RmlUi/Core/Element.h>
@@ -7,6 +8,7 @@
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/SystemInterface.h>
 #include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Property.h>
 #include <RmlUi/Core/ScrollTypes.h>
 #include <RmlUi/Core/Tween.h>
@@ -25,9 +27,87 @@ constexpr Rml::byte kAmbientAlpha = 150;
 // Width of the carousel in the mockup (#cards in home.rcss), in dp.
 constexpr float kCarouselWidth = 980.0F;
 
+// Transform of a card's face (.in in the carousel, .cover in the grid). Always the same list of
+// transforms as in home.rcss, so that RmlUi can interpolate between them.
+std::string faceTransform(bool carousel, float rotateX, float rotateY) {
+    return carousel ? std::format("rotateX({:.2f}deg) rotateY({:.2f}deg) translateY(-8dp)", rotateX, rotateY)
+                    : std::format("rotateX({:.2f}deg) rotateY({:.2f}deg) translateY(-6dp) rotate(-1deg)",
+                                  rotateX, rotateY);
+}
+
+// The card (.cv or .tile) that contains this element, if any.
+Rml::Element* cardOf(Rml::Element* element) {
+    for (; element != nullptr; element = element->GetParentNode()) {
+        if (element->IsClassSet("cv") || element->IsClassSet("tile")) {
+            return element;
+        }
+    }
+    return nullptr;
+}
+
 } // namespace
 
-HomeView::HomeView(Rml::ElementDocument& document) : document_(document) {}
+HomeView::HomeView(Rml::ElementDocument& document) : document_(document) {
+    document_.AddEventListener(Rml::EventId::Mousemove, this);
+    document_.AddEventListener(Rml::EventId::Mouseout, this);
+}
+
+HomeView::~HomeView() {
+    document_.RemoveEventListener(Rml::EventId::Mousemove, this);
+    document_.RemoveEventListener(Rml::EventId::Mouseout, this);
+}
+
+void HomeView::untilt() {
+    if (Rml::Element* card = tilted_.get()) {
+        for (const char* part : {".in", ".cover", ".spot"}) {
+            if (Rml::Element* e = card->QuerySelector(part)) {
+                e->RemoveProperty(Rml::PropertyId::Transform);
+                e->RemoveProperty(Rml::PropertyId::Decorator);
+            }
+        }
+    }
+    tilted_.reset();
+}
+
+void HomeView::ProcessEvent(Rml::Event& event) {
+    Rml::Context* context = document_.GetContext();
+    // Only with "Full" animations, and not while a card is being dragged.
+    if (context == nullptr || document_.IsClassSet("anim-reduced") || document_.IsClassSet("anim-none") ||
+        document_.IsClassSet("settling")) {
+        untilt();
+        return;
+    }
+    Rml::Element* card = cardOf(context->GetHoverElement());
+    if (card != tilted_.get()) {
+        untilt();
+    }
+    if (card == nullptr || event.GetId() != Rml::EventId::Mousemove) {
+        return;
+    }
+    const bool carousel = card->IsClassSet("cv");
+    Rml::Element* face = card->QuerySelector(carousel ? ".in" : ".cover");
+    if (face == nullptr) {
+        return;
+    }
+    // The mouse on the card's own plane (the cards of the carousel are turned in 3D).
+    Rml::Vector2f point(event.GetParameter<float>("mouse_x", 0.0F), event.GetParameter<float>("mouse_y", 0.0F));
+    if (!face->Project(point)) {
+        return;
+    }
+    const Rml::Vector2f origin = face->GetAbsoluteOffset(Rml::BoxArea::Border);
+    const Rml::Vector2f size = face->GetBox().GetSize(Rml::BoxArea::Border);
+    if (size.x <= 0 || size.y <= 0) {
+        return;
+    }
+    const float ratio = context->GetDensityIndependentPixelRatio();
+    const CardTilt tilt = cardTilt((point.x - origin.x) / size.x, (point.y - origin.y) / size.y, size.x / ratio);
+    face->SetProperty("transform", faceTransform(carousel, tilt.rotateX, tilt.rotateY));
+    if (Rml::Element* spot = face->QuerySelector(".spot")) {
+        spot->SetProperty("decorator", std::format("radial-gradient(circle at {:.0f}% {:.0f}%, #ffffff38 0%, #ffffff00 45%)",
+                                                   tilt.spotX, tilt.spotY));
+    }
+    tilted_ = card->GetObserverPtr();
+}
 
 void HomeView::showAmbient(Rgb colour, float seconds) {
     Rml::Element* ambient = document_.GetElementById("ambient");
