@@ -402,6 +402,8 @@
 }
 .cv .updt { top: 8dp; left: 8dp; background-color: #f2f2f2; color: #0a0a0a; }
 /* Reflection on the floor: the card's dark colour and its name upside down, fading out. */
+/* Reflection and shadow are only drawn: a click there does not choose the card. */
+.cv .reflect, .cv .shadow { pointer-events: none; }
 .cv .reflect {
     position: absolute;
     left: 0; right: 0;
