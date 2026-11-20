@@ -1,0 +1,265 @@
+#include "hurbex/ui/SettingsViewModel.h"
+
+#include "hurbex/ui/SettingValues.h"
+
+#include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/DataModelHandle.h>
+
+#include <algorithm>
+#include <format>
+
+namespace hurbex {
+namespace {
+
+// Same format as LocalPlatform::kFoldersSetting: one folder per line.
+constexpr const char* kFoldersKey = "local.folders";
+
+std::string key(std::string_view k) { return std::string(k); }
+
+} // namespace
+
+SettingsViewModel::SettingsViewModel(IStorage& storage, LauncherStartupService* launchers, INavigator& navigator,
+                                     const Translator& tr, SettingsActions actions)
+    : storage_(storage), launchers_(launchers), navigator_(navigator), tr_(tr), actions_(std::move(actions)) {}
+
+bool SettingsViewModel::bind(Rml::Context& context) {
+    Rml::DataModelConstructor ctor = context.CreateDataModel("settings");
+    if (!ctor) {
+        return false;
+    }
+    if (auto l = ctor.RegisterStruct<LauncherRowVM>()) {
+        l.RegisterMember("id", &LauncherRowVM::id);
+        l.RegisterMember("name", &LauncherRowVM::name);
+        l.RegisterMember("platform", &LauncherRowVM::platform);
+        l.RegisterMember("enabled", &LauncherRowVM::enabled);
+        l.RegisterMember("can_change", &LauncherRowVM::canChange);
+    }
+    ctor.RegisterArray<std::vector<LauncherRowVM>>();
+    ctor.RegisterArray<std::vector<Rml::String>>();
+    ctor.Bind("section", &section_);
+    ctor.Bind("animations", &animations_);
+    ctor.Bind("language", &language_);
+    ctor.Bind("language_changed", &languageChanged_);
+    ctor.Bind("sounds", &sounds_);
+    ctor.Bind("volume", &volume_);
+    ctor.Bind("sleep", &sleep_);
+    ctor.Bind("close_launcher", &closeLauncher_);
+    ctor.Bind("saves_auto", &savesAuto_);
+    ctor.Bind("scan_on_start", &scanOnStart_);
+    ctor.Bind("metadata_online", &metadataOnline_);
+    ctor.Bind("folders", &folders_);
+    ctor.Bind("new_folder", &newFolder_);
+    ctor.Bind("platforms", &platforms_);
+    ctor.Bind("status", &status_);
+    ctor.Bind("launchers", &launcherRows_);
+    ctor.BindEventCallback("set_section", &SettingsViewModel::onSection, this);
+    ctor.BindEventCallback("set_animations", &SettingsViewModel::onAnimations, this);
+    ctor.BindEventCallback("toggle", &SettingsViewModel::onSwitch, this);
+    ctor.BindEventCallback("volume_changed", &SettingsViewModel::onVolume, this);
+    ctor.BindEventCallback("set_language", &SettingsViewModel::onLanguage, this);
+    ctor.BindEventCallback("new_folder_changed", &SettingsViewModel::onNewFolder, this);
+    ctor.BindEventCallback("add_folder", &SettingsViewModel::onAddFolder, this);
+    ctor.BindEventCallback("remove_folder", &SettingsViewModel::onRemoveFolder, this);
+    ctor.BindEventCallback("rescan", &SettingsViewModel::onRescan, this);
+    ctor.BindEventCallback("toggle_launcher", &SettingsViewModel::onLauncher, this);
+    ctor.BindEventCallback("go", &SettingsViewModel::onGo, this);
+    model_ = ctor.GetModelHandle();
+    return true;
+}
+
+void SettingsViewModel::refresh() {
+    using namespace settings;
+    animations_ = toString(parseAnimationLevel(storage_.setting(key(kAnimations)).value_or("full")));
+    sounds_ = readSwitch(storage_.setting(key(kSounds)), true);
+    volume_ = readVolume(storage_.setting(key(kVolume)));
+    language_ = readLanguage(storage_.setting(key(kLanguage)), tr_.tr("app.locale"));
+    sleep_ = readSwitch(storage_.setting(key(kSleep)), true);
+    closeLauncher_ = readSwitch(storage_.setting(key(kCloseLauncher)), true);
+    savesAuto_ = readSwitch(storage_.setting(key(kSavesAuto)), true);
+    scanOnStart_ = readSwitch(storage_.setting(key(kScanOnStart)), true);
+    metadataOnline_ = readSwitch(storage_.setting(key(kMetadataOnline)), true);
+
+    folders_.clear();
+    const std::string text = storage_.setting(kFoldersKey).value_or("");
+    std::size_t start = 0;
+    while (start < text.size()) {
+        const auto end = text.find('\n', start);
+        auto line = text.substr(start, end == std::string::npos ? std::string::npos : end - start);
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        if (!line.empty()) {
+            folders_.push_back(line);
+        }
+        start = end == std::string::npos ? text.size() : end + 1;
+    }
+
+    platforms_ = tr_.tr("settings.platforms_searching");
+    if (actions_.detectPlatforms) {
+        actions_.detectPlatforms([this](std::vector<std::string> names, int games) {
+            std::string list;
+            for (const auto& n : names) {
+                list += (list.empty() ? "" : ", ") + tr_.tr("platform." + n);
+            }
+            platforms_ = names.empty() ? tr_.tr("settings.platforms_none")
+                                       : std::format("{} · {} {} · {} {}", list, names.size(),
+                                                     tr_.tr("settings.detected"), games, tr_.tr("settings.games"));
+            model_.DirtyVariable("platforms");
+        });
+    }
+    loadLaunchers();
+    if (model_) {
+        model_.DirtyAllVariables();
+    }
+}
+
+void SettingsViewModel::loadLaunchers() {
+    launcherRows_.clear();
+    if (launchers_ == nullptr) {
+        return;
+    }
+    for (const auto& l : launchers_->launchers()) { // read only: nothing is changed here
+        launcherRows_.push_back({l.entry.id, l.entry.name, tr_.tr("platform." + std::string(toKey(l.platform))),
+                                 l.entry.enabled, l.entry.canChange});
+    }
+}
+
+void SettingsViewModel::onSection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    section_ = args.empty() ? Rml::String("library") : args[0].Get<Rml::String>();
+    model_.DirtyVariable("section");
+}
+
+void SettingsViewModel::onAnimations(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const auto level = parseAnimationLevel(args.empty() ? "full" : args[0].Get<Rml::String>());
+    animations_ = toString(level);
+    storage_.setSetting(key(settings::kAnimations), animations_);
+    if (actions_.applyAnimations) {
+        actions_.applyAnimations(level);
+    }
+    model_.DirtyVariable("animations");
+}
+
+void SettingsViewModel::onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    using namespace settings;
+    const auto name = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+    const auto flip = [&](bool& value, std::string_view settingKey) {
+        value = !value;
+        storage_.setSetting(key(settingKey), writeSwitch(value));
+    };
+    if (name == "sounds") {
+        flip(sounds_, kSounds);
+        if (actions_.applySounds) {
+            actions_.applySounds(sounds_, volume_);
+        }
+    } else if (name == "sleep") {
+        flip(sleep_, kSleep);
+        if (actions_.applySleep) {
+            actions_.applySleep(sleep_);
+        }
+    } else if (name == "close_launcher") {
+        flip(closeLauncher_, kCloseLauncher);
+        if (actions_.applyCloseLauncher) {
+            actions_.applyCloseLauncher(closeLauncher_);
+        }
+    } else if (name == "saves_auto") {
+        flip(savesAuto_, kSavesAuto);
+    } else if (name == "scan_on_start") {
+        flip(scanOnStart_, kScanOnStart);
+    } else if (name == "metadata_online") {
+        flip(metadataOnline_, kMetadataOnline);
+    } else {
+        return;
+    }
+    model_.DirtyAllVariables();
+}
+
+void SettingsViewModel::onVolume(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    volume_ = settings::readVolume(args.empty() ? std::nullopt : std::optional<std::string>(args[0].Get<Rml::String>()));
+    storage_.setSetting(key(settings::kVolume), std::to_string(volume_));
+    if (actions_.applySounds) {
+        actions_.applySounds(sounds_, volume_);
+    }
+}
+
+void SettingsViewModel::onLanguage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const auto lang = settings::readLanguage(
+        args.empty() ? std::nullopt : std::optional<std::string>(args[0].Get<Rml::String>()), language_);
+    if (lang == language_) {
+        return;
+    }
+    language_ = lang;
+    storage_.setSetting(key(settings::kLanguage), language_);
+    languageChanged_ = true; // every text is translated when the screens load: needs a restart
+    model_.DirtyVariable("language");
+    model_.DirtyVariable("language_changed");
+}
+
+void SettingsViewModel::onNewFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    newFolder_ = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+}
+
+void SettingsViewModel::saveFolders() {
+    std::string text;
+    std::vector<std::string> list;
+    for (const auto& f : folders_) {
+        text += (text.empty() ? "" : "\n") + f;
+        list.push_back(f);
+    }
+    storage_.setSetting(kFoldersKey, text);
+    if (actions_.applyFolders) {
+        actions_.applyFolders(list);
+    }
+    model_.DirtyVariable("folders");
+}
+
+void SettingsViewModel::onAddFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    auto folder = newFolder_;
+    while (!folder.empty() && (folder.back() == ' ' || folder.back() == '\\' || folder.back() == '/')) {
+        folder.pop_back();
+    }
+    if (folder.empty() || std::ranges::find(folders_, folder) != folders_.end()) {
+        return;
+    }
+    folders_.push_back(folder);
+    newFolder_.clear();
+    model_.DirtyVariable("new_folder");
+    saveFolders();
+}
+
+void SettingsViewModel::onRemoveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const int i = args.empty() ? -1 : args[0].Get<int>(-1);
+    if (i < 0 || i >= static_cast<int>(folders_.size())) {
+        return;
+    }
+    folders_.erase(folders_.begin() + i);
+    saveFolders();
+}
+
+void SettingsViewModel::onRescan(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (actions_.rescan) {
+        actions_.rescan();
+    }
+    status_ = tr_.tr("settings.scanning");
+    model_.DirtyVariable("status");
+}
+
+void SettingsViewModel::onLauncher(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const int i = args.empty() ? -1 : args[0].Get<int>(-1);
+    if (launchers_ == nullptr || i < 0 || i >= static_cast<int>(launcherRows_.size())) {
+        return;
+    }
+    // The player clicked this switch: the only moment Hurbex changes a start-up entry.
+    const auto& row = launcherRows_[static_cast<std::size_t>(i)];
+    const bool ok = row.enabled ? launchers_->disable(row.id) : launchers_->restore(row.id);
+    status_ = tr_.tr(ok ? "settings.launcher_done" : "settings.launcher_failed");
+    loadLaunchers();
+    model_.DirtyAllVariables();
+}
+
+void SettingsViewModel::onGo(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    if (const auto screen = screenFromKey(args.empty() ? "" : args[0].Get<Rml::String>())) {
+        navigator_.show(*screen);
+    }
+}
+
+} // namespace hurbex

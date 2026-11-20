@@ -111,3 +111,23 @@ TEST_CASE("Format: durations, sizes and days, in French and English") {
     CHECK(formatDateTime(t0, "fr").size() == 16); // dd/mm/yyyy hh:mm
     CHECK(formatDateTime(t0, "en")[4] == '-');    // yyyy-mm-dd hh:mm
 }
+
+#include "hurbex/ui/SettingValues.h"
+
+TEST_CASE("Settings values: switches, volume, language") {
+    using namespace hurbex::settings;
+    CHECK(readSwitch(std::string("on"), false));
+    CHECK_FALSE(readSwitch(std::string("off"), true));
+    CHECK(readSwitch(std::string("1"), false));
+    CHECK(readSwitch(std::nullopt, true));            // never set: default
+    CHECK_FALSE(readSwitch(std::string("maybe"), false)); // broken value: default
+    CHECK(writeSwitch(true) == "on");
+    CHECK(readVolume(std::string("80")) == 80);
+    CHECK(readVolume(std::string("140")) == 100);
+    CHECK(readVolume(std::string("-5")) == 0);
+    CHECK(readVolume(std::string("loud")) == 50);
+    CHECK(readVolume(std::nullopt) == 50);
+    CHECK(readLanguage(std::string("en"), "fr") == "en");
+    CHECK(readLanguage(std::string("de"), "fr") == "fr");
+    CHECK(readLanguage(std::nullopt, "en") == "en");
+}

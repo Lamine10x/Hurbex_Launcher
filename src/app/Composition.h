@@ -38,6 +38,11 @@ struct App {
     // onDone is called on the UI thread after each rescan.
     void watchLocalFolders(std::function<void()> onDone);
 
+    // Settings > Library: new list of local games folders (saved by the caller), then a rescan.
+    void setLocalFolders(const std::vector<std::filesystem::path>& folders);
+    // Keys of the stores installed on this PC ("steam", "epic"…). Reads files: call off the UI thread.
+    [[nodiscard]] std::vector<std::string> installedPlatforms() const;
+
     UiDispatcher& dispatcher;
     EventBus bus;
     WindowsSystem system;
@@ -55,6 +60,7 @@ struct App {
 private:
     void registerPlatforms(bool demo);
     class LocalPlatform* local_ = nullptr; // owned by `platforms`; null in demo mode
+    std::function<void()> afterLocalScan_; // UI refresh after a local folders rescan
 
     // Process tracking of platform launches (GameProcessTracker.h). The thread polls every
     // 2 s ONLY while a game is being searched; otherwise it sleeps until woken up.

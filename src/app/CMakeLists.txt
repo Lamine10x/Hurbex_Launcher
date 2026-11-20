@@ -1,7 +1,7 @@
 # L'application : le seul endroit qui connaît tous les modules et les assemble.
 add_executable(hurbex WIN32 main.cpp Composition.cpp UiDispatcher.cpp FrameScheduler.cpp Bench.cpp WindowSleep.cpp BackgroundQueue.cpp hurbex.manifest)
 target_link_libraries(hurbex PRIVATE
-    hurbex_core hurbex_notifications hurbex_library hurbex_launch hurbex_sessions hurbex_saves hurbex_metadata
+    hurbex_core hurbex_notifications hurbex_startup hurbex_library hurbex_launch hurbex_sessions hurbex_saves hurbex_metadata
     hurbex_platforms hurbex_adapter_sqlite hurbex_adapter_windows hurbex_adapter_http
     hurbex_adapter_audio hurbex_adapter_presentmon hurbex_adapter_discord
     hurbex_ui hurbex_rmlui_backend RmlUi::RmlUi)

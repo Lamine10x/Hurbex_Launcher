@@ -18,6 +18,8 @@ public:
     Action gameEnded();
     // The player opened Hurbex by hand (taskbar) during the game: it is awake again.
     void wokenByPlayer() { sleeping_ = false; }
+    // Settings > Game: "sleep during a game".
+    void setEnabled(bool enabled) { enabled_ = enabled; }
 
     [[nodiscard]] bool sleeping() const { return sleeping_; }
     [[nodiscard]] int runningGames() const { return running_; }

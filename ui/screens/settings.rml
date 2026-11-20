@@ -1,0 +1,129 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/icons.rcss"/>
+    <link type="text/rcss" href="../styles/settings.rcss"/>
+</head>
+<!-- Settings (design/captures/Parametres.png). Data: SettingsViewModel (data model "settings").
+     Every change is saved at once. -->
+<body data-model="settings">
+    <div id="page">
+        <div id="menu">
+            <div class="title big">settings.title</div>
+            <div class="item" data-class-active="section == 'library'" data-event-click="set_section('library')">
+                <span class="icon i-grid"></span>settings.section_library</div>
+            <div class="item" data-class-active="section == 'look'" data-event-click="set_section('look')">
+                <span class="icon i-sound-on"></span>settings.section_look</div>
+            <div class="item" data-class-active="section == 'game'" data-event-click="set_section('game')">
+                <span class="icon i-gamepad"></span>settings.section_game</div>
+            <div class="item" data-class-active="section == 'startup'" data-event-click="set_section('startup')">
+                <span class="icon i-settings"></span>settings.section_startup</div>
+            <div class="item" data-class-active="section == 'keys'" data-event-click="set_section('keys')">
+                <span class="icon i-wrench"></span>settings.section_keys</div>
+        </div>
+
+        <div id="content">
+            <div class="status muted" data-if="status != ''">{{ status }}</div>
+
+            <!-- Library -->
+            <div data-if="section == 'library'">
+                <div class="label">settings.platforms</div>
+                <div class="box row">
+                    <span class="icon i-gamepad"></span><span class="grow">{{ platforms }}</span>
+                    <span class="button ghost" data-event-click="go('platforms')">settings.manage</span>
+                </div>
+                <div class="label">settings.folders</div>
+                <div class="box row" data-for="f, i : folders">
+                    <span class="icon i-folder"></span><span class="grow path">{{ f }}</span>
+                    <span class="button ghost small" data-event-click="remove_folder(i)">settings.remove</span>
+                </div>
+                <div class="muted small" data-if="folders.size == 0">settings.no_folder</div>
+                <div class="row add">
+                    <input type="text" class="text grow" data-value="new_folder" data-event-change="new_folder_changed(ev.value)"/>
+                    <span class="button ghost" data-event-click="add_folder()"><span class="icon i-plus"></span>settings.add_folder</span>
+                    <span class="button ghost" data-event-click="rescan()">settings.rescan</span>
+                    <span class="button ghost" data-event-click="go('welcome')">settings.welcome_again</span>
+                </div>
+                <div class="switch-row" data-event-click="toggle('saves_auto')">
+                    <div class="grow"><div>settings.saves_auto</div><div class="muted small">settings.saves_auto_help</div></div>
+                    <span class="switch" data-class-on="saves_auto"><span class="knob"></span></span>
+                </div>
+                <div class="switch-row" data-event-click="toggle('scan_on_start')">
+                    <div class="grow"><div>settings.scan_on_start</div><div class="muted small">settings.scan_on_start_help</div></div>
+                    <span class="switch" data-class-on="scan_on_start"><span class="knob"></span></span>
+                </div>
+                <div class="switch-row" data-event-click="toggle('metadata_online')">
+                    <div class="grow"><div>settings.metadata_online</div><div class="muted small">settings.metadata_online_help</div></div>
+                    <span class="switch" data-class-on="metadata_online"><span class="knob"></span></span>
+                </div>
+            </div>
+
+            <!-- Animations and sounds -->
+            <div data-if="section == 'look'">
+                <div class="label">settings.animations</div>
+                <div class="segmented">
+                    <span data-class-active="animations == 'full'" data-event-click="set_animations('full')">settings.anim_full</span>
+                    <span data-class-active="animations == 'reduced'" data-event-click="set_animations('reduced')">settings.anim_reduced</span>
+                    <span data-class-active="animations == 'none'" data-event-click="set_animations('none')">settings.anim_none</span>
+                </div>
+                <div class="muted small spaced">settings.animations_help</div>
+                <div class="switch-row" data-event-click="toggle('sounds')">
+                    <div class="grow"><div>settings.sounds</div><div class="muted small">settings.sounds_help</div></div>
+                    <span class="switch" data-class-on="sounds"><span class="knob"></span></span>
+                </div>
+                <div class="row" data-if="sounds">
+                    <span class="icon i-sound-off"></span>
+                    <input type="range" class="grow" min="0" max="100" step="5" data-value="volume"
+                           data-event-change="volume_changed(ev.value)"/>
+                    <span class="icon i-sound-on"></span>
+                </div>
+                <div class="label">settings.language</div>
+                <div class="segmented">
+                    <span data-class-active="language == 'fr'" data-event-click="set_language('fr')">settings.lang_fr</span>
+                    <span data-class-active="language == 'en'" data-event-click="set_language('en')">settings.lang_en</span>
+                </div>
+                <div class="muted small spaced" data-if="language_changed">settings.restart_for_language</div>
+            </div>
+
+            <!-- Game and performance -->
+            <div data-if="section == 'game'">
+                <div class="switch-row" data-event-click="toggle('close_launcher')">
+                    <div class="grow"><div>settings.close_launcher</div><div class="muted small">settings.close_launcher_help</div></div>
+                    <span class="switch" data-class-on="close_launcher"><span class="knob"></span></span>
+                </div>
+                <div class="switch-row" data-event-click="toggle('sleep')">
+                    <div class="grow"><div>settings.sleep</div><div class="muted small">settings.sleep_help</div></div>
+                    <span class="switch" data-class-on="sleep"><span class="knob"></span></span>
+                </div>
+            </div>
+
+            <!-- Launchers started with Windows: changed only when the player clicks a switch. -->
+            <div data-if="section == 'startup'">
+                <div class="muted spaced">settings.startup_help</div>
+                <div class="muted" data-if="launchers.size == 0">settings.startup_none</div>
+                <div class="switch-row" data-for="l, i : launchers" data-event-click="toggle_launcher(i)"
+                     data-class-locked="!l.can_change">
+                    <div class="grow"><div>{{ l.platform }}</div><div class="muted small">{{ l.name }}</div></div>
+                    <span class="muted small" data-if="!l.can_change">settings.startup_admin</span>
+                    <span class="switch" data-if="l.can_change" data-class-on="l.enabled"><span class="knob"></span></span>
+                </div>
+            </div>
+
+            <!-- Keyboard shortcuts -->
+            <div data-if="section == 'keys'">
+                <div class="keys">
+                    <div class="row"><span class="key">settings.k_arrows</span><span>settings.k_arrows_text</span></div>
+                    <div class="row"><span class="key">settings.k_enter</span><span>settings.k_enter_text</span></div>
+                    <div class="row"><span class="key">V</span><span>settings.k_v_text</span></div>
+                    <div class="row"><span class="key">/</span><span>settings.k_slash_text</span></div>
+                    <div class="row"><span class="key">CTRL K</span><span>settings.k_ctrlk_text</span></div>
+                    <div class="row"><span class="key">settings.k_letter</span><span>settings.k_letter_text</span></div>
+                    <div class="row"><span class="key">settings.k_home_end</span><span>settings.k_home_end_text</span></div>
+                    <div class="row"><span class="key">settings.k_esc</span><span>settings.k_esc_text</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</rml>

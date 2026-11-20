@@ -1,0 +1,101 @@
+/* Settings (design/captures/Parametres.png). */
+
+#page {
+    position: absolute;
+    top: 64dp; bottom: 0; left: 0; right: 0;
+    padding: 30dp 60dp 40dp 60dp;
+    overflow-y: auto;
+}
+#menu { position: absolute; top: 30dp; left: 60dp; width: 270dp; }
+#menu .big { font-size: 40dp; margin-bottom: 22dp; }
+#menu .item {
+    padding: 12dp 16dp;
+    margin-bottom: 4dp;
+    border-radius: 14dp;
+    color: #a3a3a3;
+    cursor: pointer;
+}
+#menu .item.active { background-color: #161616; color: #f2f2f2; }
+#content { margin-left: 310dp; margin-top: 76dp; max-width: 820dp; }
+#content .label { margin: 20dp 0 10dp 0; }
+.status { margin-bottom: 10dp; }
+.box {
+    padding: 14dp 16dp;
+    margin-bottom: 8dp;
+    border-radius: 16dp;
+    background-color: #0e0e0e;
+}
+.row { display: flex; align-items: center; }
+.row .button { margin-left: 8dp; }
+.grow { flex: 1; }
+.path { font-family: Oxanium; font-size: 13dp; }
+.add { margin: 10dp 0 18dp 0; }
+input.text {
+    padding: 9dp 12dp;
+    border-radius: 12dp;
+    background-color: #0b0b0b;
+    border: 1dp #262626;
+    color: #f2f2f2;
+}
+input.text:focus { border-color: #a3a3a3; }
+input[type="range"] { height: 18dp; margin: 0 10dp; }
+input[type="range"] slidertrack { height: 4dp; margin-top: 7dp; border-radius: 2dp; background-color: #262626; }
+input[type="range"] sliderbar { width: 16dp; height: 16dp; border-radius: 8dp; background-color: #f2f2f2; }
+input[type="range"] sliderarrowdec, input[type="range"] sliderarrowinc { width: 0; }
+.small { font-size: 12dp; margin-top: 3dp; }
+.spaced { margin: 8dp 0 14dp 0; }
+.switch-row {
+    display: flex;
+    align-items: center;
+    padding: 16dp 0;
+    border-bottom: 1dp #161616;
+    cursor: pointer;
+}
+.switch-row.locked { cursor: auto; }
+.switch {
+    display: inline-block;
+    position: relative;
+    width: 44dp;
+    height: 26dp;
+    margin-left: 16dp;
+    border-radius: 13dp;
+    background-color: #262626;
+    flex-shrink: 0;
+    transition: background-color 0.14s cubic-out;
+}
+.switch .knob {
+    position: absolute;
+    top: 4dp; left: 4dp;
+    width: 18dp; height: 18dp;
+    border-radius: 9dp;
+    background-color: #a3a3a3;
+}
+.switch.on { background-color: #f2f2f2; }
+.switch.on .knob { left: 22dp; background-color: #000; }
+.segmented {
+    display: inline-block;
+    padding: 4dp;
+    border-radius: 999dp;
+    background-color: #161616;
+}
+.segmented span {
+    display: inline-block;
+    padding: 8dp 16dp;
+    border-radius: 999dp;
+    font-size: 13dp;
+    color: #a3a3a3;
+    cursor: pointer;
+}
+.segmented span.active { background-color: #f2f2f2; color: #000; }
+.button.small { padding: 5dp 12dp; font-size: 12dp; }
+.keys .row { padding: 10dp 0; border-bottom: 1dp #161616; }
+.key {
+    display: inline-block;
+    min-width: 120dp;
+    margin-right: 18dp;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 12dp;
+    color: #a3a3a3;
+}
+.add input.text { flex: 1; width: 220dp; }

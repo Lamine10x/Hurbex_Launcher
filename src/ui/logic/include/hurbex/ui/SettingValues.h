@@ -1,0 +1,31 @@
+#pragma once
+// The settings of the Settings screen, as stored in the local database (text values),
+// and how they are read back. Pure functions: tested.
+
+#include <optional>
+#include <string>
+#include <string_view>
+
+namespace hurbex::settings {
+
+// Keys of the settings table.
+inline constexpr std::string_view kAnimations = "ui.animations";      // full / reduced / none
+inline constexpr std::string_view kSounds = "ui.sounds";              // on / off
+inline constexpr std::string_view kVolume = "ui.volume";              // 0-100
+inline constexpr std::string_view kLanguage = "language";             // fr / en
+inline constexpr std::string_view kCloseLauncher = "launch.close_launcher"; // on / off
+inline constexpr std::string_view kSleep = "game.sleep";              // on / off
+inline constexpr std::string_view kSavesAuto = "saves.auto";          // on / off
+inline constexpr std::string_view kScanOnStart = "library.scan_on_start"; // on / off
+inline constexpr std::string_view kMetadataOnline = "metadata.online";  // on / off
+inline constexpr std::string_view kWelcomeDone = "welcome.done";      // on once the welcome screen was passed
+
+// "on"/"off" (also "1"/"0", "true"/"false"); anything else or nothing: `fallback`.
+[[nodiscard]] bool readSwitch(const std::optional<std::string>& value, bool fallback);
+[[nodiscard]] std::string writeSwitch(bool on);
+// Volume 0-100; bad text: 50. Clamped.
+[[nodiscard]] int readVolume(const std::optional<std::string>& value);
+// "fr" or "en" only; anything else: `fallback`.
+[[nodiscard]] std::string readLanguage(const std::optional<std::string>& value, std::string_view fallback);
+
+} // namespace hurbex::settings

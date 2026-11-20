@@ -90,7 +90,14 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   notifications.rml (right panel, filters All/Games/System, mark all as read, actions: game page,
   library, profile), unread count on the header's bell, sound on new notifications. Built after
   build/debug was deleted and rebuilt (approved by Bonfils). Invitations/friends: v1.1.
-- [ ] F8. Settings
+- [x] F8. Settings: settings.rml + SettingsViewModel, 5 sections. Library: installed stores (found on
+  the worker thread), local games folders (add by path, remove, scan now -> App::setLocalFolders),
+  welcome again, switches (saves copy, scan at start-up, online metadata). Animations (applied at
+  once, replaces the F11 debug key in practice), sounds + volume slider, language (restart needed).
+  Game: close launcher after the game, sleep during the game (applied live). Launchers at start-up:
+  the C4 service, a launcher is turned off/on ONLY when the player clicks its switch; all-users
+  entries are read only. Shortcuts list. Values parsed by settings::read* (ui/logic, tested).
+  Not done: a Windows folder picker (type the path), the "Shelf" view (v1.1).
 - [ ] F9. Welcome (first launch)
 - [ ] F10. Difficult cases (Etats)
 - [ ] F11. Platforms

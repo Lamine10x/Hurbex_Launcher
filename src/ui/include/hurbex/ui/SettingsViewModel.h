@@ -1,0 +1,81 @@
+#pragma once
+// View-model of the Settings screen (ui/screens/settings.rml, data model "settings").
+// Every change is saved in the local database at once, then applied through
+// SettingsActions (src/app knows how: animations, sounds, folders, launchers…).
+
+#include "hurbex/core/ports/IStorage.h"
+#include "hurbex/startup/LauncherStartupService.h"
+#include "hurbex/ui/AnimationLevel.h"
+#include "hurbex/ui/Navigator.h"
+#include "hurbex/ui/Translator.h"
+
+#include <RmlUi/Core/DataModelHandle.h>
+#include <RmlUi/Core/Types.h>
+
+#include <functional>
+#include <string>
+#include <vector>
+
+namespace Rml {
+class Context;
+}
+
+namespace hurbex {
+
+struct SettingsActions {
+    std::function<void(AnimationLevel)> applyAnimations;
+    std::function<void(bool on, int volume)> applySounds;
+    std::function<void(bool on)> applySleep;
+    std::function<void(bool on)> applyCloseLauncher;
+    std::function<void(const std::vector<std::string>&)> applyFolders; // UTF-8 paths
+    std::function<void()> rescan;
+    // Names of the stores installed on this PC and the number of games (worker thread -> UI thread).
+    std::function<void(std::function<void(std::vector<std::string>, int)>)> detectPlatforms;
+};
+
+struct LauncherRowVM {
+    Rml::String id, name, platform;
+    bool enabled = true;
+    bool canChange = true;
+};
+
+class SettingsViewModel {
+public:
+    SettingsViewModel(IStorage& storage, LauncherStartupService* launchers, INavigator& navigator,
+                      const Translator& tr, SettingsActions actions);
+
+    bool bind(Rml::Context& context);
+    void refresh(); // when the screen is shown
+
+private:
+    void onSection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onAnimations(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onVolume(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onLanguage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onNewFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onAddFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onRemoveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onRescan(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onLauncher(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onGo(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+
+    void saveFolders();
+    void loadLaunchers();
+
+    IStorage& storage_;
+    LauncherStartupService* launchers_;
+    INavigator& navigator_;
+    const Translator& tr_;
+    SettingsActions actions_;
+    Rml::DataModelHandle model_;
+
+    Rml::String section_ = "library", animations_ = "full", language_ = "fr", newFolder_, platforms_, status_;
+    bool sounds_ = true, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
+         metadataOnline_ = true, languageChanged_ = false;
+    int volume_ = 50;
+    std::vector<Rml::String> folders_;
+    std::vector<LauncherRowVM> launcherRows_;
+};
+
+} // namespace hurbex

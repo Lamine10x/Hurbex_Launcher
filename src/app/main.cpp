@@ -11,6 +11,7 @@
 #include "WindowSleep.h"
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/SoundPlayer.h"
+#include "hurbex/adapters/StartupEntries.h"
 #include "hurbex/adapters/SingleInstance.h"
 #include "hurbex/core/Events.h"
 #include "hurbex/core/Utf8Path.h"
@@ -26,6 +27,9 @@
 #include "hurbex/ui/SessionViewModel.h"
 #include "hurbex/ui/StatsViewModel.h"
 #include "hurbex/ui/ScreenHost.h"
+#include "hurbex/ui/SettingValues.h"
+#include "hurbex/ui/SettingsViewModel.h"
+#include "hurbex/startup/LauncherStartupService.h"
 #include "hurbex/ui/TranslatingSystemInterface.h"
 #include "hurbex/ui/Translator.h"
 
@@ -226,8 +230,11 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
 
     // UI sounds (assets/sfx, Kenney CC0). Setting "ui.sounds" (on/off) and "ui.volume" (0-100).
     hurbex::SoundPlayer sounds(exeDir / "assets" / "sfx");
-    sounds.setEnabled(!bench && app.storage->setting("ui.sounds").value_or("on") != "off");
-    sounds.setVolume(static_cast<float>(std::stoi(app.storage->setting("ui.volume").value_or("50"))) / 100.0F);
+    namespace keys = hurbex::settings;
+    const auto settingOf = [&app](std::string_view key) { return app.storage->setting(std::string(key)); };
+    sounds.setEnabled(!bench && keys::readSwitch(settingOf(keys::kSounds), true));
+    sounds.setVolume(static_cast<float>(keys::readVolume(settingOf(keys::kVolume))) / 100.0F);
+    app.launch->setSettings({.closeLauncherAfterGame = keys::readSwitch(settingOf(keys::kCloseLauncher), true)});
     const auto playSound = [&sounds](const char* name) { sounds.play(name); };
     home.setSound(playSound);
 
@@ -329,6 +336,47 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     app.notifications->setOnChanged([&dispatcher, &notesPanel] { dispatcher.post([&notesPanel] { notesPanel.refresh(); }); });
     nav.setNotificationsToggle([&notesPanel] { notesPanel.toggle(); });
 
+    // Sleep during a game (GameSleep.h); switched on/off in Settings > Game.
+    hurbex::GameSleepPolicy sleepPolicy(!bench && keys::readSwitch(settingOf(keys::kSleep), true));
+
+    // Settings. Launchers at Windows start-up: read here, changed only when the player clicks.
+    hurbex::StartupEntries startupEntries;
+    hurbex::LauncherStartupService startupLaunchers(startupEntries, *app.storage);
+    hurbex::SettingsActions settingsActions;
+    settingsActions.applyAnimations = [&home, &homeView](hurbex::AnimationLevel level) {
+        home.setAnimationLevel(level);
+        (void)homeView;
+    };
+    settingsActions.applySounds = [&sounds](bool on, int volume) {
+        sounds.setEnabled(on);
+        sounds.setVolume(static_cast<float>(volume) / 100.0F);
+        sounds.play("ui/toggle.ogg");
+    };
+    settingsActions.applySleep = [&sleepPolicy](bool on) { sleepPolicy.setEnabled(on); };
+    settingsActions.applyCloseLauncher = [&app](bool on) { app.launch->setSettings({.closeLauncherAfterGame = on}); };
+    settingsActions.applyFolders = [&app](const std::vector<std::string>& folders) {
+        std::vector<std::filesystem::path> paths;
+        for (const auto& f : folders) {
+            paths.push_back(hurbex::pathFromUtf8(f));
+        }
+        app.setLocalFolders(paths);
+    };
+    settingsActions.rescan = [&app, &home] { app.refreshLibraryInBackground([&home] { home.refresh(); }); };
+    settingsActions.detectPlatforms = [&app, &background](std::function<void(std::vector<std::string>, int)> done) {
+        auto names = std::make_shared<std::vector<std::string>>();
+        background.run([&app, names] { *names = app.installedPlatforms(); },
+                       [&app, names, done] { done(*names, static_cast<int>(app.library->games({}).size())); });
+    };
+    hurbex::SettingsViewModel settingsPage(*app.storage, bench ? nullptr : &startupLaunchers, screens, translator,
+                                           settingsActions);
+    settingsPage.bind(*context);
+    screens.add(hurbex::Screen::Settings, context->LoadDocument(screenFile("settings.rml")));
+    screens.onScreenChanged([&settingsPage](hurbex::Screen s) {
+        if (s == hurbex::Screen::Settings) {
+            settingsPage.refresh();
+        }
+    });
+
     // Command palette (Ctrl K or the header's Search button), a document above every screen.
     hurbex::PaletteViewModel palette(*app.library, *app.launch, *app.sessions, gameSettings, screens, translator);
     palette.bind(*context);
@@ -361,7 +409,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     screens.show(hurbex::Screen::Home);
 
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
-    app.refreshLibraryInBackground([&home] { home.refresh(); });
+    if (keys::readSwitch(settingOf(keys::kScanOnStart), true)) {
+        app.refreshLibraryInBackground([&home] { home.refresh(); });
+    }
     app.watchLocalFolders([&home] { home.refresh(); });
 
     // Render on demand (FrameScheduler.h): no frame is drawn while nothing moves.
@@ -371,7 +421,6 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     bool running = true;
 
     // Sleep during a game (GameSleep.h): minimised and memory freed, back when the game ends.
-    hurbex::GameSleepPolicy sleepPolicy(!bench);
     hurbex::WindowSleep windowSleep(frames.window());
     // Session screen (session.rml): "launching" for a moment, then sleep; recap at the end.
     hurbex::SessionViewModel sessionScreen(*app.library, *app.sessions, *app.storage, translator);

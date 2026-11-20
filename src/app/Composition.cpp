@@ -88,7 +88,27 @@ void App::registerPlatforms(bool demo) {
     platforms.add(std::move(local));
 }
 
+std::vector<std::string> App::installedPlatforms() const {
+    std::vector<std::string> keys;
+    for (const auto& p : platforms.all()) {
+        if (p->id() != PlatformId::Local && p->id() != PlatformId::Demo && p->isInstalled()) {
+            keys.emplace_back(toKey(p->id()));
+        }
+    }
+    return keys;
+}
+
+void App::setLocalFolders(const std::vector<std::filesystem::path>& folders) {
+    if (local_ == nullptr) {
+        return;
+    }
+    local_->setFolders(folders);
+    watchLocalFolders(afterLocalScan_);
+    refreshLibraryInBackground(afterLocalScan_);
+}
+
 void App::watchLocalFolders(std::function<void()> onDone) {
+    afterLocalScan_ = onDone;
     if (local_ == nullptr) {
         return;
     }
