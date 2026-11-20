@@ -15,7 +15,9 @@
 #include "hurbex/library/LibraryService.h"
 #include "hurbex/sessions/SessionService.h"
 #include "hurbex/ui/AnimationLevel.h"
+#include "hurbex/core/ports/IStorage.h"
 #include "hurbex/ui/GameColor.h"
+#include "hurbex/ui/HomeFilter.h"
 #include "hurbex/ui/Navigator.h"
 #include "hurbex/ui/Translator.h"
 
@@ -53,6 +55,14 @@ public:
     virtual void revealSelected() = 0;
     // Gives (true) or removes (false) the keyboard focus to the search box.
     virtual void focusSearch(bool focus) = 0;
+    // Gives the keyboard focus to the "new collection" box (once it exists).
+    virtual void focusNewCollection() = 0;
+};
+
+// A collection chip of the filter bar.
+struct FilterChipVM {
+    Rml::String key;  // "c:12"
+    Rml::String name;
 };
 
 class HomeViewModel {
@@ -72,6 +82,8 @@ public:
     void setGameSettings(const GameSettings* settings) { settings_ = settings; }
     // Plays a UI sound ("ui/scroll.ogg"…), set by src/app; optional.
     void setSound(std::function<void(const char*)> sound) { sound_ = std::move(sound); }
+    // The player's collections (filter chips); optional.
+    void setStorage(IStorage* storage) { storage_ = storage; }
 
     // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
     void moveSelection(int delta);
@@ -96,6 +108,10 @@ private:
     void onSearchKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args); // Esc, Enter, Up, Down
     void onOpenPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onShowScreen(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onSetFilter(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onStartNewCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onDeleteCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onNewCollectionKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args);
 
     void play(int index);
     void select(int index);
@@ -106,6 +122,10 @@ private:
     void updateCurrent();
     void showCurrentColour(float seconds);
     void dirtySelection();
+    void setFilter(const HomeFilter& filter);
+    void readCollections();
+    void createCollection();
+    void stopAddingCollection();
 
     LibraryService& library_;
     LaunchService& launch_;
@@ -130,6 +150,15 @@ private:
     IHomeView* view_ = nullptr;
     INavigator* navigator_ = nullptr;
     const GameSettings* settings_ = nullptr;
+    IStorage* storage_ = nullptr;
+    HomeFilter filter_;
+    Rml::String filterKey_ = "all";
+    std::vector<FilterChipVM> chips_;
+    int hiddenCount_ = 0;
+    bool addingCollection_ = false;
+    Rml::String newName_;          // typed in the "new collection" box
+    Rml::String confirmDelete_;    // key of the collection whose delete button was clicked once
+    Rml::String newCollectionPlaceholder_;
     std::function<void(const char*)> sound_;
     void playSound(const char* name) const {
         if (sound_) {

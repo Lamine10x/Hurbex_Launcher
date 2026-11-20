@@ -17,13 +17,18 @@
     <div id="header-space"></div>
 
     <!-- Difficult case: empty library (design/captures/Etats.png). -->
-    <div id="empty" data-if="games.size == 0 && query == ''">
+    <div id="empty" data-if="games.size == 0 && query == '' && filter == 'all'">
         <div class="title">home.empty_title</div>
         <div class="muted">home.empty_body</div>
         <div class="empty-actions">
             <span class="button" data-event-click="show_screen('platforms')">trouble.see_platforms</span>
             <span class="button ghost" data-event-click="show_screen('settings')"><span class="icon i-folder"></span>trouble.choose_folder</span>
         </div>
+    </div>
+    <div id="filter-empty" data-if="games.size == 0 && query == '' && filter != 'all'">
+        <div class="title">home.filter_empty_title</div>
+        <div class="muted">home.filter_empty_body</div>
+        <span class="button ghost see-all" data-event-click="set_filter('all')">home.see_all</span>
     </div>
     <div id="no-match" data-if="games.size == 0 && query != ''">
         <div class="title">home.no_match_title</div>
@@ -45,10 +50,21 @@
         </div>
     </div>
 
+    <!-- Keeps the filters row in place when the hero is gone (empty filter or search). -->
+    <div class="hero-space" data-if="games.size == 0 && (query != '' || filter != 'all')"></div>
+
     <!-- Filters row: also visible when the name filter finds nothing (to fix the search). -->
-    <div id="filters" data-if="games.size > 0 || query != ''">
-        <span class="chip active">home.all</span>
-        <span class="chip">home.favorites</span>
+    <div id="filters" data-if="games.size > 0 || query != '' || filter != 'all'">
+        <span class="chip" data-class-active="filter == 'all'" data-event-click="set_filter('all')">home.all</span>
+        <span class="chip" data-class-active="filter == 'favorites'" data-event-click="set_filter('favorites')">home.favorites</span>
+        <span data-for="c : chips"><span class="chip" data-class-active="filter == c.key" data-event-click="set_filter(c.key)">{{ c.name }}</span><span
+              class="chip remove" data-if="filter == c.key" data-class-confirm="confirm_delete == c.key" data-event-click="delete_collection(c.key)"><span
+              data-if="confirm_delete != c.key" class="icon small i-close"></span><span data-if="confirm_delete == c.key">home.delete_collection</span></span></span>
+        <span class="chip" data-if="hidden_count > 0" data-class-active="filter == 'hidden'" data-event-click="set_filter('hidden')"><span>home.hidden</span> {{ hidden_count }}</span>
+        <span class="chip add" data-if="!adding_collection" data-event-click="start_new_collection()">+</span>
+        <input id="new-collection" class="chip-input" type="text" data-if="adding_collection"
+               data-attr-placeholder="new_collection_placeholder"
+               data-value="new_name" data-event-blur="new_collection_blur()" data-event-keydown="new_collection_key(ev.key_identifier)"/>
         <span class="chip" data-event-click="toggle_view()"><span class="icon small i-grid" data-if="!grid_view"></span><span class="icon small i-carousel" data-if="grid_view"></span>home.view_toggle</span>
         <span class="chip sort" data-event-click="cycle_sort()"><span>home.sort.prefix</span> {{ sort_label }}</span>
         <span class="chip count">{{ games.size > 0 ? selected + 1 : 0 }} / {{ games.size }}</span>

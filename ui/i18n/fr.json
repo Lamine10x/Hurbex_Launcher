@@ -39,7 +39,13 @@
     "no_match_title": "Aucun jeu ne correspond",
     "no_match_body": "Essaie un autre nom. Échap pour fermer la recherche.",
     "launcher_opened": "Lancement direct impossible : le launcher est ouvert, lance le jeu depuis là.",
-    "open_page": "Fiche du jeu"
+    "open_page": "Fiche du jeu",
+    "hidden": "Masqués",
+    "new_collection": "Nom de la collection",
+    "filter_empty_title": "Rien ici pour l'instant",
+    "filter_empty_body": "Clic droit sur un jeu pour l'ajouter aux favoris ou à une collection.",
+    "see_all": "Voir tous les jeux",
+    "delete_collection": "Supprimer ?"
   },
   "platform": {
     "steam": "Steam",

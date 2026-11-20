@@ -39,7 +39,13 @@
     "no_match_title": "No game matches",
     "no_match_body": "Try another name. Esc closes the search.",
     "launcher_opened": "Direct launch failed: the launcher is open, start the game from there.",
-    "open_page": "Game page"
+    "open_page": "Game page",
+    "hidden": "Hidden",
+    "new_collection": "Collection name",
+    "filter_empty_title": "Nothing here yet",
+    "filter_empty_body": "Right-click a game to add it to the favourites or to a collection.",
+    "see_all": "See all games",
+    "delete_collection": "Delete?"
   },
   "platform": {
     "steam": "Steam",

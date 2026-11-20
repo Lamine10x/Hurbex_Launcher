@@ -2,6 +2,7 @@
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/DataModelHandle.h>
+#include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Input.h>
 
@@ -55,6 +56,18 @@ bool HomeViewModel::bind(Rml::Context& context) {
         card.RegisterMember("art", &GameCardVM::art);
     }
     ctor.RegisterArray<std::vector<GameCardVM>>();
+    if (auto chip = ctor.RegisterStruct<FilterChipVM>()) {
+        chip.RegisterMember("key", &FilterChipVM::key);
+        chip.RegisterMember("name", &FilterChipVM::name);
+    }
+    ctor.RegisterArray<std::vector<FilterChipVM>>();
+    ctor.Bind("chips", &chips_);
+    ctor.Bind("filter", &filterKey_);
+    ctor.Bind("hidden_count", &hiddenCount_);
+    ctor.Bind("adding_collection", &addingCollection_);
+    ctor.Bind("new_collection_placeholder", &newCollectionPlaceholder_);
+    ctor.Bind("new_name", &newName_);
+    ctor.Bind("confirm_delete", &confirmDelete_);
     ctor.Bind("games", &games_);
     ctor.Bind("selected", &selected_);
     ctor.Bind("current", &current_);
@@ -78,8 +91,16 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("search_key", &HomeViewModel::onSearchKey, this);
     ctor.BindEventCallback("open_page", &HomeViewModel::onOpenPage, this);
     ctor.BindEventCallback("show_screen", &HomeViewModel::onShowScreen, this);
+    ctor.BindEventCallback("set_filter", &HomeViewModel::onSetFilter, this);
+    ctor.BindEventCallback("start_new_collection", &HomeViewModel::onStartNewCollection, this);
+    ctor.BindEventCallback("delete_collection", &HomeViewModel::onDeleteCollection, this);
+    ctor.BindEventCallback("new_collection_blur", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        stopAddingCollection();
+    });
+    ctor.BindEventCallback("new_collection_key", &HomeViewModel::onNewCollectionKey, this);
     model_ = ctor.GetModelHandle();
     searchPlaceholder_ = tr_.tr("nav.search");
+    newCollectionPlaceholder_ = tr_.tr("home.new_collection");
     refresh();
     return true;
 }
@@ -87,19 +108,29 @@ bool HomeViewModel::bind(Rml::Context& context) {
 void HomeViewModel::refresh() {
     // Playtime and last session of every game, for the "Playtime" / "Last played" sorts.
     stats_.clear();
-    for (const auto& g : library_.games({.showHidden = false})) {
-        GameStats s;
-        s.playtime = sessions_.totalPlaytime(g.id);
-        if (const auto last = sessions_.lastSession(g.id)) {
-            s.lastPlayed = last->end;
+    for (const bool hidden : {false, true}) {
+        for (const auto& g : library_.games({.showHidden = hidden})) {
+            GameStats s;
+            s.playtime = sessions_.totalPlaytime(g.id);
+            if (const auto last = sessions_.lastSession(g.id)) {
+                s.lastPlayed = last->end;
+            }
+            stats_.emplace(g.id, s);
         }
-        stats_.emplace(g.id, s);
     }
+    readCollections();
     rebuildList(current_.id);
 }
 
 void HomeViewModel::rebuildList(const GameId& keepSelected) {
-    list_ = library_.games({.showHidden = false, .sort = sort_, .search = query_, .stats = &stats_});
+    list_ = library_.games({.favoritesOnly = filter_.kind == HomeFilterKind::Favorites,
+                            .showHidden = filter_.kind == HomeFilterKind::Hidden,
+                            .sort = sort_,
+                            .search = query_,
+                            .stats = &stats_});
+    if (filter_.kind == HomeFilterKind::Collection && storage_ != nullptr) {
+        list_ = onlyMembers(std::move(list_), storage_->gamesInCollection(filter_.collection));
+    }
     games_.clear();
     games_.reserve(list_.size());
     for (const auto& g : list_) {
@@ -173,6 +204,102 @@ void HomeViewModel::onShowScreen(Rml::DataModelHandle, Rml::Event&, const Rml::V
     const Rml::String name = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
     if (navigator_ != nullptr) {
         navigator_->show(name == "platforms" ? Screen::Platforms : Screen::Settings);
+    }
+}
+
+void HomeViewModel::readCollections() {
+    chips_.clear();
+    if (storage_ != nullptr) {
+        for (const auto& c : storage_->collections()) {
+            chips_.push_back(FilterChipVM{toKey(HomeFilter{HomeFilterKind::Collection, c.id}), c.name});
+        }
+    }
+    hiddenCount_ = static_cast<int>(library_.games({.showHidden = true}).size());
+    // The chosen collection was deleted, or nothing is hidden any more: back to All.
+    const bool gone = (filter_.kind == HomeFilterKind::Collection &&
+                       std::ranges::find(chips_, toKey(filter_), &FilterChipVM::key) == chips_.end()) ||
+                      (filter_.kind == HomeFilterKind::Hidden && hiddenCount_ == 0);
+    if (gone) {
+        filter_ = {};
+        filterKey_ = "all";
+    }
+}
+
+void HomeViewModel::setFilter(const HomeFilter& filter) {
+    filter_ = filter;
+    confirmDelete_.clear();
+    filterKey_ = toKey(filter);
+    playSound("ui/click.ogg");
+    selected_ = 0;
+    rebuildList(current_.id); // the chosen game stays selected when it is in the new list
+}
+
+void HomeViewModel::onSetFilter(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    setFilter(parseHomeFilter(args.empty() ? "all" : args[0].Get<Rml::String>()));
+}
+
+void HomeViewModel::onStartNewCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (storage_ == nullptr) {
+        return;
+    }
+    addingCollection_ = true;
+    model_.DirtyVariable("adding_collection");
+    if (view_ != nullptr) {
+        view_->focusNewCollection();
+    }
+}
+
+void HomeViewModel::stopAddingCollection() {
+    if (!addingCollection_) {
+        return;
+    }
+    addingCollection_ = false;
+    newName_.clear();
+    model_.DirtyVariable("adding_collection");
+    model_.DirtyVariable("new_name");
+}
+
+void HomeViewModel::createCollection() {
+    // The box sends a change event at every letter: the collection is created on Enter only.
+    Rml::String name = newName_;
+    while (!name.empty() && name.back() == ' ') {
+        name.pop_back();
+    }
+    stopAddingCollection();
+    if (name.empty() || storage_ == nullptr) {
+        return;
+    }
+    const auto created = storage_->createCollection(name);
+    readCollections();
+    setFilter(HomeFilter{HomeFilterKind::Collection, created.id});
+}
+
+void HomeViewModel::onDeleteCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    // Two clicks: the first one asks "Delete?", the second deletes the list (the games stay).
+    const Rml::String key = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+    const HomeFilter filter = parseHomeFilter(key);
+    if (filter.kind != HomeFilterKind::Collection || storage_ == nullptr) {
+        return;
+    }
+    if (confirmDelete_ != key) {
+        confirmDelete_ = key;
+        model_.DirtyVariable("confirm_delete");
+        return;
+    }
+    confirmDelete_.clear();
+    storage_->deleteCollection(filter.collection);
+    readCollections(); // the filter goes back to All
+    setFilter(filter_);
+}
+
+void HomeViewModel::onNewCollectionKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args) {
+    const int key = args.empty() ? Rml::Input::KI_UNKNOWN : args[0].Get<int>(Rml::Input::KI_UNKNOWN);
+    if (key == Rml::Input::KI_ESCAPE) {
+        stopAddingCollection();
+        event.StopPropagation();
+    } else if (key == Rml::Input::KI_RETURN || key == Rml::Input::KI_NUMPADENTER) {
+        createCollection();
+        event.StopPropagation();
     }
 }
 

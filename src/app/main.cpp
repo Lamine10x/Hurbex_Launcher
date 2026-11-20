@@ -255,6 +255,8 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::GameSettings gameSettings(*app.storage);
     home.setNavigator(&screens);
     home.setGameSettings(&gameSettings);
+    home.setStorage(app.storage.get());
+    home.refresh(); // with the collections
     hurbex::GameActions gameActions;
     gameActions.openFolder = [&app](const std::filesystem::path& folder) {
         app.system.openUri(hurbex::pathToUtf8(folder));

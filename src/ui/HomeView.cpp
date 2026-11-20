@@ -33,7 +33,15 @@ void HomeView::showAmbient(Rgb colour, float seconds) {
 
 void HomeView::revealSelected() { revealPending_ = true; }
 
+void HomeView::focusNewCollection() { focusCollectionPending_ = true; }
+
 void HomeView::afterUpdate() {
+    if (focusCollectionPending_) {
+        focusCollectionPending_ = false;
+        if (Rml::Element* input = document_.GetElementById("new-collection")) {
+            input->Focus();
+        }
+    }
     if (!revealPending_) {
         return;
     }

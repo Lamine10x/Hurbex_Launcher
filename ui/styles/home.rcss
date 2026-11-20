@@ -176,3 +176,24 @@ body.anim-none * { transition: none; }
 body.anim-none #carousel .card { transform: scale(0.86); }
 body.anim-none #carousel .card.selected { transform: scale(1.08); }
 body.anim-none button:hover, body.anim-none .button:hover, body.anim-none button:active, body.anim-none .button:active { transform: none; }
+
+/* Filter chips: collections, "+" to create one (H1). */
+#filters .chip.add { padding-left: 12dp; padding-right: 12dp; }
+#filters .chip-input {
+    display: inline-block;
+    vertical-align: middle;
+    width: 160dp;
+    margin-right: 8dp;
+    padding: 4dp 12dp;
+    border-radius: 999dp;
+    background-color: #000000aa;
+    border: 1dp #f2f2f2;
+    color: #f2f2f2;
+}
+#filter-empty { position: absolute; top: 420dp; left: 0; right: 0; text-align: center; }
+#filter-empty .title { font-size: 24dp; margin-bottom: 10dp; }
+.see-all { margin-top: 18dp; }
+.hero-space { height: 258dp; } /* same height as #hero with its padding */
+#filters .chip.remove { padding-left: 8dp; padding-right: 8dp; margin-left: -4dp; }
+#filters .chip.remove .icon { margin: 0; }
+#filters .chip.remove.confirm { border-color: #ffb347; color: #ffb347; padding-left: 12dp; padding-right: 12dp; }
