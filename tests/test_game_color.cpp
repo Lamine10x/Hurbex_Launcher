@@ -97,6 +97,12 @@ TEST_CASE("Screens: names round-trip, Back goes to the right parent") {
 
 #include "hurbex/ui/Format.h"
 
+TEST_CASE("Card decorator: gradient without cover, the cover file with forward slashes") {
+    CHECK(cardDecorator("steam:620", "").starts_with("linear-gradient(160deg, #"));
+    CHECK(cardDecorator("steam:620", "C:\\Users\\Jean Dupont\\covers\\a.tga") ==
+          "image(\"C:/Users/Jean Dupont/covers/a.tga\" cover)");
+}
+
 TEST_CASE("Format: capital tags keep the accents") {
     CHECK(upperTag("Démo") == "DÉMO");
     CHECK(upperTag("à finir · ça") == "À FINIR · ÇA");

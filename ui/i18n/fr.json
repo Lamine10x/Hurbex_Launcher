@@ -141,7 +141,11 @@
     "saves_working": "Copie en cours…",
     "saves_done": "Copie terminée.",
     "saves_restored": "Sauvegarde restaurée.",
-    "saves_failed": "L'opération a échoué : rien n'a été écrasé."
+    "saves_failed": "L'opération a échoué : rien n'a été écrasé.",
+    "change_cover": "Changer la jaquette",
+    "reset_cover": "Jaquette d'origine",
+    "cover_changed": "Jaquette changée.",
+    "cover_unreadable": "Impossible de lire cette image. Essaie un PNG ou un JPEG."
   },
   "units": {
     "hour": "h",
@@ -442,5 +446,9 @@
     "how3_label": "03 · AU LANCEMENT",
     "how3_title": "Directement",
     "how3_body": "Hurbex ouvre le jeu sans afficher son launcher. Si la plateforme est obligatoire (connexion, anti-triche, mises à jour), elle tourne cachée en arrière-plan."
+  },
+  "files": {
+    "pictures": "Images",
+    "programs": "Programmes"
   }
 }

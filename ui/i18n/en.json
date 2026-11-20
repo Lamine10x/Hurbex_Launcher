@@ -141,7 +141,11 @@
     "saves_working": "Copying…",
     "saves_done": "Copy done.",
     "saves_restored": "Save restored.",
-    "saves_failed": "It failed: nothing was overwritten."
+    "saves_failed": "It failed: nothing was overwritten.",
+    "change_cover": "Change the cover",
+    "reset_cover": "Original cover",
+    "cover_changed": "Cover changed.",
+    "cover_unreadable": "This picture cannot be read. Try a PNG or a JPEG."
   },
   "units": {
     "hour": "h",
@@ -442,5 +446,9 @@
     "how3_label": "03 · AT LAUNCH",
     "how3_title": "Directly",
     "how3_body": "Hurbex opens the game without showing its launcher. If the platform is required (sign-in, anti-cheat, updates), it runs hidden in the background."
+  },
+  "files": {
+    "pictures": "Pictures",
+    "programs": "Programs"
   }
 }

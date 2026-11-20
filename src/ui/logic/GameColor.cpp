@@ -64,6 +64,16 @@ GameColors gameColors(std::string_view gameId) {
 
 std::string toHex(Rgb colour) { return std::format("#{:02x}{:02x}{:02x}", colour.r, colour.g, colour.b); }
 
+std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8) {
+    if (!coverUtf8.empty()) {
+        std::string path = coverUtf8;
+        std::ranges::replace(path, '\\', '/'); // RCSS reads forward slashes
+        return std::format("image(\"{}\" cover)", path);
+    }
+    const GameColors colours = gameColors(gameId);
+    return std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
+}
+
 double luminance(Rgb colour) { return 0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b; }
 
 } // namespace hurbex

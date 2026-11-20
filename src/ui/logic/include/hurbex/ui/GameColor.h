@@ -39,6 +39,10 @@ struct GameColors {
 // "#rrggbb", the format RCSS understands.
 [[nodiscard]] std::string toHex(Rgb colour);
 
+// RCSS decorator of a card: the game's colour gradient, or its cover file when the player
+// chose one (`coverUtf8` not empty), drawn to fill the card ("cover" fit), path in quotes.
+[[nodiscard]] std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8);
+
 // Perceived brightness 0-255 (used by the tests to check that "deep" is darker).
 [[nodiscard]] double luminance(Rgb colour);
 

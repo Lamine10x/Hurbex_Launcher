@@ -19,11 +19,6 @@ namespace {
 
 int argIndex(const Rml::VariantList& args) { return args.empty() ? -1 : args[0].Get<int>(-1); }
 
-// RCSS decorator of a card: a diagonal gradient from the game's light colour to its dark colour.
-Rml::String cardArt(const GameId& id) {
-    const GameColors colours = gameColors(id);
-    return std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
-}
 
 // Reflection of a card on the floor: its dark colour, fading out downwards.
 Rml::String cardReflection(const GameId& id) {
@@ -248,7 +243,8 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
                                     days == 0 ? tr_.tr("home.today_short") : std::format("{} {}", days, tr_.tr("home.days_short"))));
         }
         games_.push_back(GameCardVM{g.id, g.name, tr_.tr("platform." + std::string(toKey(g.platform))), tag,
-                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite, cardArt(g.id),
+                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite,
+                                    cardDecorator(g.id, coverLookup_ ? coverLookup_(g.id) : std::string()),
                                     cardReflection(g.id), sub});
     }
     // The same game stays selected after a new sort or a new scan, when it is still in the list.

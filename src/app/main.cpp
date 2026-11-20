@@ -10,11 +10,14 @@
 #include "UiDispatcher.h"
 #include "WindowSleep.h"
 #include "hurbex/adapters/AppPaths.h"
+#include "hurbex/adapters/FilePicker.h"
+#include "hurbex/adapters/WicImageDecoder.h"
 #include "hurbex/adapters/SoundPlayer.h"
 #include "hurbex/adapters/StartupEntries.h"
 #include "hurbex/adapters/SingleInstance.h"
 #include "hurbex/core/Events.h"
 #include "hurbex/core/Utf8Path.h"
+#include "hurbex/library/CoverService.h"
 #include "hurbex/library/GameSettings.h"
 #include "hurbex/ui/HomeView.h"
 #include "hurbex/ui/Motion.h"
@@ -279,6 +282,23 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     home.setGameSettings(&gameSettings);
     home.setStorage(app.storage.get());
     home.setOpenFolder([&app](const std::filesystem::path& folder) { app.system.openUri(hurbex::pathToUtf8(folder)); });
+
+    // Covers chosen by the player: made in Hurbex's own folder ("covers"), drawn instead of the
+    // colour gradient on the cards and the game page.
+    hurbex::WicCoverImages coverImages;
+    hurbex::CoverService covers(*app.storage, coverImages, hurbex::paths::dataDir() / "covers");
+    const auto coverOf = [&covers](const hurbex::GameId& id) {
+        const auto file = covers.cover(id);
+        return file ? hurbex::pathToUtf8(*file) : std::string();
+    };
+    home.setCoverLookup(coverOf);
+    home.refresh(); // the cards were built before the covers and the storage were known
+    // The Windows "Open" window, owned by the Hurbex window (the active window of this thread).
+    const auto pickFile = [&translator](hurbex::FileKind kind) {
+        hurbex::FilePicker picker(GetActiveWindow(), hurbex::pathFromUtf8(translator.tr("files.pictures")).wstring(),
+                                  hurbex::pathFromUtf8(translator.tr("files.programs")).wstring());
+        return picker.pickFile(kind, {});
+    };
     home.refresh(); // with the collections
     hurbex::GameActions gameActions;
     gameActions.openFolder = [&app](const std::filesystem::path& folder) {
@@ -316,6 +336,25 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             home.refresh();
             done();
         });
+    };
+    gameActions.cover = coverOf;
+    gameActions.changeCover = [&covers, &background, &home, pickFile](const hurbex::GameId& id,
+                                                                     std::function<void(bool, bool)> done) {
+        const auto picture = pickFile(hurbex::FileKind::Picture);
+        if (!picture) {
+            done(false, false);
+            return;
+        }
+        auto ok = std::make_shared<bool>(false);
+        background.run([&covers, id, picture, ok] { *ok = covers.importCover(id, *picture); },
+                       [&home, ok, done] {
+                           home.refresh(); // the cards show the new cover
+                           done(true, *ok);
+                       });
+    };
+    gameActions.resetCover = [&covers, &home](const hurbex::GameId& id) {
+        covers.resetCover(id);
+        home.refresh();
     };
     hurbex::GameViewModel gamePage(*app.library, *app.launch, *app.sessions, *app.storage, gameSettings, screens,
                                    translator, gameActions);

@@ -131,6 +131,8 @@ public:
     void setStorage(IStorage* storage) { storage_ = storage; }
     // Opens a game's folder in the Explorer (right-click menu); optional.
     void setOpenFolder(std::function<void(const std::filesystem::path&)> open) { openFolder_ = std::move(open); }
+    // Cover chosen by the player for a game (UTF-8 path, empty = colour gradient); optional.
+    void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
     // Shows the list of all keyboard shortcuts (Settings, Shortcuts section); optional.
     void setOpenShortcuts(std::function<void()> open) { openShortcuts_ = std::move(open); }
 
@@ -227,6 +229,7 @@ private:
     Rml::String toast_;         // short message at the bottom ("The dice chose…")
     int toastTicket_ = 0;
     std::function<void()> openShortcuts_;
+    std::function<std::string(const GameId&)> coverLookup_;
     bool searchOpen_ = false;
     Rml::String query_;         // text typed in the search box
     Rml::String searchPlaceholder_;

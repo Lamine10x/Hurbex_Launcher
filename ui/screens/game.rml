@@ -8,7 +8,7 @@
 <!-- Game page (design/captures/Fiche.png). Data and actions: GameViewModel (data model "game").
      Esc goes back to the library, Enter plays. -->
 <body data-model="game" data-event-keydown="key_down(ev.key_identifier)">
-    <div id="game-glow" data-style-decorator="art"></div>
+    <div id="game-glow" data-style-decorator="glow"></div>
     <div id="game-glow-shade"></div>
     <span class="back" data-event-click="back()"><span class="icon i-back"></span><span>game.back</span></span>
 
@@ -40,6 +40,8 @@
                         <span data-if="!favorite">game.add_favorite</span><span data-if="favorite">game.remove_favorite</span>
                     </span>
                     <span class="button ghost" data-event-click="play_launcher()"><span class="icon i-gamepad"></span>game.open_launcher</span>
+                    <span class="button ghost" data-event-click="change_cover()"><span class="icon i-edit"></span><span>game.change_cover</span></span>
+                    <span class="button ghost" data-if="has_cover" data-event-click="reset_cover()"><span>game.reset_cover</span></span>
                     <span class="status">{{ status }}</span>
                 </div>
             </div>

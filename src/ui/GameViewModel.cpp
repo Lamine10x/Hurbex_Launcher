@@ -53,6 +53,10 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("name", &name_);
     ctor.Bind("platform", &platform_);
     ctor.Bind("art", &art_);
+    ctor.Bind("glow", &glow_);
+    ctor.Bind("has_cover", &hasCover_);
+    ctor.BindEventCallback("change_cover", &GameViewModel::onChangeCover, this);
+    ctor.BindEventCallback("reset_cover", &GameViewModel::onResetCover, this);
     ctor.Bind("hours", &hours_);
     ctor.Bind("session_count", &sessionCount_);
     ctor.Bind("last_played", &lastPlayed_);
@@ -125,8 +129,10 @@ void GameViewModel::refresh() {
 
     name_ = game_.name;
     platform_ = upperTag(tr_.tr("platform." + std::string(toKey(game_.platform))));
-    const GameColors colours = gameColors(game_.id);
-    art_ = std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
+    const std::string cover = actions_.cover ? actions_.cover(game_.id) : std::string();
+    hasCover_ = !cover.empty();
+    art_ = cardDecorator(game_.id, cover);
+    glow_ = cardDecorator(game_.id, {}); // the glow at the top keeps the game's colours, even with a cover
     favorite_ = game_.favorite;
     hidden_ = game_.hidden;
     needsUpdate_ = game_.needsUpdate;
@@ -209,6 +215,29 @@ void play(const std::function<void(const char*)>& sound, const char* name) {
     }
 }
 } // namespace
+
+void GameViewModel::onChangeCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (!actions_.changeCover) {
+        return;
+    }
+    const GameId id = game_.id;
+    actions_.changeCover(id, [this, id](bool picked, bool ok) {
+        if (!picked || id != game_.id) {
+            return; // cancelled, or another game is shown now
+        }
+        hurbex::play(sound_, ok ? "ui/saved.wav" : "ui/deny.wav");
+        setStatus(ok ? "game.cover_changed" : "game.cover_unreadable");
+        refresh();
+    });
+}
+
+void GameViewModel::onResetCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (actions_.resetCover) {
+        actions_.resetCover(game_.id);
+        hurbex::play(sound_, "ui/switch.wav");
+        refresh();
+    }
+}
 
 void GameViewModel::setStatus(const std::string& key) {
     status_ = tr_.tr(key);

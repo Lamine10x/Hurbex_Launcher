@@ -40,6 +40,13 @@ struct GameActions {
     std::function<void(const std::filesystem::path&, std::function<void(bool)>)> pathExists;
     // Scans the platforms again; the callback comes when the library is up to date.
     std::function<void(std::function<void()>)> rescan;
+    // Cover chosen by the player (UTF-8 path, empty = none).
+    std::function<std::string(const GameId&)> cover;
+    // Asks for a picture (Windows "Open" window) and makes it the cover. done(picked, ok):
+    // picked = false when the player cancelled.
+    std::function<void(const GameId&, std::function<void(bool, bool)>)> changeCover;
+    // Back to the colour gradient.
+    std::function<void(const GameId&)> resetCover;
 };
 
 struct SessionRowVM {
@@ -78,6 +85,8 @@ private:
     void onBack(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onPlayLauncher(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onChangeCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onResetCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onTab(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onNote(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
@@ -118,6 +127,8 @@ private:
     Rml::String arguments_, saveFolder_;
     int sessionCount_ = 0;
     bool favorite_ = false, hidden_ = false, admin_ = false, needsUpdate_ = false, hasExecutable_ = false, missing_ = false;
+    bool hasCover_ = false; // the player chose a cover picture
+    Rml::String glow_;      // colour gradient of the glow at the top of the page
     std::vector<SessionRowVM> sessionRows_;
     std::vector<CollectionChipVM> collections_;
     std::vector<SaveRowVM> saves_;
