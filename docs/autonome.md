@@ -84,7 +84,13 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
 - [x] S2. Icons: 28 icons from Kenney "Game Icons" (CC0, via OpenGameArt), converted to 64 px TGA
   (assets/icons, licence table in its README), classes in ui/styles/icons.rcss. Used in the header,
   the home and game page buttons, the palette actions and the profile badges.
-- [ ] F7. Notifications panel
+- [ ] F7. Notifications panel — WRITTEN, NOT BUILT, NOT COMMITTED (uncommitted files in the working
+  tree): NotificationService (services/notifications, tests in tests/test_notifications.cpp),
+  SQLite migration v3 (table notifications), NotificationsViewModel + notifications.rml/rcss, bell
+  count and sound in the header, badge notifications from the recap. Stopped by rule 6: 2.984 GB
+  free on C: (< 3 GB), build/debug-asan already gone, nothing else may be deleted. To finish: free
+  disk space, then `cmake --build --preset debug` and `ctest --preset debug`, fix if needed, commit
+  "feat: add the notifications panel".
 - [ ] F8. Settings
 - [ ] F9. Welcome (first launch)
 - [ ] F10. Difficult cases (Etats)
@@ -191,6 +197,11 @@ Note: build/release (made by me for the benchmark, 744 MB) was deleted to get ba
   (keys, search, play/sleep, restore, close): no report. build/debug-asan deleted afterwards.
   Note: ASAN_OPTIONS uses ":" as separator, so log_path cannot contain "C:" (use a relative path).
 
+## Session 3 status (2026-11-20, stopped: disk below 3 GB)
+
+Done and pushed: S1 CC0 sound effects (Kenney), S2 CC0 icons (Kenney). F7 written but not built
+(see above). Left: F8 settings, F9 welcome, F10 difficult cases, F11 platforms.
+
 ## Session 2 status (usage limit reached on 2026-11-20)
 
 Done and pushed: F1 frame/navigation, F2 game page, F3 command palette, F4 session screens,
@@ -206,7 +217,8 @@ Restart from F7. build/release was deleted (disk); rebuild it before running the
 2. ~~Decisive gate not passed~~ ANSWERED: you chose the simplification. Applied after the session:
    pre-drawn TGA vignette + shadow image. The gate now passes (58.6 fps, 68.1 MiB, 0 idle frame);
    CPU while moving is exactly on the 5 % limit.
-3. Disk C: is almost full (2.98 GB free at the end, below the 3 GB rule). Can you free space (or
+3. URGENT — disk C: is below 3 GB again (2.98 GB). Without free space nothing can be compiled.
+   Disk C: is almost full (2.98 GB free at the end, below the 3 GB rule). Can you free space (or
    allow deleting build/release, ~0.7 GB, made for the benchmark)? D2 was skipped because of it.
 4. HoYoPlay registry keys (`HKCU\Software\Cognosphere\HYP\1_0\<game>` value `GameInstallPath`) and
    the EA app fallback link `origin2://library/open` and Xbox fallback `xbox://` come from public
