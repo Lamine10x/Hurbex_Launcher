@@ -11,6 +11,7 @@
 #include "WindowSleep.h"
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/FilePicker.h"
+#include "hurbex/adapters/ShareCardRenderer.h"
 #include "hurbex/adapters/WicImageDecoder.h"
 #include "hurbex/adapters/SoundPlayer.h"
 #include "hurbex/adapters/StartupEntries.h"
@@ -390,6 +391,20 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     profilePage.bind(*context);
     screens.add(hurbex::Screen::Profile, context->LoadDocument(screenFile("profile.rml")));
     profilePage.setOnInitials([&nav](const Rml::String& initials) { nav.setProfileInitials(initials); });
+    // Share card: drawn with Hurbex's fonts; saved on a worker thread, copied on this thread.
+    static hurbex::ShareCardRenderer shareCards;
+    profilePage.setFontsFolder(exeDir / "assets" / "fonts");
+    profilePage.setShare(
+        [&background, &translator, makePicker](const hurbex::ShareCard& card, std::function<void(bool, bool)> done) {
+            const auto file = makePicker().pickSaveFile(hurbex::FileKind::Png, translator.tr("profile.share_file"));
+            if (!file) {
+                done(false, false);
+                return;
+            }
+            auto ok = std::make_shared<bool>(false);
+            background.run([card, file, ok] { *ok = shareCards.savePng(card, *file); }, [ok, done] { done(true, *ok); });
+        },
+        [](const hurbex::ShareCard& card) { return shareCards.copyToClipboard(card); });
     nav.setProfileInitials(profilePage.initials());
     screens.onScreenChanged([&profilePage](hurbex::Screen s) {
         if (s == hurbex::Screen::Profile) {

@@ -304,7 +304,15 @@
     "badge_centurion": "Centurion",
     "badge_centurion_text": "100 hours played in total.",
     "quote_open": ": “",
-    "quote_close": "”"
+    "quote_close": "”",
+    "share_save": "Save my card…",
+    "share_copy": "Copy the picture",
+    "share_saved": "Card saved.",
+    "share_copied": "Card copied: paste it in Discord or anywhere (Ctrl V).",
+    "share_failed": "The picture cannot be made.",
+    "share_most_played": "Most played",
+    "share_footer": "Hurbex · open source game launcher",
+    "share_file": "my-hurbex-card"
   },
   "notes": {
     "title": "Notifications",

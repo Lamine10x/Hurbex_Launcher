@@ -1,0 +1,294 @@
+#include "hurbex/adapters/ShareCardRenderer.h"
+
+#include "hurbex/core/Utf8Path.h"
+
+#include <windows.h>
+#include <d2d1.h>
+#include <dwrite_3.h>
+#include <wincodec.h>
+#include <wrl/client.h>
+
+#include <algorithm>
+#include <cstring>
+#include <string>
+
+using Microsoft::WRL::ComPtr;
+
+namespace hurbex {
+namespace {
+
+// COM for the time of one card (any apartment: Direct2D, DirectWrite and WIC work in both).
+class ComScope {
+public:
+    ComScope() : ok_(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) {}
+    ~ComScope() {
+        if (ok_) {
+            CoUninitialize();
+        }
+    }
+    ComScope(const ComScope&) = delete;
+    ComScope& operator=(const ComScope&) = delete;
+
+private:
+    bool ok_;
+};
+
+std::wstring wide(const std::string& utf8) { return pathFromUtf8(utf8).wstring(); }
+
+D2D1_COLOR_F colour(std::uint32_t rgb, float alpha = 1.0F) {
+    return D2D1::ColorF(static_cast<float>((rgb >> 16) & 0xFF) / 255.0F, static_cast<float>((rgb >> 8) & 0xFF) / 255.0F,
+                        static_cast<float>(rgb & 0xFF) / 255.0F, alpha);
+}
+
+// Everything needed to draw text with Hurbex's fonts (or Segoe UI when they are missing).
+struct Fonts {
+    ComPtr<IDWriteFactory5> factory;
+    ComPtr<IDWriteFontCollection1> collection; // null: the system fonts
+
+    ComPtr<IDWriteTextFormat> format(const wchar_t* family, DWRITE_FONT_WEIGHT weight, float size,
+                                     DWRITE_FONT_STRETCH stretch = DWRITE_FONT_STRETCH_NORMAL) const {
+        ComPtr<IDWriteTextFormat> f;
+        factory->CreateTextFormat(family, collection.Get(), weight, DWRITE_FONT_STYLE_NORMAL, stretch, size, L"", &f);
+        if (f) {
+            f->SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
+        }
+        return f;
+    }
+};
+
+Fonts loadFonts(const std::filesystem::path& folder) {
+    Fonts fonts;
+    DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory5),
+                        reinterpret_cast<IUnknown**>(fonts.factory.GetAddressOf()));
+    if (!fonts.factory) {
+        return fonts;
+    }
+    ComPtr<IDWriteFontSetBuilder1> builder;
+    if (FAILED(fonts.factory->CreateFontSetBuilder(&builder))) {
+        return fonts;
+    }
+    std::error_code ec;
+    bool any = false;
+    for (const auto& entry : std::filesystem::directory_iterator(folder, ec)) {
+        if (entry.path().extension() != ".ttf") {
+            continue;
+        }
+        ComPtr<IDWriteFontFile> file;
+        if (SUCCEEDED(fonts.factory->CreateFontFileReference(entry.path().c_str(), nullptr, &file)) &&
+            SUCCEEDED(builder->AddFontFile(file.Get()))) {
+            any = true;
+        }
+    }
+    ComPtr<IDWriteFontSet> set;
+    if (any && SUCCEEDED(builder->CreateFontSet(&set))) {
+        fonts.factory->CreateFontCollectionFromFontSet(set.Get(), &fonts.collection);
+    }
+    return fonts;
+}
+
+void text(ID2D1RenderTarget& target, const std::string& utf8, IDWriteTextFormat* format, const D2D1_RECT_F& box,
+          ID2D1Brush& brush) {
+    if (format == nullptr || utf8.empty()) {
+        return;
+    }
+    const std::wstring w = wide(utf8);
+    target.DrawText(w.c_str(), static_cast<UINT32>(w.size()), format, box, &brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+}
+
+// Draws the card into a new 1200 × 630 WIC bitmap (premultiplied BGRA).
+ComPtr<IWICBitmap> draw(const ShareCard& card, IWICImagingFactory& wic) {
+    constexpr int W = ShareCardRenderer::kWidth;
+    constexpr int H = ShareCardRenderer::kHeight;
+    ComPtr<IWICBitmap> bitmap;
+    ComPtr<ID2D1Factory> d2d;
+    ComPtr<ID2D1RenderTarget> target;
+    if (FAILED(wic.CreateBitmap(W, H, GUID_WICPixelFormat32bppPBGRA, WICBitmapCacheOnLoad, &bitmap)) ||
+        FAILED(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, d2d.GetAddressOf()))) {
+        return nullptr;
+    }
+    const auto props = D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT,
+                                                    D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED));
+    if (FAILED(d2d->CreateWicBitmapRenderTarget(bitmap.Get(), props, &target))) {
+        return nullptr;
+    }
+    const Fonts fonts = loadFonts(card.fontsFolder);
+    if (!fonts.factory) {
+        return nullptr;
+    }
+    const std::uint32_t accent = card.games.empty() ? 0x5b4b9a : card.games.front().accent;
+
+    ComPtr<ID2D1SolidColorBrush> white, muted, dark, line;
+    target->CreateSolidColorBrush(colour(0xf2f2f2), &white);
+    target->CreateSolidColorBrush(colour(0xa3a3a3), &muted);
+    target->CreateSolidColorBrush(colour(0x0a0a0a), &dark);
+    target->CreateSolidColorBrush(colour(0xffffff, 0.10F), &line);
+
+    target->BeginDraw();
+    target->Clear(colour(0x0b0b0b));
+
+    // Glow in the colour of the most played game, like the home screen's ambient light.
+    {
+        const D2D1_GRADIENT_STOP stops[] = {{0.0F, colour(accent, 0.55F)}, {1.0F, colour(accent, 0.0F)}};
+        ComPtr<ID2D1GradientStopCollection> collection;
+        ComPtr<ID2D1RadialGradientBrush> glow;
+        target->CreateGradientStopCollection(stops, 2, &collection);
+        target->CreateRadialGradientBrush(D2D1::RadialGradientBrushProperties(D2D1::Point2F(900, 120), {}, 620, 460),
+                                          collection.Get(), &glow);
+        target->FillRectangle(D2D1::RectF(0, 0, W, H), glow.Get());
+    }
+
+    // Logo: the tilted white square and the word.
+    target->SetTransform(D2D1::Matrix3x2F::Skew(-12.0F, 0.0F, D2D1::Point2F(73, 69)));
+    target->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(60, 56, 86, 82), 6, 6), white.Get());
+    target->SetTransform(D2D1::Matrix3x2F::Identity());
+    const auto logo = fonts.format(L"Anybody", DWRITE_FONT_WEIGHT_EXTRA_BOLD, 26, DWRITE_FONT_STRETCH_EXPANDED);
+    text(*target.Get(), "HURBEX", logo.Get(), D2D1::RectF(100, 50, 400, 90), *white.Get());
+
+    // Player: initials in a light circle, name, level and title.
+    target->FillEllipse(D2D1::Ellipse(D2D1::Point2F(122, 222), 62, 62), white.Get());
+    const auto initials = fonts.format(L"Anybody", DWRITE_FONT_WEIGHT_EXTRA_BOLD, 40, DWRITE_FONT_STRETCH_EXPANDED);
+    if (initials) {
+        initials->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+        initials->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    }
+    text(*target.Get(), card.initials, initials.Get(), D2D1::RectF(60, 160, 184, 284), *dark.Get());
+    const auto name = fonts.format(L"Anybody", DWRITE_FONT_WEIGHT_EXTRA_BOLD, 56, DWRITE_FONT_STRETCH_EXPANDED);
+    if (name) {
+        name->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
+    }
+    text(*target.Get(), card.name, name.Get(), D2D1::RectF(214, 160, 760, 236), *white.Get());
+    const auto level = fonts.format(L"Rubik", DWRITE_FONT_WEIGHT_NORMAL, 22);
+    text(*target.Get(), card.levelLine, level.Get(), D2D1::RectF(216, 238, 760, 300), *muted.Get());
+
+    // Figures: value in Oxanium, label under it.
+    const auto value = fonts.format(L"Oxanium", DWRITE_FONT_WEIGHT_BOLD, 34);
+    const auto label = fonts.format(L"Rubik", DWRITE_FONT_WEIGHT_NORMAL, 17);
+    for (std::size_t i = 0; i < card.figures.size() && i < 4; ++i) {
+        const float x = 60.0F + static_cast<float>(i) * 172.0F;
+        text(*target.Get(), card.figures[i].value, value.Get(), D2D1::RectF(x, 340, x + 165, 384), *white.Get());
+        text(*target.Get(), card.figures[i].label, label.Get(), D2D1::RectF(x, 388, x + 165, 440), *muted.Get());
+    }
+
+    // Most played games: small covers in their colours, name and playtime under them.
+    const auto heading = fonts.format(L"Oxanium", DWRITE_FONT_WEIGHT_BOLD, 15);
+    text(*target.Get(), card.gamesTitle, heading.Get(), D2D1::RectF(786, 150, 1160, 176), *muted.Get());
+    const auto gameName = fonts.format(L"Rubik", DWRITE_FONT_WEIGHT_SEMI_BOLD, 17);
+    const auto caption = fonts.format(L"Oxanium", DWRITE_FONT_WEIGHT_NORMAL, 13);
+    for (std::size_t i = 0; i < card.games.size() && i < 3; ++i) {
+        const auto& g = card.games[i];
+        const float x = 786.0F + static_cast<float>(i) * 132.0F;
+        const D2D1_GRADIENT_STOP stops[] = {{0.0F, colour(g.accent)}, {1.0F, colour(g.deep)}};
+        ComPtr<ID2D1GradientStopCollection> collection;
+        ComPtr<ID2D1LinearGradientBrush> art;
+        target->CreateGradientStopCollection(stops, 2, &collection);
+        target->CreateLinearGradientBrush(
+            D2D1::LinearGradientBrushProperties(D2D1::Point2F(x, 186), D2D1::Point2F(x + 118, 352)), collection.Get(), &art);
+        const auto cover = D2D1::RoundedRect(D2D1::RectF(x, 186, x + 118, 352), 12, 12);
+        target->FillRoundedRectangle(cover, art.Get());
+        target->DrawRoundedRectangle(cover, line.Get(), 1.0F);
+        text(*target.Get(), g.name, gameName.Get(), D2D1::RectF(x, 362, x + 122, 390), *white.Get());
+        text(*target.Get(), g.caption, caption.Get(), D2D1::RectF(x, 392, x + 122, 430), *muted.Get());
+    }
+
+    // Line and footer.
+    target->FillRectangle(D2D1::RectF(60, 488, 1140, 489), line.Get());
+    const auto footer = fonts.format(L"Rubik", DWRITE_FONT_WEIGHT_NORMAL, 17);
+    text(*target.Get(), card.footer, footer.Get(), D2D1::RectF(60, 540, 1140, 580), *muted.Get());
+
+    if (FAILED(target->EndDraw())) {
+        return nullptr;
+    }
+    return bitmap;
+}
+
+// Writes the bitmap as PNG into a stream (a file or memory).
+bool writePng(IWICImagingFactory& wic, IWICBitmap& bitmap, IStream& stream) {
+    ComPtr<IWICBitmapEncoder> encoder;
+    ComPtr<IWICBitmapFrameEncode> frame;
+    WICPixelFormatGUID format = GUID_WICPixelFormat32bppBGRA;
+    return SUCCEEDED(wic.CreateEncoder(GUID_ContainerFormatPng, nullptr, &encoder)) &&
+           SUCCEEDED(encoder->Initialize(&stream, WICBitmapEncoderNoCache)) &&
+           SUCCEEDED(encoder->CreateNewFrame(&frame, nullptr)) && SUCCEEDED(frame->Initialize(nullptr)) &&
+           SUCCEEDED(frame->SetSize(ShareCardRenderer::kWidth, ShareCardRenderer::kHeight)) &&
+           SUCCEEDED(frame->SetPixelFormat(&format)) && SUCCEEDED(frame->WriteSource(&bitmap, nullptr)) &&
+           SUCCEEDED(frame->Commit()) && SUCCEEDED(encoder->Commit());
+}
+
+} // namespace
+
+bool ShareCardRenderer::savePng(const ShareCard& card, const std::filesystem::path& file) {
+    const ComScope com;
+    ComPtr<IWICImagingFactory> wic;
+    if (FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&wic)))) {
+        return false;
+    }
+    const auto bitmap = draw(card, *wic.Get());
+    ComPtr<IWICStream> stream;
+    return bitmap && SUCCEEDED(wic->CreateStream(&stream)) &&
+           SUCCEEDED(stream->InitializeFromFilename(file.c_str(), GENERIC_WRITE)) &&
+           writePng(*wic.Get(), *bitmap.Get(), *stream.Get());
+}
+
+bool ShareCardRenderer::copyToClipboard(const ShareCard& card) {
+    const ComScope com;
+    ComPtr<IWICImagingFactory> wic;
+    if (FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&wic)))) {
+        return false;
+    }
+    const auto bitmap = draw(card, *wic.Get());
+    if (!bitmap) {
+        return false;
+    }
+    // 1. CF_DIB: what every Windows program understands (rows from the bottom).
+    constexpr UINT stride = kWidth * 4;
+    std::string pixels(static_cast<std::size_t>(stride) * kHeight, '\0');
+    if (FAILED(bitmap->CopyPixels(nullptr, stride, static_cast<UINT>(pixels.size()),
+                                  reinterpret_cast<BYTE*>(pixels.data())))) {
+        return false;
+    }
+    BITMAPINFOHEADER header{};
+    header.biSize = sizeof(header);
+    header.biWidth = kWidth;
+    header.biHeight = kHeight; // positive: bottom-up
+    header.biPlanes = 1;
+    header.biBitCount = 32;
+    header.biCompression = BI_RGB;
+    HGLOBAL dib = GlobalAlloc(GMEM_MOVEABLE, sizeof(header) + pixels.size());
+    if (dib == nullptr) {
+        return false;
+    }
+    auto* out = static_cast<BYTE*>(GlobalLock(dib));
+    std::memcpy(out, &header, sizeof(header));
+    for (int y = 0; y < kHeight; ++y) {
+        std::memcpy(out + sizeof(header) + static_cast<std::size_t>(y) * stride,
+                    pixels.data() + static_cast<std::size_t>(kHeight - 1 - y) * stride, stride);
+    }
+    GlobalUnlock(dib);
+
+    // 2. "PNG": what browsers and chat apps (Discord…) prefer.
+    HGLOBAL png = nullptr;
+    ComPtr<IStream> memory;
+    if (SUCCEEDED(CreateStreamOnHGlobal(nullptr, FALSE, &memory)) && writePng(*wic.Get(), *bitmap.Get(), *memory.Get())) {
+        GetHGlobalFromStream(memory.Get(), &png);
+    }
+
+    if (OpenClipboard(nullptr) == FALSE) {
+        GlobalFree(dib);
+        if (png != nullptr) {
+            GlobalFree(png);
+        }
+        return false;
+    }
+    EmptyClipboard();
+    const bool ok = SetClipboardData(CF_DIB, dib) != nullptr; // the clipboard owns the memory now
+    if (!ok) {
+        GlobalFree(dib);
+    }
+    if (png != nullptr && SetClipboardData(RegisterClipboardFormatW(L"PNG"), png) == nullptr) {
+        GlobalFree(png);
+    }
+    CloseClipboard();
+    return ok;
+}
+
+} // namespace hurbex

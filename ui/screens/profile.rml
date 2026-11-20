@@ -21,9 +21,14 @@
                 <div class="title big" data-if="!editing">{{ name }}</div>
                 <input type="text" class="name-input" data-if="editing" data-value="name"
                        data-event-change="name_changed(ev.value)"/>
-                <span class="button ghost" data-event-click="edit()">
-                    <span data-if="!editing">profile.edit</span><span data-if="editing">profile.done</span>
-                </span>
+                <div class="share-row">
+                    <span class="button ghost" data-event-click="edit()">
+                        <span data-if="!editing">profile.edit</span><span data-if="editing">profile.done</span>
+                    </span>
+                    <span class="button" data-event-click="share_save()"><span class="icon i-camera-dark"></span><span>profile.share_save</span></span>
+                    <span class="button ghost" data-event-click="share_copy()"><span>profile.share_copy</span></span>
+                    <span class="muted small" data-if="share_status != ''">{{ share_status }}</span>
+                </div>
             </div>
         </div>
 

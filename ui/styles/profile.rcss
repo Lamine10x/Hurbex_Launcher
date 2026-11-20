@@ -159,3 +159,7 @@
 .badge-icon[badge="centurion"] { decorator: image(../../assets/icons/trophy.tga fill); }
 .badge.unlocked .badge-icon[badge="centurion"] { decorator: image(../../assets/icons/trophy-dark.tga fill); }
 .badge:not(.unlocked) .badge-icon { opacity: 0.55; }
+
+/* Share card buttons (F-ST-07), next to "Edit the profile". */
+.share-row { display: flex; align-items: center; gap: 8dp; flex-wrap: wrap; }
+.share-row .icon { width: 15dp; height: 15dp; margin: 0 8dp 0 0; }

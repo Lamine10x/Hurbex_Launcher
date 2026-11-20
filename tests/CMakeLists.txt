@@ -39,6 +39,7 @@ add_executable(hurbex_tests
     test_covers.cpp
     test_cover_images_windows.cpp
     test_export.cpp
+    test_share_card_windows.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE

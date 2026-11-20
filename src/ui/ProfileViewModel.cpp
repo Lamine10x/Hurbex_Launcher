@@ -95,6 +95,26 @@ bool ProfileViewModel::bind(Rml::Context& context) {
     ctor.Bind("badges", &badges_);
     ctor.Bind("showcase", &showcase_);
     ctor.Bind("activity", &activity_);
+    ctor.Bind("share_status", &shareStatus_);
+    ctor.BindEventCallback("share_save", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (!shareSave_) {
+            return;
+        }
+        shareCard_.fontsFolder = fontsFolder_;
+        shareSave_(shareCard_, [this](bool picked, bool ok) {
+            if (picked) {
+                shareStatus_ = tr_.tr(ok ? "profile.share_saved" : "profile.share_failed");
+                model_.DirtyVariable("share_status");
+            }
+        });
+    });
+    ctor.BindEventCallback("share_copy", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (shareCopy_) {
+            shareCard_.fontsFolder = fontsFolder_;
+            shareStatus_ = tr_.tr(shareCopy_(shareCard_) ? "profile.share_copied" : "profile.share_failed");
+            model_.DirtyVariable("share_status");
+        }
+    });
     ctor.BindEventCallback("edit", &ProfileViewModel::onEdit, this);
     ctor.BindEventCallback("name_changed", &ProfileViewModel::onName, this);
     ctor.BindEventCallback("select_badge", &ProfileViewModel::onBadge, this);
@@ -175,6 +195,27 @@ void ProfileViewModel::refresh() {
                                          tr_.tr("profile.showcase_" + std::to_string(i))),
                              std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(c.accent), toHex(c.deep))});
     }
+
+    // Share card: the same facts, already translated (the adapter only draws).
+    shareCard_ = ShareCard{};
+    shareCard_.initials = initialsText_;
+    shareCard_.name = name_;
+    shareCard_.levelLine = std::format("{} {} · {}", tr_.tr("profile.level"), progress.level, title_);
+    shareCard_.figures = {{hours_, tr_.tr("profile.hours_total")},
+                          {sessions_, tr_.tr("profile.sessions")},
+                          {games_, tr_.tr("profile.games")},
+                          {badgeCount_, tr_.tr("profile.badges_unlocked")}};
+    shareCard_.gamesTitle = upperTag(tr_.tr("profile.share_most_played"));
+    for (std::size_t i = 0; i < ranked.size() && i < 3; ++i) {
+        const auto c = gameColors(ranked[i].first);
+        const auto pack = [](Rgb rgb) { return (std::uint32_t{rgb.r} << 16) | (std::uint32_t{rgb.g} << 8) | rgb.b; };
+        shareCard_.games.push_back({showcase_[i].name, std::format("{} {}", formatHours(ranked[i].second), units.hour),
+                                    pack(c.accent), pack(c.deep)});
+    }
+    shareCard_.footer = std::format("{} · {}", tr_.tr("profile.share_footer"),
+                                    formatDateTime(Clock::now(), tr_.tr("app.locale")).substr(0, 10));
+    shareCard_.fontsFolder = fontsFolder_;
+    shareStatus_.clear();
 
     // Recent activity: the last four sessions.
     activity_.clear();

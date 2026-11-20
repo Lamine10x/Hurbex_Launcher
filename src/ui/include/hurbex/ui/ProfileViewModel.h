@@ -3,6 +3,7 @@
 // name, level and XP, figures, showcase, recent activity, badges.
 // Numbers come from computeProgress / the services; this class only formats them.
 
+#include "hurbex/core/ports/IShareCard.h"
 #include "hurbex/core/ports/IStorage.h"
 #include "hurbex/library/LibraryService.h"
 #include "hurbex/sessions/Progress.h"
@@ -13,6 +14,7 @@
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Types.h>
 
+#include <filesystem>
 #include <functional>
 #include <vector>
 
@@ -45,6 +47,15 @@ public:
 
     // Called with the new initials when the name changes (the header's avatar).
     void setOnInitials(std::function<void(const Rml::String&)> callback) { onInitials_ = std::move(callback); }
+    // Share card (F-ST-07): `save` asks where ("Save as") and draws the PNG, then done(picked, ok)
+    // on the UI thread; `copy` puts the picture on the clipboard. Both optional.
+    void setShare(std::function<void(const ShareCard&, std::function<void(bool, bool)>)> save,
+                  std::function<bool(const ShareCard&)> copy) {
+        shareSave_ = std::move(save);
+        shareCopy_ = std::move(copy);
+    }
+    // Folder of Hurbex's fonts, used by the share card.
+    void setFontsFolder(std::filesystem::path folder) { fontsFolder_ = std::move(folder); }
     [[nodiscard]] Rml::String initials() const;
     // "+120 XP · level 7" for the end-of-session recap: XP won by the last session.
     [[nodiscard]] Rml::String lastSessionXpText();
@@ -62,6 +73,11 @@ private:
     INavigator& navigator_;
     const Translator& tr_;
     std::function<void(const Rml::String&)> onInitials_;
+    std::function<void(const ShareCard&, std::function<void(bool, bool)>)> shareSave_;
+    std::function<bool(const ShareCard&)> shareCopy_;
+    std::filesystem::path fontsFolder_;
+    ShareCard shareCard_;        // what the share card shows, rebuilt with the page
+    Rml::String shareStatus_;    // "Picture saved." / "Picture copied…"
     Rml::DataModelHandle model_;
 
     Rml::String initialsText_;
