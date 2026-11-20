@@ -219,6 +219,13 @@ Note: build/release (made by me for the benchmark, 744 MB) was deleted to get ba
   (keys, search, play/sleep, restore, close): no report. build/debug-asan deleted afterwards.
   Note: ASAN_OPTIONS uses ":" as separator, so log_path cannot contain "C:" (use a relative path).
 
+## Session 5 status (2026-11-20)
+
+Done and pushed: varied sound pack (own "tink" and launch chime + Lokif CC0), home screen rebuilt
+like Main.dc.html (header, summary sheet, toolbar with sort menu and Random dice, mockup 3D
+carousel with reflections and arrows, grid tiles and letter index). 112 tests green, no warning.
+Remaining gaps with the mockup: docs/mockup-gaps.md. build/debug was deleted and rebuilt (approved).
+
 ## Session 4 status (2026-11-20)
 
 Done and pushed: F7 notifications, F8 settings, F9 welcome, F10 difficult cases, F11 platforms.
@@ -281,7 +288,9 @@ Run `build\debug\src\app\hurbex.exe --demo` (build first: `cmake --build --prese
 3. Keyboard: Left/Right move (the carousel follows), Home/End = first/last game, Enter = Play
    ("Launching…"), double-click still plays, a letter (e.g. K) jumps to the first game with that
    letter (press it again: next one), V = grid/carousel; in the grid the selection stays visible.
-4. Sort chip "Sort: My layout": click it to cycle A-Z, Playtime, Last played; the counter "3 / 50".
+4. Sort menu ("My layout" with a chevron): Recent first, Most played, A – Z, My layout; the
+   counter "03 / 50". R or "Random": the selection runs fast, slows down and stops, the card
+   glows twice and a message names the game. With A – Z in the grid, the letters on the right jump.
 5. Search: press "/", type "zep" -> only the Zephine games; type "zzz" -> "No game matches"; Esc
    closes the search and all games come back with the same game selected; accents and capitals are
    ignored ("ÉLAN" = "elan").
