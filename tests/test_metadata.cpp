@@ -61,14 +61,14 @@ TEST_CASE("Metadata: the function's answer is read, only https covers are kept")
     CHECK_FALSE(parseMetadata("not json").has_value());
 }
 
-TEST_CASE("Metadata: the cover is asked with the anon key, downloaded and saved once") {
+TEST_CASE("Metadata: the cover is asked with the anon key, downloaded and saved once", "[cover]") {
     Setup s;
     const auto game = portal();
     s.network.answers[askUrl(game)] = {200, R"({"cover":"https://cdn2.steamgriddb.com/grid/p2.png"})"};
     s.network.answers["https://cdn2.steamgriddb.com/grid/p2.png"] = {200, "PNGDATA"};
 
     bool added = false;
-    s.service.fetchCover(game, [&](bool ok) { added = ok; });
+    s.service.fetch(game, [&](bool ok) { added = ok; });
     CHECK(added);
     CHECK(s.saved.at("steam:620") == "PNGDATA");
     REQUIRE(s.network.headersSent.size() == 2);
@@ -78,25 +78,32 @@ TEST_CASE("Metadata: the cover is asked with the anon key, downloaded and saved 
 
     // Asked once: the second time nothing is asked.
     s.covers.clear();
-    s.service.fetchCover(game, [](bool) {});
+    s.service.fetch(game, [](bool) {});
     CHECK(s.network.asked.size() == 2);
 }
 
-TEST_CASE("Metadata: never for a game with a cover, nor offline; no cover is remembered too") {
+TEST_CASE("Metadata: a game with a cover gets its page, never a new picture; offline is asked again") {
     Setup s;
     const auto game = portal();
     s.covers.insert(game.id);
-    bool called = false;
-    s.service.fetchCover(game, [&](bool ok) { called = true; CHECK_FALSE(ok); });
-    CHECK(called);
-    CHECK(s.network.asked.empty());
+    s.network.answers[askUrl(game)] = {200, R"({"cover":"https://cdn2.steamgriddb.com/grid/p2.png","description":"Puzzles","genres":["Puzzle"]})"};
+    bool changed = false;
+    s.service.fetch(game, [&](bool ok) { changed = ok; });
+    CHECK(changed);
+    CHECK(s.network.asked.size() == 1); // the page only: the player's cover stays
+    CHECK(s.saved.empty());
+    const auto page = s.service.cached(game.id);
+    REQUIRE(page.has_value());
+    CHECK(page->description == "Puzzles");
+    s.network.answers.clear();
+    s.storage.settings.erase(MetadataService::cacheKey(game.id));
 
     s.covers.clear();
-    s.service.fetchCover(game, [](bool ok) { CHECK_FALSE(ok); }); // no answer = no network
+    s.service.fetch(game, [](bool ok) { CHECK_FALSE(ok); }); // no answer = no network
     CHECK_FALSE(s.storage.settings.contains(MetadataService::cacheKey(game.id))); // asked again later
 
     s.network.answers[askUrl(game)] = {200, R"({"cover":null})"};
-    s.service.fetchCover(game, [](bool ok) { CHECK_FALSE(ok); });
+    s.service.fetch(game, [](bool) {});
     CHECK(s.storage.settings.contains(MetadataService::cacheKey(game.id))); // nothing found: not asked again
 }
 
@@ -105,7 +112,7 @@ TEST_CASE("Metadata: without a configured project, Hurbex stays offline") {
     test::MemoryStorage storage;
     MetadataService service(network, storage, MetadataLinks{}, "unused");
     bool called = false;
-    service.fetchCover(portal(), [&](bool ok) { called = true; CHECK_FALSE(ok); });
+    service.fetch(portal(), [&](bool ok) { called = true; CHECK_FALSE(ok); });
     CHECK(called);
     CHECK(network.asked.empty());
 }

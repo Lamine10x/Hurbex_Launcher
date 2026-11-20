@@ -17,6 +17,7 @@
 #include "hurbex/ui/AnimationLevel.h"
 #include "hurbex/core/ports/IStorage.h"
 #include "hurbex/ui/GameColor.h"
+#include "hurbex/ui/GameInfo.h"
 #include "hurbex/ui/HomeFilter.h"
 #include "hurbex/ui/HomeSheet.h"
 #include "hurbex/ui/Navigator.h"
@@ -59,6 +60,12 @@ struct LetterVM {
     bool has = false;    // a game starts with it (the letter can be clicked)
 };
 
+// A genre tag of the sheet ("PLATFORM"). Its own type: RmlUi shares the registered types of all
+// the screens, and each type may be registered once only.
+struct SheetGenreVM {
+    Rml::String text;
+};
+
 // The summary sheet on the left of the home screen: what Hurbex knows about the chosen game.
 struct HomeSheetVM {
     Rml::String hours;     // "78"
@@ -67,6 +74,8 @@ struct HomeSheetVM {
     Rml::String note;      // "Where I was" note (empty = none)
     Rml::String fps;       // average frame rate of the last session ("73"), empty = not measured
     bool steady = true;    // the last session had no big stutters (HomeSheet.h)
+    Rml::String description;            // short description (IGDB), empty when unknown
+    std::vector<SheetGenreVM> genres;   // "PLATFORM", "ADVENTURE" (two at most)
 };
 
 // One choice of the sort menu.
@@ -134,6 +143,8 @@ public:
     void setOpenFolder(std::function<void(const std::filesystem::path&)> open) { openFolder_ = std::move(open); }
     // Cover chosen by the player for a game (UTF-8 path, empty = colour gradient); optional.
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
+    // Description and genres found online (IGDB); optional.
+    void setInfoLookup(std::function<GameInfo(const GameId&)> lookup) { infoLookup_ = std::move(lookup); }
     // Shows the list of all keyboard shortcuts (Settings, Shortcuts section); optional.
     void setOpenShortcuts(std::function<void()> open) { openShortcuts_ = std::move(open); }
 
@@ -231,6 +242,7 @@ private:
     int toastTicket_ = 0;
     std::function<void()> openShortcuts_;
     std::function<std::string(const GameId&)> coverLookup_;
+    std::function<GameInfo(const GameId&)> infoLookup_;
     KonamiCode konami_;      // easter egg: the Konami code toggles the retro mode
     bool retro_ = false;
     bool skipLetter_ = false;

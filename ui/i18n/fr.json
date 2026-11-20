@@ -154,7 +154,8 @@
     "exe_detected_help": "Trouvé par Hurbex. Si ce n’est pas le bon, choisis-le toi-même.",
     "exe_custom_help": "Choisi par toi : Hurbex lance ce programme et le suit pour le temps de jeu.",
     "exe_by_platform": "Lancé par la plateforme",
-    "exe_changed": "Programme du jeu enregistré."
+    "exe_changed": "Programme du jeu enregistré.",
+    "info_source": "Description et genres : IGDB (en anglais)"
   },
   "units": {
     "hour": "h",

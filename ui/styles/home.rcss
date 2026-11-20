@@ -676,3 +676,6 @@ body.retro .title, body.retro .cv .t, body.retro #grid .tname {
     text-transform: uppercase;
     letter-spacing: 1.5dp;
 }
+
+/* Description of the chosen game in the sheet (IGDB, cut to three lines' worth). */
+#sheet .desc { font-size: 14dp; line-height: 1.55; color: #a3a3a3; margin-top: -4dp; }

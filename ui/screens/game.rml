@@ -21,6 +21,7 @@
             </div>
             <div class="intro">
                 <div class="tags">
+                    <span class="tag" data-for="g : genres">{{ g.text }}</span>
                     <span class="tag">{{ platform }}</span>
                     <span class="tag" data-if="needs_update">home.update_badge</span>
                     <span class="tag" data-if="hidden">game.hidden_tag</span>
@@ -73,6 +74,10 @@
         <!-- Overview -->
         <div class="pane columns rise" data-if="tab == 'overview'">
             <div class="main">
+                <div class="about" data-if="description != ''">
+                    <div>{{ description }}</div>
+                    <div class="muted small source">game.info_source</div>
+                </div>
                 <div class="label">game.note_title</div>
                 <textarea class="note" rows="4" data-value="note" data-event-change="note_changed(ev.value)"></textarea>
                 <div class="muted small">game.note_help</div>

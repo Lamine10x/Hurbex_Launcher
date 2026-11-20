@@ -3,9 +3,10 @@
 // Supabase function "metadata" that KEEPS THE API KEYS (supabase/functions/metadata). Hurbex
 // only sends the public "anon" key of the project.
 //
-// For each game: asked once (the answer is kept in the database as "metadata.<id>", even when
-// there is no cover), never when the player already has a cover. The picture is downloaded
-// and handed to `saveCover` (CoverService, wired by src/app). Network errors are not kept:
+// For each game: asked once (the answer is kept in the database as "metadata.v2.<id>", even
+// when nothing was found): description and genres (IGDB), and a cover (SteamGridDB) that is
+// downloaded and handed to `saveCover` (CoverService, wired by src/app) only when the game has
+// no cover yet, so a cover chosen by the player always stays. Network errors are not kept:
 // the next scan asks again.
 //
 // Threads: the callbacks of INetwork run on the network thread; so do `saveCover` and `done`.
@@ -53,11 +54,17 @@ public:
     // `tempFolder`: where a downloaded picture waits to become a cover (then removed).
     MetadataService(INetwork& network, IStorage& storage, MetadataLinks links, std::filesystem::path tempFolder);
 
-    // Asks for this game's cover if it has none and was never asked. done(coverAdded) is always
-    // called once (on the network thread, or at once when there is nothing to do).
-    void fetchCover(const Game& game, std::function<void(bool)> done);
+    // Asks for this game's page and cover if it was never asked. done(changed) is always called
+    // once (on the network thread, or at once when there is nothing to do); changed = a new
+    // answer was kept (description, genres or cover).
+    void fetch(const Game& game, std::function<void(bool)> done);
 
-    [[nodiscard]] static std::string cacheKey(const GameId& id) { return "metadata." + id; }
+    // What was kept for this game (description, genres), if it was asked already. Reads the
+    // database: call it when the screen needs it, not in a loop.
+    [[nodiscard]] std::optional<GameMetadata> cached(const GameId& id);
+
+    // Version 2: the answers of version 1 had the cover only, they are asked again once.
+    [[nodiscard]] static std::string cacheKey(const GameId& id) { return "metadata.v2." + id; }
 
 private:
     void download(const Game& game, const std::string& url, std::function<void(bool)> done);

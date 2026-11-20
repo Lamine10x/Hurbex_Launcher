@@ -54,6 +54,12 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("platform", &platform_);
     ctor.Bind("art", &art_);
     ctor.Bind("glow", &glow_);
+    if (auto genre = ctor.RegisterStruct<PageGenreVM>()) {
+        genre.RegisterMember("text", &PageGenreVM::text);
+    }
+    ctor.RegisterArray<std::vector<PageGenreVM>>();
+    ctor.Bind("description", &description_);
+    ctor.Bind("genres", &genres_);
     ctor.Bind("has_cover", &hasCover_);
     ctor.Bind("executable", &executable_);
     ctor.Bind("custom_exe", &customExe_);
@@ -137,6 +143,12 @@ void GameViewModel::refresh() {
     hasCover_ = !cover.empty();
     art_ = cardDecorator(game_.id, cover);
     glow_ = cardDecorator(game_.id, {}); // the glow at the top keeps the game's colours, even with a cover
+    const GameInfo info = actions_.info ? actions_.info(game_.id) : GameInfo{};
+    description_ = info.description;
+    genres_.clear();
+    for (std::size_t i = 0; i < info.genres.size() && i < 3; ++i) {
+        genres_.push_back(PageGenreVM{upperTag(info.genres[i])});
+    }
     favorite_ = game_.favorite;
     hidden_ = game_.hidden;
     needsUpdate_ = game_.needsUpdate;

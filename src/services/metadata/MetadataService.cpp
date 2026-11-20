@@ -84,10 +84,13 @@ MetadataService::MetadataService(INetwork& network, IStorage& storage, MetadataL
                                  std::filesystem::path tempFolder)
     : network_(network), storage_(storage), links_(std::move(links)), tempFolder_(std::move(tempFolder)) {}
 
-void MetadataService::fetchCover(const Game& game, std::function<void(bool)> done) {
-    const bool nothingToDo = links_.endpoint.empty() || storage_.setting(cacheKey(game.id)).has_value() ||
-                             (links_.hasCover && links_.hasCover(game.id));
-    if (nothingToDo) {
+std::optional<GameMetadata> MetadataService::cached(const GameId& id) {
+    const auto text = storage_.setting(cacheKey(id));
+    return text ? parseMetadata(*text) : std::nullopt;
+}
+
+void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
+    if (links_.endpoint.empty() || storage_.setting(cacheKey(game.id)).has_value()) {
         done(false);
         return;
     }
@@ -100,9 +103,10 @@ void MetadataService::fetchCover(const Game& game, std::function<void(bool)> don
             return;
         }
         const auto meta = parseMetadata(r.body);
-        storage_.setSetting(cacheKey(game.id), r.body); // asked: not again, even without cover
-        if (!meta || meta->coverUrl.empty()) {
-            done(false);
+        storage_.setSetting(cacheKey(game.id), r.body); // asked: not again, even when nothing was found
+        const bool coverWanted = meta && !meta->coverUrl.empty() && !(links_.hasCover && links_.hasCover(game.id));
+        if (!coverWanted) {
+            done(meta.has_value()); // the page (description, genres) is new
             return;
         }
         download(game, meta->coverUrl, std::move(done));
@@ -112,7 +116,7 @@ void MetadataService::fetchCover(const Game& game, std::function<void(bool)> don
 void MetadataService::download(const Game& game, const std::string& url, std::function<void(bool)> done) {
     network_.get(url, {}, [this, game, done = std::move(done)](HttpResponse r) {
         if (r.status != 200 || r.body.empty() || !links_.saveCover) {
-            done(false);
+            done(true); // no picture, but the page was kept
             return;
         }
         std::error_code ec;
@@ -127,9 +131,11 @@ void MetadataService::download(const Game& game, const std::string& url, std::fu
             out.write(r.body.data(), static_cast<std::streamsize>(r.body.size()));
         }
         // The player may have chosen a cover meanwhile: theirs wins.
-        const bool added = !(links_.hasCover && links_.hasCover(game.id)) && links_.saveCover(game.id, file);
+        if (!(links_.hasCover && links_.hasCover(game.id))) {
+            links_.saveCover(game.id, file);
+        }
         std::filesystem::remove(file, ec);
-        done(added);
+        done(true);
     });
 }
 

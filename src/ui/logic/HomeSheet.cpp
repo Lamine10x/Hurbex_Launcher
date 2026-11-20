@@ -38,6 +38,30 @@ CardTilt cardTilt(float x, float y, float widthDp) {
     return CardTilt{-y * 2 * kMaxDegrees, x * 2 * kMaxDegrees * k, (x + 0.5F) * 100, (y + 0.5F) * 100};
 }
 
+std::string shortText(const std::string& text, std::size_t maxChars) {
+    // Count characters, not bytes: an accented letter is two bytes in UTF-8.
+    std::size_t chars = 0;
+    std::size_t cut = text.size();
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        if ((static_cast<unsigned char>(text[i]) & 0xC0) != 0x80) { // first byte of a character
+            if (chars == maxChars) {
+                cut = i;
+                break;
+            }
+            ++chars;
+        }
+    }
+    if (cut == text.size()) {
+        return text;
+    }
+    const std::size_t space = text.rfind(' ', cut);
+    std::string out = text.substr(0, space != std::string::npos && space > 0 ? space : cut);
+    while (!out.empty() && (out.back() == ',' || out.back() == '.' || out.back() == ' ' || out.back() == ';')) {
+        out.pop_back();
+    }
+    return out + "\xE2\x80\xA6"; // …
+}
+
 bool KonamiCode::feed(KonamiKey key) {
     static constexpr std::array kCode = {KonamiKey::Up,   KonamiKey::Up,    KonamiKey::Down, KonamiKey::Down,
                                          KonamiKey::Left, KonamiKey::Right, KonamiKey::Left, KonamiKey::Right,

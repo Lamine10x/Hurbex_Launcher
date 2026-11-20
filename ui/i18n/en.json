@@ -154,7 +154,8 @@
     "exe_detected_help": "Found by Hurbex. If it is not the right one, choose it yourself.",
     "exe_custom_help": "Chosen by you: Hurbex starts this program and follows it for the playtime.",
     "exe_by_platform": "Started by the platform",
-    "exe_changed": "Game program saved."
+    "exe_changed": "Game program saved.",
+    "info_source": "Description and genres: IGDB"
   },
   "units": {
     "hour": "h",

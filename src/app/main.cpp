@@ -313,6 +313,15 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                                   return covers.importCover(id, picture);
                               }},
         hurbex::paths::dataDir() / "covers" / "downloads");
+    const auto infoOf = [&metadata](const hurbex::GameId& id) {
+        hurbex::GameInfo info;
+        if (const auto page = metadata.cached(id)) {
+            info.description = page->description;
+            info.genres = page->genres;
+        }
+        return info;
+    };
+    home.setInfoLookup(infoOf);
     auto coversRefreshPending = std::make_shared<std::atomic<bool>>(false);
     const auto fetchCovers = [&app, &metadata, &dispatcher, &home, coversRefreshPending, settingOf] {
         if (!hurbex::settings::readSwitch(settingOf(hurbex::settings::kMetadataOnline), true)) {
@@ -322,9 +331,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             if (game.platform == hurbex::PlatformId::Demo) {
                 continue; // invented names: nothing to find
             }
-            metadata.fetchCover(game, [&dispatcher, &home, coversRefreshPending](bool added) {
-                // Network thread: one refresh of the cards for a burst of new covers.
-                if (added && !coversRefreshPending->exchange(true)) {
+            metadata.fetch(game, [&dispatcher, &home, coversRefreshPending](bool changed) {
+                // Network thread: one refresh of the screen for a burst of new covers and pages.
+                if (changed && !coversRefreshPending->exchange(true)) {
                     dispatcher.post([&home, coversRefreshPending] {
                         coversRefreshPending->store(false);
                         home.refresh();
@@ -385,6 +394,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         });
     };
     gameActions.cover = coverOf;
+    gameActions.info = infoOf;
     gameActions.pickProgram = [makePicker](const std::filesystem::path& folder) {
         return makePicker().pickFile(hurbex::FileKind::Program, folder);
     };

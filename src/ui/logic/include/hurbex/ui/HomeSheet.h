@@ -37,6 +37,10 @@ struct CardTilt {
 };
 [[nodiscard]] CardTilt cardTilt(float x, float y, float widthDp);
 
+// A long description cut for the home sheet: at most `maxChars` characters (UTF-8 safe), at the
+// end of a word, with "…" when something was cut.
+[[nodiscard]] std::string shortText(const std::string& text, std::size_t maxChars);
+
 // Easter egg: the Konami code (up up down down left right left right B A) on the home screen.
 enum class KonamiKey { Up, Down, Left, Right, B, A, Other };
 class KonamiCode {

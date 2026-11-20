@@ -38,7 +38,7 @@ TEST_CASE("Online: a real cover from SteamGridDB becomes a 400 x 560 cover", "[.
     game.name = "Portal 2";
 
     std::promise<bool> added;
-    metadata.fetchCover(game, [&](bool ok) { added.set_value(ok); });
+    metadata.fetch(game, [&](bool ok) { added.set_value(ok); });
     auto result = added.get_future();
     REQUIRE(result.wait_for(std::chrono::seconds(60)) == std::future_status::ready);
     CHECK(result.get());

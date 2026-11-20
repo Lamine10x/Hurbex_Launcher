@@ -32,9 +32,11 @@
         <div id="sheet" class="slide-in" data-if="games.size > 0">
             <div class="name title">{{ current.name }}</div>
             <div class="tags">
+                <span class="tag" data-for="g : sheet.genres">{{ g.text }}</span>
                 <span class="tag">{{ current.tag }}</span>
                 <span class="tag light" data-if="current.needs_update">home.update_badge</span>
             </div>
+            <div class="desc" data-if="sheet.description != ''">{{ sheet.description }}</div>
             <div class="facts">
                 <div><span class="value">{{ sheet.hours }}</span><span class="what">home.hours_played</span></div>
                 <div><span class="value">{{ sheet.sessions }}</span><span class="what">home.sessions</span></div>

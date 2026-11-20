@@ -5,6 +5,7 @@
 // Everything that touches the disk (folder size, save copies) goes through GameActions,
 // which src/app runs on a worker thread and brings back on the UI thread.
 
+#include "hurbex/ui/GameInfo.h"
 #include "hurbex/core/Game.h"
 #include "hurbex/core/SaveCopy.h"
 #include "hurbex/core/ports/IStorage.h"
@@ -47,8 +48,15 @@ struct GameActions {
     std::function<void(const GameId&, std::function<void(bool, bool)>)> changeCover;
     // Back to the colour gradient.
     std::function<void(const GameId&)> resetCover;
+    // Description and genres found online (IGDB); empty when unknown.
+    std::function<GameInfo(const GameId&)> info;
     // Asks for a program (Windows "Open" window, starting in `folder`); nothing if cancelled.
     std::function<std::optional<std::filesystem::path>(const std::filesystem::path& folder)> pickProgram;
+};
+
+// A genre tag of the game page ("PLATFORM"); its own type (see SheetGenreVM in HomeViewModel.h).
+struct PageGenreVM {
+    Rml::String text;
 };
 
 struct SessionRowVM {
@@ -135,6 +143,8 @@ private:
     bool customExe_ = false; // the player chose the program
     Rml::String executable_; // program launched for this game (shown in Properties)
     Rml::String glow_;      // colour gradient of the glow at the top of the page
+    Rml::String description_;          // IGDB, empty when unknown
+    std::vector<PageGenreVM> genres_;  // "PLATFORM", "ADVENTURE"
     std::vector<SessionRowVM> sessionRows_;
     std::vector<CollectionChipVM> collections_;
     std::vector<SaveRowVM> saves_;

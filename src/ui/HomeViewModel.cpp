@@ -62,6 +62,10 @@ bool HomeViewModel::bind(Rml::Context& context) {
         card.RegisterMember("reflection", &GameCardVM::reflection);
         card.RegisterMember("sub", &GameCardVM::sub);
     }
+    if (auto genre = ctor.RegisterStruct<SheetGenreVM>()) {
+        genre.RegisterMember("text", &SheetGenreVM::text);
+    }
+    ctor.RegisterArray<std::vector<SheetGenreVM>>();
     if (auto sheet = ctor.RegisterStruct<HomeSheetVM>()) {
         sheet.RegisterMember("hours", &HomeSheetVM::hours);
         sheet.RegisterMember("sessions", &HomeSheetVM::sessions);
@@ -69,6 +73,8 @@ bool HomeViewModel::bind(Rml::Context& context) {
         sheet.RegisterMember("note", &HomeSheetVM::note);
         sheet.RegisterMember("fps", &HomeSheetVM::fps);
         sheet.RegisterMember("steady", &HomeSheetVM::steady);
+        sheet.RegisterMember("description", &HomeSheetVM::description);
+        sheet.RegisterMember("genres", &HomeSheetVM::genres);
     }
     if (auto option = ctor.RegisterStruct<SortOptionVM>()) {
         option.RegisterMember("key", &SortOptionVM::key);
@@ -860,6 +866,13 @@ HomeSheetVM HomeViewModel::sheetFor(const Game& game) {
         sheet.note = storage_->note(game.id);
     }
     sheet.sessions = std::to_string(count);
+    if (infoLookup_) {
+        const GameInfo info = infoLookup_(game.id);
+        sheet.description = shortText(info.description, 150);
+        for (std::size_t i = 0; i < info.genres.size() && i < 2; ++i) {
+            sheet.genres.push_back(SheetGenreVM{upperTag(info.genres[i])});
+        }
+    }
     if (const auto last = sessions_.lastSession(game.id)) {
         const int days = daysBetween(last->end, Clock::now());
         sheet.last = days == 0 ? tr_.tr("home.today_short") : std::format("{} {}", days, tr_.tr("home.days_short"));

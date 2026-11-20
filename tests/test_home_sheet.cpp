@@ -81,3 +81,9 @@ TEST_CASE("Konami code: the ten keys in a row, a wrong key starts again") {
     }
     CHECK(done);
 }
+
+TEST_CASE("Short text: cut at the end of a word, with an ellipsis, accents kept whole") {
+    CHECK(shortText("Court.", 40) == "Court.");
+    CHECK(shortText("Une aventure dans la vallée des rois oubliés", 25) == "Une aventure dans la\xE2\x80\xA6");
+    CHECK(shortText("Été éternel", 3) == "Été\xE2\x80\xA6");
+}
