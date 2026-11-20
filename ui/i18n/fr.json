@@ -368,7 +368,15 @@
     "k_home_end": "DÉBUT / FIN",
     "k_home_end_text": "Premier / dernier jeu",
     "k_esc": "ÉCHAP",
-    "k_esc_text": "Fermer, revenir"
+    "k_esc_text": "Fermer, revenir",
+    "scan": "Analyser",
+    "hidden_games": "Jeux masqués",
+    "hidden_none": "Aucun. Clic droit sur un jeu › Masquer de la bibliothèque.",
+    "hidden_some": "masqués. Ils restent installés, on ne les voit plus dans la bibliothèque.",
+    "hidden_show": "Les voir",
+    "see_home": "Voir l'accueil",
+    "folder_game": "jeu",
+    "folder_games": "jeux"
   },
   "welcome": {
     "headline": "Ta bibliothèque de jeux, en local, et rien d'autre.",

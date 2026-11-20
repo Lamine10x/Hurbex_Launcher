@@ -368,7 +368,15 @@
     "k_home_end": "HOME / END",
     "k_home_end_text": "First / last game",
     "k_esc": "ESC",
-    "k_esc_text": "Close, go back"
+    "k_esc_text": "Close, go back",
+    "scan": "Scan",
+    "hidden_games": "Hidden games",
+    "hidden_none": "None. Right-click a game › Hide from the library.",
+    "hidden_some": "hidden. They stay installed, they are just not shown in the library.",
+    "hidden_show": "Show them",
+    "see_home": "See the home screen",
+    "folder_game": "game",
+    "folder_games": "games"
   },
   "welcome": {
     "headline": "Your game library, on your PC, and nothing else.",

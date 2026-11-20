@@ -31,6 +31,17 @@ struct SettingsActions {
     std::function<void()> rescan;
     // Names of the stores installed on this PC and the number of games (worker thread -> UI thread).
     std::function<void(std::function<void(std::vector<std::string>, int)>)> detectPlatforms;
+    // Number of games found in this local folder (UTF-8 path), and of hidden games.
+    std::function<int(const std::string&)> gamesInFolder;
+    std::function<int()> hiddenGames;
+    // Shows the hidden games on the home screen.
+    std::function<void()> showHiddenGames;
+};
+
+// A row of "Games folders": the path and how many games Hurbex found in it.
+struct FolderRowVM {
+    Rml::String path;
+    Rml::String games; // "8 games"
 };
 
 struct LauncherRowVM {
@@ -77,6 +88,9 @@ private:
          metadataOnline_ = true, languageChanged_ = false;
     int volume_ = 50;
     std::vector<Rml::String> folders_;
+    std::vector<FolderRowVM> folderRows_; // the same folders, for the screen
+    int hiddenCount_ = 0;
+    void updateFolderRows();
     std::vector<LauncherRowVM> launcherRows_;
 };
 

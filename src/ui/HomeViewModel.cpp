@@ -358,6 +358,11 @@ void HomeViewModel::setFilter(const HomeFilter& filter) {
     rebuildList(current_.id); // the chosen game stays selected when it is in the new list
 }
 
+void HomeViewModel::showFilter(const std::string& key) {
+    readCollections();
+    setFilter(parseHomeFilter(key));
+}
+
 void HomeViewModel::onSetFilter(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
     setFilter(parseHomeFilter(args.empty() ? "all" : args[0].Get<Rml::String>()));
 }

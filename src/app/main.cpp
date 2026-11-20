@@ -413,6 +413,21 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         background.run([&app, names] { *names = app.installedPlatforms(); },
                        [&app, names, done] { done(*names, static_cast<int>(app.library->games({}).size())); });
     };
+    settingsActions.gamesInFolder = [&app](const std::string& folder) {
+        const auto root = hurbex::pathFromUtf8(folder);
+        int count = 0;
+        for (const bool hidden : {false, true}) {
+            for (const auto& g : app.library->games({.showHidden = hidden})) {
+                count += g.platform == hurbex::PlatformId::Local && g.installDir.parent_path() == root ? 1 : 0;
+            }
+        }
+        return count;
+    };
+    settingsActions.hiddenGames = [&app] { return static_cast<int>(app.library->games({.showHidden = true}).size()); };
+    settingsActions.showHiddenGames = [&home, &screens] {
+        home.showFilter("hidden");
+        screens.show(hurbex::Screen::Home);
+    };
     hurbex::SettingsViewModel settingsPage(*app.storage, bench ? nullptr : &startupLaunchers, screens, translator,
                                            settingsActions);
     settingsPage.bind(*context);

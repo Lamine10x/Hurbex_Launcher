@@ -36,7 +36,9 @@
                 </div>
                 <div class="label">settings.folders</div>
                 <div class="box row" data-for="f, i : folders">
-                    <span class="icon i-folder"></span><span class="grow path">{{ f }}</span>
+                    <span class="icon i-folder"></span><span class="grow path">{{ f.path }}</span>
+                    <span class="muted small count">{{ f.games }}</span>
+                    <span class="button small" data-event-click="rescan()">settings.scan</span>
                     <span class="button ghost small" data-event-click="remove_folder(i)">settings.remove</span>
                 </div>
                 <div class="muted small" data-if="folders.size == 0">settings.no_folder</div>
@@ -49,6 +51,13 @@
                 <div class="switch-row" data-event-click="toggle('saves_auto')">
                     <div class="grow"><div>settings.saves_auto</div><div class="muted small">settings.saves_auto_help</div></div>
                     <span class="switch" data-class-on="saves_auto"><span class="knob"></span></span>
+                </div>
+                <div class="switch-row locked">
+                    <div class="grow"><div>settings.hidden_games</div>
+                        <div class="muted small" data-if="hidden_count == 0">settings.hidden_none</div>
+                        <div class="muted small" data-if="hidden_count > 0">{{ hidden_count }} <span>settings.hidden_some</span></div></div>
+                    <span class="button ghost small" data-if="hidden_count > 0" data-event-click="show_hidden()">settings.hidden_show</span>
+                    <span class="button ghost small" data-if="hidden_count == 0" data-event-click="go('home')">settings.see_home</span>
                 </div>
                 <div class="switch-row" data-event-click="toggle('scan_on_start')">
                     <div class="grow"><div>settings.scan_on_start</div><div class="muted small">settings.scan_on_start_help</div></div>

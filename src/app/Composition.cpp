@@ -91,7 +91,7 @@ void App::registerPlatforms(bool demo) {
 std::vector<std::string> App::installedPlatforms() const {
     std::vector<std::string> keys;
     for (const auto& p : platforms.all()) {
-        if (p->id() != PlatformId::Local && p->id() != PlatformId::Demo && p->isInstalled()) {
+        if (p->id() != PlatformId::Local && p->isInstalled()) {
             keys.emplace_back(toKey(p->id()));
         }
     }

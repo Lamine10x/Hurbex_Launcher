@@ -134,6 +134,9 @@ public:
     // Shows the list of all keyboard shortcuts (Settings, Shortcuts section); optional.
     void setOpenShortcuts(std::function<void()> open) { openShortcuts_ = std::move(open); }
 
+    // Shows the games of this filter ("all", "favorites", "hidden", "c:12"), e.g. from Settings.
+    void showFilter(const std::string& key);
+
     // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
     void moveSelection(int delta);
     [[nodiscard]] int selectedIndex() const { return selected_; }

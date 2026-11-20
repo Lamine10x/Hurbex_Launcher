@@ -47,7 +47,18 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.Bind("saves_auto", &savesAuto_);
     ctor.Bind("scan_on_start", &scanOnStart_);
     ctor.Bind("metadata_online", &metadataOnline_);
-    ctor.Bind("folders", &folders_);
+    if (auto row = ctor.RegisterStruct<FolderRowVM>()) {
+        row.RegisterMember("path", &FolderRowVM::path);
+        row.RegisterMember("games", &FolderRowVM::games);
+    }
+    ctor.RegisterArray<std::vector<FolderRowVM>>();
+    ctor.Bind("folders", &folderRows_);
+    ctor.Bind("hidden_count", &hiddenCount_);
+    ctor.BindEventCallback("show_hidden", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (actions_.showHiddenGames) {
+            actions_.showHiddenGames();
+        }
+    });
     ctor.Bind("new_folder", &newFolder_);
     ctor.Bind("platforms", &platforms_);
     ctor.Bind("status", &status_);
@@ -94,6 +105,8 @@ void SettingsViewModel::refresh() {
         start = end == std::string::npos ? text.size() : end + 1;
     }
 
+    updateFolderRows();
+    hiddenCount_ = actions_.hiddenGames ? actions_.hiddenGames() : 0;
     platforms_ = tr_.tr("settings.platforms_searching");
     if (actions_.detectPlatforms) {
         actions_.detectPlatforms([this](std::vector<std::string> names, int games) {
@@ -203,6 +216,14 @@ void SettingsViewModel::onNewFolder(Rml::DataModelHandle, Rml::Event&, const Rml
     newFolder_ = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
 }
 
+void SettingsViewModel::updateFolderRows() {
+    folderRows_.clear();
+    for (const auto& f : folders_) {
+        const int games = actions_.gamesInFolder ? actions_.gamesInFolder(f) : 0;
+        folderRows_.push_back(FolderRowVM{f, std::format("{} {}", games, tr_.tr(games == 1 ? "settings.folder_game" : "settings.folder_games"))});
+    }
+}
+
 void SettingsViewModel::saveFolders() {
     std::string text;
     std::vector<std::string> list;
@@ -214,6 +235,7 @@ void SettingsViewModel::saveFolders() {
     if (actions_.applyFolders) {
         actions_.applyFolders(list);
     }
+    updateFolderRows(); // a new folder shows 0 games until its scan is done
     model_.DirtyVariable("folders");
 }
 
