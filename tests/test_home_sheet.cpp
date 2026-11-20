@@ -1,0 +1,43 @@
+// Tests of the small rules of the home screen (src/ui/logic/HomeSheet.cpp).
+#include "hurbex/ui/HomeSheet.h"
+
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+using namespace hurbex;
+
+TEST_CASE("Home counter: two digits, counted from 1, empty list") {
+    CHECK(formatCounter(3, 28) == "03 / 28");
+    CHECK(formatCounter(120, 150) == "120 / 150");
+    CHECK(formatCounter(1, 0) == "00 / 00");
+    CHECK(formatCounter(40, 12) == "12 / 12"); // never past the end
+}
+
+TEST_CASE("Home sheet: last session steady when the 1 % lows stay near the average") {
+    CHECK(steadyFrames(73.0, 60.0));
+    CHECK(steadyFrames(73.0, std::nullopt));
+    CHECK_FALSE(steadyFrames(73.0, 30.0));
+    CHECK(steadyFrames(0.0, 0.0)); // nothing measured: nothing to complain about
+}
+
+TEST_CASE("Dice: lands on another game, every one reachable, at least 8 moves") {
+    for (unsigned r = 0; r < 200; ++r) {
+        const int moves = diceMoves(28, r);
+        CHECK(moves >= 8);
+        CHECK(moves % 28 != 0); // never back on the same game
+    }
+    CHECK(diceMoves(28, 26) == 27); // the game just before the current one
+    CHECK(diceMoves(28, 0) == 29);  // the next game, after one more lap
+    CHECK(diceMoves(2, 7) == 9);    // two games: always the other one
+    CHECK(diceMoves(1, 5) == 0);
+    CHECK(diceMoves(0, 5) == 0);
+}
+
+TEST_CASE("Dice: fast at first, slower on the last moves, about 3 s for 50 games") {
+    CHECK(diceMoveTime(0, 49) == 0.0);
+    CHECK(diceMoveTime(1, 49) == Catch::Approx(0.035));
+    const double lastStep = diceMoveTime(49, 49) - diceMoveTime(48, 49);
+    CHECK(lastStep == Catch::Approx(0.035 + 0.384));
+    CHECK(lastStep > diceMoveTime(45, 49) - diceMoveTime(44, 49));
+    CHECK(diceMoveTime(49, 49) < 3.5);
+}

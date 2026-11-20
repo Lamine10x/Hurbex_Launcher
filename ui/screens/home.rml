@@ -5,17 +5,15 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/home.rcss"/>
 </head>
-<!-- Vue de l'accueil. Les données et les actions viennent de HomeViewModel (src/ui).
-     Les textes sont des clés de traduction (ui/i18n/*.json). -->
+<!-- Home screen (design/ecrans/Main.dc.html): the summary sheet of the chosen game on the left,
+     the toolbar, the 3D carousel or the grid, and the shortcut hints.
+     Data and actions come from HomeViewModel (src/ui); texts are translation keys (ui/i18n). -->
 <body data-model="home" data-event-keydown="key_down(ev.key_identifier)" data-event-mousedown="body_mouse()"
       data-event-textinput="text_input(ev.text)"
       data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'"
       data-class-settling="settling">
     <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
     <div id="ambient"><div id="ambient-shade"></div></div>
-
-    <!-- Room for the header, which is its own document (header.rml) drawn above this one. -->
-    <div id="header-space"></div>
 
     <!-- Difficult case: empty library (design/captures/Etats.png). -->
     <div id="empty" data-if="games.size == 0 && query == '' && filter == 'all'">
@@ -26,95 +24,154 @@
             <span class="button ghost" data-event-click="show_screen('settings')"><span class="icon i-folder"></span>trouble.choose_folder</span>
         </div>
     </div>
-    <div id="filter-empty" class="rise" data-if="games.size == 0 && query == '' && filter != 'all'">
-        <div class="title">home.filter_empty_title</div>
-        <div class="muted">home.filter_empty_body</div>
-        <span class="button ghost see-all" data-event-click="set_filter('all')">home.see_all</span>
-    </div>
-    <div id="no-match" class="rise" data-if="games.size == 0 && query != ''">
-        <div class="title">home.no_match_title</div>
-        <div class="muted">home.no_match_body</div>
-    </div>
 
-    <div data-if="games.size > 0">
-        <div id="hero">
-            <div class="label">{{ current.platform }}</div>
-            <div class="title name">{{ current.name }}</div>
-            <div class="meta muted">
-                <span>home.playtime</span><span>{{ current.playtime }}</span>
+    <!-- The header is its own document (header.rml), drawn above this one. -->
+    <div id="layout" data-if="games.size > 0 || query != '' || filter != 'all'">
+
+        <!-- Summary sheet of the chosen game (glass panel). -->
+        <div id="sheet" class="slide-in" data-if="games.size > 0">
+            <div class="name title">{{ current.name }}</div>
+            <div class="tags">
+                <span class="tag">{{ current.tag }}</span>
+                <span class="tag light" data-if="current.needs_update">home.update_badge</span>
             </div>
-            <button data-if="!current.needs_update" data-event-click="play()"><span class="icon i-play-dark"></span>home.play</button>
-            <button data-if="current.needs_update" data-event-click="play()">home.update</button>
-            <span class="button ghost" data-event-click="toggle_favorite()"><span class="icon i-star"></span>home.favorite</span>
-            <span class="button ghost" data-event-click="open_page()">home.open_page</span>
-            <span class="status">{{ status }}</span>
-        </div>
-    </div>
-
-    <!-- Keeps the filters row in place when the hero is gone (empty filter or search). -->
-    <div class="hero-space" data-if="games.size == 0 && (query != '' || filter != 'all')"></div>
-
-    <!-- Filters row: also visible when the name filter finds nothing (to fix the search). -->
-    <div id="filters" data-if="games.size > 0 || query != '' || filter != 'all'">
-        <span class="chip" data-class-active="filter == 'all'" data-event-click="set_filter('all')">home.all</span>
-        <span class="chip" data-class-active="filter == 'favorites'" data-event-click="set_filter('favorites')">home.favorites</span>
-        <span data-for="c : chips"><span class="chip" data-class-active="filter == c.key" data-event-click="set_filter(c.key)">{{ c.name }}</span><span
-              class="chip remove" data-if="filter == c.key" data-class-confirm="confirm_delete == c.key" data-event-click="delete_collection(c.key)"><span
-              data-if="confirm_delete != c.key" class="icon small i-close"></span><span data-if="confirm_delete == c.key">home.delete_collection</span></span></span>
-        <span class="chip" data-if="hidden_count > 0" data-class-active="filter == 'hidden'" data-event-click="set_filter('hidden')"><span>home.hidden</span> {{ hidden_count }}</span>
-        <span class="chip add" data-if="!adding_collection" data-event-click="start_new_collection()">+</span>
-        <input id="new-collection" class="chip-input" type="text" data-if="adding_collection"
-               data-attr-placeholder="new_collection_placeholder"
-               data-value="new_name" data-event-blur="new_collection_blur()" data-event-keydown="new_collection_key(ev.key_identifier)"/>
-        <span class="chip" data-event-click="toggle_view()"><span class="icon small i-grid" data-if="!grid_view"></span><span class="icon small i-carousel" data-if="grid_view"></span>home.view_toggle</span>
-        <span class="chip sort" data-event-click="cycle_sort()"><span>home.sort.prefix</span> {{ sort_label }}</span>
-        <span class="chip count">{{ games.size > 0 ? selected + 1 : 0 }} / {{ games.size }}</span>
-        <!-- Filter by name: "/" gives it the focus, Esc closes it (logic: library service). -->
-        <input id="search-input" class="search" type="text" data-class-open="search_open"
-               data-value="query" data-attr-placeholder="search_placeholder"
-               data-event-change="search_changed(ev.value)" data-event-keydown="search_key(ev.key_identifier)"
-               data-event-focus="search_focus()" data-event-blur="search_blur()"/>
-    </div>
-
-    <div data-if="games.size > 0">
-        <!-- Carrousel : seulement les 9 cartes autour du jeu choisi (4 de chaque côté).
-             Au début et à la fin de la liste, des cales invisibles gardent le jeu choisi au centre. -->
-        <div id="carousel" data-if="!grid_view">
-            <div id="card-shadow"></div>
-            <div class="card spacer" data-if="4 > selected"></div>
-            <div class="card spacer" data-if="3 > selected"></div>
-            <div class="card spacer" data-if="2 > selected"></div>
-            <div class="card spacer" data-if="1 > selected"></div>
-            <div class="card" data-for="game, i : games" data-if="i >= selected - 4 && selected + 4 >= i"
-                 data-class-selected="i == selected" data-class-left="selected > i"
-                 data-style-decorator="game.art"
-                 data-event-click="select(i)" data-event-dblclick="play(i)"
-                 data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
-                 data-class-draggable="can_drag" data-class-drop="drop_target == i"
-                 data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
-                 data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
-                <div class="gloss"></div>
-                <span class="badge" data-if="game.needs_update">home.update_badge</span>
-                <span class="fav" data-if="game.favorite"></span>
-                <div class="card-name">{{ game.name }}</div>
+            <div class="facts">
+                <div><span class="value">{{ sheet.hours }}</span><span class="what">home.hours_played</span></div>
+                <div><span class="value">{{ sheet.sessions }}</span><span class="what">home.sessions</span></div>
+                <div><span class="value">{{ sheet.last }}</span><span class="what">home.last_time</span></div>
             </div>
-            <div class="card spacer" data-if="selected > games.size - 2"></div>
-            <div class="card spacer" data-if="selected > games.size - 3"></div>
-            <div class="card spacer" data-if="selected > games.size - 4"></div>
-            <div class="card spacer" data-if="selected > games.size - 5"></div>
+            <div class="perf" data-if="sheet.fps != ''" data-event-click="open_page()">
+                <span class="dot" data-class-uneven="!sheet.steady"></span>
+                <span class="grow"><span>home.last_session</span><span class="strong">{{ sheet.fps }}</span><span>home.fps_average</span>
+                    · <span data-if="sheet.steady">home.steady</span><span data-if="!sheet.steady">home.uneven</span></span>
+                <span class="link">home.sessions_link</span>
+            </div>
+            <div class="note">
+                <span class="icon i-edit"></span>
+                <div class="grow">
+                    <div class="small">home.where_i_was</div>
+                    <div data-if="sheet.note != ''">{{ sheet.note }}</div>
+                    <div class="muted" data-if="sheet.note == ''">home.no_note</div>
+                </div>
+            </div>
+            <div class="more" data-event-click="open_page()"><span class="grow">home.see_page</span><span class="icon i-arrow-right"></span></div>
+            <div class="grow"></div>
+            <div class="actions">
+                <div class="play" data-event-click="play()">
+                    <span class="icon i-play-dark"></span>
+                    <span data-if="!current.needs_update">home.play</span><span data-if="current.needs_update">home.update</span>
+                </div>
+                <div class="round" data-class-on="current.favorite" data-event-click="toggle_favorite()">
+                    <span class="icon alone i-heart" data-if="!current.favorite"></span>
+                    <span class="icon alone i-heart-full-dark" data-if="current.favorite"></span>
+                </div>
+            </div>
+            <div class="status muted" data-if="status != ''">{{ status }}</div>
         </div>
 
-        <div id="grid" data-if="grid_view">
-            <div class="card" data-for="game, i : games" data-class-selected="i == selected"
-                 data-style-decorator="game.art"
-                 data-event-click="select(i)" data-event-dblclick="play(i)"
-                 data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
-                 data-class-draggable="can_drag" data-class-drop="drop_target == i"
-                 data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
-                 data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
-                <div class="gloss"></div>
-                <span class="badge" data-if="game.needs_update">home.update_badge</span>
-                <div class="card-name">{{ game.name }}</div>
+        <div id="main">
+            <!-- Toolbar: filters and collections, sort, carousel / grid, dice, counter. -->
+            <div id="toolbar" class="rise">
+                <div class="seg">
+                    <span class="opt" data-class-on="filter == 'all'" data-event-click="set_filter('all')">home.all</span>
+                    <span class="opt" data-class-on="filter == 'favorites'" data-event-click="set_filter('favorites')">home.favorites</span>
+                    <span class="sep" data-if="chips.size > 0"></span>
+                    <span data-for="c : chips" class="group"><span class="opt" data-class-on="filter == c.key" data-event-click="set_filter(c.key)">{{ c.name }}</span><span
+                          class="opt remove" data-if="filter == c.key" data-class-confirm="confirm_delete == c.key" data-event-click="delete_collection(c.key)"><span
+                          data-if="confirm_delete != c.key" class="icon alone small i-close"></span><span data-if="confirm_delete == c.key">home.delete_collection</span></span></span>
+                    <span class="sep" data-if="hidden_count > 0"></span>
+                    <span class="opt" data-if="hidden_count > 0" data-class-on="filter == 'hidden'" data-event-click="set_filter('hidden')"><span>home.hidden</span> · {{ hidden_count }}</span>
+                    <span class="opt add" data-event-click="start_new_collection()">+</span>
+                </div>
+                <input id="new-collection" class="field pop" type="text" data-if="adding_collection"
+                       data-attr-placeholder="new_collection_placeholder"
+                       data-value="new_name" data-event-blur="new_collection_blur()" data-event-keydown="new_collection_key(ev.key_identifier)"/>
+                <!-- Filter by name: "/" opens it, Esc closes it (logic: library service). -->
+                <div class="find pop" data-if="search_open || query != ''">
+                    <span class="icon i-search"></span>
+                    <input id="search-input" type="text" data-value="query" data-attr-placeholder="search_placeholder"
+                           data-event-change="search_changed(ev.value)" data-event-keydown="search_key(ev.key_identifier)"
+                           data-event-focus="search_focus()" data-event-blur="search_blur()"/>
+                </div>
+                <div class="grow"></div>
+                <div class="sort-wrap">
+                    <div class="pill sort" data-event-mousedown="menu_stop()" data-event-click="toggle_sort_menu()">
+                        <span>{{ sort_label }}</span><span class="icon alone small i-chevron-down"></span>
+                    </div>
+                    <div id="sort-menu" class="pop" data-if="sort_open" data-event-mousedown="menu_stop()">
+                        <div class="item" data-for="o : sort_options" data-class-on="o.key == sort_key" data-event-click="set_sort(o.key)">
+                            <span class="grow">{{ o.name }}</span><span class="icon alone small i-check" data-if="o.key == sort_key"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="views">
+                    <span class="view" data-class-on="!grid_view" data-event-click="set_view('carousel')">
+                        <span class="icon alone i-carousel" data-if="grid_view"></span><span class="icon alone i-carousel-dark" data-if="!grid_view"></span></span>
+                    <span class="view" data-class-on="grid_view" data-event-click="set_view('grid')">
+                        <span class="icon alone i-grid" data-if="!grid_view"></span><span class="icon alone i-grid-dark" data-if="grid_view"></span></span>
+                </div>
+                <div class="pill dice" data-class-rolling="rolling" data-event-click="roll()"><span class="icon i-dice"></span><span>home.dice</span></div>
+                <span class="counter">{{ counter }}</span>
+            </div>
+
+            <div id="filter-empty" class="rise" data-if="games.size == 0 && query == '' && filter != 'all'">
+                <div class="title">home.filter_empty_title</div>
+                <div class="muted">home.filter_empty_body</div>
+                <span class="button ghost see-all" data-event-click="set_filter('all')">home.see_all</span>
+            </div>
+            <div id="no-match" class="rise" data-if="games.size == 0 && query != ''">
+                <div class="title">home.no_match_title</div>
+                <div class="muted">home.no_match_body</div>
+            </div>
+
+            <!-- Carousel: the cards around the chosen game, in 3D (pos = place from the centre,
+                 from -4 to 4; home.rcss turns each place into a position and an angle). -->
+            <div id="stage" data-if="games.size > 0 && !grid_view">
+                <!-- HomeView scales this box down in windows narrower than the mockup. -->
+                <div id="cards">
+                <div class="cv" data-for="game, i : games" data-if="i >= selected - 4 && selected + 4 >= i"
+                     data-attr-pos="i - selected" data-class-selected="i == selected"
+                     data-event-click="select(i)" data-event-dblclick="play(i)"
+                     data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
+                     data-class-draggable="can_drag" data-class-drop="drop_target == i"
+                     data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
+                     data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
+                    <div class="shadow"></div>
+                    <div class="reflect" data-style-decorator="game.reflection"><span class="t">{{ game.name }}</span></div>
+                    <div class="in" data-style-decorator="game.art">
+                        <div class="shade"></div>
+                        <div class="gloss"></div>
+                        <span class="ptag">{{ game.tag }}</span>
+                        <span class="updt" data-if="game.needs_update">home.update_badge</span>
+                        <span class="t">{{ game.name }}</span>
+                        <div class="dim"></div>
+                    </div>
+                    <div class="ring" data-if="picked && i == selected"></div>
+                </div>
+                </div>
+                <div class="arrow left" data-event-click="move(-1)"><span class="icon alone i-chevron-left"></span></div>
+                <div class="arrow right" data-event-click="move(1)"><span class="icon alone i-chevron-right"></span></div>
+            </div>
+
+            <div id="grid" data-if="games.size > 0 && grid_view">
+                <div class="card" data-for="game, i : games" data-class-selected="i == selected"
+                     data-style-decorator="game.art"
+                     data-event-click="select(i)" data-event-dblclick="play(i)"
+                     data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
+                     data-class-draggable="can_drag" data-class-drop="drop_target == i"
+                     data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
+                     data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
+                    <div class="gloss"></div>
+                    <span class="badge" data-if="game.needs_update">home.update_badge</span>
+                    <div class="card-name">{{ game.name }}</div>
+                </div>
+            </div>
+
+            <div id="hints" class="rise">
+                <span class="hint"><span class="key">home.key_enter</span><span>home.or</span><span class="key">home.key_double</span><span>home.play</span></span>
+                <span class="hint"><span class="key">home.key_right</span><span>home.more_actions</span></span>
+                <span class="hint"><span class="key">/</span><span>home.search_hint</span></span>
+                <span class="hint link" data-event-click="all_shortcuts()"><span>home.all_shortcuts</span></span>
             </div>
         </div>
     </div>
@@ -124,7 +181,7 @@
         <div class="menu-title">{{ menu_name }}</div>
         <div class="item" data-event-click="menu_action('play')"><span class="icon i-play"></span><span class="grow">home.play</span><span class="key">home.menu_enter</span></div>
         <div class="item" data-event-click="menu_action('page')"><span class="icon i-gamepad"></span><span>home.open_page</span></div>
-        <div class="item" data-event-click="menu_action('favorite')"><span class="icon i-star"></span><span data-if="!menu_favorite">game.add_favorite</span><span data-if="menu_favorite">game.remove_favorite</span></div>
+        <div class="item" data-event-click="menu_action('favorite')"><span class="icon i-heart"></span><span data-if="!menu_favorite">game.add_favorite</span><span data-if="menu_favorite">game.remove_favorite</span></div>
         <div class="separator"></div>
         <div class="label sub">game.collections</div>
         <div class="item" data-for="c : menu_collections" data-event-click="menu_collection(c.index)"><span class="tick" data-class-on="c.member"><span class="icon i-check-dark" data-if="c.member"></span></span><span>{{ c.name }}</span></div>
@@ -134,7 +191,9 @@
         <div class="item" data-event-click="menu_action('hide')"><span class="icon i-close"></span><span data-if="!menu_hidden">home.menu_hide</span><span data-if="menu_hidden">home.menu_unhide</span></div>
     </div>
 
-    <div id="footer" class="label">home.shortcuts</div>
+    <!-- Short message at the bottom ("The dice chose…"). -->
+    <div id="toast" data-if="toast != ''">{{ toast }}</div>
+
     <!-- Debug builds: F9 shows the number of frames drawn (it must not move while nothing moves). -->
     <div id="frame-counter" class="label"></div>
 </body>

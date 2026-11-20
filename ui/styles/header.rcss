@@ -1,60 +1,105 @@
-/* Header above every screen (design/captures/Main.png, top bar). */
+/* Header above every screen (design/ecrans/Main.dc.html, .top). */
 
 body#header-doc {
     background-color: transparent; /* the screen below shows through (ambient colour) */
-    height: 64dp;
+    height: 70dp;
     z-index: 10; /* not "auto": RmlUi then never pulls a focused screen in front of the header */
 }
 
 #header {
     display: flex;
     align-items: center;
-    height: 64dp;
-    padding: 0 28dp;
-    border-bottom: 1dp #ffffff14;
+    gap: 8dp;
+    height: 70dp;
+    padding: 0 22dp;
 }
-#header .logo { font-size: 22dp; margin-right: 36dp; }
+
+/* Logo: a white tilted square that turns a quarter under the mouse, and the word. */
+#header .mark { display: flex; align-items: center; gap: 10dp; margin-right: 18dp; cursor: pointer; }
+#header .mark .square {
+    width: 22dp;
+    height: 22dp;
+    border-radius: 6dp;
+    background-color: #f2f2f2;
+    transform: skewX(-12deg) rotate(0deg);
+    transition: transform 0.3s back-out;
+}
+#header .mark:hover .square { transform: skewX(-12deg) rotate(90deg); }
+#header .mark .word { font-family: Anybody; font-weight: 800; font-size: 18dp; letter-spacing: 0.7dp; }
+
+/* Pages: the icon, and its name under it on the current page or under the mouse. */
 #header .nav {
-    margin-right: 22dp;
-    color: #a3a3a3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4dp;
+    width: 84dp;
+    padding: 8dp 0;
+    border-radius: 14dp;
     cursor: pointer;
-    transition: color 0.14s cubic-out;
+    transition: background-color 0.2s cubic-out;
 }
-#header .nav:hover { color: #f2f2f2; }
-#header .nav.active { color: #f2f2f2; }
+#header .nav .icon { width: 20dp; height: 20dp; opacity: 0.64; transition: transform 0.25s back-out, opacity 0.2s cubic-out; }
+#header .nav .small { font-size: 11dp; font-weight: 600; opacity: 0; transition: opacity 0.2s cubic-out; }
+#header .nav:hover { background-color: #ffffff0a; }
+#header .nav:hover .icon { transform: translateY(-3dp); opacity: 1; }
+#header .nav.active .icon { opacity: 1; }
+#header .nav:hover .small, #header .nav.active .small { opacity: 1; }
 #header .spacer { flex: 1; }
 
+/* Search everywhere (Ctrl K). */
 #header .command {
     display: flex;
     align-items: center;
-    padding: 8dp 10dp 8dp 16dp;
-    margin-right: 22dp;
-    border-radius: 999dp;
-    background-color: #0b0b0bcc;
+    gap: 10dp;
+    height: 40dp;
+    padding: 0 10dp 0 14dp;
+    border-radius: 20dp;
+    background-color: #161616;
+    border: 1dp #16161600;
     color: #a3a3a3;
+    font-size: 13dp;
     cursor: pointer;
+    transition: border-color 0.25s cubic-out, color 0.25s cubic-out;
 }
-#header .command:hover { color: #f2f2f2; }
+#header .command:hover { border-color: #a3a3a3; color: #f2f2f2; }
+#header .command .icon { width: 16dp; height: 16dp; margin: 0; }
 #header .command .key {
-    margin-left: 18dp;
-    padding: 2dp 8dp;
-    border-radius: 6dp;
+    padding: 2dp 7dp;
+    border-radius: 5dp;
     background-color: #262626;
     font-family: Oxanium;
     font-weight: 700;
-    font-size: 11dp;
-    letter-spacing: 1dp;
+    font-size: 10dp;
+    letter-spacing: 0.6dp;
 }
 
-#header .bell { position: relative; }
-#header .bell .count {
+/* Icon buttons (settings, notifications). */
+#header .ib {
+    position: relative;
+    width: 42dp;
+    height: 42dp;
+    border-radius: 13dp;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s cubic-out, transform 0.14s back-out;
+}
+#header .ib .icon { width: 20dp; height: 20dp; opacity: 0.64; transition: opacity 0.2s cubic-out; }
+#header .ib:hover { background-color: #161616; }
+#header .ib:hover .icon, #header .ib.active .icon { opacity: 1; }
+#header .ib:active { transform: scale(0.92); }
+#header .ib .count {
     position: absolute;
-    top: -8dp; right: -12dp;
+    top: 6dp; right: 6dp;
     min-width: 16dp;
-    padding: 1dp 4dp;
+    height: 16dp;
+    line-height: 16dp;
+    padding: 0 4dp;
     border-radius: 8dp;
     background-color: #f2f2f2;
-    color: #000;
+    color: #0a0a0a;
     font-family: Oxanium;
     font-weight: 700;
     font-size: 10dp;
@@ -65,13 +110,15 @@ body#header-doc {
     width: 38dp;
     height: 38dp;
     line-height: 38dp;
+    margin-left: 4dp;
     border-radius: 19dp;
-    background-color: #f2f2f2;
-    color: #000;
-    font-family: Oxanium;
-    font-weight: 700;
-    font-size: 13dp;
+    background-color: #e6e6e6;
+    color: #0a0a0a;
+    font-weight: 600;
+    font-size: 12dp;
     text-align: center;
     cursor: pointer;
+    transition: transform 0.2s back-out;
 }
+#header .avatar:hover { transform: scale(1.08); }
 #header .avatar.active { border: 2dp #a3a3a3; }

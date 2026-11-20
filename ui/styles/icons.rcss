@@ -23,6 +23,8 @@
 .i-carousel-dark { decorator: image(../../assets/icons/carousel-dark.tga fill); }
 .i-check { decorator: image(../../assets/icons/check.tga fill); }
 .i-check-dark { decorator: image(../../assets/icons/check-dark.tga fill); }
+.i-chevron-down { decorator: image(../../assets/icons/chevron-down.tga fill); }
+.i-chevron-down-dark { decorator: image(../../assets/icons/chevron-down-dark.tga fill); }
 .i-chevron-left { decorator: image(../../assets/icons/chevron-left.tga fill); }
 .i-chevron-left-dark { decorator: image(../../assets/icons/chevron-left-dark.tga fill); }
 .i-chevron-right { decorator: image(../../assets/icons/chevron-right.tga fill); }
@@ -51,6 +53,8 @@
 .i-grid-dark { decorator: image(../../assets/icons/grid-dark.tga fill); }
 .i-heart { decorator: image(../../assets/icons/heart.tga fill); }
 .i-heart-dark { decorator: image(../../assets/icons/heart-dark.tga fill); }
+.i-heart-full { decorator: image(../../assets/icons/heart-full.tga fill); }
+.i-heart-full-dark { decorator: image(../../assets/icons/heart-full-dark.tga fill); }
 .i-home { decorator: image(../../assets/icons/home.tga fill); }
 .i-home-dark { decorator: image(../../assets/icons/home-dark.tga fill); }
 .i-link { decorator: image(../../assets/icons/link.tga fill); }

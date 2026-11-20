@@ -1,4 +1,5 @@
-/* Accueil : en-tête, jeu choisi, carrousel 3D ou grille. Voir design/ecrans/Main.dc.html. */
+/* Home screen: summary sheet, toolbar, 3D carousel or grid, hints.
+   Sizes, colours and timings come from design/ecrans/Main.dc.html (1440 x 900 mockup). */
 
 /* Ambient background: a glow in the colour of the selected game, behind everything.
    Its background-color is animated by HomeView (600 ms); the shade keeps the edges black. */
@@ -16,151 +17,578 @@
     decorator: image(../../assets/images/ambient-vignette.tga fill);
 }
 
-#header-space { height: 64dp; }
+/* Below the header (its own document, 70 dp high): the sheet on the left, the rest on the right. */
+#layout {
+    position: absolute;
+    top: 70dp; right: 22dp; bottom: 22dp; left: 22dp;
+    display: flex;
+    gap: 22dp;
+}
+.grow { flex: 1; }
 
-/* Name filter of the home screen, at the end of the filters row. */
-#filters .search {
-    display: inline-block;
-    vertical-align: middle;
-    width: 220dp;
-    margin-left: 8dp;
-    padding: 4dp 12dp;
-    border-radius: 999dp;
-    background-color: #0b0b0bcc;
-    border: 1dp #262626;
+/* ---------- Summary sheet (glass panel) ---------- */
+@keyframes slide-in {
+    from { opacity: 0; transform: translateX(-40dp); }
+    to { opacity: 1; transform: translateX(0dp); }
+}
+.slide-in { animation: 0.7s 0.1s cubic-out 1 slide-in; }
+.anim-reduced .slide-in { animation: 0.14s cubic-out 1 fade-in; }
+
+#sheet {
+    width: 300dp;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18dp;
+    padding: 26dp 24dp 22dp 24dp;
+    border-radius: 26dp;
+    background-color: #0e0e0e99;
+    border: 1dp #ffffff14;
+    overflow: hidden auto;
+}
+#sheet .name { font-size: 32dp; line-height: 1.05; }
+#sheet .tags { display: flex; flex-wrap: wrap; gap: 6dp; margin-top: -6dp; }
+#sheet .tag {
+    padding: 5dp 10dp;
+    border-radius: 8dp;
+    background-color: #ffffff12;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 11dp;
+    letter-spacing: 1.1dp;
+    text-transform: uppercase;
+}
+#sheet .tag.light { background-color: #f2f2f2; color: #0a0a0a; }
+#sheet .facts {
+    display: flex;
+    gap: 12dp;
+    padding: 12dp 0;
+    border-top: 1dp #ffffff14;
+    border-bottom: 1dp #ffffff14;
+}
+#sheet .facts div { flex: 1; display: flex; flex-direction: column; gap: 4dp; }
+#sheet .facts .value { font-family: Oxanium; font-weight: 700; font-size: 21dp; }
+#sheet .facts .what { font-size: 11dp; color: #a3a3a3; }
+#sheet .perf {
+    display: flex;
+    align-items: center;
+    gap: 10dp;
+    padding: 10dp 14dp;
+    border-radius: 14dp;
+    background-color: #ffffff0d;
+    font-size: 13dp;
+    line-height: 1.4;
+    color: #cfcfcf;
+    cursor: pointer;
+    transition: background-color 0.2s cubic-out;
+}
+#sheet .perf:hover { background-color: #ffffff17; }
+#sheet .perf .strong { font-family: Oxanium; font-weight: 700; color: #f2f2f2; margin: 0 4dp; }
+#sheet .perf .dot { width: 8dp; height: 8dp; border-radius: 4dp; background-color: #f2f2f2; flex-shrink: 0; }
+#sheet .perf .dot.uneven { background-color: transparent; border: 2dp #f2f2f2; }
+#sheet .perf .link { font-size: 12dp; color: #a3a3a3; text-decoration: underline; }
+#sheet .note {
+    display: flex;
+    gap: 10dp;
+    padding: 12dp 14dp;
+    border-radius: 14dp;
+    background-color: #ffffff0d;
+    font-size: 13dp;
+    line-height: 1.45;
+}
+#sheet .note .icon { width: 16dp; height: 16dp; margin: 2dp 0 0 0; flex-shrink: 0; opacity: 0.65; }
+#sheet .note .small {
+    font-family: Oxanium;
+    font-size: 10dp;
+    letter-spacing: 1.2dp;
+    color: #a3a3a3;
+    margin-bottom: 2dp;
+}
+#sheet .more {
+    display: flex;
+    align-items: center;
+    font-size: 13dp;
+    color: #a3a3a3;
+    cursor: pointer;
+    transition: color 0.2s cubic-out;
+}
+#sheet .more:hover { color: #f2f2f2; }
+#sheet .more .icon { width: 16dp; height: 16dp; margin: 0; transition: transform 0.25s back-out; }
+#sheet .more:hover .icon { transform: translateX(4dp); }
+#sheet .actions { display: flex; align-items: center; gap: 10dp; }
+#sheet .play {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12dp;
+    height: 58dp;
+    border-radius: 29dp;
+    background-color: #f2f2f2;
+    color: #0a0a0a;
+    font-family: Rubik;
+    font-weight: 600;
+    font-size: 17dp;
+    cursor: pointer;
+    transition: transform background-color 0.2s back-out;
+}
+#sheet .play .icon { margin: 0; }
+#sheet .play:hover { background-color: #ffffff; transform: translateY(-2dp); }
+#sheet .play:active { transform: scale(0.96); }
+#sheet .round {
+    width: 58dp;
+    height: 58dp;
+    border-radius: 29dp;
+    background-color: #161616;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform background-color 0.2s back-out;
+}
+#sheet .round .icon { width: 20dp; height: 20dp; }
+#sheet .round:hover { transform: scale(1.06); }
+#sheet .round:active { transform: scale(0.9); }
+#sheet .round.on { background-color: #f2f2f2; }
+#sheet .status { font-size: 12dp; margin-top: -8dp; }
+
+/* ---------- Main column ---------- */
+#main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10dp;
+    min-width: 0;
+}
+
+/* Toolbar: one dark pill for the filters, then the sort, the views, the dice and the counter. */
+#toolbar { display: flex; align-items: center; gap: 10dp; flex-wrap: wrap; }
+#toolbar .seg, #toolbar .views {
+    display: flex;
+    align-items: center;
+    gap: 2dp;
+    padding: 3dp;
+    border-radius: 19dp;
+    background-color: #161616;
+}
+#toolbar .group { display: flex; align-items: center; gap: 2dp; }
+#toolbar .opt {
+    height: 32dp;
+    line-height: 32dp;
+    padding: 0 13dp;
+    border-radius: 16dp;
+    font-weight: 600;
+    font-size: 13dp;
+    color: #f2f2f2;
+    cursor: pointer;
+    transition: background-color 0.25s cubic-out, transform 0.14s back-out;
+}
+#toolbar .opt:hover { background-color: #ffffff0f; }
+#toolbar .opt:active { transform: scale(0.94); }
+#toolbar .opt.on { background-color: #f2f2f2; color: #0a0a0a; }
+#toolbar .opt.add { color: #a3a3a3; font-size: 16dp; padding: 0 11dp; }
+#toolbar .opt.remove { padding: 0 9dp; color: #a3a3a3; }
+#toolbar .opt.remove .icon { width: 12dp; height: 12dp; vertical-align: middle; }
+#toolbar .opt.remove.confirm { color: #ffb4a8; padding: 0 12dp; }
+#toolbar .sep { width: 1dp; height: 20dp; margin: 0 4dp; background-color: #262626; }
+#toolbar .field, #toolbar .find input {
+    height: 38dp;
+    line-height: 38dp;
     font-size: 13dp;
     color: #f2f2f2;
     cursor: text;
-    transition: border-color 0.14s cubic-out;
 }
-#filters .search:placeholder-shown { color: #a3a3a3; }
-#filters .search.open { border-color: #f2f2f2; }
-#no-match { position: absolute; top: 420dp; left: 0; right: 0; text-align: center; }
-#no-match .title { font-size: 24dp; margin-bottom: 10dp; }
-
-#hero { padding: 36dp 48dp 12dp 48dp; height: 210dp; }
-#hero .name { font-size: 40dp; margin: 8dp 0 10dp 0; }
-#hero .meta { margin-bottom: 18dp; }
-#hero .meta span { margin-right: 18dp; }
-#hero .status { margin-left: 16dp; color: #a3a3a3; }
-
-#filters { padding: 0 48dp; }
-#filters .chip { margin-right: 8dp; cursor: pointer; }
-#filters .chip.count { cursor: auto; border-color: transparent; }
-
-/* Carrousel : les cartes voisines tournent en perspective autour de la carte choisie. */
-/* RmlUi does not centre a flex row wider than its box (it starts it on the left), and the
-   9 cards are wider than most windows: the row is made wider than the cards and centred on
-   the window (what goes past the window edges is simply not seen). */
-#carousel {
-    position: relative; /* for #card-shadow */
-    left: 50%;
-    width: 1600dp;
-    margin-left: -800dp;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 360dp;
-    perspective: 1200dp;
-}
-.card {
-    position: relative;
-    width: 180dp;
-    height: 252dp;
-    margin: 0 -18dp;
-    border-radius: 14dp;
+#toolbar .field {
+    width: 150dp;
+    padding: 0 14dp;
+    border-radius: 19dp;
     background-color: #161616;
-    decorator: vertical-gradient(#2a2a2a #0b0b0b);
-    border: 1dp #ffffff26; /* glass: a thin light edge (design/ecrans/Main.dc.html, inset 1px white 14 %) */
-    transform: rotateY(35deg) scale(0.86);
-    opacity: 0.55;
-    transition: transform opacity 0.26s cubic-out;
+    border: 1dp #a3a3a3;
+}
+#toolbar .find {
+    display: flex;
+    align-items: center;
+    padding: 0 12dp;
+    border-radius: 19dp;
+    background-color: #161616;
+}
+#toolbar .find .icon { width: 16dp; height: 16dp; opacity: 0.65; }
+#toolbar .find input { width: 140dp; }
+#toolbar .pill {
+    display: flex;
+    align-items: center;
+    gap: 8dp;
+    height: 38dp;
+    padding: 0 14dp;
+    border-radius: 19dp;
+    background-color: #161616;
+    font-weight: 600;
+    font-size: 13dp;
+    cursor: pointer;
+    transition: background-color 0.2s cubic-out, transform 0.14s back-out;
+}
+#toolbar .pill:hover { background-color: #262626; }
+#toolbar .pill:active { transform: scale(0.94); }
+#toolbar .pill .icon { margin: 0; }
+#toolbar .sort .icon { width: 14dp; height: 14dp; }
+#toolbar .sort-wrap { position: relative; }
+#sort-menu {
+    position: absolute;
+    top: 44dp;
+    right: 0;
+    z-index: 6;
+    width: 210dp;
+    padding: 6dp;
+    border-radius: 16dp;
+    background-color: #121212f5;
+    border: 1dp #ffffff1a;
+}
+#sort-menu .item {
+    display: flex;
+    align-items: center;
+    height: 36dp;
+    padding: 0 12dp;
+    border-radius: 11dp;
+    font-size: 13dp;
     cursor: pointer;
 }
-#carousel .card { flex-shrink: 0; } /* sinon les cartes s'écrasent pour tenir dans la largeur */
-.card.left { transform: rotateY(-35deg) scale(0.86); } /* à gauche, elles tournent dans l'autre sens */
-.card.spacer { visibility: hidden; } /* cale invisible (début et fin de liste) */
-.card.selected {
-    transform: rotateY(0deg) scale(1.08);
-    opacity: 1;
-    margin: 0 28dp;
-    border-color: #f2f2f2;
+#sort-menu .item:hover { background-color: #262626; }
+#sort-menu .item.on { font-weight: 600; }
+#sort-menu .icon { width: 14dp; height: 14dp; }
+#toolbar .view {
+    width: 38dp;
+    height: 32dp;
+    border-radius: 16dp;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.25s cubic-out;
 }
-/* Shadow under the selected card: a pre-drawn soft image, drawn once behind the cards.
-   The selected card is always in the middle of the carousel, so the shadow never moves.
-   (A blurred box-shadow was recomputed at every frame: see bench/README.md.) */
-#card-shadow {
+#toolbar .view .icon { width: 18dp; height: 18dp; }
+#toolbar .view.on { background-color: #f2f2f2; }
+#toolbar .dice { padding: 0 14dp 0 10dp; }
+#toolbar .dice .icon { width: 18dp; height: 18dp; transition: transform 0.3s back-out; }
+#toolbar .dice:hover .icon { transform: rotate(-20deg); }
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+/* While it rolls the dice spins: this animation also keeps the frames coming for the steps
+   of the roll (HomeView::later). */
+#toolbar .dice.rolling .icon { animation: 0.4s linear infinite spin; }
+#toolbar .counter {
+    font-family: Oxanium;
+    font-weight: 600;
+    font-size: 13dp;
+    letter-spacing: 1dp;
+    color: #a3a3a3;
+}
+
+/* ---------- 3D carousel ---------- */
+/* Each card is placed by its distance to the chosen game (attribute pos, -4 to 4):
+   right of the centre: x = 240 + (d - 1) × 100, depth = -60 d - 40, turned -55°;
+   the chosen card comes forward (depth 120). Every place uses the same three transforms,
+   so RmlUi can interpolate between them (0.6 s, soft exit curve). */
+#stage { position: relative; flex: 1; min-height: 300dp; }
+/* RmlUi does not cut 3D-turned cards at the edges of a box: instead the cards stay inside the
+   stage. #cards is as wide as the mockup's stage (980 dp) and HomeView scales it down when the
+   stage is narrower; the cards furthest from the centre (pos 4) are hidden. */
+#cards {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%;
+    width: 980dp;
+    margin-left: -490dp;
+    perspective: 1400dp;
+}
+.cv {
     position: absolute;
     left: 50%;
-    margin-left: -130dp;
-    width: 260dp;
-    top: 268dp;
+    top: 46%;
+    width: 250dp;
+    height: 350dp;
+    margin-left: -125dp;
+    margin-top: -175dp;
+    cursor: pointer;
+    transform: translateX(0dp) translateZ(-280dp) rotateY(0deg);
+    transition: transform 0.6s cubic-out;
+}
+.cv[pos="0"] { transform: translateX(0dp) translateZ(120dp) rotateY(0deg); z-index: 50; }
+.cv[pos="1"] { transform: translateX(240dp) translateZ(-100dp) rotateY(-55deg); z-index: 49; }
+.cv[pos="2"] { transform: translateX(340dp) translateZ(-160dp) rotateY(-55deg); z-index: 48; }
+.cv[pos="3"] { transform: translateX(440dp) translateZ(-220dp) rotateY(-55deg); z-index: 47; }
+.cv[pos="4"] { transform: translateX(540dp) translateZ(-280dp) rotateY(-55deg); z-index: 46; visibility: hidden; }
+.cv[pos="-1"] { transform: translateX(-240dp) translateZ(-100dp) rotateY(55deg); z-index: 49; }
+.cv[pos="-2"] { transform: translateX(-340dp) translateZ(-160dp) rotateY(55deg); z-index: 48; }
+.cv[pos="-3"] { transform: translateX(-440dp) translateZ(-220dp) rotateY(55deg); z-index: 47; }
+.cv[pos="-4"] { transform: translateX(-540dp) translateZ(-280dp) rotateY(55deg); z-index: 46; visibility: hidden; }
+
+.cv .in {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: 16dp;
+    border: 1dp #ffffff24;
+    transform: translateY(0dp);
+    transition: transform 0.35s back-out;
+}
+/* The cards on the sides rise a little under the mouse. */
+.cv:hover .in { transform: translateY(-8dp); }
+/* The chosen card floats once, slowly, after it arrives (one cycle only: an endless loop
+   would draw frames all the time, against the 0 % CPU budget at rest). */
+@keyframes bob {
+    0% { transform: translateY(0dp); }
+    50% { transform: translateY(-6dp); }
+    100% { transform: translateY(0dp); }
+}
+.cv[pos="0"] .in { animation: 5s 0.6s sine-in-out 1 bob; }
+.cv[pos="0"]:hover .in { transform: translateY(0dp); }
+/* Darker the further from the centre (the mockup's brightness 0.61 / 0.47 / 0.33). A colour
+   with transparency, not "opacity": in RmlUi a child's opacity replaces its parent's. */
+.cv .dim {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: 15dp;
+    background-color: #000000ab;
+    transition: background-color 0.6s cubic-out;
+}
+.cv[pos="0"] .dim { background-color: #00000000; }
+.cv[pos="1"] .dim, .cv[pos="-1"] .dim { background-color: #00000063; }
+.cv[pos="2"] .dim, .cv[pos="-2"] .dim { background-color: #00000087; }
+.cv .shade {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: 15dp;
+    decorator: vertical-gradient(#00000000 #000000a6);
+}
+/* Glass: a diagonal reflection over the art (static: one quad, cheap to draw). */
+.cv .gloss, .card .gloss {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: 15dp;
+    decorator: linear-gradient(115deg, #ffffff00 38%, #ffffff33 46%, #ffffff0a 52%, #ffffff00 57%);
+}
+.cv .t {
+    position: absolute;
+    left: 18dp; right: 18dp; bottom: 16dp;
+    font-family: Anybody;
+    font-weight: 800;
+    font-size: 23dp;
+    line-height: 1.05;
+    color: #ffffff;
+}
+.cv .ptag, .cv .updt {
+    position: absolute;
+    top: 10dp; left: 10dp;
+    padding: 3dp 6dp;
+    border-radius: 5dp;
+    background-color: #0000008c;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 9dp;
+    letter-spacing: 1dp;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+.cv .updt { top: 8dp; left: 8dp; background-color: #f2f2f2; color: #0a0a0a; }
+/* Reflection on the floor: the card's dark colour and its name upside down, fading out. */
+.cv .reflect {
+    position: absolute;
+    left: 0; right: 0;
+    top: 356dp;
+    height: 100dp;
+    border-radius: 16dp;
+}
+.cv .reflect .t { top: 10dp; bottom: auto; transform: scaleY(-1); color: #ffffff24; }
+/* Soft shadow under each card (pre-drawn image: a blurred box-shadow is redrawn at every frame). */
+.cv .shadow {
+    position: absolute;
+    left: -10dp; right: -10dp;
+    top: 300dp;
     height: 110dp;
     decorator: image(../../assets/images/card-shadow.tga fill);
 }
-/* Glass: a diagonal reflection over the card art, like the .gloss of the mockup.
-   It is a static gradient (no moving light), cheap to draw: one quad per card. */
-.card .gloss {
+/* Glow of the card chosen by the dice: a light ring that grows and fades, twice. */
+@keyframes glow {
+    from { transform: scale(1); opacity: 0.8; }
+    to { transform: scale(1.1); opacity: 0; }
+}
+.cv .ring {
     position: absolute;
-    top: 0; right: 0; bottom: 0; left: 0;
-    border-radius: 13dp;
-    border-top: 1dp #ffffff1f; /* the top edge catches the light */
-    decorator: linear-gradient(115deg, #ffffff00 38%, #ffffff33 46%, #ffffff0a 52%, #ffffff00 57%);
+    top: -2dp; right: -2dp; bottom: -2dp; left: -2dp;
+    border-radius: 18dp;
+    border: 3dp #ffffff;
+    opacity: 0;
+    animation: 1s cubic-out 2 glow;
 }
-.card.selected .gloss {
-    decorator: linear-gradient(115deg, #ffffff00 34%, #ffffff40 45%, #ffffff10 52%, #ffffff00 58%);
+#stage .arrow {
+    position: absolute;
+    top: 46%;
+    margin-top: -23dp;
+    width: 46dp;
+    height: 46dp;
+    border-radius: 23dp;
+    background-color: #161616cc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 70;
+    cursor: pointer;
+    transition: transform background-color 0.18s back-out;
 }
+#stage .arrow .icon { width: 20dp; height: 20dp; }
+#stage .arrow.left { left: 12dp; }
+#stage .arrow.right { right: 12dp; }
+#stage .arrow:hover { transform: scale(1.1); background-color: #262626; }
+#stage .arrow:active { transform: scale(0.9); }
 
-.card .card-name {
-    position: absolute;
-    left: 14dp; right: 14dp; bottom: 14dp;
-    font-family: Anybody;
-    font-weight: 600;
-    font-size: 15dp;
-}
-.card .badge {
-    position: absolute;
-    top: 10dp; left: 10dp;
-    padding: 3dp 8dp;
-    border-radius: 6dp;
-    background-color: #f2f2f2;
-    color: #000;
-    font-family: Oxanium;
-    font-weight: 700;
-    font-size: 10dp;
-}
-.card .fav { position: absolute; top: 12dp; right: 12dp; width: 8dp; height: 8dp; border-radius: 4dp; background-color: #f2f2f2; }
-
-/* Vue grille (V). */
-/* Elle occupe la place sous les filtres et défile quand il y a beaucoup de jeux. */
+/* ---------- Grid (V) ---------- */
 #grid {
+    flex: 1;
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
-    position: absolute;
-    top: 350dp; bottom: 48dp; left: 0; right: 0;
-    padding: 0 44dp;
-    overflow-y: auto;
+    padding: 6dp;
+    overflow: hidden auto;
 }
 #grid .card {
-    transform: none;
-    opacity: 1;
-    margin: 8dp;
+    position: relative;
     width: 150dp;
     height: 210dp;
+    margin: 8dp;
+    border-radius: 12dp;
+    background-color: #161616;
+    border: 1dp #ffffff1f;
+    cursor: pointer;
+    transition: transform 0.3s back-out;
 }
-#grid .card.selected { border-color: #f2f2f2; transform: scale(1.03); }
+#grid .card:hover { transform: translateY(-6dp); }
+#grid .card.selected { border: 3dp #f2f2f2; }
+#grid .card .card-name {
+    position: absolute;
+    left: 12dp; right: 12dp; bottom: 12dp;
+    font-family: Anybody;
+    font-weight: 600;
+    font-size: 14dp;
+}
+#grid .card .badge {
+    position: absolute;
+    top: 8dp; left: 8dp;
+    padding: 3dp 7dp;
+    border-radius: 6dp;
+    background-color: #f2f2f2;
+    color: #0a0a0a;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 9dp;
+}
 
-#empty { padding: 120dp 48dp; text-align: center; }
+/* ---------- Hints under the carousel ---------- */
+#hints {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20dp;
+    font-size: 12dp;
+    color: #a3a3a3;
+}
+#hints .hint { display: flex; align-items: center; gap: 7dp; }
+#hints .key {
+    padding: 2dp 7dp;
+    border-radius: 5dp;
+    background-color: #262626;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 10dp;
+    letter-spacing: 0.6dp;
+}
+#hints .link { text-decoration: underline; cursor: pointer; }
+#hints .link:hover { color: #f2f2f2; }
+
+/* ---------- Empty states ---------- */
+#empty { padding: 160dp 48dp; text-align: center; }
 #empty .title { font-size: 24dp; margin-bottom: 10dp; }
 .empty-actions { margin-top: 22dp; }
 .empty-actions .button { margin: 0 5dp; }
 .empty-actions .button .icon { margin: 0 8dp 0 0; }
+#filter-empty, #no-match { flex: 1; padding-top: 120dp; text-align: center; }
+#filter-empty .title, #no-match .title { font-size: 24dp; margin-bottom: 10dp; }
+.see-all { margin-top: 18dp; }
 
-#footer {
-    position: absolute;
-    left: 48dp; bottom: 18dp;
+/* ---------- Toast ---------- */
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(20dp) scale(0.95); }
+    to { opacity: 1; transform: translateY(0dp) scale(1); }
 }
+@keyframes toast-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+#toast {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 28dp;
+    width: 420dp;
+    margin: 0 auto;
+    padding: 12dp 18dp;
+    border-radius: 16dp;
+    background-color: #161616;
+    border: 1dp #ffffff14;
+    font-size: 14dp;
+    text-align: center;
+    z-index: 20;
+    /* Comes in with a rebound, fades out at the end (HomeViewModel removes it after 2.8 s). */
+    animation: 0.4s back-out 1 toast-in, 0.4s 2.4s cubic-in 1 toast-out;
+}
+
+/* ---------- Right-click menu of a card ---------- */
+/* Placed in pixels by HomeView. */
+#card-menu {
+    position: absolute;
+    z-index: 80;
+    width: 250dp;
+    padding: 8dp;
+    border-radius: 18dp;
+    background-color: #121212f5;
+    border: 1dp #ffffff1a;
+    font-size: 13dp;
+}
+#card-menu .menu-title {
+    padding: 8dp 12dp 10dp 12dp;
+    font-family: Anybody;
+    font-weight: 800;
+    font-size: 15dp;
+}
+#card-menu .item {
+    display: flex;
+    align-items: center;
+    height: 38dp;
+    padding: 0 12dp;
+    border-radius: 11dp;
+    cursor: pointer;
+}
+#card-menu .item:hover { background-color: #262626; }
+#card-menu .icon { width: 15dp; height: 15dp; margin-right: 12dp; }
+#card-menu .grow { flex: 1; }
+#card-menu .key {
+    font-family: Oxanium;
+    font-size: 10dp;
+    letter-spacing: 0.6dp;
+    color: #a3a3a3;
+}
+#card-menu .separator { height: 1dp; margin: 5dp 8dp; background-color: #262626; }
+#card-menu .sub { padding: 4dp 12dp 2dp 12dp; }
+#card-menu .hint { padding: 4dp 12dp 6dp 12dp; font-size: 12dp; }
+#card-menu .tick {
+    width: 15dp;
+    height: 15dp;
+    margin-right: 12dp;
+    border-radius: 4dp;
+    border: 1dp #ffffff44;
+}
+#card-menu .tick.on { background-color: #f2f2f2; border-color: #f2f2f2; }
+#card-menu .tick .icon { width: 11dp; height: 11dp; margin: 2dp; }
 
 /* Frame counter (F9, debug builds). */
 #frame-counter {
@@ -174,90 +602,19 @@
 }
 #frame-counter.visible { display: block; }
 
-/* "Animations" setting (one setting, stored in the database under ui.animations).
-   Reduced: same effects, shorter. None: no 3D tilt and no transition at all. */
-body.anim-reduced .card { transition: transform opacity 0.14s cubic-out; }
-body.anim-reduced button, body.anim-reduced .button { transition: background-color 0.1s linear-out; }
-body.anim-none * { transition: none; }
-body.anim-none #carousel .card { transform: scale(0.86); }
-body.anim-none #carousel .card.selected { transform: scale(1.08); }
-body.anim-none button:hover, body.anim-none .button:hover, body.anim-none button:active, body.anim-none .button:active { transform: none; }
+/* ---------- "Animations" setting ---------- */
+/* One setting, stored in the database under ui.animations. Reduced: same effects, shorter.
+   None: no 3D tilt and no transition at all. */
+body.anim-reduced .cv { transition: transform 0.26s cubic-out; }
+body.anim-reduced .cv .in { animation: none; }
 
-/* Filter chips: collections, "+" to create one (H1). */
-#filters .chip.add { padding-left: 12dp; padding-right: 12dp; }
-#filters .chip-input {
-    display: inline-block;
-    vertical-align: middle;
-    width: 160dp;
-    margin-right: 8dp;
-    padding: 4dp 12dp;
-    border-radius: 999dp;
-    background-color: #000000aa;
-    border: 1dp #f2f2f2;
-    color: #f2f2f2;
-}
-#filter-empty { position: absolute; top: 420dp; left: 0; right: 0; text-align: center; }
-#filter-empty .title { font-size: 24dp; margin-bottom: 10dp; }
-.see-all { margin-top: 18dp; }
-.hero-space { height: 258dp; } /* same height as #hero with its padding */
-#filters .chip.remove { padding-left: 8dp; padding-right: 8dp; margin-left: -4dp; }
-#filters .chip.remove .icon { margin: 0; }
-#filters .chip.remove.confirm { border-color: #ffb347; color: #ffb347; padding-left: 12dp; padding-right: 12dp; }
-
-/* Right-click menu of a card (H2). Placed in pixels by HomeView. */
-#card-menu {
-    position: absolute;
-    z-index: 5;
-    width: 260dp;
-    padding: 6dp;
-    border-radius: 14dp;
-    background-color: #141414f5;
-    border: 1dp #ffffff22;
-    font-size: 14dp;
-}
-#card-menu .menu-title {
-    padding: 8dp 10dp 6dp 10dp;
-    font-family: Anybody;
-    font-weight: 600;
-    font-size: 15dp;
-}
-#card-menu .item {
-    display: flex;
-    align-items: center;
-    padding: 8dp 10dp;
-    border-radius: 8dp;
-    cursor: pointer;
-}
-#card-menu .item:hover { background-color: #ffffff14; }
-#card-menu .icon { width: 15dp; height: 15dp; margin-right: 10dp; }
-#card-menu .grow { flex: 1; }
-#card-menu .key {
-    padding: 1dp 6dp;
-    border-radius: 4dp;
-    background-color: #ffffff14;
-    font-family: Oxanium;
-    font-size: 10dp;
-    color: #a3a3a3;
-}
-#card-menu .separator { height: 1dp; margin: 5dp 4dp; background-color: #ffffff14; }
-#card-menu .sub { padding: 4dp 10dp 2dp 10dp; }
-#card-menu .hint { padding: 4dp 10dp 6dp 10dp; font-size: 12dp; }
-#card-menu .tick {
-    width: 15dp;
-    height: 15dp;
-    margin-right: 10dp;
-    border-radius: 4dp;
-    border: 1dp #ffffff44;
-}
-#card-menu .tick.on { background-color: #f2f2f2; border-color: #f2f2f2; }
-#card-menu .tick .icon { width: 11dp; height: 11dp; margin: 2dp; }
-
-/* Drag and drop of the cards in "My layout" (H3): in the grid a copy of the card follows the
-   mouse; in the carousel the card stays and the card under the mouse is outlined. */
-#carousel .card.draggable { drag: drag-drop; } /* 'drag' alone sends no drop events */
+/* ---------- Drag and drop of the cards in "My layout" (H3) ---------- */
+/* In the grid a copy of the card follows the mouse; in the carousel the card stays and the
+   card under the mouse is outlined. */
+.cv.draggable { drag: drag-drop; } /* 'drag' alone sends no drop events */
 #grid .card.draggable { drag: clone; }
-.card.drop { border-color: #f2f2f2; }
+.cv.drop .in, #grid .card.drop { border: 2dp #f2f2f2; }
 /* From the start of a drag until the cards are back in place: no card transition. A transform
    transition interrupted by the reorder stops RmlUi in debug builds ("Transform primitives can
    not be interpolated"). */
-body.settling .card { transition: none; }
+body.settling .cv, body.settling .cv .in, body.settling #grid .card { transition: none; }

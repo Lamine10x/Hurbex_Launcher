@@ -1,5 +1,8 @@
 #include "hurbex/ui/HomeViewModel.h"
 
+#include "hurbex/ui/Format.h"
+#include "hurbex/ui/HomeSheet.h"
+
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Element.h>
@@ -22,17 +25,23 @@ Rml::String cardArt(const GameId& id) {
     return std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
 }
 
-// Translation key of each sort, in the order of the "sort" chip.
-constexpr std::array kSortOrder = {LibrarySort::MyLayout, LibrarySort::AToZ, LibrarySort::Playtime,
-                                   LibrarySort::LastPlayed};
-std::string sortKey(LibrarySort sort) {
-    switch (sort) {
-    case LibrarySort::AToZ: return "home.sort.a_z";
-    case LibrarySort::MyLayout: return "home.sort.my_layout";
-    case LibrarySort::Playtime: return "home.sort.playtime";
-    case LibrarySort::LastPlayed: return "home.sort.last_played";
-    }
-    return "home.sort.a_z";
+// Reflection of a card on the floor: its dark colour, fading out downwards.
+Rml::String cardReflection(const GameId& id) {
+    const std::string deep = toHex(gameColors(id).deep);
+    return std::format("vertical-gradient({}59 {}00)", deep, deep);
+}
+
+// The sorts in the order of the sort menu (design/ecrans/Main.dc.html), with their key
+// in home.rml and in the translation files (home.sort.<key>).
+struct SortChoice {
+    LibrarySort sort;
+    const char* key;
+};
+constexpr std::array kSorts = {SortChoice{LibrarySort::LastPlayed, "recent"}, SortChoice{LibrarySort::Playtime, "time"},
+                               SortChoice{LibrarySort::AToZ, "az"}, SortChoice{LibrarySort::MyLayout, "layout"}};
+const char* sortKey(LibrarySort sort) {
+    const auto it = std::ranges::find(kSorts, sort, &SortChoice::sort);
+    return it != kSorts.end() ? it->key : "az";
 }
 
 } // namespace
@@ -50,11 +59,34 @@ bool HomeViewModel::bind(Rml::Context& context) {
         card.RegisterMember("id", &GameCardVM::id);
         card.RegisterMember("name", &GameCardVM::name);
         card.RegisterMember("platform", &GameCardVM::platform);
+        card.RegisterMember("tag", &GameCardVM::tag);
         card.RegisterMember("playtime", &GameCardVM::playtime);
         card.RegisterMember("needs_update", &GameCardVM::needsUpdate);
         card.RegisterMember("favorite", &GameCardVM::favorite);
         card.RegisterMember("art", &GameCardVM::art);
+        card.RegisterMember("reflection", &GameCardVM::reflection);
     }
+    if (auto sheet = ctor.RegisterStruct<HomeSheetVM>()) {
+        sheet.RegisterMember("hours", &HomeSheetVM::hours);
+        sheet.RegisterMember("sessions", &HomeSheetVM::sessions);
+        sheet.RegisterMember("last", &HomeSheetVM::last);
+        sheet.RegisterMember("note", &HomeSheetVM::note);
+        sheet.RegisterMember("fps", &HomeSheetVM::fps);
+        sheet.RegisterMember("steady", &HomeSheetVM::steady);
+    }
+    if (auto option = ctor.RegisterStruct<SortOptionVM>()) {
+        option.RegisterMember("key", &SortOptionVM::key);
+        option.RegisterMember("name", &SortOptionVM::name);
+    }
+    ctor.RegisterArray<std::vector<SortOptionVM>>();
+    ctor.Bind("sheet", &sheet_);
+    ctor.Bind("counter", &counter_);
+    ctor.Bind("sort_key", &sortKey_);
+    ctor.Bind("sort_options", &sortOptions_);
+    ctor.Bind("sort_open", &sortOpen_);
+    ctor.Bind("rolling", &rolling_);
+    ctor.Bind("picked", &picked_);
+    ctor.Bind("toast", &toast_);
     ctor.RegisterArray<std::vector<GameCardVM>>();
     if (auto chip = ctor.RegisterStruct<FilterChipVM>()) {
         chip.RegisterMember("key", &FilterChipVM::key);
@@ -99,7 +131,21 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("toggle_view", &HomeViewModel::onToggleView, this);
     ctor.BindEventCallback("key_down", &HomeViewModel::onKeyDown, this);
     ctor.BindEventCallback("text_input", &HomeViewModel::onTextInput, this);
-    ctor.BindEventCallback("cycle_sort", &HomeViewModel::onCycleSort, this);
+    ctor.BindEventCallback("toggle_sort_menu", &HomeViewModel::onToggleSortMenu, this);
+    ctor.BindEventCallback("set_sort", &HomeViewModel::onSetSort, this);
+    ctor.BindEventCallback("roll", &HomeViewModel::onRoll, this);
+    ctor.BindEventCallback("set_view", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+        const bool grid = !args.empty() && args[0].Get<Rml::String>() == "grid";
+        if (grid != gridView_) {
+            toggleView();
+        }
+    });
+    ctor.BindEventCallback("move", &HomeViewModel::onMove, this);
+    ctor.BindEventCallback("all_shortcuts", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (openShortcuts_) {
+            openShortcuts_();
+        }
+    });
     ctor.BindEventCallback("search_focus", &HomeViewModel::onSearchFocus, this);
     ctor.BindEventCallback("search_blur", &HomeViewModel::onSearchBlur, this);
     ctor.BindEventCallback("search_changed", &HomeViewModel::onSearchChanged, this);
@@ -122,6 +168,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     });
     ctor.BindEventCallback("body_mouse", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         closeMenu();
+        closeSortMenu();
     });
     ctor.BindEventCallback("new_collection_blur", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         stopAddingCollection();
@@ -130,6 +177,9 @@ bool HomeViewModel::bind(Rml::Context& context) {
     model_ = ctor.GetModelHandle();
     searchPlaceholder_ = tr_.tr("nav.search");
     newCollectionPlaceholder_ = tr_.tr("home.new_collection");
+    for (const auto& s : kSorts) {
+        sortOptions_.push_back(SortOptionVM{s.key, tr_.tr(std::string("home.sort.") + s.key)});
+    }
     refresh();
     return true;
 }
@@ -147,6 +197,7 @@ void HomeViewModel::refresh() {
             stats_.emplace(g.id, s);
         }
     }
+    sheets_.clear(); // a session or a note may have changed
     readCollections();
     rebuildList(current_.id);
 }
@@ -164,8 +215,11 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
     games_.reserve(list_.size());
     for (const auto& g : list_) {
         const auto hours = std::chrono::duration_cast<std::chrono::hours>(stats_[g.id].playtime).count();
-        games_.push_back(GameCardVM{g.id, g.name, tr_.tr("platform." + std::string(toKey(g.platform))),
-                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite, cardArt(g.id)});
+        std::string tag(toKey(g.platform));
+        std::ranges::transform(tag, tag.begin(), [](char ch) { return ch >= 'a' && ch <= 'z' ? static_cast<char>(ch - 'a' + 'A') : ch; });
+        games_.push_back(GameCardVM{g.id, g.name, tr_.tr("platform." + std::string(toKey(g.platform))), tag,
+                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite, cardArt(g.id),
+                                    cardReflection(g.id)});
     }
     // The same game stays selected after a new sort or a new scan, when it is still in the list.
     const auto it = std::ranges::find(list_, keepSelected, &Game::id);
@@ -174,7 +228,8 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
     } else if (selected_ >= static_cast<int>(games_.size())) {
         selected_ = games_.empty() ? 0 : static_cast<int>(games_.size()) - 1;
     }
-    sortLabel_ = tr_.tr(sortKey(sort_));
+    sortKey_ = sortKey(sort_);
+    sortLabel_ = tr_.tr(std::string("home.sort.") + sortKey_);
     // Cards can be moved only in "My layout", without a name filter, outside the hidden games.
     canDrag_ = sort_ == LibrarySort::MyLayout && query_.empty() && filter_.kind != HomeFilterKind::Hidden;
     updateCurrent();
@@ -531,6 +586,8 @@ void HomeViewModel::dirtySelection() {
     if (model_) {
         model_.DirtyVariable("selected");
         model_.DirtyVariable("current");
+        model_.DirtyVariable("sheet");
+        model_.DirtyVariable("counter");
         model_.DirtyVariable("status");
     }
 }
@@ -554,6 +611,12 @@ void HomeViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
             toggleView();
         }
         break;
+    case Rml::Input::KI_R:
+        if (!searchOpen_) { // while searching, R is a letter of the query
+            rollDice();
+        }
+        break;
+    case Rml::Input::KI_ESCAPE: closeSortMenu(); break;
     case Rml::Input::KI_LEFT: moveSelection(-1); break;
     case Rml::Input::KI_RIGHT: moveSelection(+1); break;
     case Rml::Input::KI_HOME:
@@ -605,9 +668,10 @@ void HomeViewModel::onTextInput(Rml::DataModelHandle, Rml::Event&, const Rml::Va
         openSearch();
         return;
     }
-    // A letter (with or without accent) jumps to a game. "v" is kept for carousel/grid.
+    // A letter (with or without accent) jumps to a game. "v" is kept for carousel/grid,
+    // "r" for the dice.
     const std::string letter = foldForSearch(text);
-    if (letter.size() != 1 || letter[0] < 'a' || letter[0] > 'z' || letter == "v") {
+    if (letter.size() != 1 || letter[0] < 'a' || letter[0] > 'z' || letter == "v" || letter == "r") {
         return;
     }
     const std::optional<std::size_t> current =
@@ -617,12 +681,133 @@ void HomeViewModel::onTextInput(Rml::DataModelHandle, Rml::Event&, const Rml::Va
     }
 }
 
-void HomeViewModel::onCycleSort(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-    const auto it = std::ranges::find(kSortOrder, sort_);
-    const auto next = (it == kSortOrder.end() || it + 1 == kSortOrder.end()) ? kSortOrder.begin() : it + 1;
-    sort_ = *next;
+void HomeViewModel::onToggleSortMenu(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&) {
+    sortOpen_ = !sortOpen_;
+    playSound("ui/tap.wav");
+    model_.DirtyVariable("sort_open");
+    event.StopPropagation(); // the body would close it at once
+}
+
+void HomeViewModel::closeSortMenu() {
+    if (sortOpen_) {
+        sortOpen_ = false;
+        model_.DirtyVariable("sort_open");
+    }
+}
+
+void HomeViewModel::onSetSort(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args) {
+    const Rml::String key = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+    const auto it = std::ranges::find_if(kSorts, [&key](const SortChoice& s) { return key == s.key; });
+    closeSortMenu();
+    event.StopPropagation();
+    if (it == kSorts.end() || it->sort == sort_) {
+        return;
+    }
+    sort_ = it->sort;
     playSound("ui/tap.wav");
     rebuildList(current_.id);
+}
+
+void HomeViewModel::onMove(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    moveSelection(args.empty() ? 1 : args[0].Get<int>(1)); // the arrows on both sides of the carousel
+}
+
+void HomeViewModel::onRoll(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { rollDice(); }
+
+void HomeViewModel::rollDice() {
+    const int count = static_cast<int>(games_.size());
+    const int moves = diceMoves(count, static_cast<unsigned>(random_()));
+    if (rolling_ || moves == 0) {
+        return;
+    }
+    closeMenu();
+    closeSortMenu();
+    picked_ = false;
+    playSound("ui/dice.wav");
+    model_.DirtyVariable("picked");
+    const int ticket = ++rollTicket_;
+    if (view_ == nullptr || animationLevel_ == AnimationLevel::None) {
+        // Nothing moves on screen: the dice gives its answer at once, without glow nor message
+        // (no frame would come to take them away).
+        select((selected_ + moves) % count);
+        return;
+    }
+    // The dice icon spins during the whole roll (home.rcss): frames keep coming, so each
+    // move happens on time.
+    rolling_ = true;
+    model_.DirtyVariable("rolling");
+    for (int move = 1; move <= moves; ++move) {
+        view_->later(static_cast<float>(diceMoveTime(move, moves)), [this, ticket, move, moves] {
+            if (ticket != rollTicket_ || games_.empty()) {
+                return; // a newer roll, or the list changed meanwhile
+            }
+            select((selected_ + 1) % static_cast<int>(games_.size()));
+            if (move == moves) {
+                diceDone();
+            }
+        });
+    }
+}
+
+void HomeViewModel::diceDone() {
+    // The chosen card glows twice (home.rcss) and a message says which game it is.
+    rolling_ = false;
+    picked_ = true;
+    model_.DirtyVariable("rolling");
+    model_.DirtyVariable("picked");
+    playSound("ui/enter.wav");
+    showToast(tr_.tr("home.dice_chose") + " " + current_.name + tr_.tr("home.dice_enjoy"));
+    const int ticket = rollTicket_;
+    if (view_ != nullptr) {
+        view_->later(2.2F, [this, ticket] {
+            if (ticket == rollTicket_ && picked_) {
+                picked_ = false;
+                model_.DirtyVariable("picked");
+            }
+        });
+    }
+}
+
+void HomeViewModel::showToast(const Rml::String& text) {
+    toast_ = text;
+    model_.DirtyVariable("toast");
+    const int ticket = ++toastTicket_;
+    if (view_ != nullptr) {
+        // The toast fades out by itself (its animation keeps frames coming until then).
+        view_->later(2.8F, [this, ticket] {
+            if (ticket == toastTicket_) {
+                toast_.clear();
+                model_.DirtyVariable("toast");
+            }
+        });
+    }
+}
+
+HomeSheetVM HomeViewModel::sheetFor(const Game& game) {
+    // Read once per game, then kept: moving along the carousel does not read the disk again.
+    if (const auto it = sheets_.find(game.id); it != sheets_.end()) {
+        return it->second;
+    }
+    HomeSheetVM sheet;
+    sheet.hours = std::to_string(std::chrono::duration_cast<std::chrono::hours>(stats_[game.id].playtime).count());
+    std::size_t count = 0;
+    if (storage_ != nullptr) {
+        count = storage_->sessionsFor(game.id).size();
+        sheet.note = storage_->note(game.id);
+    }
+    sheet.sessions = std::to_string(count);
+    if (const auto last = sessions_.lastSession(game.id)) {
+        const int days = daysBetween(last->end, Clock::now());
+        sheet.last = days == 0 ? tr_.tr("home.today_short") : std::format("{} {}", days, tr_.tr("home.days_short"));
+        if (last->averageFps) {
+            sheet.fps = std::format("{:.0f}", *last->averageFps);
+            sheet.steady = steadyFrames(*last->averageFps, last->onePercentLowFps);
+        }
+    } else {
+        sheet.last = tr_.tr("game.never");
+    }
+    sheets_.emplace(game.id, sheet);
+    return sheet;
 }
 
 void HomeViewModel::openSearch() {
@@ -689,6 +874,8 @@ void HomeViewModel::onToggleFavorite(Rml::DataModelHandle, Rml::Event&, const Rm
 
 void HomeViewModel::updateCurrent() {
     current_ = games_.empty() ? GameCardVM{} : games_[static_cast<std::size_t>(selected_)];
+    sheet_ = games_.empty() ? HomeSheetVM{} : sheetFor(list_[static_cast<std::size_t>(selected_)]);
+    counter_ = formatCounter(selected_ + 1, static_cast<int>(games_.size()));
 }
 
 void HomeViewModel::onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {

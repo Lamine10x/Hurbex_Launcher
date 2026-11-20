@@ -124,6 +124,11 @@ void SettingsViewModel::loadLaunchers() {
     }
 }
 
+void SettingsViewModel::showSection(const Rml::String& name) {
+    section_ = name;
+    model_.DirtyVariable("section");
+}
+
 void SettingsViewModel::onSection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
     section_ = args.empty() ? Rml::String("library") : args[0].Get<Rml::String>();
     model_.DirtyVariable("section");

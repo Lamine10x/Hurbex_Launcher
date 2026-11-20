@@ -6,8 +6,8 @@
 //
 // Keyboard (A2): Left/Right move the selection, Enter plays, V switches carousel/grid,
 // Home/End go to the first/last game, a letter jumps to the first game starting with it,
-// "/" opens the search and Esc closes it. Sorting, letter jump and search are computed
-// by the library service (LibraryQuery.h), not here.
+// "/" opens the search and Esc closes it, R rolls the dice. Sorting, letter jump and search
+// are computed by the library service (LibraryQuery.h), not here.
 
 #include "hurbex/launch/LaunchService.h"
 #include "hurbex/library/GameSettings.h"
@@ -26,6 +26,8 @@
 
 #include <filesystem>
 #include <functional>
+#include <map>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -40,10 +42,28 @@ struct GameCardVM {
     Rml::String id;
     Rml::String name;
     Rml::String platform;  // nom traduit (« Steam », « Dossier local »)
+    Rml::String tag;       // short platform label on the card ("STEAM", "LOCAL")
     Rml::String playtime;  // « 12 h »
     bool needsUpdate = false;
     bool favorite = false;
     Rml::String art;       // card gradient in the game's colour (RCSS decorator)
+    Rml::String reflection; // the card's reflection on the floor: its dark colour fading out
+};
+
+// The summary sheet on the left of the home screen: what Hurbex knows about the chosen game.
+struct HomeSheetVM {
+    Rml::String hours;     // "78"
+    Rml::String sessions;  // "32"
+    Rml::String last;      // "3 d", "today", "never"
+    Rml::String note;      // "Where I was" note (empty = none)
+    Rml::String fps;       // average frame rate of the last session ("73"), empty = not measured
+    bool steady = true;    // the last session had no big stutters (HomeSheet.h)
+};
+
+// One choice of the sort menu.
+struct SortOptionVM {
+    Rml::String key;   // "recent", "time", "az", "layout"
+    Rml::String name;  // translated
 };
 
 // What the view-model asks from the View (implemented by HomeView).
@@ -64,6 +84,9 @@ public:
     // Runs `work` after the next update of the screen, outside any RmlUi event (a drop
     // must not rebuild the cards while RmlUi is still finishing the drag).
     virtual void afterNextUpdate(std::function<void()> work) = 0;
+    // Runs `work` on the first frame drawn `seconds` from now. Frames are drawn only while
+    // something moves on screen: use it while an animation runs (the spinning dice).
+    virtual void later(float seconds, std::function<void()> work) = 0;
 };
 
 // A collection line of the right-click menu (tick = the game is in it).
@@ -100,6 +123,8 @@ public:
     void setStorage(IStorage* storage) { storage_ = storage; }
     // Opens a game's folder in the Explorer (right-click menu); optional.
     void setOpenFolder(std::function<void(const std::filesystem::path&)> open) { openFolder_ = std::move(open); }
+    // Shows the list of all keyboard shortcuts (Settings, Shortcuts section); optional.
+    void setOpenShortcuts(std::function<void()> open) { openShortcuts_ = std::move(open); }
 
     // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
     void moveSelection(int delta);
@@ -117,7 +142,8 @@ private:
     void onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args); // V, ←, →, Entrée
     void onTextInput(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args); // letters, "/"
-    void onCycleSort(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onToggleSortMenu(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args);
+    void onSetSort(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSearchFocus(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSearchBlur(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSearchChanged(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
@@ -135,6 +161,8 @@ private:
     void onDragDrop(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onDragEnd(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onNewCollectionKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args);
+    void onRoll(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onMove(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
 
     void play(int index);
     void select(int index);
@@ -151,6 +179,11 @@ private:
     void openMenu(int index, float x, float y, bool atSelectedCard);
     void closeMenu();
     void stopAddingCollection();
+    void closeSortMenu();
+    void rollDice();
+    void diceDone();
+    void showToast(const Rml::String& text);
+    [[nodiscard]] HomeSheetVM sheetFor(const Game& game);
 
     LibraryService& library_;
     LaunchService& launch_;
@@ -167,6 +200,20 @@ private:
     Rml::String status_;        // message bref (« Lancement de… »)
     LibrarySort sort_ = LibrarySort::MyLayout;
     Rml::String sortLabel_;     // translated name of the current sort
+    Rml::String sortKey_;       // key of the current sort ("recent"…), to tick it in the menu
+    std::vector<SortOptionVM> sortOptions_;
+    bool sortOpen_ = false;     // the sort menu is open
+    HomeSheetVM sheet_;         // summary of the chosen game
+    std::map<GameId, HomeSheetVM> sheets_; // read once per game (sessions, note), until refresh()
+    Rml::String counter_;       // "03 / 28"
+    // "Random" dice: it spins, moves the selection like a wheel, then the chosen card glows.
+    bool rolling_ = false;
+    bool picked_ = false;
+    int rollTicket_ = 0;        // a new roll or a refresh cancels the steps of the previous one
+    std::mt19937 random_{std::random_device{}()};
+    Rml::String toast_;         // short message at the bottom ("The dice chose…")
+    int toastTicket_ = 0;
+    std::function<void()> openShortcuts_;
     bool searchOpen_ = false;
     Rml::String query_;         // text typed in the search box
     Rml::String searchPlaceholder_;

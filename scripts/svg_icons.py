@@ -42,6 +42,8 @@ EXTRA = {
     'wrench': (STROKE_HEAD, '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'),
     'clock': (STROKE_HEAD, '<path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/>'),
     'note': (STROKE_HEAD, '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'),
+    'heart-full': (FILL_HEAD, '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>'),
+    'chevron-down': (STROKE_HEAD, '<path d="M6 9l6 6 6-6"/>'),
 }
 
 

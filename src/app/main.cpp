@@ -422,6 +422,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             settingsPage.refresh();
         }
     });
+    home.setOpenShortcuts([&settingsPage, &screens] { // "All shortcuts" under the carousel
+        settingsPage.showSection("keys");
+        screens.show(hurbex::Screen::Settings);
+    });
 
     // Platforms screen (Settings > Platforms, or the empty library).
     hurbex::PlatformsActions platformsActions;

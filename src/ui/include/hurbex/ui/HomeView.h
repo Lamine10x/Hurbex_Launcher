@@ -28,6 +28,7 @@ public:
     void focusNewCollection() override;
     void placeMenu(float x, float y, bool atSelectedCard) override;
     void afterNextUpdate(std::function<void()> work) override { later_.push_back(std::move(work)); }
+    void later(float seconds, std::function<void()> work) override;
 
     // To call after Rml::Context::Update(): the cards created by the data bindings
     // exist only from then on, so the scrolling asked by revealSelected() happens here.
@@ -37,9 +38,17 @@ private:
     Rml::ElementDocument& document_;
     bool revealPending_ = false;
     bool focusCollectionPending_ = false;
+    bool focusSearchPending_ = false;
     bool menuPending_ = false, menuAtSelected_ = false;
     float menuX_ = 0, menuY_ = 0;
     std::vector<std::function<void()>> later_;
+    struct Timed {
+        double at = 0; // RmlUi clock, in seconds
+        std::function<void()> work;
+    };
+    std::vector<Timed> timed_; // kept in time order
+    float cardsScale_ = 0;      // scale last given to the carousel (#cards)
+    void fitCarousel();
 };
 
 } // namespace hurbex

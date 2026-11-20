@@ -46,6 +46,8 @@ public:
 
     bool bind(Rml::Context& context);
     void refresh(); // when the screen is shown
+    // Opens the screen on this section ("library", "keys"…), e.g. "All shortcuts" of the home screen.
+    void showSection(const Rml::String& name);
 
 private:
     void onSection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
