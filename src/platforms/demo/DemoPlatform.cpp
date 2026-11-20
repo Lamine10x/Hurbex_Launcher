@@ -1,6 +1,8 @@
 #include "hurbex/platforms/DemoPlatform.h"
 
 #include <array>
+#include <chrono>
+#include <cstdint>
 #include <format>
 #include <string_view>
 #include <utility>
@@ -31,6 +33,45 @@ std::vector<Game> DemoPlatform::detect() const {
         games.push_back(std::move(g));
     }
     return games;
+}
+
+std::vector<Session> DemoPlatform::demoSessions(Clock::time_point now) {
+    // Small fixed pseudo-random generator (linear congruential): no <random>, same numbers everywhere.
+    std::uint32_t state = 20261119U;
+    const auto next = [&state](std::uint32_t range) {
+        state = state * 1664525U + 1013904223U;
+        return (state >> 8U) % range;
+    };
+    using namespace std::chrono;
+    std::vector<Session> sessions;
+    const auto today = floor<days>(now);
+    for (int day = 364; day >= 0; --day) {
+        const auto date = today - days(day);
+        const unsigned weekday = std::chrono::weekday(date).c_encoding(); // 0 = Sunday
+        const bool weekend = weekday == 0 || weekday == 6;
+        if (next(100) >= (weekend ? 80U : 50U)) {
+            continue; // not played that day
+        }
+        const int count = 1 + static_cast<int>(next(weekend ? 3 : 2));
+        Clock::time_point start = date + hours(17 + next(4)) + minutes(next(60));
+        for (int i = 0; i < count; ++i) {
+            // A few favourite games are played much more than the others.
+            const auto pick = next(100) < 70 ? next(6) : next(kGameCount);
+            Session s;
+            s.game = makeGameId(PlatformId::Demo, std::format("{:03}", pick + 1));
+            s.start = start;
+            s.end = start + minutes(20 + next(weekend ? 200 : 110));
+            if (next(3) == 0) {
+                s.averageFps = 55.0 + static_cast<double>(next(90));
+            }
+            if (s.end > now) {
+                break;
+            }
+            sessions.push_back(s);
+            start = s.end + minutes(10 + next(40));
+        }
+    }
+    return sessions;
 }
 
 LaunchResult DemoPlatform::launch(const Game& /*game*/, const LaunchOptions& /*options*/) {

@@ -56,3 +56,17 @@ TEST_CASE("Demo: demo game keeps its platform after a SQLite round-trip") {
     REQUIRE(games.size() == 1);
     CHECK(games[0].platform == PlatformId::Demo); // et pas Local
 }
+
+TEST_CASE("Demo: a year of fake sessions, always the same, never in the future") {
+    const auto now = Clock::time_point(std::chrono::sys_days(std::chrono::year(2026) / 11 / 19)) + std::chrono::hours(15);
+    const auto a = DemoPlatform::demoSessions(now);
+    const auto b = DemoPlatform::demoSessions(now);
+    REQUIRE(a.size() > 150);
+    REQUIRE(a.size() == b.size());
+    CHECK(a.front().game == b.front().game);
+    for (const auto& s : a) {
+        CHECK(s.end <= now);
+        CHECK(s.end > s.start);
+        CHECK(s.game.starts_with("demo:"));
+    }
+}

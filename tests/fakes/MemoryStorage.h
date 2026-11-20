@@ -30,6 +30,7 @@ public:
         std::ranges::copy_if(sessions, std::back_inserter(out), [&](const Session& s) { return s.game == id; });
         return out;
     }
+    std::vector<Session> allSessions() override { return sessions; }
     void addSaveCopy(const SaveCopy& c) override { saves.push_back(c); }
     std::vector<SaveCopy> saveCopiesFor(const GameId& id) override {
         std::vector<SaveCopy> out;

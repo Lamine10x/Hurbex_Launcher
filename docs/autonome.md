@@ -64,7 +64,12 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   "playing" when the player reopens Hurbex during the game; "recap" at the end (this session, total,
   sessions, FPS if known, note for next time). Glow = plain colour + vignette image (no full-screen
   gradient). Debug key F7 ends the running games (demo games never end). Not in benchmark mode.
-- [ ] F5. Statistics
+- [x] F5. Statistics
+  computeStats (sessions service, pure, tested): playtime, sessions, days played, favourite weekday,
+  current streak, longest session, calendar levels 0-4, top 5 games, per week / month / year, in
+  local time. IStorage::allSessions. StatsViewModel + stats.rml (calendar as week columns, month
+  labels, bars). Refreshed each time the screen is shown. Demo mode seeds demo.db once with a
+  deterministic year of fake sessions (DemoPlatform::demoSessions, tested).
 - [ ] F6. Profile: level, XP, badges
 - [ ] F7. Notifications panel
 - [ ] F8. Settings

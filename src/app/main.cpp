@@ -21,6 +21,7 @@
 #include "hurbex/ui/NavViewModel.h"
 #include "hurbex/ui/PaletteViewModel.h"
 #include "hurbex/ui/SessionViewModel.h"
+#include "hurbex/ui/StatsViewModel.h"
 #include "hurbex/ui/ScreenHost.h"
 #include "hurbex/ui/TranslatingSystemInterface.h"
 #include "hurbex/ui/Translator.h"
@@ -260,6 +261,16 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     screens.setGameOpener([&gamePage](const hurbex::GameId& id) { gamePage.open(id); });
     app.bus.subscribe<hurbex::events::PartieTerminee>(
         [&gamePage](const hurbex::events::PartieTerminee&) { gamePage.refresh(); });
+
+    // Statistics screen: recomputed each time it is shown (sessions may have changed).
+    hurbex::StatsViewModel statsPage(*app.storage, *app.library, translator);
+    statsPage.bind(*context);
+    screens.add(hurbex::Screen::Stats, context->LoadDocument(screenFile("stats.rml")));
+    screens.onScreenChanged([&statsPage](hurbex::Screen s) {
+        if (s == hurbex::Screen::Stats) {
+            statsPage.refresh();
+        }
+    });
 
     // Command palette (Ctrl K or the header's Search button), a document above every screen.
     hurbex::PaletteViewModel palette(*app.library, *app.launch, *app.sessions, gameSettings, screens, translator);

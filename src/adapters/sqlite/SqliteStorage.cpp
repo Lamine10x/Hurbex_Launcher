@@ -262,6 +262,23 @@ std::vector<Session> SqliteStorage::sessionsFor(const GameId& id) {
     return out;
 }
 
+std::vector<Session> SqliteStorage::allSessions() {
+    std::scoped_lock lock(mutex_);
+    std::vector<Session> out;
+    Statement s(db_.get(), "SELECT game_id, start_ms, end_ms, avg_fps, low1_fps, freed_ram FROM sessions ORDER BY start_ms");
+    while (s.step()) {
+        Session x;
+        x.game = s.text(0);
+        x.start = fromMs(s.integer(1));
+        x.end = fromMs(s.integer(2));
+        x.averageFps = s.real(3);
+        x.onePercentLowFps = s.real(4);
+        x.freedRamBytes = static_cast<std::uint64_t>(s.integer(5));
+        out.push_back(std::move(x));
+    }
+    return out;
+}
+
 void SqliteStorage::addSaveCopy(const SaveCopy& c) {
     std::scoped_lock lock(mutex_);
     Statement s(db_.get(), "INSERT INTO saves (game_id, created_ms, location, size_bytes, automatic) "

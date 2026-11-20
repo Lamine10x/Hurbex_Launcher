@@ -45,6 +45,13 @@ App::App(UiDispatcher& d, bool demo) : dispatcher(d) {
     });
     startTrackerThread();
 
+    // Demo mode: a year of fake sessions (only in demo.db, only once) for the statistics and profile.
+    if (demo && storage->allSessions().size() < 10) {
+        for (const auto& s : DemoPlatform::demoSessions(Clock::now())) {
+            storage->addSession(s);
+        }
+    }
+
     library->loadFromStorage(); // instantané : l'écran s'affiche avec les jeux connus
 }
 

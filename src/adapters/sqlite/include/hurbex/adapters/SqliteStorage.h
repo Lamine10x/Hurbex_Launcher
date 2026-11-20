@@ -26,6 +26,7 @@ public:
 
     void addSession(const Session& session) override;
     std::vector<Session> sessionsFor(const GameId& id) override;
+    std::vector<Session> allSessions() override;
 
     void addSaveCopy(const SaveCopy& copy) override;
     std::vector<SaveCopy> saveCopiesFor(const GameId& id) override;

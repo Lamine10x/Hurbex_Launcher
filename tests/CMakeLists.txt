@@ -28,6 +28,7 @@ add_executable(hurbex_tests
     test_xbox.cpp
     test_launch_fallback.cpp
     test_startup.cpp
+    test_play_stats.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE

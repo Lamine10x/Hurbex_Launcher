@@ -23,6 +23,8 @@ public:
 
     virtual void addSession(const Session& session) = 0;
     virtual std::vector<Session> sessionsFor(const GameId& id) = 0;
+    // Every session of every game, even uninstalled ones (statistics, profile).
+    virtual std::vector<Session> allSessions() = 0;
 
     virtual void addSaveCopy(const SaveCopy& copy) = 0;
     virtual std::vector<SaveCopy> saveCopiesFor(const GameId& id) = 0;

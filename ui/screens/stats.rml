@@ -1,0 +1,62 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/stats.rcss"/>
+</head>
+<!-- Statistics (design/captures/Stats.png). Data: StatsViewModel (data model "stats"). -->
+<body data-model="stats">
+    <div id="page">
+        <div id="top">
+            <div>
+                <div class="title big">stats.title</div>
+                <div class="muted">stats.subtitle</div>
+            </div>
+            <div class="segmented">
+                <span data-class-active="period == 'week'" data-event-click="set_period('week')">stats.week</span>
+                <span data-class-active="period == 'month'" data-event-click="set_period('month')">stats.month</span>
+                <span data-class-active="period == 'year'" data-event-click="set_period('year')">stats.year</span>
+            </div>
+        </div>
+
+        <div class="muted empty" data-if="empty">stats.empty</div>
+
+        <div data-if="!empty">
+            <div id="figures">
+                <div class="figure"><div class="muted">stats.playtime</div><div class="value">{{ playtime }}</div></div>
+                <div class="figure"><div class="muted">stats.sessions</div><div class="value">{{ session_count }}</div></div>
+                <div class="figure"><div class="muted">stats.days_played</div><div class="value">{{ days }}</div></div>
+            </div>
+            <div id="chips">
+                <span class="pill"><span class="muted">stats.favorite_day</span> <span class="strong">{{ favorite_day }}</span></span>
+                <span class="pill"><span class="muted">stats.streak</span> <span class="strong">{{ streak }}</span></span>
+                <span class="pill" data-if="longest != ''"><span class="muted">stats.longest</span> <span class="strong">{{ longest }}</span></span>
+            </div>
+
+            <div class="label section">stats.calendar</div>
+            <div id="calendar">
+                <div class="week" data-for="w : weeks">
+                    <div class="month label">{{ w.month }}</div>
+                    <div class="cell" data-for="d : w.days" data-class-out="0 > d.level"
+                         data-class-l1="d.level == 1" data-class-l2="d.level == 2" data-class-l3="d.level == 3"
+                         data-class-l4="d.level == 4"></div>
+                </div>
+            </div>
+            <div id="legend" class="muted">
+                <span>stats.less</span><span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span>
+                <span class="cell l3"></span><span class="cell l4"></span><span>stats.more</span>
+            </div>
+
+            <div class="label section">stats.top_games</div>
+            <div id="top-games">
+                <div class="game" data-for="g : top">
+                    <span class="thumb" data-style-decorator="g.art"></span>
+                    <span class="name">{{ g.name }}</span>
+                    <span class="track"><span class="bar" data-style-width="g.width"></span></span>
+                    <span class="hours">{{ g.hours }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</rml>
