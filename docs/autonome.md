@@ -102,8 +102,21 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   name -> local profile, stores found + optional games folder, animations + sounds), Enter = next.
   Shown at start-up until "welcome.done" is set (never in benchmark mode); Settings > "See the
   welcome screen again". No header on it. Discord sign-in: v1.1.
-- [ ] F10. Difficult cases (Etats)
-- [ ] F11. Platforms
+- [x] F10. Difficult cases (Etats), shown where they happen. Rules in ui/logic/Trouble (tested):
+  path to check = executable, else install folder; a session under 30 s = "closed right away".
+  Game page: "Executable not found" card when that file is gone (checked on the worker thread;
+  Search again / Repair in the launcher / Hide the game). Recap: "The game closed right away"
+  card with "Run as administrator" (saved in the game properties) and "See the game properties".
+  Empty library: buttons to the platforms screen and to the games folders (Settings). One demo
+  game (Brisel Drift) has a "moved" executable to show the card. Not done: "Relaunch in DirectX 11"
+  (the argument differs per game: the card points to the launch arguments instead), "Game without
+  cover" (no covers before the metadata step), "Offline" (no online feature in v1).
+- [x] F11. Platforms: platforms.rml + PlatformsViewModel (Settings > Platforms > Manage, or the
+  empty library). One card per store + local folders: detected or not (checked on the worker
+  thread), installed games, main folder, "Include in my library" (setting platforms.excluded;
+  LibraryService leaves those games out of the lists but keeps them, their page and sessions -
+  tested), "Scan again", "How it works". Rules in ui/logic/PlatformInfo (tested). Linked accounts
+  and the 4th "how it works" card come with the social module (v1.1).
 
 Note: build/release (made by me for the benchmark, 744 MB) was deleted to get back above 3 GB.
 
@@ -206,6 +219,13 @@ Note: build/release (made by me for the benchmark, 744 MB) was deleted to get ba
   (keys, search, play/sleep, restore, close): no report. build/debug-asan deleted afterwards.
   Note: ASAN_OPTIONS uses ":" as separator, so log_path cannot contain "C:" (use a relative path).
 
+## Session 4 status (2026-11-20)
+
+Done and pushed: F7 notifications, F8 settings, F9 welcome, F10 difficult cases, F11 platforms.
+The whole v1 front end of the plan now exists (F1-F11). 99 tests green, build without warning.
+build/debug was deleted and rebuilt (approved by Bonfils); about 3.5 GB free on C: at the end.
+CI not checked (gh is not installed).
+
 ## Session 3 status (2026-11-20, stopped: disk below 3 GB)
 
 Done and pushed: S1 CC0 sound effects (Kenney), S2 CC0 icons (Kenney). F7 written but not built
@@ -234,7 +254,8 @@ Restart from F7. build/release was deleted (disk); rebuild it before running the
    descriptions, not from a real PC: to confirm when someone has these launchers installed.
 5. Update badge: only Steam writes a reliable "update needed" flag in local files. OK to show no
    badge for the other stores (rather than a wrong one)?
-6. Local games folders: there is no screen yet to choose them (week 7). Until then the setting
+6. ~~Local games folders~~ ANSWERED by the Settings and welcome screens (type the folder path).
+   Old text: there is no screen yet to choose them (week 7). Until then the setting
    `local.folders` (one folder per line) can be added with DB Browser for SQLite in
    %LOCALAPPDATA%\Hurbex\hurbex.db. OK, or do you want a temporary command-line option?
 7. The "animations" setting is changed with F11 in debug builds only (F10 is a Windows system key).
@@ -244,6 +265,11 @@ Restart from F7. build/release was deleted (disk); rebuild it before running the
 9. Sleep during a game: memory goes to ~5 MiB, but the Direct3D device stays alive (private bytes
    ~69 MiB) because the RmlUi backend in third_party must not be modified. May I change the
    backend copy (or wrap it) in a later session to release the GPU completely?
+10. Difficult cases: "Relaunch in DirectX 11" needs a different argument per game (-dx11, -d3d11,
+   a launcher option…). I made the card point to the game's launch arguments instead. OK, or do you
+   want a per-game list later (with the metadata)?
+11. A Windows folder picker (instead of typing the path) needs the Windows file dialog (IFileDialog,
+   part of Windows, no new library). May I add it to the Settings and welcome screens?
 
 ## To check on screen
 
@@ -267,7 +293,15 @@ Run `build\debug\src\app\hurbex.exe --demo` (build first: `cmake --build --prese
    comes back intact (fonts, colours, reflections).
 9. Benchmark (hands off, ~45 s): `powershell -ExecutionPolicy Bypass -File bench/run.ps1 -Preset release`
    (needs `cmake --preset release` and `cmake --build --preset release` first).
-10. Platforms: nothing to see without real games (all "not verified on a real PC").
+10. Platforms: stores need real games (all "not verified on a real PC"). In demo: Settings >
+    Platforms > Manage shows the "Demo" card (50 games) and the other stores "Not found". Turn off
+    "Include in my library": the home screen becomes empty with two buttons; "See the detected
+    platforms" brings you back; turn it on again.
+11. Difficult cases (demo): search "Brisel", open its page: an orange "Executable not found" card.
+    Press Enter to play it, then F7 at once: the recap shows "The game closed right away" with
+    "Run as administrator" (then "Noted…") and "See the game properties".
+12. Welcome: delete nothing; in Settings press "See the welcome screen again", go through the 4
+    steps with Enter.
 
 ## Report
 
