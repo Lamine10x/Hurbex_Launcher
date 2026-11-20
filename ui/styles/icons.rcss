@@ -1,5 +1,6 @@
-/* Interface icons (assets/icons, Kenney "Game Icons", CC0). Usage: <span class="icon i-home"></span>.
-   Images are 64 x 64 and scaled down by the GPU: crisp at every display scale. */
+/* Interface icons (assets/icons): the line icons of the mockup (design/ecrans), plus a few drawn
+   in the same style, made by scripts/svg_icons.py. Usage: <span class="icon i-home"></span>;
+   "-dark" = black version for light buttons. Images are 64 x 64, scaled down by the GPU. */
 .icon {
     display: inline-block;
     width: 18dp;
@@ -10,31 +11,99 @@
 .icon.big { width: 26dp; height: 26dp; }
 .icon.alone { margin-right: 0; }
 .chip .icon.small { width: 12dp; height: 12dp; margin-right: 6dp; }
+.i-arrow-right { decorator: image(../../assets/icons/arrow-right.tga fill); }
+.i-arrow-right-dark { decorator: image(../../assets/icons/arrow-right-dark.tga fill); }
 .i-back { decorator: image(../../assets/icons/back.tga fill); }
+.i-back-dark { decorator: image(../../assets/icons/back-dark.tga fill); }
+.i-bolt { decorator: image(../../assets/icons/bolt.tga fill); }
+.i-bolt-dark { decorator: image(../../assets/icons/bolt-dark.tga fill); }
+.i-camera { decorator: image(../../assets/icons/camera.tga fill); }
+.i-camera-dark { decorator: image(../../assets/icons/camera-dark.tga fill); }
 .i-carousel { decorator: image(../../assets/icons/carousel.tga fill); }
+.i-carousel-dark { decorator: image(../../assets/icons/carousel-dark.tga fill); }
 .i-check { decorator: image(../../assets/icons/check.tga fill); }
 .i-check-dark { decorator: image(../../assets/icons/check-dark.tga fill); }
+.i-chevron-left { decorator: image(../../assets/icons/chevron-left.tga fill); }
+.i-chevron-left-dark { decorator: image(../../assets/icons/chevron-left-dark.tga fill); }
+.i-chevron-right { decorator: image(../../assets/icons/chevron-right.tga fill); }
+.i-chevron-right-dark { decorator: image(../../assets/icons/chevron-right-dark.tga fill); }
+.i-chevron-up { decorator: image(../../assets/icons/chevron-up.tga fill); }
+.i-chevron-up-dark { decorator: image(../../assets/icons/chevron-up-dark.tga fill); }
+.i-circle { decorator: image(../../assets/icons/circle.tga fill); }
+.i-circle-dark { decorator: image(../../assets/icons/circle-dark.tga fill); }
+.i-clock { decorator: image(../../assets/icons/clock.tga fill); }
+.i-clock-dark { decorator: image(../../assets/icons/clock-dark.tga fill); }
 .i-close { decorator: image(../../assets/icons/close.tga fill); }
+.i-close-dark { decorator: image(../../assets/icons/close-dark.tga fill); }
+.i-dice { decorator: image(../../assets/icons/dice.tga fill); }
+.i-dice-dark { decorator: image(../../assets/icons/dice-dark.tga fill); }
+.i-edit { decorator: image(../../assets/icons/edit.tga fill); }
+.i-edit-dark { decorator: image(../../assets/icons/edit-dark.tga fill); }
 .i-folder { decorator: image(../../assets/icons/folder.tga fill); }
+.i-folder-dark { decorator: image(../../assets/icons/folder-dark.tga fill); }
+.i-friends { decorator: image(../../assets/icons/friends.tga fill); }
+.i-friends-dark { decorator: image(../../assets/icons/friends-dark.tga fill); }
 .i-gamepad { decorator: image(../../assets/icons/gamepad.tga fill); }
+.i-gamepad-dark { decorator: image(../../assets/icons/gamepad-dark.tga fill); }
+.i-globe { decorator: image(../../assets/icons/globe.tga fill); }
+.i-globe-dark { decorator: image(../../assets/icons/globe-dark.tga fill); }
 .i-grid { decorator: image(../../assets/icons/grid.tga fill); }
+.i-grid-dark { decorator: image(../../assets/icons/grid-dark.tga fill); }
+.i-heart { decorator: image(../../assets/icons/heart.tga fill); }
+.i-heart-dark { decorator: image(../../assets/icons/heart-dark.tga fill); }
 .i-home { decorator: image(../../assets/icons/home.tga fill); }
+.i-home-dark { decorator: image(../../assets/icons/home-dark.tga fill); }
+.i-link { decorator: image(../../assets/icons/link.tga fill); }
+.i-link-dark { decorator: image(../../assets/icons/link-dark.tga fill); }
 .i-locked { decorator: image(../../assets/icons/locked.tga fill); }
+.i-locked-dark { decorator: image(../../assets/icons/locked-dark.tga fill); }
 .i-medal { decorator: image(../../assets/icons/medal.tga fill); }
 .i-medal-dark { decorator: image(../../assets/icons/medal-dark.tga fill); }
+.i-monitor { decorator: image(../../assets/icons/monitor.tga fill); }
+.i-monitor-dark { decorator: image(../../assets/icons/monitor-dark.tga fill); }
+.i-note { decorator: image(../../assets/icons/note.tga fill); }
+.i-note-dark { decorator: image(../../assets/icons/note-dark.tga fill); }
 .i-notifications { decorator: image(../../assets/icons/notifications.tga fill); }
+.i-notifications-dark { decorator: image(../../assets/icons/notifications-dark.tga fill); }
+.i-offline { decorator: image(../../assets/icons/offline.tga fill); }
+.i-offline-dark { decorator: image(../../assets/icons/offline-dark.tga fill); }
 .i-play { decorator: image(../../assets/icons/play.tga fill); }
 .i-play-dark { decorator: image(../../assets/icons/play-dark.tga fill); }
 .i-plus { decorator: image(../../assets/icons/plus.tga fill); }
+.i-plus-dark { decorator: image(../../assets/icons/plus-dark.tga fill); }
+.i-power { decorator: image(../../assets/icons/power.tga fill); }
+.i-power-dark { decorator: image(../../assets/icons/power-dark.tga fill); }
+.i-refresh { decorator: image(../../assets/icons/refresh.tga fill); }
+.i-refresh-dark { decorator: image(../../assets/icons/refresh-dark.tga fill); }
 .i-restore { decorator: image(../../assets/icons/restore.tga fill); }
+.i-restore-dark { decorator: image(../../assets/icons/restore-dark.tga fill); }
 .i-save { decorator: image(../../assets/icons/save.tga fill); }
+.i-save-dark { decorator: image(../../assets/icons/save-dark.tga fill); }
 .i-search { decorator: image(../../assets/icons/search.tga fill); }
+.i-search-dark { decorator: image(../../assets/icons/search-dark.tga fill); }
+.i-send { decorator: image(../../assets/icons/send.tga fill); }
+.i-send-dark { decorator: image(../../assets/icons/send-dark.tga fill); }
 .i-settings { decorator: image(../../assets/icons/settings.tga fill); }
+.i-settings-dark { decorator: image(../../assets/icons/settings-dark.tga fill); }
 .i-sound-off { decorator: image(../../assets/icons/sound-off.tga fill); }
+.i-sound-off-dark { decorator: image(../../assets/icons/sound-off-dark.tga fill); }
 .i-sound-on { decorator: image(../../assets/icons/sound-on.tga fill); }
+.i-sound-on-dark { decorator: image(../../assets/icons/sound-on-dark.tga fill); }
+.i-spinner { decorator: image(../../assets/icons/spinner.tga fill); }
+.i-spinner-dark { decorator: image(../../assets/icons/spinner-dark.tga fill); }
 .i-star { decorator: image(../../assets/icons/star.tga fill); }
 .i-star-dark { decorator: image(../../assets/icons/star-dark.tga fill); }
+.i-star-full { decorator: image(../../assets/icons/star-full.tga fill); }
+.i-star-full-dark { decorator: image(../../assets/icons/star-full-dark.tga fill); }
 .i-stats { decorator: image(../../assets/icons/stats.tga fill); }
+.i-stats-dark { decorator: image(../../assets/icons/stats-dark.tga fill); }
 .i-trophy { decorator: image(../../assets/icons/trophy.tga fill); }
+.i-trophy-dark { decorator: image(../../assets/icons/trophy-dark.tga fill); }
+.i-user-plus { decorator: image(../../assets/icons/user-plus.tga fill); }
+.i-user-plus-dark { decorator: image(../../assets/icons/user-plus-dark.tga fill); }
 .i-warning { decorator: image(../../assets/icons/warning.tga fill); }
+.i-warning-dark { decorator: image(../../assets/icons/warning-dark.tga fill); }
+.i-wifi { decorator: image(../../assets/icons/wifi.tga fill); }
+.i-wifi-dark { decorator: image(../../assets/icons/wifi-dark.tga fill); }
 .i-wrench { decorator: image(../../assets/icons/wrench.tga fill); }
+.i-wrench-dark { decorator: image(../../assets/icons/wrench-dark.tga fill); }
