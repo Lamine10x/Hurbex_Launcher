@@ -67,7 +67,8 @@
     "more_actions": "Plus d'actions",
     "search_hint": "Rechercher",
     "all_shortcuts": "Tous les raccourcis",
-    "today_short": "auj."
+    "today_short": "auj.",
+    "never_played": "JAMAIS LANCÉ"
   },
   "platform": {
     "steam": "Steam",

@@ -67,7 +67,8 @@
     "more_actions": "More actions",
     "search_hint": "Search",
     "all_shortcuts": "All shortcuts",
-    "today_short": "today"
+    "today_short": "today",
+    "never_played": "NEVER PLAYED"
   },
   "platform": {
     "steam": "Steam",

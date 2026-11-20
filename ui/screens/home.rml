@@ -153,17 +153,29 @@
                 <div class="arrow right" data-event-click="move(1)"><span class="icon alone i-chevron-right"></span></div>
             </div>
 
-            <div id="grid" data-if="games.size > 0 && grid_view">
-                <div class="card" data-for="game, i : games" data-class-selected="i == selected"
-                     data-style-decorator="game.art"
-                     data-event-click="select(i)" data-event-dblclick="play(i)"
-                     data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
-                     data-class-draggable="can_drag" data-class-drop="drop_target == i"
-                     data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
-                     data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
-                    <div class="gloss"></div>
-                    <span class="badge" data-if="game.needs_update">home.update_badge</span>
-                    <div class="card-name">{{ game.name }}</div>
+            <!-- Grid (V): a tile per game, its name and playtime under the cover; with the A to Z
+                 sort, an index of letters on the right. -->
+            <div id="grid-wrap" data-if="games.size > 0 && grid_view">
+                <div id="grid">
+                    <div class="tile rise" data-for="game, i : games" data-class-selected="i == selected"
+                         data-event-click="select(i)" data-event-dblclick="play(i)"
+                         data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
+                         data-class-draggable="can_drag" data-class-drop="drop_target == i"
+                         data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
+                         data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
+                        <div class="cover" data-style-decorator="game.art">
+                            <div class="gloss"></div>
+                            <span class="ptag">{{ game.tag }}</span>
+                            <span class="updt" data-if="game.needs_update">home.update_badge</span>
+                            <div class="ring" data-if="picked && i == selected"></div>
+                        </div>
+                        <div class="tname">{{ game.name }}</div>
+                        <div class="tsub">{{ game.sub }}</div>
+                    </div>
+                </div>
+                <div id="letters" data-if="show_letters">
+                    <span data-for="l : letters" class="letter" data-class-has="l.has"
+                          data-event-click="jump_letter(l.letter)">{{ l.shown }}</span>
                 </div>
             </div>
 

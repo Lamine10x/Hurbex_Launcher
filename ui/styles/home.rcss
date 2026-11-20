@@ -363,7 +363,7 @@
     decorator: vertical-gradient(#00000000 #000000a6);
 }
 /* Glass: a diagonal reflection over the art (static: one quad, cheap to draw). */
-.cv .gloss, .card .gloss {
+.cv .gloss, #grid .gloss {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     border-radius: 15dp;
@@ -444,45 +444,68 @@
 #stage .arrow:active { transform: scale(0.9); }
 
 /* ---------- Grid (V) ---------- */
+#grid-wrap { flex: 1; display: flex; gap: 10dp; min-height: 0; }
 #grid {
     flex: 1;
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
-    padding: 6dp;
+    gap: 16dp;
+    padding: 6dp 6dp 20dp 6dp;
     overflow: hidden auto;
 }
-#grid .card {
+#grid .tile { width: 136dp; display: flex; flex-direction: column; gap: 8dp; cursor: pointer; }
+#grid .cover {
     position: relative;
-    width: 150dp;
-    height: 210dp;
-    margin: 8dp;
+    height: 190dp; /* 5:7, like a box cover */
     border-radius: 12dp;
-    background-color: #161616;
     border: 1dp #ffffff1f;
-    cursor: pointer;
+    transform: translateY(0dp) rotate(0deg);
     transition: transform 0.3s back-out;
 }
-#grid .card:hover { transform: translateY(-6dp); }
-#grid .card.selected { border: 3dp #f2f2f2; }
-#grid .card .card-name {
-    position: absolute;
-    left: 12dp; right: 12dp; bottom: 12dp;
-    font-family: Anybody;
-    font-weight: 600;
-    font-size: 14dp;
-}
-#grid .card .badge {
+#grid .tile:hover .cover { transform: translateY(-6dp) rotate(-1deg); }
+/* The chosen tile: a light ring around the cover (a border would move the tiles). */
+#grid .tile .cover .gloss { border-radius: 11dp; }
+#grid .ptag, #grid .updt {
     position: absolute;
     top: 8dp; left: 8dp;
-    padding: 3dp 7dp;
-    border-radius: 6dp;
-    background-color: #f2f2f2;
-    color: #0a0a0a;
+    padding: 3dp 6dp;
+    border-radius: 5dp;
+    background-color: #0000008c;
     font-family: Oxanium;
     font-weight: 700;
     font-size: 9dp;
+    letter-spacing: 1dp;
+    color: #ffffff;
 }
+#grid .updt { background-color: #f2f2f2; color: #0a0a0a; }
+#grid .tname { font-size: 13dp; font-weight: 600; line-height: 1.25; }
+#grid .tsub { font-family: Oxanium; font-size: 11dp; letter-spacing: 0.4dp; color: #a3a3a3; margin-top: -4dp; }
+#grid .tile.selected .cover { border: 3dp #f2f2f2; margin: -2dp; }
+#grid .ring {
+    position: absolute;
+    top: -3dp; right: -3dp; bottom: -3dp; left: -3dp;
+    border-radius: 14dp;
+    border: 3dp #ffffff;
+    opacity: 0;
+    animation: 1s cubic-out 2 glow;
+}
+/* Index of letters (A to Z sort): a click goes to the first game of that letter. */
+#letters { display: flex; flex-direction: column; gap: 1dp; padding: 4dp 0; overflow: hidden auto; }
+#letters .letter {
+    width: 26dp;
+    height: 20dp;
+    line-height: 20dp;
+    border-radius: 6dp;
+    text-align: center;
+    font-family: Oxanium;
+    font-weight: 700;
+    font-size: 10dp;
+    color: #262626;
+    transition: background-color 0.2s cubic-out, transform 0.2s back-out;
+}
+#letters .letter.has { color: #a3a3a3; cursor: pointer; }
+#letters .letter.has:hover { background-color: #161616; color: #f2f2f2; transform: scale(1.2); }
 
 /* ---------- Hints under the carousel ---------- */
 #hints {
@@ -612,9 +635,9 @@ body.anim-reduced .cv .in { animation: none; }
 /* In the grid a copy of the card follows the mouse; in the carousel the card stays and the
    card under the mouse is outlined. */
 .cv.draggable { drag: drag-drop; } /* 'drag' alone sends no drop events */
-#grid .card.draggable { drag: clone; }
-.cv.drop .in, #grid .card.drop { border: 2dp #f2f2f2; }
+#grid .tile.draggable { drag: clone; }
+.cv.drop .in, #grid .tile.drop .cover { border: 2dp #f2f2f2; }
 /* From the start of a drag until the cards are back in place: no card transition. A transform
    transition interrupted by the reorder stops RmlUi in debug builds ("Transform primitives can
    not be interpolated"). */
-body.settling .cv, body.settling .cv .in, body.settling #grid .card { transition: none; }
+body.settling .cv, body.settling .cv .in, body.settling #grid .cover { transition: none; }

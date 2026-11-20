@@ -109,7 +109,7 @@ void HomeView::afterUpdate() {
             if (menuAtSelected_) {
                 Rml::Element* card = document_.QuerySelector("#stage .cv.selected");
                 if (card == nullptr) {
-                    card = document_.QuerySelector("#grid .card.selected");
+                    card = document_.QuerySelector("#grid .tile.selected");
                 }
                 if (card != nullptr) {
                     const auto at = card->GetAbsoluteOffset(Rml::BoxArea::Border);
@@ -144,7 +144,7 @@ void HomeView::afterUpdate() {
         return;
     }
     revealPending_ = false;
-    if (Rml::Element* card = document_.QuerySelector("#grid .card.selected")) {
+    if (Rml::Element* card = document_.QuerySelector("#grid .tile.selected")) {
         card->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest));
     }
 }

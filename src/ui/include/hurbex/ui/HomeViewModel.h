@@ -48,6 +48,14 @@ struct GameCardVM {
     bool favorite = false;
     Rml::String art;       // card gradient in the game's colour (RCSS decorator)
     Rml::String reflection; // the card's reflection on the floor: its dark colour fading out
+    Rml::String sub;        // line under a grid tile: "78 H · 3 D", or "NEVER PLAYED"
+};
+
+// One letter of the index beside the grid (sort A to Z).
+struct LetterVM {
+    Rml::String letter;  // "a"
+    Rml::String shown;   // "A"
+    bool has = false;    // a game starts with it (the letter can be clicked)
 };
 
 // The summary sheet on the left of the home screen: what Hurbex knows about the chosen game.
@@ -206,6 +214,8 @@ private:
     HomeSheetVM sheet_;         // summary of the chosen game
     std::map<GameId, HomeSheetVM> sheets_; // read once per game (sessions, note), until refresh()
     Rml::String counter_;       // "03 / 28"
+    std::vector<LetterVM> letters_; // index beside the grid, A to Z
+    bool showLetters_ = false;  // only with the A to Z sort
     // "Random" dice: it spins, moves the selection like a wheel, then the chosen card glows.
     bool rolling_ = false;
     bool picked_ = false;

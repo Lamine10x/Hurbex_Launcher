@@ -65,6 +65,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
         card.RegisterMember("favorite", &GameCardVM::favorite);
         card.RegisterMember("art", &GameCardVM::art);
         card.RegisterMember("reflection", &GameCardVM::reflection);
+        card.RegisterMember("sub", &GameCardVM::sub);
     }
     if (auto sheet = ctor.RegisterStruct<HomeSheetVM>()) {
         sheet.RegisterMember("hours", &HomeSheetVM::hours);
@@ -79,6 +80,24 @@ bool HomeViewModel::bind(Rml::Context& context) {
         option.RegisterMember("name", &SortOptionVM::name);
     }
     ctor.RegisterArray<std::vector<SortOptionVM>>();
+    if (auto letter = ctor.RegisterStruct<LetterVM>()) {
+        letter.RegisterMember("letter", &LetterVM::letter);
+        letter.RegisterMember("shown", &LetterVM::shown);
+        letter.RegisterMember("has", &LetterVM::has);
+    }
+    ctor.RegisterArray<std::vector<LetterVM>>();
+    ctor.Bind("letters", &letters_);
+    ctor.Bind("show_letters", &showLetters_);
+    ctor.BindEventCallback("jump_letter", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+        const Rml::String letter = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+        const auto it = std::ranges::find(letters_, letter, &LetterVM::letter);
+        if (it == letters_.end() || !it->has) {
+            return; // greyed letter: no game starts with it
+        }
+        if (const auto index = jumpToLetter(list_, letter, std::nullopt)) {
+            select(static_cast<int>(*index));
+        }
+    });
     ctor.Bind("sheet", &sheet_);
     ctor.Bind("counter", &counter_);
     ctor.Bind("sort_key", &sortKey_);
@@ -213,13 +232,24 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
     }
     games_.clear();
     games_.reserve(list_.size());
+    const auto upper = [](std::string text) {
+        std::ranges::transform(text, text.begin(), [](char ch) { return ch >= 'a' && ch <= 'z' ? static_cast<char>(ch - 'a' + 'A') : ch; });
+        return text;
+    };
+    const auto now = Clock::now();
     for (const auto& g : list_) {
-        const auto hours = std::chrono::duration_cast<std::chrono::hours>(stats_[g.id].playtime).count();
-        std::string tag(toKey(g.platform));
-        std::ranges::transform(tag, tag.begin(), [](char ch) { return ch >= 'a' && ch <= 'z' ? static_cast<char>(ch - 'a' + 'A') : ch; });
+        const auto& stats = stats_[g.id];
+        const auto hours = std::chrono::duration_cast<std::chrono::hours>(stats.playtime).count();
+        const std::string tag = upper(std::string(toKey(g.platform)));
+        std::string sub = tr_.tr("home.never_played");
+        if (stats.lastPlayed) {
+            const int days = daysBetween(*stats.lastPlayed, now);
+            sub = upper(std::format("{} h · {}", hours,
+                                    days == 0 ? tr_.tr("home.today_short") : std::format("{} {}", days, tr_.tr("home.days_short"))));
+        }
         games_.push_back(GameCardVM{g.id, g.name, tr_.tr("platform." + std::string(toKey(g.platform))), tag,
                                     std::to_string(hours) + " h", g.needsUpdate, g.favorite, cardArt(g.id),
-                                    cardReflection(g.id)});
+                                    cardReflection(g.id), sub});
     }
     // The same game stays selected after a new sort or a new scan, when it is still in the list.
     const auto it = std::ranges::find(list_, keepSelected, &Game::id);
@@ -227,6 +257,14 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
         selected_ = static_cast<int>(it - list_.begin());
     } else if (selected_ >= static_cast<int>(games_.size())) {
         selected_ = games_.empty() ? 0 : static_cast<int>(games_.size()) - 1;
+    }
+    // Letter index beside the grid, with the A to Z sort (design: Main.dc.html, .letters).
+    showLetters_ = sort_ == LibrarySort::AToZ;
+    letters_.clear();
+    for (char ch = 'a'; ch <= 'z'; ++ch) {
+        const std::string letter(1, ch);
+        letters_.push_back(LetterVM{letter, std::string(1, static_cast<char>(ch - 'a' + 'A')),
+                                    jumpToLetter(list_, letter, std::nullopt).has_value()});
     }
     sortKey_ = sortKey(sort_);
     sortLabel_ = tr_.tr(std::string("home.sort.") + sortKey_);
