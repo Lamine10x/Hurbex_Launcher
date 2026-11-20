@@ -77,11 +77,14 @@ FrameScheduler::~FrameScheduler() {
 
 void* FrameScheduler::window() const { return g_window; }
 
-bool FrameScheduler::needsFrame(bool uiWork) {
+bool FrameScheduler::needsFrame(bool uiWork, const Rml::Context& context) {
     const bool message = g_messageSeen;
     g_messageSeen = false;
+    const auto size = context.GetDimensions();
+    const bool resized = size.x != drawnWidth_ || size.y != drawnHeight_ ||
+                         context.GetDensityIndependentPixelRatio() != drawnRatio_;
     // Without the hook (should not happen), draw every turn like before: never a frozen screen.
-    return hook_ == nullptr || pending_ || message || uiWork;
+    return hook_ == nullptr || pending_ || message || uiWork || resized;
 }
 
 void FrameScheduler::frameSkipped(const Rml::Context& context) {
@@ -90,6 +93,9 @@ void FrameScheduler::frameSkipped(const Rml::Context& context) {
 
 void FrameScheduler::frameDrawn(const Rml::Context& context) {
     ++frames_;
+    drawnWidth_ = context.GetDimensions().x;
+    drawnHeight_ = context.GetDimensions().y;
+    drawnRatio_ = context.GetDensityIndependentPixelRatio();
     pending_ = context.GetNextUpdateDelay() < kNothingScheduled;
 }
 

@@ -49,8 +49,14 @@
 #filters .chip.count { cursor: auto; border-color: transparent; }
 
 /* Carrousel : les cartes voisines tournent en perspective autour de la carte choisie. */
+/* RmlUi does not centre a flex row wider than its box (it starts it on the left), and the
+   9 cards are wider than most windows: the row is made wider than the cards and centred on
+   the window (what goes past the window edges is simply not seen). */
 #carousel {
     position: relative; /* for #card-shadow */
+    left: 50%;
+    width: 1600dp;
+    margin-left: -800dp;
     display: flex;
     justify-content: center;
     align-items: center;

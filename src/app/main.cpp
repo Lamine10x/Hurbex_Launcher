@@ -590,7 +590,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         // power_save = true : la boucle dort tant qu'il ne se passe rien (0 % CPU).
         running = Backend::ProcessEvents(context, &onKeyDown, true);
         const bool uiWork = dispatcher.drain(); // may set running = false (end of the benchmark)
-        if (!frames.needsFrame(uiWork)) {
+        if (!frames.needsFrame(uiWork, *context)) {
             continue; // woke up for nothing (backend timer): nothing to draw
         }
         if (windowSleep.minimised()) {
