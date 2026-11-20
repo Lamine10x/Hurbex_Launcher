@@ -223,7 +223,7 @@ void GameViewModel::onBack(Rml::DataModelHandle, Rml::Event&, const Rml::Variant
 void GameViewModel::play(bool viaLauncher) {
     const auto result = launch_.play(game_, settings_.launchOptions(game_.id, viaLauncher));
     if (!result.ok) {
-        hurbex::play(sound_, "ui/error.ogg");
+        hurbex::play(sound_, "ui/deny.wav");
         setStatus(result.error);
     } else {
         setStatus(result.openedLauncher || viaLauncher ? "home.launcher_opened" : "home.launching");
@@ -241,7 +241,7 @@ void GameViewModel::onFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::Var
 
 void GameViewModel::onTab(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
     tab_ = argText(args);
-    hurbex::play(sound_, "ui/click.ogg");
+    hurbex::play(sound_, "ui/tap.wav");
     model_.DirtyVariable("tab");
 }
 
@@ -294,14 +294,14 @@ void GameViewModel::onSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::V
 
 void GameViewModel::onAdmin(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
     admin_ = !admin_;
-    hurbex::play(sound_, "ui/toggle.ogg");
+    hurbex::play(sound_, "ui/switch.wav");
     saveProperties();
     model_.DirtyVariable("admin");
 }
 
 void GameViewModel::onHidden(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
     hidden_ = !hidden_;
-    hurbex::play(sound_, "ui/toggle.ogg");
+    hurbex::play(sound_, "ui/switch.wav");
     library_.setHidden(game_.id, hidden_);
     model_.DirtyVariable("hidden");
 }
@@ -316,6 +316,7 @@ void GameViewModel::onBackup(Rml::DataModelHandle, Rml::Event&, const Rml::Varia
     actions_.backup(id, properties_.saveFolder, [this, id](bool ok) {
         if (id == game_.id) {
             refresh();
+            hurbex::play(sound_, ok ? "ui/saved.wav" : "ui/deny.wav");
             setStatus(ok ? "game.saves_done" : "game.saves_failed");
         }
     });

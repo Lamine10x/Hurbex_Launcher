@@ -270,7 +270,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     nav.bind(*context);
     screens.setHeader(context->LoadDocument(screenFile("header.rml")));
     screens.add(hurbex::Screen::Home, doc);
-    screens.onScreenChanged([&sounds](hurbex::Screen) { sounds.play("ui/select.ogg"); });
+    screens.onScreenChanged([&sounds](hurbex::Screen) { sounds.play("ui/enter.wav"); });
 
     // Game page. Disk work (folder size, save copies) runs on the background queue.
     hurbex::BackgroundQueue background(dispatcher);
@@ -373,7 +373,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     int lastUnread = app.notifications->unreadCount();
     notesPanel.setOnUnread([&nav, &sounds, &lastUnread](int unread) {
         if (unread > lastUnread) {
-            sounds.play("notify/notification.ogg");
+            sounds.play("notify/ping.wav");
         }
         lastUnread = unread;
         nav.setUnreadCount(unread);
@@ -396,7 +396,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     settingsActions.applySounds = [&sounds](bool on, int volume) {
         sounds.setEnabled(on);
         sounds.setVolume(static_cast<float>(volume) / 100.0F);
-        sounds.play("ui/toggle.ogg");
+        sounds.play("ui/switch.wav");
     };
     settingsActions.applySleep = [&sleepPolicy](bool on) { sleepPolicy.setEnabled(on); };
     settingsActions.applyCloseLauncher = [&app](bool on) { app.launch->setSettings({.closeLauncherAfterGame = on}); };
@@ -563,7 +563,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             const auto shown = level == hurbex::AnimationLevel::Full      ? std::chrono::milliseconds(2500)
                                : level == hurbex::AnimationLevel::Reduced ? std::chrono::milliseconds(800)
                                                                           : std::chrono::milliseconds(0);
-            sounds.play("launch/start.ogg");
+            sounds.play("launch/chime.wav");
             sessionScreen.gameStarted(e.game, e.at);
             if (shown.count() == 0) {
                 sessionScreen.launchTimeUp();
@@ -587,7 +587,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             const auto xp = profilePage.lastSessionXpText();
             sessionScreen.setRecapExtra(xp);
             for (const auto& badge : profilePage.lastSessionNewBadges()) {
-                sounds.play("notify/badge.ogg");
+                sounds.play("notify/badge.wav");
                 app.notifications->add({.kind = hurbex::NotificationKind::BadgeUnlocked, .detail = badge});
             }
         });

@@ -94,7 +94,7 @@ public:
     // Navigation to the game page, and the per-game launch options (both optional).
     void setNavigator(INavigator* navigator) { navigator_ = navigator; }
     void setGameSettings(const GameSettings* settings) { settings_ = settings; }
-    // Plays a UI sound ("ui/scroll.ogg"…), set by src/app; optional.
+    // Plays a UI sound ("ui/move.wav"…), set by src/app; optional.
     void setSound(std::function<void(const char*)> sound) { sound_ = std::move(sound); }
     // The player's collections (filter chips); optional.
     void setStorage(IStorage* storage) { storage_ = storage; }
@@ -194,6 +194,7 @@ private:
     bool canDrag_ = false;
     int dragFrom_ = -1;
     int dropTarget_ = -1;
+    bool moveNote_ = false; // which of the two "move" notes plays next
     bool settling_ = false; // the cards were just reordered: no transition for one frame
     Rml::String newCollectionPlaceholder_;
     std::function<void(const char*)> sound_;

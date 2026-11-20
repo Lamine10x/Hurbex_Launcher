@@ -1,4 +1,4 @@
-// The UI sounds of assets/sfx are real Vorbis files that miniaudio + stb_vorbis can decode.
+// The UI sounds of assets/sfx (Vorbis .ogg and PCM .wav) can be decoded by miniaudio.
 // Skipped when the PC (or the CI machine) has no audio device.
 #include "hurbex/adapters/SoundPlayer.h"
 
@@ -15,10 +15,12 @@ TEST_CASE("Sounds: every UI sound can be decoded") {
     if (!player.isReady()) {
         SKIP("no audio device on this machine");
     }
-    constexpr std::array kSounds = {"ui/click.ogg",     "ui/scroll.ogg",    "ui/select.ogg",  "ui/back.ogg",
-                                    "ui/open.ogg",      "ui/close.ogg",     "ui/toggle.ogg",  "ui/error.ogg",
-                                    "launch/start.ogg", "launch/sleep.ogg", "launch/wake.ogg", "notify/badge.ogg",
-                                    "notify/notification.ogg"};
+    // Every sound the code plays (grep "\.wav\|\.ogg" in src).
+    constexpr std::array kSounds = {"ui/move.wav",      "ui/move-2.wav",   "ui/tap.wav",       "ui/switch.wav",
+                                    "ui/enter.wav",     "ui/deny.wav",     "ui/arrange.wav",   "ui/dice.wav",
+                                    "ui/saved.wav",     "ui/back.ogg",     "ui/open.ogg",      "ui/close.ogg",
+                                    "launch/chime.wav", "launch/sleep.ogg", "launch/wake.ogg", "notify/badge.wav",
+                                    "notify/ping.wav"};
     for (const char* name : kSounds) {
         INFO(name);
         CHECK(player.load(name));

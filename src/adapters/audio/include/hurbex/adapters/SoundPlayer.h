@@ -14,7 +14,7 @@ public:
     SoundPlayer(const SoundPlayer&) = delete;
     SoundPlayer& operator=(const SoundPlayer&) = delete;
 
-    // name : chemin relatif dans assets/sfx, ex. "ui/click.ogg". Ne bloque jamais.
+    // name : chemin relatif dans assets/sfx, ex. "ui/tap.wav" (.wav or .ogg). Ne bloque jamais.
     void play(const std::string& name);
     // Decodes a sound into memory (play() does it the first time). False if missing or unreadable.
     bool load(const std::string& name);

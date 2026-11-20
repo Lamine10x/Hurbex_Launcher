@@ -212,7 +212,7 @@ void HomeViewModel::play(int index) {
     if (const auto game = library_.find(games_[static_cast<std::size_t>(index)].id)) {
         const auto result = launch_.play(*game, settings_ != nullptr ? settings_->launchOptions(game->id) : LaunchOptions{});
         if (!result.ok) {
-            playSound("ui/error.ogg");
+            playSound("ui/deny.wav");
         }
         status_ = !result.ok              ? tr_.tr(result.error)
                   : result.openedLauncher ? tr_.tr("home.launcher_opened")
@@ -260,7 +260,7 @@ void HomeViewModel::setFilter(const HomeFilter& filter) {
     filter_ = filter;
     confirmDelete_.clear();
     filterKey_ = toKey(filter);
-    playSound("ui/click.ogg");
+    playSound("ui/tap.wav");
     selected_ = 0;
     rebuildList(current_.id); // the chosen game stays selected when it is in the new list
 }
@@ -397,7 +397,7 @@ void HomeViewModel::onMenuAction(Rml::DataModelHandle, Rml::Event&, const Rml::V
         library_.setFavorite(game.id, !game.favorite);
         rebuildList(current_.id);
     } else if (action == "hide") {
-        playSound("ui/toggle.ogg");
+        playSound("ui/switch.wav");
         library_.setHidden(game.id, !game.hidden);
         refresh(); // the game leaves (or comes back to) the list, the "Hidden" count changes
     } else if (action == "folder") {
@@ -421,7 +421,7 @@ void HomeViewModel::onMenuCollection(Rml::DataModelHandle, Rml::Event&, const Rm
         storage_->addToCollection(id, menuGame_.id);
     }
     line.member = !line.member;
-    playSound("ui/toggle.ogg");
+    playSound("ui/switch.wav");
     model_.DirtyVariable("menu_collections");
     if (filter_.kind == HomeFilterKind::Collection) {
         rebuildList(current_.id); // the shown collection changed
@@ -460,7 +460,7 @@ void HomeViewModel::onDragDrop(Rml::DataModelHandle, Rml::Event&, const Rml::Var
     const GameId place = list_[static_cast<std::size_t>(target)].id;
     const auto apply = [this, moved, place] {
         library_.moveToPlaceOf(moved, place);
-        playSound("ui/select.ogg");
+        playSound("ui/arrange.wav");
         // The cards change places at once: card transitions stay off from the drag start until
         // this is drawn (a transform transition interrupted by the reorder stopped RmlUi with
         // the debug assertion "Transform primitives can not be interpolated").
@@ -505,7 +505,9 @@ void HomeViewModel::select(int index) {
         return;
     }
     selected_ = index;
-    playSound("ui/scroll.ogg");
+    // Two notes in turn (G6, A6): a fast run of moves is not monotonous.
+    moveNote_ = !moveNote_;
+    playSound(moveNote_ ? "ui/move.wav" : "ui/move-2.wav");
     status_.clear(); // le message « Lancement… » concernait le jeu d'avant
     updateCurrent();
     showCurrentColour(ambientSeconds(animationLevel_));
@@ -619,7 +621,7 @@ void HomeViewModel::onCycleSort(Rml::DataModelHandle, Rml::Event&, const Rml::Va
     const auto it = std::ranges::find(kSortOrder, sort_);
     const auto next = (it == kSortOrder.end() || it + 1 == kSortOrder.end()) ? kSortOrder.begin() : it + 1;
     sort_ = *next;
-    playSound("ui/click.ogg");
+    playSound("ui/tap.wav");
     rebuildList(current_.id);
 }
 
@@ -695,7 +697,7 @@ void HomeViewModel::onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::V
 
 void HomeViewModel::toggleView() {
     gridView_ = !gridView_;
-    playSound("ui/toggle.ogg");
+    playSound("ui/switch.wav");
     if (gridView_ && view_ != nullptr) {
         view_->revealSelected();
     }
