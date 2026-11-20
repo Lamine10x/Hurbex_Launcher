@@ -46,6 +46,14 @@ void HomeView::placeMenu(float x, float y, bool atSelectedCard) {
 }
 
 void HomeView::afterUpdate() {
+    if (!later_.empty()) {
+        auto work = std::move(later_);
+        later_.clear();
+        for (auto& w : work) {
+            w();
+        }
+        document_.GetContext()->Update(); // shows the result in this very frame
+    }
     if (menuPending_) {
         // The menu exists and has its size only after the update: place it now, then update
         // again so that this very frame shows it at the right place.

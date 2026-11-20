@@ -74,6 +74,9 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("menu_hidden", &menuHidden_);
     ctor.Bind("menu_has_folder", &menuHasFolder_);
     ctor.Bind("menu_collections", &menuCollections_);
+    ctor.Bind("can_drag", &canDrag_);
+    ctor.Bind("drop_target", &dropTarget_);
+    ctor.Bind("settling", &settling_);
     ctor.Bind("filter", &filterKey_);
     ctor.Bind("hidden_count", &hiddenCount_);
     ctor.Bind("adding_collection", &addingCollection_);
@@ -109,6 +112,10 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("card_mouse", &HomeViewModel::onCardMouse, this);
     ctor.BindEventCallback("menu_action", &HomeViewModel::onMenuAction, this);
     ctor.BindEventCallback("menu_collection", &HomeViewModel::onMenuCollection, this);
+    ctor.BindEventCallback("drag_start", &HomeViewModel::onDragStart, this);
+    ctor.BindEventCallback("drag_over", &HomeViewModel::onDragOver, this);
+    ctor.BindEventCallback("drag_drop", &HomeViewModel::onDragDrop, this);
+    ctor.BindEventCallback("drag_end", &HomeViewModel::onDragEnd, this);
     // A press inside the menu must not reach the body (which closes the menu).
     ctor.BindEventCallback("menu_stop", [](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&) {
         event.StopPropagation();
@@ -168,6 +175,8 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
         selected_ = games_.empty() ? 0 : static_cast<int>(games_.size()) - 1;
     }
     sortLabel_ = tr_.tr(sortKey(sort_));
+    // Cards can be moved only in "My layout", without a name filter, outside the hidden games.
+    canDrag_ = sort_ == LibrarySort::MyLayout && query_.empty() && filter_.kind != HomeFilterKind::Hidden;
     updateCurrent();
     showCurrentColour(ambientSeconds(animationLevel_));
     if (gridView_ && view_ != nullptr) {
@@ -416,6 +425,68 @@ void HomeViewModel::onMenuCollection(Rml::DataModelHandle, Rml::Event&, const Rm
     model_.DirtyVariable("menu_collections");
     if (filter_.kind == HomeFilterKind::Collection) {
         rebuildList(current_.id); // the shown collection changed
+    }
+}
+
+void HomeViewModel::onDragStart(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    closeMenu();
+    dragFrom_ = canDrag_ ? argIndex(args) : -1;
+    if (dragFrom_ >= 0 && !settling_) {
+        settling_ = true; // no card transition from now until the cards are back in place
+        model_.DirtyVariable("settling");
+    }
+}
+
+void HomeViewModel::onDragOver(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    // The card under the mouse is outlined (drag_over(-1) when the mouse leaves a card).
+    const int target = dragFrom_ < 0 ? -1 : argIndex(args);
+    if (target != dropTarget_) {
+        dropTarget_ = target == dragFrom_ ? -1 : target;
+        model_.DirtyVariable("drop_target");
+    }
+}
+
+void HomeViewModel::onDragDrop(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const int target = argIndex(args);
+    const int from = dragFrom_;
+    dragFrom_ = -1;
+    dropTarget_ = -1;
+    model_.DirtyVariable("drop_target");
+    if (from < 0 || target < 0 || from == target || from >= static_cast<int>(list_.size()) ||
+        target >= static_cast<int>(list_.size())) {
+        return;
+    }
+    const GameId moved = list_[static_cast<std::size_t>(from)].id;
+    const GameId place = list_[static_cast<std::size_t>(target)].id;
+    const auto apply = [this, moved, place] {
+        library_.moveToPlaceOf(moved, place);
+        playSound("ui/select.ogg");
+        // The cards change places at once: card transitions stay off from the drag start until
+        // this is drawn (a transform transition interrupted by the reorder stopped RmlUi with
+        // the debug assertion "Transform primitives can not be interpolated").
+        rebuildList(moved); // the moved game stays selected, at its new place
+    };
+    if (view_ != nullptr) {
+        view_->afterNextUpdate(apply);
+    } else {
+        apply();
+    }
+}
+
+void HomeViewModel::onDragEnd(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    dragFrom_ = -1;
+    if (settling_ && view_ != nullptr) {
+        // Turned back on after the drop has been applied (also queued after the next update).
+        view_->afterNextUpdate([this] {
+            view_->afterNextUpdate([this] {
+                settling_ = false;
+                model_.DirtyVariable("settling");
+            });
+        });
+    }
+    if (dropTarget_ != -1) {
+        dropTarget_ = -1;
+        model_.DirtyVariable("drop_target");
     }
 }
 

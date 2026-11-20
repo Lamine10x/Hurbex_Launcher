@@ -58,6 +58,22 @@ TEST_CASE("Library: hide and custom layout") {
     CHECK(layout[0].name == "C");
     CHECK(layout[1].name == "A");
 
+    // Drag and drop: a card dropped on another takes its place, forwards and backwards.
+    f.library.moveToPlaceOf("steam:3", "steam:2"); // C A B -> A B C
+    auto names = [&f] {
+        std::string s;
+        for (const auto& g : f.library.games({.sort = LibrarySort::MyLayout})) {
+            s += g.name;
+        }
+        return s;
+    };
+    CHECK(names() == "ABC");
+    f.library.moveToPlaceOf("steam:3", "steam:1"); // C back in front
+    CHECK(names() == "CAB");
+    f.library.moveToPlaceOf("steam:3", "steam:3"); // on itself: nothing moves
+    f.library.moveToPlaceOf("steam:3", "unknown:9");
+    CHECK(names() == "CAB");
+
     f.library.setHidden("steam:2", true);
     CHECK(f.library.games().size() == 2);
     CHECK(f.library.hiddenCount() == 1);

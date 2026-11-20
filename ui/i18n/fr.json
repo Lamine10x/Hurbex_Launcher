@@ -28,7 +28,7 @@
     "playtime": "Temps de jeu",
     "empty_title": "Aucun jeu trouvé pour l'instant",
     "empty_body": "Hurbex analyse tes plateformes. Tu peux aussi choisir un dossier de jeux.",
-    "shortcuts": "Flèches Choisir · Entrée ou double-clic Jouer · Clic droit Plus d'actions · V Grille · Lettre Aller à · / Rechercher · Échap Fermer",
+    "shortcuts": "Flèches Choisir · Entrée ou double-clic Jouer · Clic droit Plus d'actions · Glisser Ranger · V Grille · Lettre Aller à · / Rechercher · Échap Fermer",
     "sort": {
       "prefix": "Tri :",
       "a_z": "A-Z",

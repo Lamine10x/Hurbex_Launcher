@@ -9,7 +9,8 @@
      Les textes sont des clés de traduction (ui/i18n/*.json). -->
 <body data-model="home" data-event-keydown="key_down(ev.key_identifier)" data-event-mousedown="body_mouse()"
       data-event-textinput="text_input(ev.text)"
-      data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'">
+      data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'"
+      data-class-settling="settling">
     <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
     <div id="ambient"><div id="ambient-shade"></div></div>
 
@@ -88,7 +89,10 @@
                  data-class-selected="i == selected" data-class-left="selected > i"
                  data-style-decorator="game.art"
                  data-event-click="select(i)" data-event-dblclick="play(i)"
-                 data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)">
+                 data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
+                 data-class-draggable="can_drag" data-class-drop="drop_target == i"
+                 data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
+                 data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
                 <div class="gloss"></div>
                 <span class="badge" data-if="game.needs_update">home.update_badge</span>
                 <span class="fav" data-if="game.favorite"></span>
@@ -104,7 +108,10 @@
             <div class="card" data-for="game, i : games" data-class-selected="i == selected"
                  data-style-decorator="game.art"
                  data-event-click="select(i)" data-event-dblclick="play(i)"
-                 data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)">
+                 data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
+                 data-class-draggable="can_drag" data-class-drop="drop_target == i"
+                 data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
+                 data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
                 <div class="gloss"></div>
                 <span class="badge" data-if="game.needs_update">home.update_badge</span>
                 <div class="card-name">{{ game.name }}</div>

@@ -61,6 +61,9 @@ public:
     // Places the right-click menu at (x, y) in pixels, or next to the selected card,
     // kept inside the window (MenuPlacement.h).
     virtual void placeMenu(float x, float y, bool atSelectedCard) = 0;
+    // Runs `work` after the next update of the screen, outside any RmlUi event (a drop
+    // must not rebuild the cards while RmlUi is still finishing the drag).
+    virtual void afterNextUpdate(std::function<void()> work) = 0;
 };
 
 // A collection line of the right-click menu (tick = the game is in it).
@@ -127,6 +130,10 @@ private:
     void onCardMouse(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args);
     void onMenuAction(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onMenuCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onDragStart(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onDragOver(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onDragDrop(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onDragEnd(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onNewCollectionKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args);
 
     void play(int index);
@@ -183,6 +190,11 @@ private:
     Rml::String menuName_;
     std::vector<MenuCollectionVM> menuCollections_;
     std::vector<std::int64_t> menuCollectionIds_;
+    // Drag and drop of the cards ("My layout" only).
+    bool canDrag_ = false;
+    int dragFrom_ = -1;
+    int dropTarget_ = -1;
+    bool settling_ = false; // the cards were just reordered: no transition for one frame
     Rml::String newCollectionPlaceholder_;
     std::function<void(const char*)> sound_;
     void playSound(const char* name) const {

@@ -44,6 +44,9 @@ public:
     void setHidden(const GameId& id, bool hidden);
     // Glisser-déposer d'une carte : place le jeu à la position donnée (« Ma disposition »).
     void moveTo(const GameId& id, std::size_t newIndex);
+    // A card dropped on another one: the game takes the place of `target` (the games in
+    // between shift by one). Works with any filter: the order is the one of all visible games.
+    void moveToPlaceOf(const GameId& id, const GameId& target);
 
     // Platforms the player removed from the library (Platforms screen, "include in my library").
     // Their games stay known (page, sessions, notes) but are left out of games().
@@ -52,6 +55,9 @@ public:
 
 private:
     Game* findLocked(const GameId& id);
+    std::vector<Game*> layoutOrderLocked();
+    static void placeLocked(std::vector<Game*>& order, const GameId& id, std::size_t newIndex,
+                            std::vector<Game>& changed);
 
     PlatformRegistry& platforms_;
     IStorage& storage_;

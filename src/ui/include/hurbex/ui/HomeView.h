@@ -9,6 +9,9 @@
 
 #include "hurbex/ui/HomeViewModel.h"
 
+#include <functional>
+#include <vector>
+
 namespace Rml {
 class ElementDocument;
 }
@@ -24,6 +27,7 @@ public:
     void focusSearch(bool focus) override;
     void focusNewCollection() override;
     void placeMenu(float x, float y, bool atSelectedCard) override;
+    void afterNextUpdate(std::function<void()> work) override { later_.push_back(std::move(work)); }
 
     // To call after Rml::Context::Update(): the cards created by the data bindings
     // exist only from then on, so the scrolling asked by revealSelected() happens here.
@@ -35,6 +39,7 @@ private:
     bool focusCollectionPending_ = false;
     bool menuPending_ = false, menuAtSelected_ = false;
     float menuX_ = 0, menuY_ = 0;
+    std::vector<std::function<void()>> later_;
 };
 
 } // namespace hurbex

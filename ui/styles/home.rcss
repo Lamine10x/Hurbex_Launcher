@@ -251,3 +251,13 @@ body.anim-none button:hover, body.anim-none .button:hover, body.anim-none button
 }
 #card-menu .tick.on { background-color: #f2f2f2; border-color: #f2f2f2; }
 #card-menu .tick .icon { width: 11dp; height: 11dp; margin: 2dp; }
+
+/* Drag and drop of the cards in "My layout" (H3): in the grid a copy of the card follows the
+   mouse; in the carousel the card stays and the card under the mouse is outlined. */
+#carousel .card.draggable { drag: drag-drop; } /* 'drag' alone sends no drop events */
+#grid .card.draggable { drag: clone; }
+.card.drop { border-color: #f2f2f2; }
+/* From the start of a drag until the cards are back in place: no card transition. A transform
+   transition interrupted by the reorder stops RmlUi in debug builds ("Transform primitives can
+   not be interpolated"). */
+body.settling .card { transition: none; }

@@ -174,42 +174,68 @@ void LibraryService::setHidden(const GameId& id, bool hidden) {
     }
 }
 
+std::vector<Game*> LibraryService::layoutOrderLocked() {
+    // Current "My layout" order of the visible games: placed games first, then by name.
+    std::vector<Game*> order;
+    for (auto& g : games_) {
+        if (!g.hidden) {
+            order.push_back(&g);
+        }
+    }
+    std::ranges::stable_sort(order, [](const Game* a, const Game* b) {
+        const bool aPlaced = a->customOrder >= 0;
+        const bool bPlaced = b->customOrder >= 0;
+        if (aPlaced != bPlaced) {
+            return aPlaced;
+        }
+        if (aPlaced && a->customOrder != b->customOrder) {
+            return a->customOrder < b->customOrder;
+        }
+        return a->name < b->name;
+    });
+    return order;
+}
+
+void LibraryService::placeLocked(std::vector<Game*>& order, const GameId& id, std::size_t newIndex,
+                                 std::vector<Game>& changed) {
+    const auto it = std::ranges::find_if(order, [&](const Game* g) { return g->id == id; });
+    if (it == order.end()) {
+        return;
+    }
+    Game* moving = *it;
+    order.erase(it);
+    newIndex = std::min(newIndex, order.size());
+    order.insert(order.begin() + static_cast<std::ptrdiff_t>(newIndex), moving);
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        if (order[i]->customOrder != static_cast<int>(i)) {
+            order[i]->customOrder = static_cast<int>(i);
+            changed.push_back(*order[i]);
+        }
+    }
+}
+
 void LibraryService::moveTo(const GameId& id, std::size_t newIndex) {
     std::vector<Game> changed;
     {
         std::scoped_lock lock(mutex_);
-        // Ordre actuel « Ma disposition » des jeux visibles.
-        std::vector<Game*> order;
-        for (auto& g : games_) {
-            if (!g.hidden) {
-                order.push_back(&g);
-            }
-        }
-        std::ranges::stable_sort(order, [](const Game* a, const Game* b) {
-            const bool aPlaced = a->customOrder >= 0;
-            const bool bPlaced = b->customOrder >= 0;
-            if (aPlaced != bPlaced) {
-                return aPlaced;
-            }
-            if (aPlaced && a->customOrder != b->customOrder) {
-                return a->customOrder < b->customOrder;
-            }
-            return a->name < b->name;
-        });
-        const auto it = std::ranges::find_if(order, [&](const Game* g) { return g->id == id; });
-        if (it == order.end()) {
+        auto order = layoutOrderLocked();
+        placeLocked(order, id, newIndex, changed);
+    }
+    for (const auto& g : changed) {
+        storage_.upsertGame(g);
+    }
+}
+
+void LibraryService::moveToPlaceOf(const GameId& id, const GameId& target) {
+    std::vector<Game> changed;
+    {
+        std::scoped_lock lock(mutex_);
+        auto order = layoutOrderLocked();
+        const auto it = std::ranges::find_if(order, [&](const Game* g) { return g->id == target; });
+        if (it == order.end() || id == target) {
             return;
         }
-        Game* moving = *it;
-        order.erase(it);
-        newIndex = std::min(newIndex, order.size());
-        order.insert(order.begin() + static_cast<std::ptrdiff_t>(newIndex), moving);
-        for (std::size_t i = 0; i < order.size(); ++i) {
-            if (order[i]->customOrder != static_cast<int>(i)) {
-                order[i]->customOrder = static_cast<int>(i);
-                changed.push_back(*order[i]);
-            }
-        }
+        placeLocked(order, id, static_cast<std::size_t>(it - order.begin()), changed);
     }
     for (const auto& g : changed) {
         storage_.upsertGame(g);
