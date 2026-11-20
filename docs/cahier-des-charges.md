@@ -64,7 +64,7 @@ La v1 couvre tout ce qui marche sans serveur ; la v1.1 ajoute le compte et le so
 
 **Inclus en v1.1 (\~ fin janvier 2027)** : connexion avec son compte Discord, profil en ligne, amis (dont amis Discord et Steam), chat, invitations, parties prévues, comptes de plateforme liés, wishlist avec meilleure offre légale, mode Étagère.
 
-**Plus tard (après la v1.1)** : émulateurs (§6.13), sauvegardes cloud pour les jeux sans cloud de plateforme (§6.13), manette et mode TV, export et import de la bibliothèque, captures F12, images complètes (bannière, logo), médiathèque (BD), dons.
+**Plus tard (après la v1.1)** : émulateurs (§6.13), sauvegardes cloud pour les jeux sans cloud de plateforme (§6.13), manette et mode TV, import de la bibliothèque (export: F-ST-06, v1), captures F12, images complètes (bannière, logo), médiathèque (BD), dons.
 
 **Exclu définitivement**
 
@@ -171,6 +171,9 @@ Chaque exigence a un identifiant pour la suivre pendant le développement et la 
 | F-ST-03 | Badges débloqués et à débloquer avec progression, dont un badge secret                                                                     | v1      |
 | F-ST-04 | Vitrine de 3 jeux et activité récente                                                                                                      | v1      |
 | F-ST-05 | Pseudo, bio, statut, photo modifiables ; comptes de jeu liés affichés                                                                      | v1.1    |
+| F-ST-06 | Export of the player's data: library, playtime, sessions, notes and collections, as JSON (everything) and CSV (sessions, for a spreadsheet), saved where the player chooses. Local, no network | v1 |
+| F-ST-07 | Share card: a PNG picture of the profile (name, level, title, playtime, top 3 games, badges) saved or copied to the clipboard, to send to friends. Made on the PC, no network | v1 |
+| F-ST-08 | Share link: a public profile page online (needs an account and Supabase), with what the player chooses to show | v1.1 |
 
 ### 6.8 Amis
 

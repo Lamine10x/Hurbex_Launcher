@@ -102,6 +102,7 @@ Critère : une soirée de jeu complète sans toucher à un autre launcher, et un
 - [ ] Paramètres complets, premier lancement sans compte
 - [ ] Français et anglais, sons d'interface, réglage d'animation unique et mode PC modeste
 - [ ] Statistiques, dé, profil local avec badges et XP, easter eggs
+- [ ] Export of the player's data (JSON, CSV) and a share card picture (PNG) of the profile (F-ST-06, F-ST-07; the share link F-ST-08 comes with v1.1)
 - [ ] Statut Discord « Joue à X · via Hurbex »
 
 Critère : chaque écran de la v1 correspond à la maquette, en français et en anglais.
