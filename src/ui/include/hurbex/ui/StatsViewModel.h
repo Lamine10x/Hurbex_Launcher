@@ -22,6 +22,7 @@ namespace hurbex {
 
 struct CalendarDayVM {
     int level = 0;   // 0 = not played … 4 = a lot; -1 = outside the period (padding)
+    Rml::String number; // day of the month ("14"), shown in the week and month views
 };
 struct CalendarWeekVM {
     std::vector<CalendarDayVM> days; // 7 days, Monday first

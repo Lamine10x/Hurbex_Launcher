@@ -41,6 +41,7 @@ bool StatsViewModel::bind(Rml::Context& context) {
     }
     if (auto day = ctor.RegisterStruct<CalendarDayVM>()) {
         day.RegisterMember("level", &CalendarDayVM::level);
+        day.RegisterMember("number", &CalendarDayVM::number);
     }
     ctor.RegisterArray<std::vector<CalendarDayVM>>();
     if (auto week = ctor.RegisterStruct<CalendarWeekVM>()) {
@@ -88,7 +89,8 @@ void StatsViewModel::refresh() {
                                tr_.tr("stats.on"), game ? game->name : stats.longestSession->game);
     }
 
-    // Calendar: weeks as columns (Monday at the top). The first column is padded before the period.
+    // Calendar: weeks as columns (Monday at the top) on the year view, as rows with the day
+    // numbers on the week and month views (stats.rml). The first week is padded before the period.
     weeks_.clear();
     const int pad = stats.calendarFirstWeekday;
     const int total = pad + static_cast<int>(stats.calendar.size());
@@ -98,8 +100,13 @@ void StatsViewModel::refresh() {
         CalendarWeekVM week;
         for (int i = start; i < start + 7; ++i) {
             const int index = i - pad;
-            week.days.push_back(
-                {index >= 0 && index < static_cast<int>(stats.calendar.size()) ? stats.calendar[static_cast<std::size_t>(index)] : -1});
+            const bool inside = index >= 0 && index < static_cast<int>(stats.calendar.size());
+            CalendarDayVM day{inside ? stats.calendar[static_cast<std::size_t>(index)] : -1, {}};
+            if (inside) {
+                const auto date = std::chrono::year_month_day(firstDay + std::chrono::days(index));
+                day.number = std::to_string(static_cast<unsigned>(date.day()));
+            }
+            week.days.push_back(std::move(day));
         }
         // Month label when a month starts in this week (only on the year view).
         const int firstIndex = std::max(0, start - pad);

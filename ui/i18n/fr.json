@@ -230,7 +230,14 @@
     "month_9": "SEPT",
     "month_10": "OCT",
     "month_11": "NOV",
-    "month_12": "DÉC"
+    "month_12": "DÉC",
+    "wd_1": "L",
+    "wd_2": "M",
+    "wd_3": "M",
+    "wd_4": "J",
+    "wd_5": "V",
+    "wd_6": "S",
+    "wd_7": "D"
   },
   "profile": {
     "default_name": "Joueur",

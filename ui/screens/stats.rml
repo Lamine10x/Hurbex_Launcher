@@ -35,7 +35,21 @@
             </div>
 
             <div class="label section">stats.calendar</div>
-            <div id="calendar">
+            <!-- Week and month: a calendar with the days of the week in columns. -->
+            <div id="month-grid" data-if="period != 'year'">
+                <div class="mrow head">
+                    <span class="mday">stats.wd_1</span><span class="mday">stats.wd_2</span><span class="mday">stats.wd_3</span>
+                    <span class="mday">stats.wd_4</span><span class="mday">stats.wd_5</span><span class="mday">stats.wd_6</span>
+                    <span class="mday">stats.wd_7</span>
+                </div>
+                <div class="mrow" data-for="w : weeks">
+                    <span class="mcell" data-for="d : w.days" data-class-out="0 > d.level"
+                          data-class-l1="d.level == 1" data-class-l2="d.level == 2" data-class-l3="d.level == 3"
+                          data-class-l4="d.level == 4">{{ d.number }}</span>
+                </div>
+            </div>
+            <!-- Year: one small column per week, like the mockup. -->
+            <div id="calendar" data-if="period == 'year'">
                 <div class="week" data-for="w : weeks">
                     <div class="month label">{{ w.month }}</div>
                     <div class="cell" data-for="d : w.days" data-class-out="0 > d.level"
