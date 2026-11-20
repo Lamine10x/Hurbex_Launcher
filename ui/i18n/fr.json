@@ -331,5 +331,23 @@
     "k_home_end_text": "Premier / dernier jeu",
     "k_esc": "ÉCHAP",
     "k_esc_text": "Fermer, revenir"
+  },
+  "welcome": {
+    "headline": "Ta bibliothèque de jeux, en local, et rien d'autre.",
+    "intro": "Hurbex trouve les jeux installés sur ton PC et les lance sans ouvrir leurs launchers. Pas de compte, ça prend une minute.",
+    "start": "Commencer",
+    "step_name": "ÉTAPE 1 SUR 3",
+    "name_question": "Comment on t'appelle ?",
+    "name_help": "Ton nom reste sur ce PC (profil local). Tu pourras le changer dans ton profil.",
+    "step_games": "ÉTAPE 2 SUR 3",
+    "games_title": "Tes jeux",
+    "no_platform": "Aucune plateforme trouvée pour l'instant.",
+    "folder_help": "Tu as des jeux sans launcher (itch.io, jeux libres…) ? Indique leur dossier (facultatif) :",
+    "step_style": "ÉTAPE 3 SUR 3",
+    "style_title": "Tes préférences",
+    "style_help": "Choisis « Réduites » ou « Aucune » sur un PC modeste.",
+    "back": "Retour",
+    "next": "Continuer",
+    "finish": "Voir ma bibliothèque"
   }
 }

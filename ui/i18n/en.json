@@ -331,5 +331,23 @@
     "k_home_end_text": "First / last game",
     "k_esc": "ESC",
     "k_esc_text": "Close, go back"
+  },
+  "welcome": {
+    "headline": "Your game library, on your PC, and nothing else.",
+    "intro": "Hurbex finds the games installed on your PC and starts them without opening their launchers. No account, it takes a minute.",
+    "start": "Get started",
+    "step_name": "STEP 1 OF 3",
+    "name_question": "What should we call you?",
+    "name_help": "Your name stays on this PC (local profile). You can change it in your profile.",
+    "step_games": "STEP 2 OF 3",
+    "games_title": "Your games",
+    "no_platform": "No platform found for now.",
+    "folder_help": "Games without a launcher (itch.io, free games…)? Give their folder (optional):",
+    "step_style": "STEP 3 OF 3",
+    "style_title": "Your preferences",
+    "style_help": "Choose \"Reduced\" or \"None\" on a modest PC.",
+    "back": "Back",
+    "next": "Continue",
+    "finish": "See my library"
   }
 }

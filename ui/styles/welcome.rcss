@@ -1,0 +1,91 @@
+/* Welcome / first launch (design/captures/Bienvenue.png). No header on this screen. */
+
+body { z-index: 12; }
+#glow {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background-color: #2a3350;
+}
+#glow-shade {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    decorator: image(../../assets/images/ambient-vignette.tga fill);
+}
+#steps { position: absolute; top: 34dp; left: 50%; margin-left: -46dp; }
+.dot {
+    display: inline-block;
+    width: 18dp;
+    height: 4dp;
+    margin: 0 2dp;
+    border-radius: 2dp;
+    background-color: #ffffff33;
+}
+.dot.on { background-color: #f2f2f2; }
+
+.panel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 720dp;
+    margin-left: -360dp;
+    margin-top: -170dp;
+}
+.logo { font-size: 64dp; margin-bottom: 18dp; }
+.headline { font-size: 36dp; margin: 8dp 0 18dp 0; }
+.text { margin-bottom: 22dp; font-size: 16dp; line-height: 1.5; }
+.small { font-size: 12dp; margin: 8dp 0 22dp 0; }
+button .icon { margin: 0 0 0 10dp; }
+input.text {
+    display: block;
+    width: 480dp;
+    padding: 12dp 16dp;
+    margin-bottom: 4dp;
+    border-radius: 14dp;
+    background-color: #000000aa;
+    border: 1dp #ffffff33;
+    font-size: 18dp;
+    color: #f2f2f2;
+}
+input.text:focus { border-color: #f2f2f2; }
+.box {
+    display: inline-block;
+    padding: 14dp 18dp;
+    margin-bottom: 18dp;
+    border-radius: 14dp;
+    background-color: #00000088;
+}
+.actions { margin-top: 18dp; }
+.actions .button { margin-right: 10dp; }
+.segmented {
+    display: inline-block;
+    padding: 4dp;
+    border-radius: 999dp;
+    background-color: #00000088;
+}
+.segmented span {
+    display: inline-block;
+    padding: 9dp 18dp;
+    border-radius: 999dp;
+    color: #a3a3a3;
+    cursor: pointer;
+}
+.segmented span.active { background-color: #f2f2f2; color: #000; }
+.toggle-row { display: flex; align-items: center; cursor: pointer; margin-bottom: 8dp; }
+.switch {
+    display: inline-block;
+    position: relative;
+    width: 44dp;
+    height: 26dp;
+    margin-right: 14dp;
+    border-radius: 13dp;
+    background-color: #ffffff33;
+}
+.switch .knob {
+    position: absolute;
+    top: 4dp; left: 4dp;
+    width: 18dp; height: 18dp;
+    border-radius: 9dp;
+    background-color: #a3a3a3;
+}
+.switch.on { background-color: #f2f2f2; }
+.switch.on .knob { left: 22dp; background-color: #000; }

@@ -29,6 +29,7 @@
 #include "hurbex/ui/ScreenHost.h"
 #include "hurbex/ui/SettingValues.h"
 #include "hurbex/ui/SettingsViewModel.h"
+#include "hurbex/ui/WelcomeViewModel.h"
 #include "hurbex/startup/LauncherStartupService.h"
 #include "hurbex/ui/TranslatingSystemInterface.h"
 #include "hurbex/ui/Translator.h"
@@ -377,6 +378,17 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         }
     });
 
+    // Welcome screen: first launch (no account in v1), or "See the welcome screen again".
+    hurbex::WelcomeViewModel welcome(*app.storage, screens, translator, settingsActions);
+    welcome.bind(*context);
+    screens.add(hurbex::Screen::Welcome, context->LoadDocument(screenFile("welcome.rml")));
+    welcome.setOnName([&nav, &profilePage] { nav.setProfileInitials(profilePage.initials()); });
+    screens.onScreenChanged([&welcome](hurbex::Screen s) {
+        if (s == hurbex::Screen::Welcome) {
+            welcome.start();
+        }
+    });
+
     // Command palette (Ctrl K or the header's Search button), a document above every screen.
     hurbex::PaletteViewModel palette(*app.library, *app.launch, *app.sessions, gameSettings, screens, translator);
     palette.bind(*context);
@@ -406,7 +418,12 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     g_shortcuts.palette = &palette;
     g_shortcuts.launch = app.launch.get();
 
-    screens.show(hurbex::Screen::Home);
+    if (!bench && hurbex::WelcomeViewModel::shouldShow(*app.storage)) {
+        screens.show(hurbex::Screen::Welcome);
+        welcome.start(); // shown before any listener could react to a change of screen
+    } else {
+        screens.show(hurbex::Screen::Home);
+    }
 
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
     if (keys::readSwitch(settingOf(keys::kScanOnStart), true)) {

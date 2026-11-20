@@ -98,7 +98,10 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   the C4 service, a launcher is turned off/on ONLY when the player clicks its switch; all-users
   entries are read only. Shortcuts list. Values parsed by settings::read* (ui/logic, tested).
   Not done: a Windows folder picker (type the path), the "Shelf" view (v1.1).
-- [ ] F9. Welcome (first launch)
+- [x] F9. Welcome (first launch, no account in v1): welcome.rml + WelcomeViewModel, 4 steps (intro,
+  name -> local profile, stores found + optional games folder, animations + sounds), Enter = next.
+  Shown at start-up until "welcome.done" is set (never in benchmark mode); Settings > "See the
+  welcome screen again". No header on it. Discord sign-in: v1.1.
 - [ ] F10. Difficult cases (Etats)
 - [ ] F11. Platforms
 
