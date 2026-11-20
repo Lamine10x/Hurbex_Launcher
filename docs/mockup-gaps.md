@@ -1,36 +1,68 @@
 # Gaps between the app and the mockup
 
 The mockup (design/ecrans/*.dc.html, design/captures/*.png) is the target for every screen.
-This list says, screen by screen, what still differs. Update it when a gap is closed.
+This list says, screen by screen, what still differs and why. Update it when a gap is closed.
+Every screen was compared side by side with its capture on 2026-11-20 (demo mode, 1280 × 800).
 
-## Home (Main.dc.html) — rebuilt on 2026-11-20
+## Shared
 
-Done: header (logo square, icon tabs with label, icon buttons, Ctrl K pill), summary sheet
-(facts, last session frame rate, "Where I was" note, Play + favourite), toolbar (filters and
-collections in one pill, sort menu, carousel/grid switch, Random dice with spin, glow and toast,
-counter "03 / 28"), 3D carousel with the mockup geometry, darker side cards, reflections, side
-arrows, one slow float of the chosen card, grid tiles with name and playtime, letter index with
-the A to Z sort, shortcut hints with "All shortcuts".
+Done: header only on the tab screens (Home, Stats), "Back" pill on the full-screen pages, page
+titles at the mockup size, Rubik pill buttons (white for the main action, dark for the others),
+capital tags with accents.
+
+## Home (Main.dc.html)
+
+Done: header (logo square, icon tabs with label, icon buttons, Ctrl K pill), summary sheet,
+toolbar (filters and collections, sort menu, carousel/grid switch, Random dice with spin, glow
+and toast, counter), 3D carousel with the mockup geometry, darker side cards, reflections, side
+arrows, one slow float of the chosen card, cards leaning toward the mouse with a light spot,
+grid tiles with name and playtime, letter index with the A to Z sort, shortcut hints.
 
 Left, with the reason:
-- Friends column on the right, "Online" button, offline bar: social module, v1.1.
-- Cards tilting toward the mouse and the light spot following it: needs the mouse position per
-  frame on each card (to do with a small HomeView helper).
-- Gloss sweep on hover and the light sweep on the Play button: RmlUi cannot animate a gradient
-  position; to do with a moving gloss element.
-- Endless effects (ambient drift 18 s, endless float of the chosen card): they would draw frames
-  all the time, against the 0 % CPU budget at rest. The float plays once after each move.
-- Edge fade of the carousel (CSS mask): RmlUi has no mask; the carousel is scaled to stay inside
-  its box instead.
-- Letter headers inside the grid in A to Z: not possible with one flat list in RmlUi; the letter
-  index is there.
-- Grid columns stretch to the full width (CSS grid 1fr): tiles have a fixed width for now.
-- Description and genre chips in the sheet: need the metadata step (IGDB).
-- Retro mode (Konami code) and the logo word spin: fun extras, not done.
+- Friends column, "Online" button, offline bar: social module, v1.1.
+- Gloss sweep on hover and light sweep on the Play button: RmlUi cannot animate a gradient
+  position, and it does not cut 3D-turned children at the card edge.
+- Endless effects (ambient drift, endless float): they would draw frames all the time, against
+  the 0 % CPU budget at rest. The float plays once after each move.
+- Edge fade of the carousel (CSS mask): no mask in RmlUi; the carousel is scaled to its box.
+- Letter headers inside the grid: not possible with one flat list in RmlUi; the letter index is there.
+- Description and genre chips: need the metadata step (IGDB).
+- Retro mode (Konami code) and logo word spin: fun extras, not done.
 
-## Other screens — not compared in detail yet
+## Game page (Fiche)
 
-Fiche (game page), Stats, Profil, Notifications, Parametres, Bienvenue, Etats, Plateformes,
-Session, Commande: built in the v1 front end with the same colours and fonts, but not yet
-checked line by line against their .dc.html. Known: the "Month" calendar of Stats looks odd.
-Amis, Wishlist, Systeme, Identite: v1.1 or reference only.
+Close to the mockup. Left: genre chips, description and screenshots (metadata step),
+"Invite" (v1.1), "Edit the page" (metadata step), install path and date added on the disk card
+(the demo games have no folder; real games show it).
+
+## Stats
+
+Close. Week and month views now show a real calendar (Monday to Sunday, day numbers). Left:
+the mockup's gap between months in the year view.
+
+## Profile
+
+Close (band, Back pill, facts, XP bar, showcase, recent activity, badges). Left: short bio and
+"available for coop" status (v1.1, needs an account), linked accounts (v1.1).
+
+## Settings
+
+Close. Left: "Library display" choice Coverflow / Shelf (Shelf view is F-BI-02, v1.1), a
+"Hidden games" row, the number of games per folder, "Friends and privacy" (v1.1).
+
+## Platforms
+
+Close. Left: per-platform "Scan again" and "last scan" figure, linked accounts (v1.1).
+
+## Welcome
+
+Close. Left: "I already have an account" (accounts are v1.1).
+
+## Notifications, Command palette, Session
+
+Same structure as the mockups; invitations and friends lines are v1.1. The session screens
+only appear with a real game (not checked in demo).
+
+## Reference only
+
+Amis, Wishlist (v1.1), Systeme (Windows taskbar), Animations and Identite (style guides).
