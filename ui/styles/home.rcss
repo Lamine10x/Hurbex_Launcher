@@ -35,6 +35,8 @@
 .anim-reduced .slide-in { animation: 0.14s cubic-out 1 fade-in; }
 
 #sheet {
+    position: relative;
+    z-index: 2;
     width: 300dp;
     flex-shrink: 0;
     display: flex;
@@ -163,7 +165,7 @@
 }
 
 /* Toolbar: one dark pill for the filters, then the sort, the views, the dice and the counter. */
-#toolbar { display: flex; align-items: center; gap: 10dp; flex-wrap: wrap; }
+#toolbar { position: relative; z-index: 3; display: flex; align-items: center; gap: 10dp; flex-wrap: wrap; }
 #toolbar .seg, #toolbar .views {
     display: flex;
     align-items: center;
@@ -302,6 +304,9 @@
     width: 980dp;
     margin-left: -490dp;
     perspective: 1400dp;
+    /* The cards are stacked inside this box, below the sheet, the toolbar and the hints: a card
+       turned in 3D can "catch" a click far from it (RmlUi projects the mouse onto its plane). */
+    z-index: 1;
 }
 .cv {
     position: absolute;
@@ -520,6 +525,8 @@
 
 /* ---------- Hints under the carousel ---------- */
 #hints {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;

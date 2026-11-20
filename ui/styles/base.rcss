@@ -5,6 +5,9 @@
    Durées d'animation : 140 / 260 / 600 / 900 ms. */
 
 body {
+    /* Each screen is its own stacking context: the z-index of its cards and menus never puts
+       them in front of the header (10) or of the panels drawn above the screens. */
+    z-index: 0;
     font-family: Rubik;
     font-weight: normal;
     font-size: 15dp;
