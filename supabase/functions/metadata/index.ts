@@ -46,31 +46,58 @@ async function steamGridCover(name: string, platform: string, id: string): Promi
 // IGDB (optional): description and genres. Skipped when the Twitch secrets are not set.
 let token: { value: string; expires: number } | null = null;
 
-async function igdb(name: string): Promise<{ description: string; genres: string[] }> {
+type IgdbGame = { name?: string; summary?: string; genres?: { name: string }[]; total_rating_count?: number };
+const NONE = { description: "", genres: [] as string[] };
+
+async function igdbQuery(endpoint: string, body: string): Promise<any[]> {
   const id = Deno.env.get("TWITCH_CLIENT_ID");
   const secret = Deno.env.get("TWITCH_CLIENT_SECRET");
-  if (!id || !secret) return { description: "", genres: [] };
+  if (!id || !secret) return [];
   if (!token || token.expires <= Date.now()) {
     const t = await fetch(
       `https://id.twitch.tv/oauth2/token?client_id=${id}&client_secret=${secret}&grant_type=client_credentials`,
       { method: "POST" },
     );
-    if (!t.ok) return { description: "", genres: [] };
+    if (!t.ok) return [];
     const j = await t.json();
     token = { value: j.access_token, expires: Date.now() + (j.expires_in - 60) * 1000 };
   }
-  const r = await fetch("https://api.igdb.com/v4/games", {
+  const r = await fetch(`https://api.igdb.com/v4/${endpoint}`, {
     method: "POST",
     headers: { "Client-ID": id, Authorization: `Bearer ${token.value}` },
-    body: `search "${name.replaceAll('"', "")}"; fields name,summary,genres.name; limit 1;`,
+    body,
   });
-  if (!r.ok) return { description: "", genres: [] };
-  const games = await r.json();
-  const g = Array.isArray(games) && games.length > 0 ? games[0] : null;
-  return {
-    description: g?.summary ?? "",
-    genres: Array.isArray(g?.genres) ? g.genres.map((x: { name: string }) => x.name) : [],
-  };
+  if (!r.ok) return [];
+  const j = await r.json();
+  return Array.isArray(j) ? j : [];
+}
+
+const simple = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const page = (g: IgdbGame | null) =>
+  g ? { description: g.summary ?? "", genres: (g.genres ?? []).map((x) => x.name) } : NONE;
+
+async function igdb(name: string, platform: string, id: string): Promise<{ description: string; genres: string[] }> {
+  const fields = "name,summary,genres.name,total_rating_count";
+  // Steam games: IGDB knows them by their Steam app id (external game source 1 = Steam).
+  if (platform === "steam" && /^\d+$/.test(id)) {
+    const found = await igdbQuery(
+      "external_games",
+      `fields ${fields.split(",").map((f) => "game." + f).join(",")}; where uid = "${id}" & external_game_source = 1; limit 1;`,
+    );
+    const game = found[0]?.game as IgdbGame | undefined;
+    if (game?.summary) return page(game);
+  }
+  // Otherwise by name: no editions or versions, the exact name first, then the best known game.
+  const games = (await igdbQuery(
+    "games",
+    `search "${name.replaceAll('"', "")}"; fields ${fields}; where version_parent = null & summary != null; limit 10;`,
+  )) as IgdbGame[];
+  if (games.length === 0) return NONE;
+  const wanted = simple(name);
+  const exact = games.filter((g) => simple(g.name ?? "") === wanted);
+  const pool = exact.length > 0 ? exact : games;
+  pool.sort((a, b) => (b.total_rating_count ?? 0) - (a.total_rating_count ?? 0));
+  return page(pool[0]);
 }
 
 Deno.serve(async (req) => {
@@ -80,12 +107,12 @@ Deno.serve(async (req) => {
   const platform = params.get("platform") ?? "";
   const id = params.get("id") ?? "";
 
-  const [cover, page] = await Promise.all([steamGridCover(name, platform, id), igdb(name)]);
+  const [cover, info] = await Promise.all([steamGridCover(name, platform, id), igdb(name, platform, id)]);
   const answer: Answer = {
     cover,
     coverSource: cover ? "steamgriddb" : null,
-    description: page.description,
-    genres: page.genres,
+    description: info.description,
+    genres: info.genres,
   };
   return new Response(JSON.stringify(answer), {
     headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" },
