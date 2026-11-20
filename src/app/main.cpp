@@ -10,6 +10,7 @@
 #include "UiDispatcher.h"
 #include "WindowSleep.h"
 #include "hurbex/adapters/AppPaths.h"
+#include "hurbex/adapters/SoundPlayer.h"
 #include "hurbex/adapters/SingleInstance.h"
 #include "hurbex/core/Events.h"
 #include "hurbex/core/Utf8Path.h"
@@ -222,12 +223,20 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::HomeView homeView(*doc);
     home.setView(&homeView);
 
+    // UI sounds (assets/sfx, Kenney CC0). Setting "ui.sounds" (on/off) and "ui.volume" (0-100).
+    hurbex::SoundPlayer sounds(exeDir / "assets" / "sfx");
+    sounds.setEnabled(!bench && app.storage->setting("ui.sounds").value_or("on") != "off");
+    sounds.setVolume(static_cast<float>(std::stoi(app.storage->setting("ui.volume").value_or("50"))) / 100.0F);
+    const auto playSound = [&sounds](const char* name) { sounds.play(name); };
+    home.setSound(playSound);
+
     // Navigation: the header is its own document, every screen another one (ScreenHost.h).
     hurbex::ScreenHost screens(nullptr);
     hurbex::NavViewModel nav(screens, translator);
     nav.bind(*context);
     screens.setHeader(context->LoadDocument(screenFile("header.rml")));
     screens.add(hurbex::Screen::Home, doc);
+    screens.onScreenChanged([&sounds](hurbex::Screen) { sounds.play("ui/select.ogg"); });
 
     // Game page. Disk work (folder size, save copies) runs on the background queue.
     hurbex::BackgroundQueue background(dispatcher);
@@ -258,6 +267,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::GameViewModel gamePage(*app.library, *app.launch, *app.sessions, *app.storage, gameSettings, screens,
                                    translator, gameActions);
     gamePage.bind(*context);
+    gamePage.setSound(playSound);
     screens.add(hurbex::Screen::Game, context->LoadDocument(screenFile("game.rml")));
     screens.setGameOpener([&gamePage](const hurbex::GameId& id) { gamePage.open(id); });
     app.bus.subscribe<hurbex::events::PartieTerminee>(
@@ -289,16 +299,18 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::PaletteViewModel palette(*app.library, *app.launch, *app.sessions, gameSettings, screens, translator);
     palette.bind(*context);
     Rml::ElementDocument* paletteDoc = context->LoadDocument(screenFile("palette.rml"));
-    palette.setVisibility([&screens, paletteDoc](bool visible) {
+    palette.setVisibility([&screens, &sounds, paletteDoc](bool visible) {
         if (paletteDoc == nullptr) {
             return;
         }
         if (visible) {
+            sounds.play("ui/open.ogg");
             paletteDoc->Show(Rml::ModalFlag::Modal, Rml::FocusFlag::None);
             if (Rml::Element* input = paletteDoc->GetElementById("palette-input")) {
                 input->Focus();
             }
         } else {
+            sounds.play("ui/close.ogg");
             paletteDoc->Hide();
             if (Rml::ElementDocument* current = screens.document(screens.current())) {
                 current->Focus(); // keyboard back to the screen below
@@ -347,7 +359,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             }
         }
     });
-    sessionScreen.setOnLaunchDone([&windowSleep] { windowSleep.sleep(); });
+    sessionScreen.setOnLaunchDone([&windowSleep, &sounds] {
+        sounds.play("launch/sleep.ogg");
+        windowSleep.sleep();
+    });
     std::jthread launchTimer; // ends the launching screen; replaced (stopped) at each launch
 
     // Both events are published on the UI thread (play() from a click, the end through UiDispatcher).
@@ -361,6 +376,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             const auto shown = level == hurbex::AnimationLevel::Full      ? std::chrono::milliseconds(2500)
                                : level == hurbex::AnimationLevel::Reduced ? std::chrono::milliseconds(800)
                                                                           : std::chrono::milliseconds(0);
+            sounds.play("launch/start.ogg");
             sessionScreen.gameStarted(e.game, e.at);
             if (shown.count() == 0) {
                 sessionScreen.launchTimeUp();
@@ -378,9 +394,14 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         app.bus.subscribe<hurbex::events::PartieTerminee>([&](const hurbex::events::PartieTerminee& e) {
             if (sleepPolicy.gameEnded() == hurbex::GameSleepPolicy::Action::Wake) {
                 windowSleep.wake();
+                sounds.play("launch/wake.ogg");
             }
             sessionScreen.gameEnded(e.session);
-            sessionScreen.setRecapExtra(profilePage.lastSessionXpText());
+            const auto xp = profilePage.lastSessionXpText();
+            sessionScreen.setRecapExtra(xp);
+            if (xp.find(translator.tr("profile.new_badge")) != std::string::npos) {
+                sounds.play("notify/badge.ogg");
+            }
         });
     }
 

@@ -1,15 +1,25 @@
 // miniaudio est une bibliothèque « un seul fichier » : son code est compilé ici, une seule fois.
+// The sounds are .ogg (Vorbis): miniaudio decodes them with stb_vorbis (part of vcpkg's "stb",
+// already a dependency). Recipe from the miniaudio documentation: stb_vorbis header first,
+// miniaudio implementation, then the stb_vorbis implementation.
+#if defined(_MSC_VER)
+// Warnings that MSVC reports late (at code generation) for stb_vorbis's functions, so they
+// escape the push/pop below: off for this file only. Third-party code, not ours.
+#  pragma warning(disable : 4701 4703)
+#  pragma warning(push, 0) // third-party code: its warnings are not ours (/W4 /WX)
+#endif
+#define STB_VORBIS_HEADER_ONLY
+#include <stb_vorbis.c>
 #define MINIAUDIO_IMPLEMENTATION
 #define MA_NO_ENCODING
 #define MA_NO_GENERATION
 #include <miniaudio.h>
-
 #if defined(_MSC_VER)
-#  pragma warning(push, 0)   // désactive tous les warnings pour la lib tierce
+#  pragma warning(pop)
 #endif
 
-
 #include "hurbex/adapters/SoundPlayer.h"
+
 #include <map>
 #include <string>
 
@@ -35,22 +45,30 @@ SoundPlayer::~SoundPlayer() {
     }
 }
 
+bool SoundPlayer::load(const std::string& name) {
+    if (!engine_->ok) {
+        return false;
+    }
+    if (engine_->sounds.contains(name)) {
+        return true;
+    }
+    auto sound = std::make_unique<ma_sound>();
+    const std::wstring path = (dir_ / name).wstring();
+    if (ma_sound_init_from_file_w(&engine_->engine, path.c_str(), MA_SOUND_FLAG_DECODE, nullptr, nullptr,
+                                  sound.get()) != MA_SUCCESS) {
+        return false; // son manquant : on ne bloque jamais l'interface pour ça
+    }
+    engine_->sounds.emplace(name, std::move(sound));
+    return true;
+}
+
 void SoundPlayer::play(const std::string& name) {
-    if (!enabled_ || !engine_->ok) {
+    if (!enabled_ || !load(name)) {
         return;
     }
-    auto it = engine_->sounds.find(name);
-    if (it == engine_->sounds.end()) {
-        auto sound = std::make_unique<ma_sound>();
-        const std::wstring path = (dir_ / name).wstring();
-        if (ma_sound_init_from_file_w(&engine_->engine, path.c_str(), MA_SOUND_FLAG_DECODE, nullptr, nullptr,
-                                      sound.get()) != MA_SUCCESS) {
-            return; // son manquant : on ne bloque jamais l'interface pour ça
-        }
-        it = engine_->sounds.emplace(name, std::move(sound)).first;
-    }
-    ma_sound_seek_to_pcm_frame(it->second.get(), 0);
-    ma_sound_start(it->second.get());
+    ma_sound* sound = engine_->sounds[name].get();
+    ma_sound_seek_to_pcm_frame(sound, 0);
+    ma_sound_start(sound);
 }
 
 void SoundPlayer::setVolume(float volume) {
@@ -59,4 +77,16 @@ void SoundPlayer::setVolume(float volume) {
     }
 }
 
+bool SoundPlayer::isReady() const { return engine_->ok; }
+
 } // namespace hurbex
+
+// stb_vorbis implementation, last: it defines short macros that must not leak into the code above.
+#if defined(_MSC_VER)
+#  pragma warning(push, 0)
+#endif
+#undef STB_VORBIS_HEADER_ONLY
+#include <stb_vorbis.c>
+#if defined(_MSC_VER)
+#  pragma warning(pop)
+#endif

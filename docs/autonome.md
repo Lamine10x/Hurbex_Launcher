@@ -75,6 +75,12 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   (150 x L + 200), 8 badges with progress. ProfileViewModel + profile.rml: editable local name
   (initials in the header), title, XP bar, figures, showcase (top 3), recent activity, badges with
   detail. The recap shows the XP won. Linked accounts / coop status: v1.1.
+- [x] S1. UI sound effects: 13 sounds from Kenney "Interface Sounds" (CC0, via OpenGameArt; kenney.nl
+  refuses scripts), listed in assets/sfx/LICENCES.md. miniaudio now decodes .ogg with stb_vorbis
+  (vcpkg "stb", already a dependency: no new library). Sounds on navigation, carousel steps, view
+  and sort changes, palette open/close, tabs/switches, errors, launch, sleep, wake, new badge.
+  Settings "ui.sounds" (on/off) and "ui.volume" (0-100); off in benchmark mode. Test: every sound
+  decodes (skipped without an audio device).
 - [ ] F7. Notifications panel
 - [ ] F8. Settings
 - [ ] F9. Welcome (first launch)

@@ -22,6 +22,7 @@
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Types.h>
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -69,6 +70,8 @@ public:
     // Navigation to the game page, and the per-game launch options (both optional).
     void setNavigator(INavigator* navigator) { navigator_ = navigator; }
     void setGameSettings(const GameSettings* settings) { settings_ = settings; }
+    // Plays a UI sound ("ui/scroll.ogg"…), set by src/app; optional.
+    void setSound(std::function<void(const char*)> sound) { sound_ = std::move(sound); }
 
     // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
     void moveSelection(int delta);
@@ -126,6 +129,12 @@ private:
     IHomeView* view_ = nullptr;
     INavigator* navigator_ = nullptr;
     const GameSettings* settings_ = nullptr;
+    std::function<void(const char*)> sound_;
+    void playSound(const char* name) const {
+        if (sound_) {
+            sound_(name);
+        }
+    }
     GameId shownColourOf_;      // game whose colour is currently on the ambient background
 };
 

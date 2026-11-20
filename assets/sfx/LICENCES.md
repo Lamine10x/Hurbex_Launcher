@@ -1,18 +1,27 @@
-# Sons d'interface — origine et licence
+# Sound effects — origin and licence
 
-Chaque son ajouté ici DOIT avoir une ligne dans ce tableau (règle d'AGENTS.md).
-Banques gratuites conseillées : Kenney (CC0) https://kenney.nl/assets/category:Audio ,
-freesound.org (filtrer CC0 / CC-BY) https://freesound.org , Sonniss GDC bundles.
+Every sound here MUST have a line in this table (AGENTS.md rule).
+Recommended free banks: Kenney (CC0) https://kenney.nl/assets/category:Audio ,
+freesound.org (filter CC0 / CC-BY) https://freesound.org .
 
-| Fichier | Usage | Source (lien) | Auteur | Licence |
+| File | Use | Source (link) | Author | Licence |
 |---|---|---|---|---|
-| ui/hover.ogg | survol d'une carte | — | — | — |
-| ui/click.ogg | clic | — | — | — |
-| ui/scroll.ogg | défilement du carrousel | — | — | — |
-| launch/start.ogg | lancement d'un jeu | — | — | — |
-| launch/wake.ogg | retour de veille | — | — | — |
-| notify/invite.ogg | invitation | — | — | — |
-| notify/badge.ogg | badge gagné | — | — | — |
-| notify/deal.ogg | promo wishlist | — | — | — |
+| ui/click.ogg | click on a button | [Interface Sounds](https://opengameart.org/content/interface-sounds) (click_002.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| ui/scroll.ogg | carousel moves by one card | [Interface Sounds](https://opengameart.org/content/interface-sounds) (tick_001.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| ui/select.ogg | screen opened | [Interface Sounds](https://opengameart.org/content/interface-sounds) (select_001.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| ui/back.ogg | back / Esc | [Interface Sounds](https://opengameart.org/content/interface-sounds) (back_001.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| ui/open.ogg | command palette opens | [Interface Sounds](https://opengameart.org/content/interface-sounds) (open_001.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| ui/close.ogg | command palette closes | [Interface Sounds](https://opengameart.org/content/interface-sounds) (close_001.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| ui/toggle.ogg | switch, carousel/grid | [Interface Sounds](https://opengameart.org/content/interface-sounds) (toggle_001.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| ui/error.ogg | a launch failed | [Interface Sounds](https://opengameart.org/content/interface-sounds) (error_004.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| launch/start.ogg | a game is launched | [Interface Sounds](https://opengameart.org/content/interface-sounds) (confirmation_002.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| launch/sleep.ogg | Hurbex goes to sleep | [Interface Sounds](https://opengameart.org/content/interface-sounds) (minimize_004.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| launch/wake.ogg | Hurbex comes back after the game | [Interface Sounds](https://opengameart.org/content/interface-sounds) (maximize_004.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| notify/badge.ogg | a badge is unlocked | [Interface Sounds](https://opengameart.org/content/interface-sounds) (confirmation_004.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
+| notify/notification.ogg | a new notification | [Interface Sounds](https://opengameart.org/content/interface-sounds) (bong_001.ogg) | Kenney (www.kenney.nl) | CC0 1.0 |
 
-Format conseillé : .ogg ou .wav court (< 1 s), 44,1 kHz.
+Kenney's Interface Sounds 1.0 (11-02-2020) is published under Creative Commons Zero
+(http://creativecommons.org/publicdomain/zero/1.0/): free for any use, credit not required
+(credited here anyway). Files copied unchanged (.ogg, Vorbis), downloaded on 2026-11-20 from
+OpenGameArt (the kenney.nl page refuses scripts).
+Format: short .ogg (< 1 s). Hurbex decodes them with miniaudio + stb_vorbis (already in vcpkg's stb).

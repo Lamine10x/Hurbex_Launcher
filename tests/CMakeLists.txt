@@ -39,8 +39,9 @@ target_link_libraries(hurbex_tests PRIVATE
     unofficial::sqlite3::sqlite3) # test_sqlite_schema.cpp builds "old" databases directly
 if(WIN32)
     # Windows adapters tested for real (folder watcher on a temporary folder).
-    target_sources(hurbex_tests PRIVATE test_folder_watcher.cpp test_startup_windows.cpp)
-    target_link_libraries(hurbex_tests PRIVATE hurbex_adapter_windows)
+    target_sources(hurbex_tests PRIVATE test_folder_watcher.cpp test_startup_windows.cpp test_sounds_windows.cpp)
+    target_link_libraries(hurbex_tests PRIVATE hurbex_adapter_windows hurbex_adapter_audio)
+    target_compile_definitions(hurbex_tests PRIVATE HURBEX_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 endif()
 hurbex_set_warnings(hurbex_tests)
 

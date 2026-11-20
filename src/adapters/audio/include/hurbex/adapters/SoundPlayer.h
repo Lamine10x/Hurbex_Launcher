@@ -14,10 +14,15 @@ public:
     SoundPlayer(const SoundPlayer&) = delete;
     SoundPlayer& operator=(const SoundPlayer&) = delete;
 
-    // name : chemin relatif dans assets/sfx, ex. "ui/hover.ogg". Ne bloque jamais.
+    // name : chemin relatif dans assets/sfx, ex. "ui/click.ogg". Ne bloque jamais.
     void play(const std::string& name);
+    // Decodes a sound into memory (play() does it the first time). False if missing or unreadable.
+    bool load(const std::string& name);
     void setEnabled(bool enabled) { enabled_ = enabled; }
     void setVolume(float volume); // 0..1
+    [[nodiscard]] bool isEnabled() const { return enabled_; }
+    // False when Windows has no audio device: play() then does nothing.
+    [[nodiscard]] bool isReady() const;
 
 private:
     struct Engine;

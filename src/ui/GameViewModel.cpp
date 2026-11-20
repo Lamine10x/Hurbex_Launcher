@@ -187,18 +187,28 @@ void GameViewModel::refresh() {
     }
 }
 
+namespace {
+void play(const std::function<void(const char*)>& sound, const char* name) {
+    if (sound) {
+        sound(name);
+    }
+}
+} // namespace
+
 void GameViewModel::setStatus(const std::string& key) {
     status_ = tr_.tr(key);
     model_.DirtyVariable("status");
 }
 
 void GameViewModel::onBack(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    hurbex::play(sound_, "ui/back.ogg");
     navigator_.show(parentScreen(Screen::Game));
 }
 
 void GameViewModel::play(bool viaLauncher) {
     const auto result = launch_.play(game_, settings_.launchOptions(game_.id, viaLauncher));
     if (!result.ok) {
+        hurbex::play(sound_, "ui/error.ogg");
         setStatus(result.error);
     } else {
         setStatus(result.openedLauncher || viaLauncher ? "home.launcher_opened" : "home.launching");
@@ -216,6 +226,7 @@ void GameViewModel::onFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::Var
 
 void GameViewModel::onTab(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
     tab_ = argText(args);
+    hurbex::play(sound_, "ui/click.ogg");
     model_.DirtyVariable("tab");
 }
 
@@ -268,12 +279,14 @@ void GameViewModel::onSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::V
 
 void GameViewModel::onAdmin(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
     admin_ = !admin_;
+    hurbex::play(sound_, "ui/toggle.ogg");
     saveProperties();
     model_.DirtyVariable("admin");
 }
 
 void GameViewModel::onHidden(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
     hidden_ = !hidden_;
+    hurbex::play(sound_, "ui/toggle.ogg");
     library_.setHidden(game_.id, hidden_);
     model_.DirtyVariable("hidden");
 }

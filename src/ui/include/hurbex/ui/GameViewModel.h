@@ -67,6 +67,8 @@ public:
     void open(const GameId& id);
     // Reloads the shown game (after a session, a scan…).
     void refresh();
+    // Plays a UI sound, set by src/app; optional.
+    void setSound(std::function<void(const char*)> sound) { sound_ = std::move(sound); }
 
 private:
     void onBack(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
@@ -98,6 +100,7 @@ private:
     INavigator& navigator_;
     const Translator& tr_;
     GameActions actions_;
+    std::function<void(const char*)> sound_;
     Rml::DataModelHandle model_;
 
     Game game_;

@@ -148,6 +148,9 @@ void HomeViewModel::play(int index) {
     }
     if (const auto game = library_.find(games_[static_cast<std::size_t>(index)].id)) {
         const auto result = launch_.play(*game, settings_ != nullptr ? settings_->launchOptions(game->id) : LaunchOptions{});
+        if (!result.ok) {
+            playSound("ui/error.ogg");
+        }
         status_ = !result.ok              ? tr_.tr(result.error)
                   : result.openedLauncher ? tr_.tr("home.launcher_opened")
                                           : tr_.tr("home.launching");
@@ -179,6 +182,7 @@ void HomeViewModel::select(int index) {
         return;
     }
     selected_ = index;
+    playSound("ui/scroll.ogg");
     status_.clear(); // le message « Lancement… » concernait le jeu d'avant
     updateCurrent();
     showCurrentColour(ambientSeconds(animationLevel_));
@@ -280,6 +284,7 @@ void HomeViewModel::onCycleSort(Rml::DataModelHandle, Rml::Event&, const Rml::Va
     const auto it = std::ranges::find(kSortOrder, sort_);
     const auto next = (it == kSortOrder.end() || it + 1 == kSortOrder.end()) ? kSortOrder.begin() : it + 1;
     sort_ = *next;
+    playSound("ui/click.ogg");
     rebuildList(current_.id);
 }
 
@@ -355,6 +360,7 @@ void HomeViewModel::onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::V
 
 void HomeViewModel::toggleView() {
     gridView_ = !gridView_;
+    playSound("ui/toggle.ogg");
     if (gridView_ && view_ != nullptr) {
         view_->revealSelected();
     }
