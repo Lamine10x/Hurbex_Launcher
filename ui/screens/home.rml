@@ -21,7 +21,7 @@
         <div class="title">home.empty_title</div>
         <div class="muted">home.empty_body</div>
         <div class="empty-actions">
-            <span class="button" data-event-click="show_screen('platforms')"><span class="icon i-gamepad"></span>trouble.see_platforms</span>
+            <span class="button" data-event-click="show_screen('platforms')">trouble.see_platforms</span>
             <span class="button ghost" data-event-click="show_screen('settings')"><span class="icon i-folder"></span>trouble.choose_folder</span>
         </div>
     </div>

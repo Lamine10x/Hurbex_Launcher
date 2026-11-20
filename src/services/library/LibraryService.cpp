@@ -98,6 +98,9 @@ std::vector<Game> LibraryService::games(const LibraryFilter& filter) const {
             if (filter.favoritesOnly && !g.favorite) {
                 continue;
             }
+            if (!filter.allPlatforms && std::ranges::find(excluded_, g.platform) != excluded_.end()) {
+                continue;
+            }
             out.push_back(g);
         }
     }
@@ -117,6 +120,16 @@ std::optional<Game> LibraryService::find(const GameId& id) const {
         }
     }
     return std::nullopt;
+}
+
+void LibraryService::setExcludedPlatforms(std::vector<PlatformId> platforms) {
+    std::scoped_lock lock(mutex_);
+    excluded_ = std::move(platforms);
+}
+
+std::vector<PlatformId> LibraryService::excludedPlatforms() const {
+    std::scoped_lock lock(mutex_);
+    return excluded_;
 }
 
 std::size_t LibraryService::hiddenCount() const {

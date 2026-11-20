@@ -23,6 +23,7 @@ struct LibraryFilter {
     LibrarySort sort = LibrarySort::AToZ;
     std::string search;                  // name contains this text (case and accents ignored)
     const GameStatsById* stats = nullptr; // needed by the Playtime and LastPlayed sorts
+    bool allPlatforms = false; // also the games of the platforms excluded by the player
 };
 
 class LibraryService {
@@ -44,6 +45,11 @@ public:
     // Glisser-déposer d'une carte : place le jeu à la position donnée (« Ma disposition »).
     void moveTo(const GameId& id, std::size_t newIndex);
 
+    // Platforms the player removed from the library (Platforms screen, "include in my library").
+    // Their games stay known (page, sessions, notes) but are left out of games().
+    void setExcludedPlatforms(std::vector<PlatformId> platforms);
+    [[nodiscard]] std::vector<PlatformId> excludedPlatforms() const;
+
 private:
     Game* findLocked(const GameId& id);
 
@@ -53,6 +59,7 @@ private:
     mutable std::mutex mutex_;
     std::mutex refreshMutex_; // two scans (start-up + folder watcher) never run at the same time
     std::vector<Game> games_;
+    std::vector<PlatformId> excluded_;
 };
 
 } // namespace hurbex

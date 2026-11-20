@@ -30,6 +30,7 @@
 #include "hurbex/ui/SettingValues.h"
 #include "hurbex/ui/SettingsViewModel.h"
 #include "hurbex/ui/WelcomeViewModel.h"
+#include "hurbex/ui/PlatformsViewModel.h"
 #include "hurbex/startup/LauncherStartupService.h"
 #include "hurbex/ui/TranslatingSystemInterface.h"
 #include "hurbex/ui/Translator.h"
@@ -208,6 +209,8 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     }
 
     // MVVM : le modèle de vue est créé AVANT de charger l'écran qui l'utilise.
+    // Platforms the player left out of the library (Platforms screen), before the first list.
+    hurbex::PlatformsViewModel::applyExcluded(*app.library, *app.storage);
     hurbex::HomeViewModel home(*app.library, *app.launch, *app.sessions, translator);
     home.setAnimationLevel(
         hurbex::parseAnimationLevel(app.storage->setting(std::string(hurbex::kAnimationSettingKey)).value_or("full")));
@@ -391,6 +394,36 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     screens.onScreenChanged([&settingsPage](hurbex::Screen s) {
         if (s == hurbex::Screen::Settings) {
             settingsPage.refresh();
+        }
+    });
+
+    // Platforms screen (Settings > Platforms, or the empty library).
+    hurbex::PlatformsActions platformsActions;
+    platformsActions.installed = [&app, &background](std::function<void(std::vector<hurbex::PlatformId>)> done) {
+        auto ids = std::make_shared<std::vector<hurbex::PlatformId>>();
+        background.run(
+            [&app, ids] {
+                for (const auto& p : app.platforms.all()) {
+                    if (p->isInstalled()) {
+                        ids->push_back(p->id());
+                    }
+                }
+            },
+            [ids, done] { done(*ids); });
+    };
+    platformsActions.rescan = [&app, &home](std::function<void()> done) {
+        app.refreshLibraryInBackground([&home, done] {
+            home.refresh();
+            done();
+        });
+    };
+    platformsActions.libraryChanged = [&home] { home.refresh(); };
+    hurbex::PlatformsViewModel platformsPage(*app.library, *app.storage, screens, translator, platformsActions);
+    platformsPage.bind(*context);
+    screens.add(hurbex::Screen::Platforms, context->LoadDocument(screenFile("platforms.rml")));
+    screens.onScreenChanged([&platformsPage](hurbex::Screen s) {
+        if (s == hurbex::Screen::Platforms) {
+            platformsPage.refresh();
         }
     });
 

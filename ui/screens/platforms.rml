@@ -1,0 +1,58 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/icons.rcss"/>
+    <link type="text/rcss" href="../styles/platforms.rcss"/>
+</head>
+<!-- Platforms screen (design/captures/Plateformes.png). Data and actions: PlatformsViewModel
+     (data model "platforms"). Esc goes back to Settings. Linked accounts come in v1.1. -->
+<body data-model="platforms" data-event-keydown="key(ev.key_identifier)">
+    <div id="header-space"></div>
+    <div id="page">
+        <span class="button ghost back" data-event-click="back()"><span class="icon i-back"></span>platforms.back</span>
+        <div class="title headline">platforms.title</div>
+        <div class="muted intro">platforms.intro</div>
+
+        <div class="figures">
+            <div class="figure"><div class="value">{{ game_count }}</div><div class="muted">platforms.games_installed</div></div>
+            <div class="figure"><div class="value">{{ detected_count }}</div><div class="muted">platforms.platforms_detected</div></div>
+            <div class="figure"><div class="value">{{ excluded_count }}</div><div class="muted">platforms.platforms_excluded</div></div>
+            <div class="figure rescan">
+                <span class="button" data-if="!scanning" data-event-click="rescan()">platforms.scan_again</span>
+                <div class="muted small">{{ status }}</div>
+            </div>
+        </div>
+
+        <div class="label section">platforms.section</div>
+        <div class="cards">
+            <div class="card" data-for="c : cards" data-class-off="!c.detected">
+                <div class="card-top">
+                    <span class="badge">{{ c.badge }}</span>
+                    <div class="grow">
+                        <div class="name">{{ c.name }}</div>
+                        <div class="muted small">{{ c.subtitle }}</div>
+                    </div>
+                    <span class="pill" data-if="c.detected">platforms.detected_pill</span>
+                </div>
+                <div data-if="c.detected">
+                    <div class="row"><span class="muted grow">platforms.games</span><span class="value">{{ c.games }}</span></div>
+                    <div class="row" data-if="c.folder != ''"><span class="muted grow">platforms.folder</span><span class="path">{{ c.folder }}</span></div>
+                    <div class="row toggle" data-event-click="toggle(c.index)">
+                        <span class="grow">platforms.include</span>
+                        <span class="switch" data-class-on="c.included"><span class="knob"></span></span>
+                    </div>
+                </div>
+                <div class="muted small" data-if="!c.detected">platforms.not_installed</div>
+            </div>
+        </div>
+
+        <div class="label section">platforms.how_title</div>
+        <div class="how">
+            <div class="step"><div class="label">platforms.how1_label</div><div class="step-title">platforms.how1_title</div><div class="muted">platforms.how1_body</div></div>
+            <div class="step"><div class="label">platforms.how2_label</div><div class="step-title">platforms.how2_title</div><div class="muted">platforms.how2_body</div></div>
+            <div class="step"><div class="label">platforms.how3_label</div><div class="step-title">platforms.how3_title</div><div class="muted">platforms.how3_body</div></div>
+        </div>
+    </div>
+</body>
+</rml>
