@@ -27,12 +27,13 @@ Left, with the reason:
 - Edge fade of the carousel (CSS mask): no mask in RmlUi; the carousel is scaled to its box.
 - Letter headers inside the grid: not possible with one flat list in RmlUi; the letter index is there.
 - Description and genre chips: need the metadata step (IGDB).
-- Retro mode (Konami code) and logo word spin: fun extras, not done.
+- Retro mode (Konami code) and logo word spin: done (no colour filter: RmlUi has none here).
 
 ## Game page (Fiche)
 
-Close to the mockup. Left: genre chips, description and screenshots (metadata step),
-"Invite" (v1.1), "Edit the page" (metadata step), install path and date added on the disk card
+Close to the mockup. "Change the cover" (a picture from the PC) and "Choose the executable"
+(Properties) are done. Left: genre chips, description and screenshots (metadata step), covers
+from SteamGridDB (metadata step), "Invite" (v1.1), install path and date added on the disk card
 (the demo games have no folder; real games show it).
 
 ## Stats
@@ -47,8 +48,8 @@ Close (band, Back pill, facts, XP bar, showcase, recent activity, badges). Left:
 
 ## Settings
 
-Close. Left: "Library display" choice Coverflow / Shelf (Shelf view is F-BI-02, v1.1), a
-"Hidden games" row, the number of games per folder, "Friends and privacy" (v1.1).
+Close. "Hidden games" row and games per folder are done. Left: "Library display" choice
+Coverflow / Shelf (Shelf view is F-BI-02, v1.1), "Friends and privacy" (v1.1).
 
 ## Platforms
 
