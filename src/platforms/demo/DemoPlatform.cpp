@@ -30,6 +30,10 @@ std::vector<Game> DemoPlatform::detect() const {
         g.name = std::format("{} {}", kFirstWords[static_cast<std::size_t>(i % 10)],
                              kSecondWords[static_cast<std::size_t>(i / 10)]);
         g.needsUpdate = i % 10 == 3; // un jeu sur dix affiche le badge « MISE À JOUR »
+        if (i == 4) {
+            // One game whose executable "was moved": shows the "executable not found" card.
+            g.executable = "C:/HurbexDemo/moved/Brisel Drift.exe";
+        }
         games.push_back(std::move(g));
     }
     return games;

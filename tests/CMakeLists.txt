@@ -30,6 +30,7 @@ add_executable(hurbex_tests
     test_startup.cpp
     test_play_stats.cpp
     test_notifications.cpp
+    test_trouble.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE

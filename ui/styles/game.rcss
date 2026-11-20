@@ -157,3 +157,20 @@ textarea.note:focus, input.text:focus { border-color: #a3a3a3; }
 }
 .switch.on { background-color: #f2f2f2; }
 .switch.on .knob { left: 19dp; background-color: #000; }
+
+/* Difficult cases (design/captures/Etats.png): a card with what happened and what to do. */
+.trouble {
+    display: flex;
+    margin-bottom: 22dp;
+    padding: 18dp 20dp;
+    border-radius: 16dp;
+    border: 1dp #ffb34766;
+    background-color: #2a1d0acc;
+}
+.trouble > .icon { margin: 2dp 16dp 0 0; }
+.trouble-text { flex: 1; }
+.trouble .title { font-size: 20dp; margin: 4dp 0 6dp 0; }
+.trouble .label { color: #ffb347; }
+.trouble-actions { margin-top: 14dp; }
+.trouble-actions .button { margin-right: 8dp; }
+.trouble-actions .button .icon { margin: 0 8dp 0 0; }

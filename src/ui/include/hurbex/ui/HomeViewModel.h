@@ -95,6 +95,7 @@ private:
     void onSearchChanged(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSearchKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args); // Esc, Enter, Up, Down
     void onOpenPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onShowScreen(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
 
     void play(int index);
     void select(int index);

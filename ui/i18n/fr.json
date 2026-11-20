@@ -349,5 +349,23 @@
     "back": "Retour",
     "next": "Continuer",
     "finish": "Voir ma bibliothèque"
+  },
+  "trouble": {
+    "missing_label": "EXÉCUTABLE INTROUVABLE",
+    "missing_title": "Le fichier du jeu a été déplacé ou supprimé",
+    "missing_body": "Si tu as déplacé le jeu, lance une nouvelle recherche. Sinon, répare-le ou réinstalle-le depuis son launcher.",
+    "search_again": "Chercher à nouveau",
+    "repair_launcher": "Réparer dans le launcher",
+    "hide_game": "Masquer le jeu",
+    "searching": "Recherche des jeux…",
+    "search_done": "Recherche terminée.",
+    "quick_label": "LE JEU S'EST FERMÉ TOUT DE SUITE",
+    "quick_body": "{name} s'est arrêté au bout de {seconds} s.",
+    "quick_help": "Certains jeux ont besoin des droits administrateur, ou d'un argument de lancement (par exemple -dx11) à mettre dans les propriétés du jeu.",
+    "run_admin": "Lancer en administrateur",
+    "admin_noted": "C'est noté : le prochain lancement se fera en administrateur.",
+    "see_settings": "Voir les propriétés du jeu",
+    "see_platforms": "Voir les plateformes détectées",
+    "choose_folder": "Choisir un dossier de jeux"
   }
 }

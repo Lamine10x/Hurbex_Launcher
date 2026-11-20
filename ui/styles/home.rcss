@@ -147,6 +147,9 @@
 
 #empty { padding: 120dp 48dp; text-align: center; }
 #empty .title { font-size: 24dp; margin-bottom: 10dp; }
+.empty-actions { margin-top: 22dp; }
+.empty-actions .button { margin: 0 5dp; }
+.empty-actions .button .icon { margin: 0 8dp 0 0; }
 
 #footer {
     position: absolute;

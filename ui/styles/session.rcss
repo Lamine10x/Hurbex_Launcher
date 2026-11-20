@@ -25,6 +25,7 @@ body#session-doc {
     text-align: center;
 }
 .centre.recap { margin-top: -210dp; }
+.centre.recap.quick { margin-top: -330dp; } /* taller with the "closed right away" card */
 .centre .name { font-size: 46dp; margin: 6dp 0 14dp 0; }
 
 /* Launching bar: grows from 0 to full while the screen is shown (one transform animation). */
@@ -89,3 +90,22 @@ body#session-doc {
     color: #f2f2f2;
 }
 .skip .key { margin: 0 4dp; }
+
+/* Difficult case: the game closed right away. */
+.trouble {
+    width: 520dp;
+    margin: 0 auto 22dp auto;
+    padding: 16dp 18dp;
+    border-radius: 16dp;
+    border: 1dp #ffb34766;
+    background-color: #2a1d0acc;
+    text-align: left;
+}
+.trouble .label { color: #ffb347; margin-bottom: 6dp; }
+.trouble .label .icon { margin: 0 8dp 0 0; }
+.quick-text { font-size: 16dp; margin-bottom: 6dp; }
+.trouble .small { font-size: 12dp; }
+.trouble-actions { margin-top: 12dp; }
+.trouble-actions .button { margin-right: 8dp; }
+.trouble-actions .button .icon { margin: 0 8dp 0 0; }
+.trouble-actions .muted { display: block; margin-bottom: 8dp; }

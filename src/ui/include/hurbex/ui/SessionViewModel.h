@@ -45,11 +45,20 @@ public:
     // Extra lines of the recap (XP, badges…) added by other view-models (Profile, F6).
     void setRecapExtra(const Rml::String& text);
 
+    // Actions of the "closed right away" card (set by src/app).
+    struct TroubleActions {
+        std::function<void(const GameId&)> runAsAdministrator; // remembered for the next launch
+        std::function<void(const GameId&)> openGame;           // the game page (launch arguments…)
+    };
+    void setTroubleActions(TroubleActions actions) { trouble_ = std::move(actions); }
+
 private:
     void onSkip(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onClose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onNote(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args);
+    void onRunAsAdmin(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onOpenGame(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void show(const Rml::String& state);
     void finishLaunch();
     [[nodiscard]] Units units() const;
@@ -60,12 +69,14 @@ private:
     const Translator& tr_;
     std::function<void(bool)> setVisible_;
     std::function<void()> launchDone_;
+    TroubleActions trouble_;
     Rml::DataModelHandle model_;
     bool visible_ = false;
 
     GameId gameId_;
     Rml::String state_ = "none", name_, art_, note_, startedAt_;
-    Rml::String duration_, total_, sessionCount_, fps_, extra_;
+    Rml::String duration_, total_, sessionCount_, fps_, extra_, quickText_;
+    bool quickExit_ = false, adminNoted_ = false;
 };
 
 } // namespace hurbex

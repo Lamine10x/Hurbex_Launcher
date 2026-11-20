@@ -46,6 +46,21 @@
             </div>
         </div>
 
+        <!-- Difficult case: the executable was moved or deleted (design/captures/Etats.png). -->
+        <div class="trouble" data-if="missing">
+            <span class="icon i-warning"></span>
+            <div class="trouble-text">
+                <div class="label">trouble.missing_label</div>
+                <div class="title">trouble.missing_title</div>
+                <div class="muted">trouble.missing_body</div>
+                <div class="trouble-actions">
+                    <span class="button" data-event-click="rescan()">trouble.search_again</span>
+                    <span class="button ghost" data-event-click="play_launcher()"><span class="icon i-gamepad"></span>trouble.repair_launcher</span>
+                    <span class="button ghost" data-if="!hidden" data-event-click="toggle_hidden()">trouble.hide_game</span>
+                </div>
+            </div>
+        </div>
+
         <div id="tabs">
             <span class="tab" data-class-active="tab == 'overview'" data-event-click="set_tab('overview')">game.tab_overview</span>
             <span class="tab" data-class-active="tab == 'sessions'" data-event-click="set_tab('sessions')">game.tab_sessions</span>

@@ -1,6 +1,7 @@
 #include "hurbex/ui/SessionViewModel.h"
 
 #include "hurbex/ui/GameColor.h"
+#include "hurbex/ui/Trouble.h"
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/DataModelHandle.h>
@@ -11,6 +12,18 @@
 #include <format>
 
 namespace hurbex {
+namespace {
+
+// Replaces "{name}" in a translated text (the word order differs between languages).
+std::string fill(std::string text, const std::string& name, const std::string& value) {
+    const std::string mark = "{" + name + "}";
+    if (const auto at = text.find(mark); at != std::string::npos) {
+        text.replace(at, mark.size(), value);
+    }
+    return text;
+}
+
+} // namespace
 
 SessionViewModel::SessionViewModel(LibraryService& library, SessionService& sessions, IStorage& storage,
                                    const Translator& tr)
@@ -31,10 +44,15 @@ bool SessionViewModel::bind(Rml::Context& context) {
     ctor.Bind("session_count", &sessionCount_);
     ctor.Bind("fps", &fps_);
     ctor.Bind("extra", &extra_);
+    ctor.Bind("quick_exit", &quickExit_);
+    ctor.Bind("quick_text", &quickText_);
+    ctor.Bind("admin_noted", &adminNoted_);
     ctor.BindEventCallback("skip", &SessionViewModel::onSkip, this);
     ctor.BindEventCallback("close", &SessionViewModel::onClose, this);
     ctor.BindEventCallback("note_changed", &SessionViewModel::onNote, this);
     ctor.BindEventCallback("key", &SessionViewModel::onKey, this);
+    ctor.BindEventCallback("run_as_admin", &SessionViewModel::onRunAsAdmin, this);
+    ctor.BindEventCallback("open_game", &SessionViewModel::onOpenGame, this);
     model_ = ctor.GetModelHandle();
     return true;
 }
@@ -105,6 +123,11 @@ void SessionViewModel::gameEnded(const Session& session) {
     total_ = formatDuration(sessions_.totalPlaytime(session.game), u);
     sessionCount_ = std::to_string(storage_.sessionsFor(session.game).size());
     fps_ = session.averageFps ? std::format("{:.0f}", *session.averageFps) : Rml::String();
+    // Difficult case: the game stopped after a few seconds (crash at start-up?).
+    quickExit_ = closedRightAway(session);
+    adminNoted_ = false;
+    quickText_ = fill(fill(tr_.tr("trouble.quick_body"), "name", name_), "seconds",
+                      std::to_string(session.duration().count()));
     show("recap");
 }
 
@@ -123,6 +146,22 @@ void SessionViewModel::onNote(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
     note_ = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
     if (!gameId_.empty()) {
         storage_.setNote(gameId_, note_);
+    }
+}
+
+void SessionViewModel::onRunAsAdmin(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (trouble_.runAsAdministrator && !gameId_.empty()) {
+        trouble_.runAsAdministrator(gameId_);
+        adminNoted_ = true;
+        model_.DirtyVariable("admin_noted");
+    }
+}
+
+void SessionViewModel::onOpenGame(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    const GameId id = gameId_;
+    close();
+    if (trouble_.openGame && !id.empty()) {
+        trouble_.openGame(id);
     }
 }
 

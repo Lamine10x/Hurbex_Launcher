@@ -349,5 +349,23 @@
     "back": "Back",
     "next": "Continue",
     "finish": "See my library"
+  },
+  "trouble": {
+    "missing_label": "EXECUTABLE NOT FOUND",
+    "missing_title": "The game file was moved or deleted",
+    "missing_body": "If you moved the game, search again. Otherwise, repair or reinstall it from its launcher.",
+    "search_again": "Search again",
+    "repair_launcher": "Repair in the launcher",
+    "hide_game": "Hide the game",
+    "searching": "Searching for games…",
+    "search_done": "Search finished.",
+    "quick_label": "THE GAME CLOSED RIGHT AWAY",
+    "quick_body": "{name} stopped after {seconds} s.",
+    "quick_help": "Some games need administrator rights, or a launch argument (for example -dx11) to set in the game properties.",
+    "run_admin": "Run as administrator",
+    "admin_noted": "Noted: the next launch will run as administrator.",
+    "see_settings": "See the game properties",
+    "see_platforms": "See the detected platforms",
+    "choose_folder": "Choose a games folder"
   }
 }

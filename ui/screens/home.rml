@@ -16,9 +16,14 @@
     <!-- Room for the header, which is its own document (header.rml) drawn above this one. -->
     <div id="header-space"></div>
 
+    <!-- Difficult case: empty library (design/captures/Etats.png). -->
     <div id="empty" data-if="games.size == 0 && query == ''">
         <div class="title">home.empty_title</div>
         <div class="muted">home.empty_body</div>
+        <div class="empty-actions">
+            <span class="button" data-event-click="show_screen('platforms')"><span class="icon i-gamepad"></span>trouble.see_platforms</span>
+            <span class="button ghost" data-event-click="show_screen('settings')"><span class="icon i-folder"></span>trouble.choose_folder</span>
+        </div>
     </div>
     <div id="no-match" data-if="games.size == 0 && query != ''">
         <div class="title">home.no_match_title</div>

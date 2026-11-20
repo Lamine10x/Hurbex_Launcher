@@ -2,6 +2,7 @@
 
 #include "hurbex/core/Utf8Path.h"
 #include "hurbex/ui/GameColor.h"
+#include "hurbex/ui/Trouble.h"
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/DataModelHandle.h>
@@ -64,6 +65,7 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("hidden", &hidden_);
     ctor.Bind("needs_update", &needsUpdate_);
     ctor.Bind("has_executable", &hasExecutable_);
+    ctor.Bind("missing", &missing_);
     ctor.Bind("arguments", &arguments_);
     ctor.Bind("save_folder", &saveFolder_);
     ctor.Bind("admin", &admin_);
@@ -85,6 +87,7 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("backup", &GameViewModel::onBackup, this);
     ctor.BindEventCallback("restore", &GameViewModel::onRestore, this);
     ctor.BindEventCallback("key_down", &GameViewModel::onKeyDown, this);
+    ctor.BindEventCallback("rescan", &GameViewModel::onRescan, this);
     model_ = ctor.GetModelHandle();
     return true;
 }
@@ -167,6 +170,18 @@ void GameViewModel::refresh() {
     for (const auto& c : copies_) {
         saves_.push_back(SaveRowVM{formatDateTime(c.createdAt, locale), formatSize(c.sizeBytes, locale, u),
                                    tr_.tr(c.automatic ? "game.saves_auto" : "game.saves_manual")});
+    }
+
+    // Executable (or folder) gone: checked on a worker thread, the card appears if it is missing.
+    missing_ = false;
+    if (const auto path = pathToCheck(game_); actions_.pathExists && !path.empty()) {
+        const GameId shown = game_.id;
+        actions_.pathExists(path, [this, shown](bool exists) {
+            if (shown == game_.id && missing_ == exists) {
+                missing_ = !exists;
+                model_.DirtyVariable("missing");
+            }
+        });
     }
 
     // Size of the folder: computed on a worker thread, shown when known.
@@ -322,6 +337,20 @@ void GameViewModel::onRestore(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
         if (id == game_.id) {
             refresh();
             setStatus(ok ? "game.saves_restored" : "game.saves_failed");
+        }
+    });
+}
+
+void GameViewModel::onRescan(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (!actions_.rescan) {
+        return;
+    }
+    setStatus("trouble.searching");
+    const GameId id = game_.id;
+    actions_.rescan([this, id] {
+        if (id == game_.id) {
+            refresh();
+            setStatus("trouble.search_done");
         }
     });
 }

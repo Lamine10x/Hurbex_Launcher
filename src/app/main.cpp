@@ -273,6 +273,22 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         background.run([&app, copy, folder, ok] { *ok = app.saves->restore(copy, folder); },
                        [ok, done] { done(*ok); });
     };
+    gameActions.pathExists = [&background](const std::filesystem::path& path, std::function<void(bool)> done) {
+        auto exists = std::make_shared<bool>(true);
+        background.run(
+            [path, exists] {
+                std::error_code error;
+                // An access error is not "missing": no false alarm.
+                *exists = std::filesystem::exists(path, error) || static_cast<bool>(error);
+            },
+            [exists, done] { done(*exists); });
+    };
+    gameActions.rescan = [&app, &home](std::function<void()> done) {
+        app.refreshLibraryInBackground([&home, done] {
+            home.refresh();
+            done();
+        });
+    };
     hurbex::GameViewModel gamePage(*app.library, *app.launch, *app.sessions, *app.storage, gameSettings, screens,
                                    translator, gameActions);
     gamePage.bind(*context);
@@ -458,6 +474,16 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 current->Focus();
             }
         }
+    });
+    sessionScreen.setTroubleActions({
+        .runAsAdministrator =
+            [&gameSettings, &gamePage](const hurbex::GameId& id) {
+                auto properties = gameSettings.load(id);
+                properties.runAsAdministrator = true;
+                gameSettings.save(id, properties);
+                gamePage.refresh();
+            },
+        .openGame = [&screens](const hurbex::GameId& id) { screens.openGame(id); },
     });
     sessionScreen.setOnLaunchDone([&windowSleep, &sounds] {
         sounds.play("launch/sleep.ogg");

@@ -36,6 +36,10 @@ struct GameActions {
     std::function<void(const std::filesystem::path&, std::function<void(std::uint64_t)>)> folderSize;
     std::function<void(const GameId&, const std::filesystem::path&, std::function<void(bool)>)> backup;
     std::function<void(const SaveCopy&, const std::filesystem::path&, std::function<void(bool)>)> restore;
+    // Does this file or folder exist? (executable not found card)
+    std::function<void(const std::filesystem::path&, std::function<void(bool)>)> pathExists;
+    // Scans the platforms again; the callback comes when the library is up to date.
+    std::function<void(std::function<void()>)> rescan;
 };
 
 struct SessionRowVM {
@@ -86,6 +90,7 @@ private:
     void onBackup(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onRestore(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onRescan(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
 
     void play(bool viaLauncher);
     void saveProperties();
@@ -112,7 +117,7 @@ private:
     Rml::String name_, platform_, art_, hours_, lastPlayed_, folder_, size_, note_, tab_ = "overview", status_;
     Rml::String arguments_, saveFolder_;
     int sessionCount_ = 0;
-    bool favorite_ = false, hidden_ = false, admin_ = false, needsUpdate_ = false, hasExecutable_ = false;
+    bool favorite_ = false, hidden_ = false, admin_ = false, needsUpdate_ = false, hasExecutable_ = false, missing_ = false;
     std::vector<SessionRowVM> sessionRows_;
     std::vector<CollectionChipVM> collections_;
     std::vector<SaveRowVM> saves_;

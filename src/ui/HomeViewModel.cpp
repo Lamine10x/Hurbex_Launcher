@@ -77,6 +77,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("search_changed", &HomeViewModel::onSearchChanged, this);
     ctor.BindEventCallback("search_key", &HomeViewModel::onSearchKey, this);
     ctor.BindEventCallback("open_page", &HomeViewModel::onOpenPage, this);
+    ctor.BindEventCallback("show_screen", &HomeViewModel::onShowScreen, this);
     model_ = ctor.GetModelHandle();
     searchPlaceholder_ = tr_.tr("nav.search");
     refresh();
@@ -165,6 +166,14 @@ void HomeViewModel::onSelect(Rml::DataModelHandle, Rml::Event&, const Rml::Varia
         return;
     }
     select(index);
+}
+
+void HomeViewModel::onShowScreen(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    // Buttons of the empty library: the detected platforms, or the folders in Settings.
+    const Rml::String name = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+    if (navigator_ != nullptr) {
+        navigator_->show(name == "platforms" ? Screen::Platforms : Screen::Settings);
+    }
 }
 
 void HomeViewModel::onOpenPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
