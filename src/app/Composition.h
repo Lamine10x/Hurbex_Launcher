@@ -4,6 +4,8 @@
 // écrit les noms concrets (SqliteStorage, SteamPlatform…).
 
 #include "UiDispatcher.h"
+
+#include <functional>
 #include "hurbex/adapters/FolderWatcher.h"
 #include "hurbex/adapters/ProcessWatcher.h"
 #include "hurbex/adapters/SqliteStorage.h"
@@ -42,6 +44,8 @@ struct App {
     void setLocalFolders(const std::vector<std::filesystem::path>& folders);
     // Keys of the stores installed on this PC ("steam", "epic"…). Reads files: call off the UI thread.
     [[nodiscard]] std::vector<std::string> installedPlatforms() const;
+    // Called on the UI thread after every scan of the library (set by main).
+    std::function<void()> afterEveryScan;
 
     UiDispatcher& dispatcher;
     EventBus bus;

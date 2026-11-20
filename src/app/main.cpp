@@ -11,6 +11,8 @@
 #include "WindowSleep.h"
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/FilePicker.h"
+#include "hurbex/adapters/WinHttpNetwork.h"
+#include "hurbex/metadata/MetadataService.h"
 #include "hurbex/adapters/ShareCardRenderer.h"
 #include "hurbex/adapters/WicImageDecoder.h"
 #include "hurbex/adapters/SoundPlayer.h"
@@ -47,6 +49,7 @@
 #include <windows.h>
 
 #include <array>
+#include <atomic>
 #include <thread>
 #include <mutex>
 #include <condition_variable>
@@ -296,6 +299,42 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         return file ? hurbex::pathToUtf8(*file) : std::string();
     };
     home.setCoverLookup(coverOf);
+
+    // Covers from SteamGridDB, through the Supabase function that keeps the API key
+    // (assets/online.json; empty = offline). Only for games without a cover, asked once each,
+    // when "Get covers and information online" is on. The network has its own thread.
+    hurbex::WinHttpNetwork network;
+    const auto online = hurbex::readOnlineConfig(exeDir / "assets" / "online.json");
+    hurbex::MetadataService metadata(
+        network, *app.storage,
+        hurbex::MetadataLinks{online.metadataEndpoint, online.anonKey,
+                              [&covers](const hurbex::GameId& id) { return covers.cover(id).has_value(); },
+                              [&covers](const hurbex::GameId& id, const std::filesystem::path& picture) {
+                                  return covers.importCover(id, picture);
+                              }},
+        hurbex::paths::dataDir() / "covers" / "downloads");
+    auto coversRefreshPending = std::make_shared<std::atomic<bool>>(false);
+    const auto fetchCovers = [&app, &metadata, &dispatcher, &home, coversRefreshPending, settingOf] {
+        if (!hurbex::settings::readSwitch(settingOf(hurbex::settings::kMetadataOnline), true)) {
+            return;
+        }
+        for (const auto& game : app.library->games({})) {
+            if (game.platform == hurbex::PlatformId::Demo) {
+                continue; // invented names: nothing to find
+            }
+            metadata.fetchCover(game, [&dispatcher, &home, coversRefreshPending](bool added) {
+                // Network thread: one refresh of the cards for a burst of new covers.
+                if (added && !coversRefreshPending->exchange(true)) {
+                    dispatcher.post([&home, coversRefreshPending] {
+                        coversRefreshPending->store(false);
+                        home.refresh();
+                    });
+                }
+            });
+        }
+    };
+    app.afterEveryScan = fetchCovers;
+    fetchCovers();
     home.refresh(); // the cards were built before the covers and the storage were known
     // The Windows "Open" and "Save as" windows, owned by the Hurbex window (the active window
     // of this thread), with translated file filters.

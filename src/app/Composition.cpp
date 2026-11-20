@@ -176,7 +176,14 @@ void App::watchTracked(const GameId& id, std::uint32_t pid) {
 void App::refreshLibraryInBackground(std::function<void()> onDone) {
     worker_ = std::jthread([this, done = std::move(onDone)] {
         library->refresh();
-        dispatcher.post(done);
+        dispatcher.post([this, done] {
+            if (done) {
+                done();
+            }
+            if (afterEveryScan) {
+                afterEveryScan(); // e.g. look for the covers of new games
+            }
+        });
     });
 }
 

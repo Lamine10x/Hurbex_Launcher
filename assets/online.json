@@ -1,0 +1,5 @@
+{
+  "_comment": "Public address and anon key of Hurbex's Supabase project (both may ship in the app; secrets stay in the Edge Function). Empty = Hurbex stays offline: no covers from the Internet.",
+  "supabaseUrl": "",
+  "anonKey": ""
+}

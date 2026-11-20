@@ -1,0 +1,122 @@
+// Tests of the covers from SteamGridDB through the Supabase function
+// (src/services/metadata/MetadataService.cpp), with a fake network.
+#include "FakeNetwork.h"
+#include "MemoryStorage.h"
+#include "TempDir.h"
+#include "hurbex/metadata/MetadataService.h"
+
+#include <catch2/catch_test_macros.hpp>
+
+#include <fstream>
+#include <map>
+#include <set>
+
+using namespace hurbex;
+
+namespace {
+
+const std::string kEndpoint = "https://demo.supabase.co/functions/v1/metadata";
+
+Game portal() {
+    Game g;
+    g.id = "steam:620";
+    g.platform = PlatformId::Steam;
+    g.platformGameId = "620";
+    g.name = "Portal 2";
+    return g;
+}
+
+std::string askUrl(const Game& g) {
+    return kEndpoint + "?name=" + urlEncode(g.name) + "&platform=steam&id=" + g.platformGameId;
+}
+
+struct Setup {
+    test::TempDir dir;
+    test::FakeNetwork network;
+    test::MemoryStorage storage;
+    std::set<GameId> covers;              // games that have a cover
+    std::map<GameId, std::string> saved;  // picture content given to saveCover
+    MetadataService service{network, storage,
+                            MetadataLinks{kEndpoint, "anon-key",
+                                          [this](const GameId& id) { return covers.contains(id); },
+                                          [this](const GameId& id, const std::filesystem::path& picture) {
+                                              std::ifstream in(picture, std::ios::binary);
+                                              saved[id] = std::string(std::istreambuf_iterator<char>(in), {});
+                                              covers.insert(id);
+                                              return true;
+                                          }},
+                            dir.path() / "tmp"};
+};
+
+} // namespace
+
+TEST_CASE("Metadata: the function's answer is read, only https covers are kept") {
+    const auto m = parseMetadata(R"({"cover":"https://cdn2.steamgriddb.com/grid/a.png","description":"Puzzles","genres":["Puzzle","Shooter"]})");
+    REQUIRE(m.has_value());
+    CHECK(m->coverUrl == "https://cdn2.steamgriddb.com/grid/a.png");
+    CHECK(m->description == "Puzzles");
+    CHECK(m->genres.size() == 2);
+    CHECK(parseMetadata(R"({"cover":"file:///C:/x.png"})")->coverUrl.empty());
+    CHECK(parseMetadata(R"({"cover":null})")->coverUrl.empty());
+    CHECK_FALSE(parseMetadata("not json").has_value());
+}
+
+TEST_CASE("Metadata: the cover is asked with the anon key, downloaded and saved once") {
+    Setup s;
+    const auto game = portal();
+    s.network.answers[askUrl(game)] = {200, R"({"cover":"https://cdn2.steamgriddb.com/grid/p2.png"})"};
+    s.network.answers["https://cdn2.steamgriddb.com/grid/p2.png"] = {200, "PNGDATA"};
+
+    bool added = false;
+    s.service.fetchCover(game, [&](bool ok) { added = ok; });
+    CHECK(added);
+    CHECK(s.saved.at("steam:620") == "PNGDATA");
+    REQUIRE(s.network.headersSent.size() == 2);
+    CHECK(s.network.headersSent[0][0].second == "Bearer anon-key");
+    CHECK(s.network.headersSent[1].empty()); // the picture itself: no key sent to the image server
+    CHECK(std::filesystem::is_empty(s.dir.path() / "tmp")); // the downloaded file was removed
+
+    // Asked once: the second time nothing is asked.
+    s.covers.clear();
+    s.service.fetchCover(game, [](bool) {});
+    CHECK(s.network.asked.size() == 2);
+}
+
+TEST_CASE("Metadata: never for a game with a cover, nor offline; no cover is remembered too") {
+    Setup s;
+    const auto game = portal();
+    s.covers.insert(game.id);
+    bool called = false;
+    s.service.fetchCover(game, [&](bool ok) { called = true; CHECK_FALSE(ok); });
+    CHECK(called);
+    CHECK(s.network.asked.empty());
+
+    s.covers.clear();
+    s.service.fetchCover(game, [](bool ok) { CHECK_FALSE(ok); }); // no answer = no network
+    CHECK_FALSE(s.storage.settings.contains(MetadataService::cacheKey(game.id))); // asked again later
+
+    s.network.answers[askUrl(game)] = {200, R"({"cover":null})"};
+    s.service.fetchCover(game, [](bool ok) { CHECK_FALSE(ok); });
+    CHECK(s.storage.settings.contains(MetadataService::cacheKey(game.id))); // nothing found: not asked again
+}
+
+TEST_CASE("Metadata: without a configured project, Hurbex stays offline") {
+    test::FakeNetwork network;
+    test::MemoryStorage storage;
+    MetadataService service(network, storage, MetadataLinks{}, "unused");
+    bool called = false;
+    service.fetchCover(portal(), [&](bool ok) { called = true; CHECK_FALSE(ok); });
+    CHECK(called);
+    CHECK(network.asked.empty());
+}
+
+TEST_CASE("Metadata: the online config gives the function's address, empty means offline") {
+    test::TempDir dir;
+    dir.write("online.json", R"({"supabaseUrl":"https://abc.supabase.co/","anonKey":"public"})");
+    const auto config = readOnlineConfig(dir.path() / "online.json");
+    CHECK(config.metadataEndpoint == "https://abc.supabase.co/functions/v1/metadata");
+    CHECK(config.anonKey == "public");
+    dir.write("empty.json", R"({"supabaseUrl":"","anonKey":""})");
+    CHECK(readOnlineConfig(dir.path() / "empty.json").metadataEndpoint.empty());
+    CHECK(readOnlineConfig(dir.path() / "missing.json").metadataEndpoint.empty());
+}

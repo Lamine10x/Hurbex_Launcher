@@ -1,6 +1,9 @@
 #include "hurbex/metadata/MetadataService.h"
 
+#include <yyjson.h>
+
 #include <cstdio>
+#include <fstream>
 #include <utility>
 
 namespace hurbex {
@@ -20,29 +23,113 @@ std::string urlEncode(const std::string& text) {
     return out;
 }
 
-MetadataService::MetadataService(INetwork& network, IStorage& storage, std::string endpoint)
-    : network_(network), storage_(storage), endpoint_(std::move(endpoint)) {}
+OnlineConfig readOnlineConfig(const std::filesystem::path& file) {
+    OnlineConfig config;
+    std::ifstream in(file, std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    yyjson_doc* doc = yyjson_read(text.c_str(), text.size(), 0);
+    if (doc == nullptr) {
+        return config;
+    }
+    yyjson_val* root = yyjson_doc_get_root(doc);
+    const char* url = yyjson_get_str(yyjson_obj_get(root, "supabaseUrl"));
+    const char* key = yyjson_get_str(yyjson_obj_get(root, "anonKey"));
+    std::string base = url != nullptr ? url : "";
+    while (!base.empty() && base.back() == '/') {
+        base.pop_back();
+    }
+    if (base.starts_with("https://") && key != nullptr && *key != '\0') {
+        config.metadataEndpoint = base + "/functions/v1/metadata";
+        config.anonKey = key;
+    }
+    yyjson_doc_free(doc);
+    return config;
+}
 
-void MetadataService::fetch(const Game& game, std::function<void(std::optional<GameMetadata>)> onDone) {
-    const std::string cacheKey = "metadata." + game.id;
-    if (auto cached = storage_.setting(cacheKey)) {
-        onDone(GameMetadata{{}, {}, {}, std::move(*cached)});
+std::optional<GameMetadata> parseMetadata(const std::string& json) {
+    yyjson_doc* doc = yyjson_read(json.c_str(), json.size(), 0);
+    if (doc == nullptr) {
+        return std::nullopt;
+    }
+    yyjson_val* root = yyjson_doc_get_root(doc);
+    std::optional<GameMetadata> result;
+    if (yyjson_is_obj(root)) {
+        GameMetadata m;
+        if (const char* cover = yyjson_get_str(yyjson_obj_get(root, "cover"))) {
+            // Only a web address: never a local path or another scheme.
+            const std::string url = cover;
+            if (url.starts_with("https://")) {
+                m.coverUrl = url;
+            }
+        }
+        if (const char* text = yyjson_get_str(yyjson_obj_get(root, "description"))) {
+            m.description = text;
+        }
+        yyjson_val* genres = yyjson_obj_get(root, "genres");
+        std::size_t i = 0;
+        std::size_t count = 0;
+        yyjson_val* g = nullptr;
+        yyjson_arr_foreach(genres, i, count, g) {
+            if (const char* name = yyjson_get_str(g)) {
+                m.genres.emplace_back(name);
+            }
+        }
+        result = std::move(m);
+    }
+    yyjson_doc_free(doc);
+    return result;
+}
+
+MetadataService::MetadataService(INetwork& network, IStorage& storage, MetadataLinks links,
+                                 std::filesystem::path tempFolder)
+    : network_(network), storage_(storage), links_(std::move(links)), tempFolder_(std::move(tempFolder)) {}
+
+void MetadataService::fetchCover(const Game& game, std::function<void(bool)> done) {
+    const bool nothingToDo = links_.endpoint.empty() || storage_.setting(cacheKey(game.id)).has_value() ||
+                             (links_.hasCover && links_.hasCover(game.id));
+    if (nothingToDo) {
+        done(false);
         return;
     }
-    if (endpoint_.empty() || !network_.isOnline()) {
-        onDone(std::nullopt); // hors ligne : jaquette générée localement
-        return;
-    }
-    const std::string url = endpoint_ + "?name=" + urlEncode(game.name) + "&platform=" + std::string(toKey(game.platform)) +
-                            "&id=" + urlEncode(game.platformGameId);
-    network_.get(url, {}, [this, cacheKey, done = std::move(onDone)](HttpResponse r) {
+    const std::string url = links_.endpoint + "?name=" + urlEncode(game.name) +
+                            "&platform=" + std::string(toKey(game.platform)) + "&id=" + urlEncode(game.platformGameId);
+    const HttpHeaders headers = {{"Authorization", "Bearer " + links_.anonKey}, {"apikey", links_.anonKey}};
+    network_.get(url, headers, [this, game, done = std::move(done)](HttpResponse r) mutable {
         if (r.status != 200) {
-            done(std::nullopt);
+            done(false); // no network or a server problem: asked again next time
             return;
         }
-        // TODO (semaine 5) : lire le JSON avec yyjson (description, genres, jaquette).
-        storage_.setSetting(cacheKey, r.body);
-        done(GameMetadata{{}, {}, {}, std::move(r.body)});
+        const auto meta = parseMetadata(r.body);
+        storage_.setSetting(cacheKey(game.id), r.body); // asked: not again, even without cover
+        if (!meta || meta->coverUrl.empty()) {
+            done(false);
+            return;
+        }
+        download(game, meta->coverUrl, std::move(done));
+    });
+}
+
+void MetadataService::download(const Game& game, const std::string& url, std::function<void(bool)> done) {
+    network_.get(url, {}, [this, game, done = std::move(done)](HttpResponse r) {
+        if (r.status != 200 || r.body.empty() || !links_.saveCover) {
+            done(false);
+            return;
+        }
+        std::error_code ec;
+        std::filesystem::create_directories(tempFolder_, ec);
+        std::string safe;
+        for (const char c : game.id) {
+            safe += ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) ? c : '-';
+        }
+        const auto file = tempFolder_ / (safe + ".download");
+        {
+            std::ofstream out(file, std::ios::binary | std::ios::trunc);
+            out.write(r.body.data(), static_cast<std::streamsize>(r.body.size()));
+        }
+        // The player may have chosen a cover meanwhile: theirs wins.
+        const bool added = !(links_.hasCover && links_.hasCover(game.id)) && links_.saveCover(game.id, file);
+        std::filesystem::remove(file, ec);
+        done(added);
     });
 }
 
