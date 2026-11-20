@@ -145,7 +145,14 @@
     "change_cover": "Change the cover",
     "reset_cover": "Original cover",
     "cover_changed": "Cover changed.",
-    "cover_unreadable": "This picture cannot be read. Try a PNG or a JPEG."
+    "cover_unreadable": "This picture cannot be read. Try a PNG or a JPEG.",
+    "prop_executable": "Game program",
+    "exe_choose": "Choose the executable…",
+    "exe_auto": "Automatic",
+    "exe_detected_help": "Found by Hurbex. If it is not the right one, choose it yourself.",
+    "exe_custom_help": "Chosen by you: Hurbex starts this program and follows it for the playtime.",
+    "exe_by_platform": "Started by the platform",
+    "exe_changed": "Game program saved."
   },
   "units": {
     "hour": "h",

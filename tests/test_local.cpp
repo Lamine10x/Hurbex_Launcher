@@ -24,6 +24,42 @@ TEST_CASE("Local folder: one subfolder = one game, biggest exe except installers
     CHECK(sys.startedExes.size() == 1);
 }
 
+TEST_CASE("Local folder: the exe named after the folder wins over a bigger tool") {
+    test::TempDir dir;
+    dir.write("Hollow Knight/hollow_knight.exe", std::string(3000, 'x'));
+    dir.write("Hollow Knight/ModInstaller.exe", std::string(90000, 'x')); // "install": a tool
+    dir.write("Hollow Knight/Editor.exe", std::string(80000, 'x'));       // bigger, wrong name
+    test::FakeSystem sys;
+    LocalPlatform local(sys, {dir.path()});
+    const auto games = local.detect();
+    REQUIRE(games.size() == 1);
+    CHECK(games[0].executable.filename() == "hollow_knight.exe");
+}
+
+TEST_CASE("Local folder: Unreal games are found three levels down") {
+    test::TempDir dir;
+    dir.write("Ruins/Engine/Binaries/Win64/CrashReportClient.exe", std::string(90000, 'x'));
+    dir.write("Ruins/Ruins/Binaries/Win64/Ruins-Win64-Shipping.exe", std::string(70000, 'x'));
+    dir.write("Ruins/Manual.pdf", "pdf");
+    test::FakeSystem sys;
+    LocalPlatform local(sys, {dir.path()});
+    const auto games = local.detect();
+    REQUIRE(games.size() == 1);
+    CHECK(games[0].executable.filename() == "Ruins-Win64-Shipping.exe");
+}
+
+TEST_CASE("Local folder: without a named exe, the biggest one near the top") {
+    test::TempDir dir;
+    dir.write("Space Game/launcher/start.exe", std::string(4000, 'x'));
+    dir.write("Space Game/bin/x64/engine.exe", std::string(99000, 'x')); // deeper: only if nothing above
+    dir.write("Space Game/play.exe", std::string(5000, 'x'));
+    test::FakeSystem sys;
+    LocalPlatform local(sys, {dir.path()});
+    const auto games = local.detect();
+    REQUIRE(games.size() == 1);
+    CHECK(games[0].executable.filename() == "play.exe");
+}
+
 TEST_CASE("Local folder: the local.folders setting, one folder per line") {
     const auto folders = LocalPlatform::parseFolders("C:/Jeux\r\n  D:/Games/Itch  \n\nC:/Jeux\n\xC3\x89mulation/PC\n");
     REQUIRE(folders.size() == 3); // empty lines and duplicates ignored

@@ -18,6 +18,17 @@ std::string lower(std::string s) {
     return s;
 }
 
+// Letters and digits only, small: "Hollow_Knight" and "hollow knight.exe" give the same text.
+std::string simple(const std::string& text) {
+    std::string out;
+    for (const unsigned char c : text) {
+        if (std::isalnum(c) != 0) {
+            out += static_cast<char>(std::tolower(c));
+        }
+    }
+    return out;
+}
+
 bool looksLikeTool(const std::string& filename) {
     static constexpr std::array<std::string_view, 9> kWords = {
         "unins", "setup", "install", "crash", "redist", "vc_redist", "dxsetup", "update", "launcherhelper"};
@@ -81,18 +92,28 @@ std::vector<fs::path> LocalPlatform::folders() const {
 }
 
 fs::path LocalPlatform::pickExecutable(const fs::path& gameDir) {
-    fs::path best;
-    std::uintmax_t bestSize = 0;
+    // The game's folder and three levels below (Unreal games: Game/Binaries/Win64/Game.exe).
+    // Choice, in this order:
+    //   1. an exe with the folder's name ("Celeste/Celeste.exe"), the highest one first;
+    //   2. otherwise the biggest exe of the folder or one level below (bin/…);
+    //   3. otherwise the biggest exe found deeper.
+    // Installers, uninstallers, crash reporters and updaters are never chosen.
+    struct Candidate {
+        fs::path path;
+        std::uintmax_t size = 0;
+        int depth = 0;
+        bool named = false;
+    };
+    std::vector<Candidate> found;
+    const std::string folderName = simple(pathToUtf8(gameDir.filename()));
     std::error_code ec;
-    // On regarde le dossier du jeu et un niveau en dessous (ex. Jeu/bin/Jeu.exe).
-    for (auto it = fs::recursive_directory_iterator(gameDir, ec); it != fs::recursive_directory_iterator();
-         it.increment(ec)) {
+    for (auto it = fs::recursive_directory_iterator(gameDir, fs::directory_options::skip_permission_denied, ec);
+         it != fs::recursive_directory_iterator(); it.increment(ec)) {
         if (ec) {
             break;
         }
-        if (it.depth() > 1) {
-            it.disable_recursion_pending();
-            continue;
+        if (it.depth() >= 3) {
+            it.disable_recursion_pending(); // files at depth 3 are read, not their subfolders
         }
         const auto& path = it->path();
         if (!it->is_regular_file(ec) || lower(path.extension().string()) != ".exe" ||
@@ -100,12 +121,33 @@ fs::path LocalPlatform::pickExecutable(const fs::path& gameDir) {
             continue;
         }
         const auto size = it->file_size(ec);
-        if (!ec && size > bestSize) {
-            best = path;
-            bestSize = size;
+        if (ec) {
+            continue;
+        }
+        const std::string stem = simple(pathToUtf8(path.stem()));
+        const bool named = !folderName.empty() && !stem.empty() &&
+                           (stem == folderName || stem.starts_with(folderName) || folderName.starts_with(stem));
+        found.push_back(Candidate{path, size, it.depth(), named});
+    }
+    const auto better = [](const Candidate& a, const Candidate& b) {
+        // The highest first, then the biggest.
+        return a.depth != b.depth ? a.depth < b.depth : a.size > b.size;
+    };
+    const Candidate* best = nullptr;
+    for (const auto& c : found) { // 1. named after the folder
+        if (c.named && (best == nullptr || better(c, *best))) {
+            best = &c;
         }
     }
-    return best;
+    for (int round = 0; best == nullptr && round < 2; ++round) { // 2. shallow, then 3. deeper
+        for (const auto& c : found) {
+            const bool shallow = c.depth <= 1;
+            if (shallow == (round == 0) && (best == nullptr || c.size > best->size)) {
+                best = &c;
+            }
+        }
+    }
+    return best != nullptr ? best->path : fs::path();
 }
 
 std::vector<Game> LocalPlatform::detect() const {

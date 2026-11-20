@@ -47,6 +47,8 @@ struct GameActions {
     std::function<void(const GameId&, std::function<void(bool, bool)>)> changeCover;
     // Back to the colour gradient.
     std::function<void(const GameId&)> resetCover;
+    // Asks for a program (Windows "Open" window, starting in `folder`); nothing if cancelled.
+    std::function<std::optional<std::filesystem::path>(const std::filesystem::path& folder)> pickProgram;
 };
 
 struct SessionRowVM {
@@ -86,6 +88,8 @@ private:
     void onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onPlayLauncher(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onChangeCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onChooseExe(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onAutoExe(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onResetCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onTab(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
@@ -128,6 +132,8 @@ private:
     int sessionCount_ = 0;
     bool favorite_ = false, hidden_ = false, admin_ = false, needsUpdate_ = false, hasExecutable_ = false, missing_ = false;
     bool hasCover_ = false; // the player chose a cover picture
+    bool customExe_ = false; // the player chose the program
+    Rml::String executable_; // program launched for this game (shown in Properties)
     Rml::String glow_;      // colour gradient of the glow at the top of the page
     std::vector<SessionRowVM> sessionRows_;
     std::vector<CollectionChipVM> collections_;

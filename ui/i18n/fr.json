@@ -145,7 +145,14 @@
     "change_cover": "Changer la jaquette",
     "reset_cover": "Jaquette d'origine",
     "cover_changed": "Jaquette changée.",
-    "cover_unreadable": "Impossible de lire cette image. Essaie un PNG ou un JPEG."
+    "cover_unreadable": "Impossible de lire cette image. Essaie un PNG ou un JPEG.",
+    "prop_executable": "Programme du jeu",
+    "exe_choose": "Choisir l'exécutable…",
+    "exe_auto": "Automatique",
+    "exe_detected_help": "Trouvé par Hurbex. Si ce n’est pas le bon, choisis-le toi-même.",
+    "exe_custom_help": "Choisi par toi : Hurbex lance ce programme et le suit pour le temps de jeu.",
+    "exe_by_platform": "Lancé par la plateforme",
+    "exe_changed": "Programme du jeu enregistré."
   },
   "units": {
     "hour": "h",

@@ -17,6 +17,7 @@ struct GameProperties {
     std::string arguments;
     bool runAsAdministrator = false;
     std::filesystem::path saveFolder; // empty = unknown (the Ludusavi manifest fills it in week 6)
+    std::filesystem::path executable; // chosen by the player; empty = the detected one
 };
 
 class GameSettings {

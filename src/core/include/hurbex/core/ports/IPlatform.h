@@ -6,6 +6,7 @@
 #include "hurbex/core/Types.h"
 
 #include <cstdint>
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -17,6 +18,9 @@ struct LaunchOptions {
     std::string extraArguments;   // Propriétés > Arguments
     bool openPlatformLauncher = false; // repli « Ouvrir le launcher de la plateforme »
     bool runAsAdministrator = false;
+    // Program chosen by the player (game page > Properties); empty = the one Hurbex detected.
+    // Launched instead of the detected one, and followed to count the playtime.
+    std::filesystem::path executable;
 };
 
 struct LaunchResult {

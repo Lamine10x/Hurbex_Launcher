@@ -10,7 +10,11 @@ namespace hurbex {
 LaunchService::LaunchService(PlatformRegistry& platforms, ISystem& system, EventBus& bus, Now now)
     : platforms_(platforms), system_(system), bus_(bus), now_(std::move(now)) {}
 
-LaunchResult LaunchService::play(const Game& game, const LaunchOptions& options) {
+LaunchResult LaunchService::play(const Game& detected, const LaunchOptions& options) {
+    Game game = detected;
+    if (!options.executable.empty()) {
+        game.executable = options.executable; // the player's choice wins (launch and tracking)
+    }
     IPlatform* platform = platforms_.find(game.platform);
     if (platform == nullptr) {
         return {.ok = false, .processId = std::nullopt, .error = "error.platform_missing"};

@@ -170,3 +170,8 @@ textarea.note:focus, input.text:focus { border-color: #a3a3a3; }
 .trouble-actions { margin-top: 14dp; }
 .trouble-actions .button { margin-right: 8dp; }
 .trouble-actions .button .icon { margin: 0 8dp 0 0; }
+
+/* Properties: the program of the game, with Choose and Automatic. */
+.exe-row { display: flex; align-items: center; gap: 8dp; }
+.exe-row .path { font-family: Oxanium; font-size: 12dp; color: #cfcfcf; }
+.exe-row .grow { flex: 1; }

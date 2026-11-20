@@ -90,3 +90,20 @@ TEST_CASE("Fallback: every store has an 'open the launcher' command") {
         CHECK(store->launcherProcess().has_value());
     }
 }
+
+TEST_CASE("Launch: the program chosen by the player replaces the detected one") {
+    PlatformRegistry reg;
+    auto p = std::make_unique<test::FakePlatform>(PlatformId::Local);
+    auto* local = p.get();
+    reg.add(std::move(p));
+    test::FakeSystem sys;
+    EventBus bus;
+    LaunchService launch(reg, sys, bus);
+
+    auto game = test::FakePlatform::game(PlatformId::Local, "x", "Ruins");
+    game.executable = "D:/Jeux/Ruins/Ruins.exe";
+    REQUIRE(launch.play(game, {.executable = "D:/Jeux/Ruins/Ruins/Binaries/Win64/Ruins-Win64-Shipping.exe"}).ok);
+    CHECK(local->launchedGames.back().executable.filename() == "Ruins-Win64-Shipping.exe");
+    REQUIRE(launch.play(game).ok); // nothing chosen: the detected program
+    CHECK(local->launchedGames.back().executable.filename() == "Ruins.exe");
+}

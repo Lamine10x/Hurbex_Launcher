@@ -55,6 +55,10 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("art", &art_);
     ctor.Bind("glow", &glow_);
     ctor.Bind("has_cover", &hasCover_);
+    ctor.Bind("executable", &executable_);
+    ctor.Bind("custom_exe", &customExe_);
+    ctor.BindEventCallback("choose_exe", &GameViewModel::onChooseExe, this);
+    ctor.BindEventCallback("auto_exe", &GameViewModel::onAutoExe, this);
     ctor.BindEventCallback("change_cover", &GameViewModel::onChangeCover, this);
     ctor.BindEventCallback("reset_cover", &GameViewModel::onResetCover, this);
     ctor.Bind("hours", &hours_);
@@ -170,6 +174,9 @@ void GameViewModel::refresh() {
     arguments_ = properties_.arguments;
     saveFolder_ = pathToUtf8(properties_.saveFolder);
     admin_ = properties_.runAsAdministrator;
+    customExe_ = !properties_.executable.empty();
+    const auto exe = customExe_ ? properties_.executable : game_.executable;
+    executable_ = exe.empty() ? tr_.tr("game.exe_by_platform") : pathToUtf8(exe);
 
     copies_ = storage_.saveCopiesFor(game_.id);
     saves_.clear();
@@ -180,7 +187,11 @@ void GameViewModel::refresh() {
 
     // Executable (or folder) gone: checked on a worker thread, the card appears if it is missing.
     missing_ = false;
-    if (const auto path = pathToCheck(game_); actions_.pathExists && !path.empty()) {
+    Game checked = game_;
+    if (customExe_) {
+        checked.executable = properties_.executable; // the chosen program is the one that must exist
+    }
+    if (const auto path = pathToCheck(checked); actions_.pathExists && !path.empty()) {
         const GameId shown = game_.id;
         actions_.pathExists(path, [this, shown](bool exists) {
             if (shown == game_.id && missing_ == exists) {
@@ -229,6 +240,31 @@ void GameViewModel::onChangeCover(Rml::DataModelHandle, Rml::Event&, const Rml::
         setStatus(ok ? "game.cover_changed" : "game.cover_unreadable");
         refresh();
     });
+}
+
+void GameViewModel::onChooseExe(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (!actions_.pickProgram) {
+        return;
+    }
+    const auto start = !properties_.executable.empty() ? properties_.executable.parent_path()
+                       : !game_.executable.empty()  ? game_.executable.parent_path()
+                                                    : game_.installDir;
+    const auto chosen = actions_.pickProgram(start);
+    if (!chosen) {
+        return; // cancelled
+    }
+    properties_.executable = *chosen;
+    saveProperties();
+    hurbex::play(sound_, "ui/saved.wav");
+    setStatus("game.exe_changed");
+    refresh();
+}
+
+void GameViewModel::onAutoExe(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    properties_.executable.clear();
+    saveProperties();
+    hurbex::play(sound_, "ui/switch.wav");
+    refresh();
 }
 
 void GameViewModel::onResetCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {

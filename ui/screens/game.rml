@@ -56,6 +56,7 @@
                 <div class="muted">trouble.missing_body</div>
                 <div class="trouble-actions">
                     <span class="button" data-event-click="rescan()">trouble.search_again</span>
+                    <span class="button ghost" data-event-click="choose_exe()">game.exe_choose</span>
                     <span class="button ghost" data-event-click="play_launcher()"><span class="icon i-gamepad"></span>trouble.repair_launcher</span>
                     <span class="button ghost" data-if="!hidden" data-event-click="toggle_hidden()">trouble.hide_game</span>
                 </div>
@@ -107,6 +108,16 @@
 
         <!-- Properties -->
         <div class="pane form rise" data-if="tab == 'properties'">
+            <div class="field">
+                <div class="label">game.prop_executable</div>
+                <div class="exe-row">
+                    <span class="path grow">{{ executable }}</span>
+                    <span class="button ghost small" data-event-click="choose_exe()">game.exe_choose</span>
+                    <span class="button ghost small" data-if="custom_exe" data-event-click="auto_exe()">game.exe_auto</span>
+                </div>
+                <div class="muted small" data-if="!custom_exe">game.exe_detected_help</div>
+                <div class="muted small" data-if="custom_exe">game.exe_custom_help</div>
+            </div>
             <div class="field">
                 <div class="label">game.prop_arguments</div>
                 <input type="text" class="text" data-value="arguments" data-event-change="arguments_changed(ev.value)"/>

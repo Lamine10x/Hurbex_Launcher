@@ -338,6 +338,11 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         });
     };
     gameActions.cover = coverOf;
+    gameActions.pickProgram = [&translator](const std::filesystem::path& folder) {
+        hurbex::FilePicker picker(GetActiveWindow(), hurbex::pathFromUtf8(translator.tr("files.pictures")).wstring(),
+                                  hurbex::pathFromUtf8(translator.tr("files.programs")).wstring());
+        return picker.pickFile(hurbex::FileKind::Program, folder);
+    };
     gameActions.changeCover = [&covers, &background, &home, pickFile](const hurbex::GameId& id,
                                                                      std::function<void(bool, bool)> done) {
         const auto picture = pickFile(hurbex::FileKind::Picture);
