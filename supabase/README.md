@@ -27,6 +27,14 @@ supabase functions deploy metadata
 ```
 Docs : https://supabase.com/docs/guides/local-development · https://supabase.com/docs/guides/functions · https://supabase.com/docs/guides/database/postgres/row-level-security
 
+## Covers in Hurbex (v1)
+1. Put the SteamGridDB key in `supabase/.env` as `STEAMGRIDDB_API_KEY=...` (ignored by git), then
+   `supabase secrets set --env-file supabase/.env` and `supabase functions deploy metadata`.
+2. Copy the project's address and its public **anon** key (Project Settings > API) into
+   `assets/online.json`. Only these two public values ship in the app; empty = Hurbex stays offline.
+3. Hurbex asks the function once per game without a cover (setting "Get covers and information
+   online"), downloads the picture and keeps it in `%LOCALAPPDATA%\Hurbex\covers`.
+
 ## Connexion avec Discord
 1. Crée une application sur https://discord.com/developers/applications (onglet OAuth2) et ajoute l'adresse de rappel de Supabase : `https://<projet>.supabase.co/auth/v1/callback`.
 2. Dans Supabase : Authentication > Providers > Discord > colle le Client ID et le Client Secret (le secret reste chez Supabase, jamais dans l'application).
