@@ -20,6 +20,7 @@
 #include "hurbex/ui/HomeViewModel.h"
 #include "hurbex/ui/NavViewModel.h"
 #include "hurbex/ui/PaletteViewModel.h"
+#include "hurbex/ui/ProfileViewModel.h"
 #include "hurbex/ui/SessionViewModel.h"
 #include "hurbex/ui/StatsViewModel.h"
 #include "hurbex/ui/ScreenHost.h"
@@ -272,6 +273,18 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         }
     });
 
+    // Local profile: level, XP, badges. The header shows its initials.
+    hurbex::ProfileViewModel profilePage(*app.storage, *app.library, screens, translator);
+    profilePage.bind(*context);
+    screens.add(hurbex::Screen::Profile, context->LoadDocument(screenFile("profile.rml")));
+    profilePage.setOnInitials([&nav](const Rml::String& initials) { nav.setProfileInitials(initials); });
+    nav.setProfileInitials(profilePage.initials());
+    screens.onScreenChanged([&profilePage](hurbex::Screen s) {
+        if (s == hurbex::Screen::Profile) {
+            profilePage.refresh();
+        }
+    });
+
     // Command palette (Ctrl K or the header's Search button), a document above every screen.
     hurbex::PaletteViewModel palette(*app.library, *app.launch, *app.sessions, gameSettings, screens, translator);
     palette.bind(*context);
@@ -367,6 +380,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 windowSleep.wake();
             }
             sessionScreen.gameEnded(e.session);
+            sessionScreen.setRecapExtra(profilePage.lastSessionXpText());
         });
     }
 

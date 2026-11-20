@@ -81,3 +81,49 @@ TEST_CASE("Stats: nothing played, local time, top 5") {
     REQUIRE(top.size() == 5);
     CHECK(top[0].game == "game7");
 }
+
+#include "hurbex/sessions/Progress.h"
+
+TEST_CASE("Progress: XP, levels and badges") {
+    CHECK(xpToNextLevel(1) == 350);
+    CHECK(xpToNextLevel(12) == 2000);
+
+    const auto empty = computeProgress({}, 0);
+    CHECK(empty.xp == 0);
+    CHECK(empty.level == 1);
+    CHECK(empty.unlockedBadges == 0);
+    CHECK(empty.badges.size() == 8);
+
+    // 3 days in a row of 2 h: 6 h = 60 XP, 2 streak days = 60 XP.
+    const std::vector<Session> threeDays = {session("a", 2, 120min), session("a", 1, 120min), session("a", 0, 120min)};
+    const auto p = computeProgress(threeDays, 3);
+    CHECK(p.xp == 120);
+    CHECK(p.level == 1);
+    CHECK(p.xpInLevel == 120);
+
+    // A 5-hour session unlocks "marathon" (+200 XP): 50 + 200 = 250.
+    const auto marathon = computeProgress({session("a", 0, 300min)}, 1);
+    CHECK(marathon.unlockedBadges == 1);
+    CHECK(marathon.badges[1].id == "marathon");
+    CHECK(marathon.badges[1].unlocked);
+    CHECK(marathon.xp == 250);
+
+    // Enough XP to pass levels: 120 h on one game -> 1200 + loyal 300 + centurion 500 = 2000 XP.
+    std::vector<Session> lots;
+    for (int i = 0; i < 40; ++i) {
+        lots.push_back(session("a", i * 2, 180min)); // every other day: no streak bonus
+    }
+    const auto big = computeProgress(lots, 1);
+    CHECK(big.xp == 2000);
+    CHECK(big.level == 4);        // 350 + 500 + 650 = 1500 used, 500 left
+    CHECK(big.xpInLevel == 500);
+    CHECK(big.xpForNextLevel == 800);
+
+    // Night owl: sessions started before 5 am local time.
+    std::vector<Session> nights;
+    for (int i = 0; i < 5; ++i) {
+        nights.push_back(session("a", i * 2, 30min, 2h));
+    }
+    CHECK(computeProgress(nights, 1).badges[0].unlocked);
+    CHECK(computeProgress(nights, 1, -std::chrono::hours(3)).badges[0].progress < 1.0); // 23:00 at UTC-3
+}

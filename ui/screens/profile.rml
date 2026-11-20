@@ -1,0 +1,77 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/base.rcss"/>
+    <link type="text/rcss" href="../styles/profile.rcss"/>
+</head>
+<!-- Local profile (design/captures/Profil.png). Data: ProfileViewModel (data model "profile").
+     Linked accounts and "available for coop" need an account: v1.1. -->
+<body data-model="profile">
+    <div id="page">
+        <div id="identity">
+            <div class="avatar">
+                <span class="initials">{{ initials_text }}</span>
+                <span class="level-tag"><span>profile.level_short</span> {{ level }}</span>
+            </div>
+            <div class="who">
+                <div class="label">{{ title_text }}</div>
+                <div class="title big" data-if="!editing">{{ name }}</div>
+                <input type="text" class="name-input" data-if="editing" data-value="name"
+                       data-event-change="name_changed(ev.value)"/>
+                <span class="button ghost" data-event-click="edit()">
+                    <span data-if="!editing">profile.edit</span><span data-if="editing">profile.done</span>
+                </span>
+            </div>
+        </div>
+
+        <div id="figures">
+            <div class="figure"><div class="value">{{ hours }}</div><div class="muted">profile.hours_total</div></div>
+            <div class="figure"><div class="value">{{ sessions }}</div><div class="muted">profile.sessions</div></div>
+            <div class="figure"><div class="value">{{ games }}</div><div class="muted">profile.games</div></div>
+            <div class="figure"><div class="value">{{ badge_count }}</div><div class="muted">profile.badges_unlocked</div></div>
+        </div>
+        <div id="xp">
+            <div class="xp-line"><span class="muted">{{ next_title }}</span><span class="value">{{ xp_text }}</span></div>
+            <div class="track"><div class="bar" data-style-width="xp_width"></div></div>
+            <div class="muted small">profile.how_xp</div>
+        </div>
+
+        <div id="columns">
+            <div class="left">
+                <div class="label">profile.showcase</div>
+                <div class="muted" data-if="showcase.size == 0">profile.showcase_empty</div>
+                <div id="showcase">
+                    <div class="card" data-for="g : showcase" data-style-decorator="g.art">
+                        <div class="gloss"></div>
+                        <div class="card-name">{{ g.name }}</div>
+                        <div class="card-caption label">{{ g.caption }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="right">
+                <div class="label">profile.activity</div>
+                <div class="muted" data-if="activity.size == 0">profile.activity_empty</div>
+                <div class="activity" data-for="a : activity">
+                    <div>{{ a.text }}</div>
+                    <div class="muted small">{{ a.when }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="label">profile.badges</div>
+        <div id="badges">
+            <div class="badge" data-for="b, i : badges" data-class-unlocked="b.unlocked"
+                 data-class-selected="i == selected_badge" data-event-click="select_badge(i)">
+                <div class="medal">{{ b.xp }}</div>
+                <div class="badge-name">{{ b.name }}</div>
+                <div class="track" data-if="!b.unlocked"><div class="bar" data-style-width="b.progress"></div></div>
+            </div>
+        </div>
+        <div id="badge-detail" data-if="selected_badge >= 0">
+            <span class="label"><span data-if="selected_unlocked">profile.unlocked</span><span data-if="!selected_unlocked">profile.locked</span></span>
+            <span class="detail-name title">{{ selected_name }}</span>
+            <span class="muted">{{ selected_text }}</span>
+        </div>
+    </div>
+</body>
+</rml>

@@ -1,0 +1,76 @@
+#pragma once
+// View-model of the local profile (ui/screens/profile.rml, data model "profile"):
+// name, level and XP, figures, showcase, recent activity, badges.
+// Numbers come from computeProgress / the services; this class only formats them.
+
+#include "hurbex/core/ports/IStorage.h"
+#include "hurbex/library/LibraryService.h"
+#include "hurbex/sessions/Progress.h"
+#include "hurbex/ui/Format.h"
+#include "hurbex/ui/Navigator.h"
+#include "hurbex/ui/Translator.h"
+
+#include <RmlUi/Core/DataModelHandle.h>
+#include <RmlUi/Core/Types.h>
+
+#include <functional>
+#include <vector>
+
+namespace Rml {
+class Context;
+}
+
+namespace hurbex {
+
+struct BadgeVM {
+    Rml::String id, name, description, progress; // progress: bar width "40%"
+    Rml::String xp;                              // "+150"
+    bool unlocked = false;
+};
+struct ShowcaseVM {
+    Rml::String name, caption, art;
+};
+struct ActivityVM {
+    Rml::String text, when;
+};
+
+class ProfileViewModel {
+public:
+    static constexpr const char* kNameSetting = "profile.name";
+
+    ProfileViewModel(IStorage& storage, LibraryService& library, INavigator& navigator, const Translator& tr);
+
+    bool bind(Rml::Context& context);
+    void refresh();
+
+    // Called with the new initials when the name changes (the header's avatar).
+    void setOnInitials(std::function<void(const Rml::String&)> callback) { onInitials_ = std::move(callback); }
+    [[nodiscard]] Rml::String initials() const;
+    // "+120 XP · level 7" for the end-of-session recap: XP won by the last session.
+    [[nodiscard]] Rml::String lastSessionXpText();
+
+private:
+    void onEdit(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onName(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onBadge(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onBack(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+
+    IStorage& storage_;
+    LibraryService& library_;
+    INavigator& navigator_;
+    const Translator& tr_;
+    std::function<void(const Rml::String&)> onInitials_;
+    Rml::DataModelHandle model_;
+
+    Rml::String initialsText_;
+    Rml::String name_, title_, level_, xpText_, xpWidth_, nextTitle_, hours_, sessions_, games_, badgeCount_;
+    bool editing_ = false;
+    int selectedBadge_ = -1;
+    Rml::String selectedName_, selectedText_;
+    bool selectedUnlocked_ = false;
+    std::vector<BadgeVM> badges_;
+    std::vector<ShowcaseVM> showcase_;
+    std::vector<ActivityVM> activity_;
+};
+
+} // namespace hurbex

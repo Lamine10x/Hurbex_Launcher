@@ -5,7 +5,7 @@ add_subdirectory(logic)
 
 if(WIN32)
     hurbex_module(hurbex_ui
-        SOURCES Translator.cpp TranslatingSystemInterface.cpp HomeViewModel.cpp HomeView.cpp ScreenHost.cpp NavViewModel.cpp GameViewModel.cpp PaletteViewModel.cpp SessionViewModel.cpp StatsViewModel.cpp
+        SOURCES Translator.cpp TranslatingSystemInterface.cpp HomeViewModel.cpp HomeView.cpp ScreenHost.cpp NavViewModel.cpp GameViewModel.cpp PaletteViewModel.cpp SessionViewModel.cpp StatsViewModel.cpp ProfileViewModel.cpp
         DEPS hurbex_core hurbex_library hurbex_launch hurbex_sessions hurbex_ui_logic RmlUi::RmlUi
         PRIVATE_DEPS yyjson::yyjson)
 endif()

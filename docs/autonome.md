@@ -70,7 +70,11 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
   local time. IStorage::allSessions. StatsViewModel + stats.rml (calendar as week columns, month
   labels, bars). Refreshed each time the screen is shown. Demo mode seeds demo.db once with a
   deterministic year of fake sessions (DemoPlatform::demoSessions, tested).
-- [ ] F6. Profile: level, XP, badges
+- [x] F6. Profile: level, XP, badges
+  computeProgress (sessions service, tested): XP (+10/h, +30 per streak day, badge XP), levels
+  (150 x L + 200), 8 badges with progress. ProfileViewModel + profile.rml: editable local name
+  (initials in the header), title, XP bar, figures, showcase (top 3), recent activity, badges with
+  detail. The recap shows the XP won. Linked accounts / coop status: v1.1.
 - [ ] F7. Notifications panel
 - [ ] F8. Settings
 - [ ] F9. Welcome (first launch)
@@ -177,6 +181,13 @@ Note: build/release (made by me for the benchmark, 744 MB) was deleted to get ba
   content. Checked locally: debug-asan build + 77/77 tests, and the app driven 15 s under ASan
   (keys, search, play/sleep, restore, close): no report. build/debug-asan deleted afterwards.
   Note: ASAN_OPTIONS uses ":" as separator, so log_path cannot contain "C:" (use a relative path).
+
+## Session 2 status (usage limit reached on 2026-11-20)
+
+Done and pushed: F1 frame/navigation, F2 game page, F3 command palette, F4 session screens,
+F5 statistics, F6 profile (+ a fix for save copy names after midnight). 87 tests green.
+Left: F7 notifications, F8 settings, F9 welcome, F10 difficult cases, F11 platforms.
+Restart from F7. build/release was deleted (disk); rebuild it before running the benchmark.
 
 ## Questions for Bonfils
 

@@ -1,0 +1,253 @@
+#include "hurbex/ui/ProfileViewModel.h"
+
+#include "hurbex/ui/GameColor.h"
+
+#include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/DataModelHandle.h>
+
+#include <algorithm>
+#include <cctype>
+#include <ctime>
+#include <format>
+#include <map>
+
+namespace hurbex {
+namespace {
+
+std::chrono::seconds localUtcOffset() {
+    const std::time_t now = std::time(nullptr);
+    std::tm local{};
+    std::tm utc{};
+#ifdef _WIN32
+    localtime_s(&local, &now);
+    gmtime_s(&utc, &now);
+#else
+    localtime_r(&now, &local);
+    gmtime_r(&now, &utc);
+#endif
+    local.tm_isdst = 0;
+    utc.tm_isdst = 0;
+    return std::chrono::seconds(static_cast<long long>(std::difftime(std::mktime(&local), std::mktime(&utc))));
+}
+
+// Thousands separated like the mockup: "1 440" (fr) / "1,440" (en).
+std::string grouped(long long value, bool french) {
+    std::string digits = std::to_string(value);
+    std::string out;
+    for (std::size_t i = 0; i < digits.size(); ++i) {
+        if (i > 0 && (digits.size() - i) % 3 == 0) {
+            out += french ? ' ' : ',';
+        }
+        out += digits[i];
+    }
+    return out;
+}
+
+int titleTier(int level) { return std::min(level / 3, 6); }
+
+} // namespace
+
+ProfileViewModel::ProfileViewModel(IStorage& storage, LibraryService& library, INavigator& navigator,
+                                   const Translator& tr)
+    : storage_(storage), library_(library), navigator_(navigator), tr_(tr) {}
+
+bool ProfileViewModel::bind(Rml::Context& context) {
+    Rml::DataModelConstructor ctor = context.CreateDataModel("profile");
+    if (!ctor) {
+        return false;
+    }
+    if (auto b = ctor.RegisterStruct<BadgeVM>()) {
+        b.RegisterMember("id", &BadgeVM::id);
+        b.RegisterMember("name", &BadgeVM::name);
+        b.RegisterMember("description", &BadgeVM::description);
+        b.RegisterMember("progress", &BadgeVM::progress);
+        b.RegisterMember("unlocked", &BadgeVM::unlocked);
+        b.RegisterMember("xp", &BadgeVM::xp);
+    }
+    ctor.RegisterArray<std::vector<BadgeVM>>();
+    if (auto s = ctor.RegisterStruct<ShowcaseVM>()) {
+        s.RegisterMember("name", &ShowcaseVM::name);
+        s.RegisterMember("caption", &ShowcaseVM::caption);
+        s.RegisterMember("art", &ShowcaseVM::art);
+    }
+    ctor.RegisterArray<std::vector<ShowcaseVM>>();
+    if (auto a = ctor.RegisterStruct<ActivityVM>()) {
+        a.RegisterMember("text", &ActivityVM::text);
+        a.RegisterMember("when", &ActivityVM::when);
+    }
+    ctor.RegisterArray<std::vector<ActivityVM>>();
+    ctor.Bind("name", &name_);
+    ctor.Bind("initials_text", &initialsText_);
+    ctor.Bind("title_text", &title_);
+    ctor.Bind("level", &level_);
+    ctor.Bind("xp_text", &xpText_);
+    ctor.Bind("xp_width", &xpWidth_);
+    ctor.Bind("next_title", &nextTitle_);
+    ctor.Bind("hours", &hours_);
+    ctor.Bind("sessions", &sessions_);
+    ctor.Bind("games", &games_);
+    ctor.Bind("badge_count", &badgeCount_);
+    ctor.Bind("editing", &editing_);
+    ctor.Bind("selected_badge", &selectedBadge_);
+    ctor.Bind("selected_name", &selectedName_);
+    ctor.Bind("selected_text", &selectedText_);
+    ctor.Bind("selected_unlocked", &selectedUnlocked_);
+    ctor.Bind("badges", &badges_);
+    ctor.Bind("showcase", &showcase_);
+    ctor.Bind("activity", &activity_);
+    ctor.BindEventCallback("edit", &ProfileViewModel::onEdit, this);
+    ctor.BindEventCallback("name_changed", &ProfileViewModel::onName, this);
+    ctor.BindEventCallback("select_badge", &ProfileViewModel::onBadge, this);
+    ctor.BindEventCallback("back", &ProfileViewModel::onBack, this);
+    model_ = ctor.GetModelHandle();
+    return true;
+}
+
+Rml::String ProfileViewModel::initials() const {
+    const auto name = storage_.setting(kNameSetting).value_or(tr_.tr("profile.default_name"));
+    Rml::String out;
+    bool start = true;
+    for (const char c : name) {
+        if (c == ' ') {
+            start = true;
+        } else if (start && out.size() < 2 && static_cast<unsigned char>(c) < 0x80) {
+            out += static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+            start = false;
+        } else {
+            start = false;
+        }
+    }
+    if (out.size() == 1 && name.size() > 1 && static_cast<unsigned char>(name[1]) < 0x80) {
+        out += static_cast<char>(std::toupper(static_cast<unsigned char>(name[1])));
+    }
+    return out.empty() ? Rml::String("?") : out;
+}
+
+void ProfileViewModel::refresh() {
+    const bool french = isFrench(tr_.tr("app.locale"));
+    const Units units{tr_.tr("units.hour"), tr_.tr("units.minute"), tr_.tr("units.gigabyte"), tr_.tr("units.megabyte")};
+    const auto sessions = storage_.allSessions();
+    const auto games = library_.games({.showHidden = false});
+    const auto progress = computeProgress(sessions, static_cast<int>(games.size()), localUtcOffset());
+
+    name_ = storage_.setting(kNameSetting).value_or(tr_.tr("profile.default_name"));
+    initialsText_ = initials();
+    title_ = tr_.tr("profile.title_" + std::to_string(titleTier(progress.level)));
+    level_ = std::to_string(progress.level);
+    xpText_ = std::format("{} / {} XP", grouped(progress.xpInLevel, french), grouped(progress.xpForNextLevel, french));
+    xpWidth_ = std::format("{:.0f}%", 100.0 * static_cast<double>(progress.xpInLevel) /
+                                          static_cast<double>(progress.xpForNextLevel));
+    const int nextTier = titleTier(progress.level + 1);
+    nextTitle_ = std::format("{} {} · {}", tr_.tr("profile.level"), progress.level,
+                             nextTier != titleTier(progress.level)
+                                 ? std::format("{} {} : « {} »", tr_.tr("profile.next_title_at"), progress.level + 1,
+                                               tr_.tr("profile.title_" + std::to_string(nextTier)))
+                                 : tr_.tr("profile.keep_playing"));
+
+    std::chrono::seconds total{0};
+    std::map<GameId, std::chrono::seconds> perGame;
+    for (const auto& s : sessions) {
+        total += s.duration();
+        perGame[s.game] += s.duration();
+    }
+    hours_ = std::format("{} {}", formatHours(total), units.hour);
+    sessions_ = std::to_string(sessions.size());
+    games_ = std::to_string(games.size());
+    badgeCount_ = std::to_string(progress.unlockedBadges);
+
+    badges_.clear();
+    for (const auto& b : progress.badges) {
+        badges_.push_back({b.id, tr_.tr("profile.badge_" + b.id), tr_.tr("profile.badge_" + b.id + "_text"),
+                           std::format("{:.0f}%", b.progress * 100.0), std::format("+{}", b.xp), b.unlocked});
+    }
+
+    // Showcase: the three most played games.
+    std::vector<std::pair<GameId, std::chrono::seconds>> ranked(perGame.begin(), perGame.end());
+    std::ranges::sort(ranked, [](const auto& a, const auto& b) { return a.second > b.second; });
+    showcase_.clear();
+    for (std::size_t i = 0; i < ranked.size() && i < 3; ++i) {
+        const auto game = library_.find(ranked[i].first);
+        const auto c = gameColors(ranked[i].first);
+        showcase_.push_back({game ? game->name : ranked[i].first,
+                             std::format("{} {} · {}", formatHours(ranked[i].second), units.hour,
+                                         tr_.tr("profile.showcase_" + std::to_string(i))),
+                             std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(c.accent), toHex(c.deep))});
+    }
+
+    // Recent activity: the last four sessions.
+    activity_.clear();
+    const auto now = Clock::now();
+    for (auto it = sessions.rbegin(); it != sessions.rend() && activity_.size() < 4; ++it) {
+        const auto game = library_.find(it->game);
+        const int days = daysBetween(it->end, now);
+        activity_.push_back({std::format("{} {} {} {}", tr_.tr("profile.played"), formatDuration(it->duration(), units),
+                                         tr_.tr("profile.on_game"), game ? game->name : it->game),
+                             days == 0   ? tr_.tr("game.today")
+                             : days == 1 ? tr_.tr("profile.yesterday")
+                                         : formatDateTime(it->end, tr_.tr("app.locale")).substr(0, 10)});
+    }
+
+    if (selectedBadge_ >= static_cast<int>(badges_.size())) {
+        selectedBadge_ = -1;
+    }
+    if (selectedBadge_ >= 0) {
+        const auto& b = badges_[static_cast<std::size_t>(selectedBadge_)];
+        selectedName_ = b.name;
+        selectedText_ = b.description;
+        selectedUnlocked_ = b.unlocked;
+    }
+    if (model_) {
+        model_.DirtyAllVariables();
+    }
+}
+
+Rml::String ProfileViewModel::lastSessionXpText() {
+    auto sessions = storage_.allSessions();
+    if (sessions.empty()) {
+        return {};
+    }
+    const int games = static_cast<int>(library_.games({.showHidden = false}).size());
+    const auto after = computeProgress(sessions, games, localUtcOffset());
+    sessions.pop_back(); // allSessions is sorted by start: the last one is the session that just ended
+    const auto before = computeProgress(sessions, games, localUtcOffset());
+    const long long won = after.xp - before.xp;
+    std::string text = std::format("+{} XP · {} {}", won, tr_.tr("profile.level"), after.level);
+    if (after.level > before.level) {
+        text += " · " + tr_.tr("profile.level_up");
+    }
+    if (after.unlockedBadges > before.unlockedBadges) {
+        text += " · " + tr_.tr("profile.new_badge");
+    }
+    return text;
+}
+
+void ProfileViewModel::onEdit(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    editing_ = !editing_;
+    model_.DirtyVariable("editing");
+}
+
+void ProfileViewModel::onName(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const auto name = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+    if (name.empty() || name == name_) {
+        return;
+    }
+    name_ = name;
+    storage_.setSetting(kNameSetting, name_);
+    initialsText_ = initials();
+    if (onInitials_) {
+        onInitials_(initialsText_);
+    }
+    model_.DirtyVariable("name");
+    model_.DirtyVariable("initials_text");
+}
+
+void ProfileViewModel::onBadge(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    selectedBadge_ = args.empty() ? -1 : args[0].Get<int>(-1);
+    refresh();
+}
+
+void ProfileViewModel::onBack(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    navigator_.show(parentScreen(Screen::Profile));
+}
+
+} // namespace hurbex
