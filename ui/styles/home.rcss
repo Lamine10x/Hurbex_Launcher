@@ -659,3 +659,20 @@ body.anim-reduced .cv .in { animation: none; }
    transition interrupted by the reorder stops RmlUi in debug builds ("Transform primitives can
    not be interpolated"). */
 body.settling .cv, body.settling .cv .in, body.settling #grid .cover { transition: none; }
+
+/* ---------- Easter egg: retro mode (Konami code) ---------- */
+/* Lines of an old TV over everything (a pre-drawn image: scripts/make_ui_images.py), and the
+   titles in the pixel-like Oxanium, in capitals. Clicks go through the lines. */
+#scanlines {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    z-index: 60;
+    pointer-events: none;
+    decorator: image(../../assets/images/scanlines.tga fill);
+}
+body.retro .title, body.retro .cv .t, body.retro #grid .tname {
+    font-family: Oxanium;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5dp;
+}

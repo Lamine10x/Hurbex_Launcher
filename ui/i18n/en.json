@@ -68,7 +68,9 @@
     "search_hint": "Search",
     "all_shortcuts": "All shortcuts",
     "today_short": "today",
-    "never_played": "NEVER PLAYED"
+    "never_played": "NEVER PLAYED",
+    "retro_on": "Retro mode on. Type the code again to come back.",
+    "retro_off": "Back to the present."
   },
   "platform": {
     "steam": "Steam",

@@ -11,7 +11,7 @@
 <body data-model="home" data-event-keydown="key_down(ev.key_identifier)" data-event-mousedown="body_mouse()"
       data-event-textinput="text_input(ev.text)"
       data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'"
-      data-class-settling="settling">
+      data-class-settling="settling" data-class-retro="retro">
     <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
     <div id="ambient"><div id="ambient-shade"></div></div>
 
@@ -204,6 +204,9 @@
         <div class="item" data-if="menu_has_folder" data-event-click="menu_action('folder')"><span class="icon i-folder"></span><span>game.open_folder</span></div>
         <div class="item" data-event-click="menu_action('hide')"><span class="icon i-close"></span><span data-if="!menu_hidden">home.menu_hide</span><span data-if="menu_hidden">home.menu_unhide</span></div>
     </div>
+
+    <!-- Retro mode (Konami code): lines of an old TV over the screen. -->
+    <div id="scanlines" data-if="retro"></div>
 
     <!-- Short message at the bottom ("The dice chose…"). -->
     <div id="toast" data-if="toast != ''">{{ toast }}</div>

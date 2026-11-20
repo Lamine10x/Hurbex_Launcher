@@ -18,6 +18,7 @@
 #include "hurbex/core/ports/IStorage.h"
 #include "hurbex/ui/GameColor.h"
 #include "hurbex/ui/HomeFilter.h"
+#include "hurbex/ui/HomeSheet.h"
 #include "hurbex/ui/Navigator.h"
 #include "hurbex/ui/Translator.h"
 
@@ -230,6 +231,9 @@ private:
     int toastTicket_ = 0;
     std::function<void()> openShortcuts_;
     std::function<std::string(const GameId&)> coverLookup_;
+    KonamiCode konami_;      // easter egg: the Konami code toggles the retro mode
+    bool retro_ = false;
+    bool skipLetter_ = false;
     bool searchOpen_ = false;
     Rml::String query_;         // text typed in the search box
     Rml::String searchPlaceholder_;

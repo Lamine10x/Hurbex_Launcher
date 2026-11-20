@@ -18,6 +18,16 @@ bool NavViewModel::bind(Rml::Context& context) {
     ctor.Bind("unread", &unread_);
     ctor.Bind("initials", &initials_);
     ctor.BindEventCallback("go", &NavViewModel::onGo, this);
+    ctor.Bind("spin", &spin_);
+    ctor.BindEventCallback("logo", [this](Rml::DataModelHandle handle, Rml::Event&, const Rml::VariantList&) {
+        spin_ = true; // the word spins once (header.rcss), then logo_done() stops it
+        handle.DirtyVariable("spin");
+        navigator_.show(Screen::Home);
+    });
+    ctor.BindEventCallback("logo_done", [this](Rml::DataModelHandle handle, Rml::Event&, const Rml::VariantList&) {
+        spin_ = false;
+        handle.DirtyVariable("spin");
+    });
     ctor.BindEventCallback("search", &NavViewModel::onSearch, this);
     ctor.BindEventCallback("notifications", &NavViewModel::onNotifications, this);
     model_ = ctor.GetModelHandle();

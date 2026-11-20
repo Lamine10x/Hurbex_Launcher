@@ -40,6 +40,7 @@ private:
     Rml::String screen_ = "home";
     int unread_ = 0;
     Rml::String initials_;
+    bool spin_ = false; // the logo word is spinning (easter egg)
     std::function<void()> openPalette_;
     std::function<void()> toggleNotifications_;
 };

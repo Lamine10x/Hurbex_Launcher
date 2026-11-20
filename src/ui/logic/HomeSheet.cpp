@@ -1,6 +1,7 @@
 #include "hurbex/ui/HomeSheet.h"
 
 #include <algorithm>
+#include <array>
 #include <format>
 
 namespace hurbex {
@@ -35,6 +36,23 @@ CardTilt cardTilt(float x, float y, float widthDp) {
     y = std::clamp(y, 0.0F, 1.0F) - 0.5F;
     const float k = widthDp > 0 ? std::min(1.0F, 320.0F / widthDp) : 1.0F;
     return CardTilt{-y * 2 * kMaxDegrees, x * 2 * kMaxDegrees * k, (x + 0.5F) * 100, (y + 0.5F) * 100};
+}
+
+bool KonamiCode::feed(KonamiKey key) {
+    static constexpr std::array kCode = {KonamiKey::Up,   KonamiKey::Up,    KonamiKey::Down, KonamiKey::Down,
+                                         KonamiKey::Left, KonamiKey::Right, KonamiKey::Left, KonamiKey::Right,
+                                         KonamiKey::B,    KonamiKey::A};
+    if (key == kCode[static_cast<std::size_t>(progress_)]) {
+        ++progress_;
+    } else {
+        // A wrong key: start again, this key may itself start the code ("up up up down…").
+        progress_ = key == KonamiKey::Up ? (progress_ == 2 ? 2 : 1) : 0;
+    }
+    if (progress_ == static_cast<int>(kCode.size())) {
+        progress_ = 0;
+        return true;
+    }
+    return false;
 }
 
 double diceMoveTime(int move, int moves) {

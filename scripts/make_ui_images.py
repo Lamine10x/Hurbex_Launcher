@@ -8,6 +8,7 @@ almost nothing. The RmlUi DX11 backend reads uncompressed 32-bit TGA only.
 - ambient-vignette.tga: black, transparent in the middle, the same stops as the former
   radial-gradient(ellipse farthest-corner at 55% 42%, transparent 0%, #000000b4 55%, #000 100%).
 - card-shadow.tga: a soft black ellipse under the selected card (former box-shadow #0008 0 18dp 40dp).
+- scanlines.tga: dark lines one row out of two, like an old TV (retro mode, Konami code).
 Made by the Hurbex project: same licence as the code (MIT).
 """
 import math
@@ -59,7 +60,12 @@ def card_shadow(width=128, height=56):
     write_tga(os.path.join(HERE, 'card-shadow.tga'), width, height, alpha)
 
 
+def scanlines(width=4, height=400):
+    write_tga(os.path.join(HERE, 'scanlines.tga'), width, height, lambda x, y: 90 if y % 2 == 0 else 0)
+
+
 if __name__ == '__main__':
     vignette()
     card_shadow()
+    scanlines()
     print('ok')

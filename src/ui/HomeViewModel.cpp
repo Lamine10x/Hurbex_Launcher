@@ -101,6 +101,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("rolling", &rolling_);
     ctor.Bind("picked", &picked_);
     ctor.Bind("toast", &toast_);
+    ctor.Bind("retro", &retro_);
     ctor.RegisterArray<std::vector<GameCardVM>>();
     if (auto chip = ctor.RegisterStruct<FilterChipVM>()) {
         chip.RegisterMember("key", &FilterChipVM::key);
@@ -639,6 +640,22 @@ void HomeViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
         }
         return; // no other key while the menu is open
     }
+    // Easter egg: up up down down left right left right B A toggles the retro mode.
+    const KonamiKey konamiKey = key == Rml::Input::KI_UP      ? KonamiKey::Up
+                                : key == Rml::Input::KI_DOWN  ? KonamiKey::Down
+                                : key == Rml::Input::KI_LEFT  ? KonamiKey::Left
+                                : key == Rml::Input::KI_RIGHT ? KonamiKey::Right
+                                : key == Rml::Input::KI_B     ? KonamiKey::B
+                                : key == Rml::Input::KI_A     ? KonamiKey::A
+                                                              : KonamiKey::Other;
+    if (!searchOpen_ && konami_.feed(konamiKey)) {
+        retro_ = !retro_;
+        skipLetter_ = true; // the "a" typed with this key is part of the code, not a letter jump
+        model_.DirtyVariable("retro");
+        playSound("launch/chime.wav");
+        showToast(tr_.tr(retro_ ? "home.retro_on" : "home.retro_off"));
+        return;
+    }
     switch (key) {
     case Rml::Input::KI_APPS:
         if (!list_.empty()) {
@@ -702,6 +719,10 @@ void HomeViewModel::onTextInput(Rml::DataModelHandle, Rml::Event&, const Rml::Va
     if (searchOpen_ || args.empty()) {
         return; // the text goes to the search box
     }
+    if (skipLetter_) {
+        skipLetter_ = false;
+        return;
+    }
     const auto text = args[0].Get<Rml::String>();
     if (text == "/") {
         openSearch();
@@ -711,6 +732,10 @@ void HomeViewModel::onTextInput(Rml::DataModelHandle, Rml::Event&, const Rml::Va
     // "r" for the dice.
     const std::string letter = foldForSearch(text);
     if (letter.size() != 1 || letter[0] < 'a' || letter[0] > 'z' || letter == "v" || letter == "r") {
+        return;
+    }
+    // In the middle of the Konami code, B and A belong to the code, not to the letter jump.
+    if (konami_.progress() >= 8 && (letter == "b" || letter == "a")) {
         return;
     }
     const std::optional<std::size_t> current =

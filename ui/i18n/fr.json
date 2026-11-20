@@ -68,7 +68,9 @@
     "search_hint": "Rechercher",
     "all_shortcuts": "Tous les raccourcis",
     "today_short": "auj.",
-    "never_played": "JAMAIS LANCÉ"
+    "never_played": "JAMAIS LANCÉ",
+    "retro_on": "Mode rétro activé. Refais le code pour revenir.",
+    "retro_off": "Retour au présent."
   },
   "platform": {
     "steam": "Steam",

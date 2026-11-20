@@ -1,6 +1,8 @@
 // Tests of the small rules of the home screen (src/ui/logic/HomeSheet.cpp).
 #include "hurbex/ui/HomeSheet.h"
 
+#include <array>
+
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
@@ -53,4 +55,29 @@ TEST_CASE("Card tilt: leans toward the mouse, 7 degrees at most, spot under the 
     CHECK(corner.spotY == Catch::Approx(0.0));
     CHECK(cardTilt(1.0F, 0.5F, 640).rotateY == Catch::Approx(3.5)); // a wide card leans less
     CHECK(cardTilt(3.0F, -2.0F, 250).rotateX == Catch::Approx(7.0)); // outside: kept at the edge
+}
+
+TEST_CASE("Konami code: the ten keys in a row, a wrong key starts again") {
+    using K = KonamiKey;
+    KonamiCode code;
+    const std::array keys = {K::Up, K::Up, K::Down, K::Down, K::Left, K::Right, K::Left, K::Right, K::B, K::A};
+    for (std::size_t i = 0; i + 1 < keys.size(); ++i) {
+        CHECK_FALSE(code.feed(keys[i]));
+    }
+    CHECK(code.feed(K::A));
+    CHECK(code.progress() == 0);
+
+    CHECK_FALSE(code.feed(K::Up));
+    CHECK_FALSE(code.feed(K::Left)); // wrong: back to the start
+    CHECK(code.progress() == 0);
+    // "up up up down down…" still works: the third up keeps two ups.
+    for (const K k : {K::Up, K::Up, K::Up}) {
+        CHECK_FALSE(code.feed(k));
+    }
+    CHECK(code.progress() == 2);
+    bool done = false;
+    for (std::size_t i = 2; i < keys.size(); ++i) {
+        done = code.feed(keys[i]);
+    }
+    CHECK(done);
 }

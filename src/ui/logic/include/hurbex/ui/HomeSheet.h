@@ -37,4 +37,17 @@ struct CardTilt {
 };
 [[nodiscard]] CardTilt cardTilt(float x, float y, float widthDp);
 
+// Easter egg: the Konami code (up up down down left right left right B A) on the home screen.
+enum class KonamiKey { Up, Down, Left, Right, B, A, Other };
+class KonamiCode {
+public:
+    // Gives the next key; true when it completes the code (then it starts again).
+    bool feed(KonamiKey key);
+    // Keys of the code already typed in a row (0 to 9).
+    [[nodiscard]] int progress() const { return progress_; }
+
+private:
+    int progress_ = 0;
+};
+
 } // namespace hurbex
