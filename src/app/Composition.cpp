@@ -53,6 +53,10 @@ App::App(UiDispatcher& d, bool demo) : dispatcher(d) {
     }
 
     library->loadFromStorage(); // instantané : l'écran s'affiche avec les jeux connus
+
+    // Notifications: quiet during the very first scan (empty library: every game would be "new").
+    notifications = std::make_unique<NotificationService>(*storage, bus);
+    notifications->setQuietFirstScan(storage->loadGames().empty());
 }
 
 App::~App() {
@@ -91,6 +95,7 @@ void App::watchLocalFolders(std::function<void()> onDone) {
     // Called on the watcher's thread, once per burst of changes: rescan there (not on the UI thread).
     folderWatcher.watch(local_->folders(), [this, done = std::move(onDone)] {
         library->refresh();
+        notifications->setQuietFirstScan(false); // from now on, a new game is news
         dispatcher.post(done);
     });
 }

@@ -254,5 +254,22 @@
     "badge_early_bird_text": "5 sessions started between 5 and 9 am.",
     "badge_centurion": "Centurion",
     "badge_centurion_text": "100 hours played in total."
+  },
+  "notes": {
+    "title": "Notifications",
+    "unread": "UNREAD",
+    "all": "All",
+    "games": "Games",
+    "system": "System",
+    "read_all": "Mark all as read",
+    "empty": "Nothing new for now.",
+    "game_added": "was added to your library",
+    "games_added": "new games found on your PC",
+    "game_removed": "was uninstalled (your playtime is kept)",
+    "update_needed": "needs an update",
+    "badge": "New badge:",
+    "see_page": "Game page",
+    "see_library": "See the library",
+    "see_profile": "See my profile"
   }
 }

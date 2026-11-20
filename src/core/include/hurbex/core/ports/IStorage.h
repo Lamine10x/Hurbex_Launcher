@@ -3,6 +3,7 @@
 
 #include "hurbex/core/Collection.h"
 #include "hurbex/core/Game.h"
+#include "hurbex/core/Notification.h"
 #include "hurbex/core/SaveCopy.h"
 #include "hurbex/core/Session.h"
 
@@ -43,6 +44,12 @@ public:
     virtual void addToCollection(std::int64_t collectionId, const GameId& game) = 0;
     virtual void removeFromCollection(std::int64_t collectionId, const GameId& game) = 0;
     virtual std::vector<GameId> gamesInCollection(std::int64_t collectionId) = 0;
+
+    // Notifications panel: newest first.
+    virtual std::int64_t addNotification(const Notification& notification) = 0;
+    virtual void updateNotification(const Notification& notification) = 0;
+    virtual std::vector<Notification> notifications(std::size_t limit) = 0;
+    virtual void markNotificationsRead() = 0;
 };
 
 } // namespace hurbex

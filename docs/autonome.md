@@ -84,13 +84,12 @@ Systeme is the Windows taskbar/notifications (not an RmlUi screen), Amis and Wis
 - [x] S2. Icons: 28 icons from Kenney "Game Icons" (CC0, via OpenGameArt), converted to 64 px TGA
   (assets/icons, licence table in its README), classes in ui/styles/icons.rcss. Used in the header,
   the home and game page buttons, the palette actions and the profile badges.
-- [ ] F7. Notifications panel — WRITTEN, NOT BUILT, NOT COMMITTED (uncommitted files in the working
-  tree): NotificationService (services/notifications, tests in tests/test_notifications.cpp),
-  SQLite migration v3 (table notifications), NotificationsViewModel + notifications.rml/rcss, bell
-  count and sound in the header, badge notifications from the recap. Stopped by rule 6: 2.984 GB
-  free on C: (< 3 GB), build/debug-asan already gone, nothing else may be deleted. To finish: free
-  disk space, then `cmake --build --preset debug` and `ctest --preset debug`, fix if needed, commit
-  "feat: add the notifications panel".
+- [x] F7. Notifications panel: NotificationService (services/notifications, tested): new games
+  (grouped when found together, quiet during the very first scan), uninstalled games, updates
+  needed, badges; SQLite migration v3 (table notifications). NotificationsViewModel +
+  notifications.rml (right panel, filters All/Games/System, mark all as read, actions: game page,
+  library, profile), unread count on the header's bell, sound on new notifications. Built after
+  build/debug was deleted and rebuilt (approved by Bonfils). Invitations/friends: v1.1.
 - [ ] F8. Settings
 - [ ] F9. Welcome (first launch)
 - [ ] F10. Difficult cases (Etats)

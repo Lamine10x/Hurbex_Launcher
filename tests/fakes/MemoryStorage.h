@@ -72,6 +72,33 @@ public:
     }
     void removeFromCollection(std::int64_t id, const GameId& game) override { std::erase(members[id], game); }
     std::vector<GameId> gamesInCollection(std::int64_t id) override { return members[id]; }
+
+    std::vector<Notification> notices; // oldest first
+    std::int64_t addNotification(const Notification& n) override {
+        Notification copy = n;
+        copy.id = static_cast<std::int64_t>(notices.size()) + 1;
+        notices.push_back(copy);
+        return copy.id;
+    }
+    void updateNotification(const Notification& n) override {
+        for (auto& existing : notices) {
+            if (existing.id == n.id) {
+                existing = n;
+            }
+        }
+    }
+    std::vector<Notification> notifications(std::size_t limit) override {
+        std::vector<Notification> out(notices.rbegin(), notices.rend());
+        if (out.size() > limit) {
+            out.resize(limit);
+        }
+        return out;
+    }
+    void markNotificationsRead() override {
+        for (auto& n : notices) {
+            n.read = true;
+        }
+    }
 };
 
 } // namespace hurbex::test

@@ -221,6 +221,24 @@ Rml::String ProfileViewModel::lastSessionXpText() {
     return text;
 }
 
+std::vector<std::string> ProfileViewModel::lastSessionNewBadges() {
+    auto sessions = storage_.allSessions();
+    std::vector<std::string> ids;
+    if (sessions.empty()) {
+        return ids;
+    }
+    const int games = static_cast<int>(library_.games({.showHidden = false}).size());
+    const auto after = computeProgress(sessions, games, localUtcOffset());
+    sessions.pop_back();
+    const auto before = computeProgress(sessions, games, localUtcOffset());
+    for (std::size_t i = 0; i < after.badges.size(); ++i) {
+        if (after.badges[i].unlocked && !before.badges[i].unlocked) {
+            ids.push_back(after.badges[i].id);
+        }
+    }
+    return ids;
+}
+
 void ProfileViewModel::onEdit(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
     editing_ = !editing_;
     model_.DirtyVariable("editing");

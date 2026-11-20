@@ -13,6 +13,7 @@
 #include "hurbex/launch/GameProcessTracker.h"
 #include "hurbex/launch/LaunchService.h"
 #include "hurbex/library/LibraryService.h"
+#include "hurbex/notifications/NotificationService.h"
 #include "hurbex/saves/SaveService.h"
 #include "hurbex/sessions/SessionService.h"
 
@@ -46,6 +47,7 @@ struct App {
     std::unique_ptr<LaunchService> launch;
     std::unique_ptr<SessionService> sessions;
     std::unique_ptr<SaveService> saves;
+    std::unique_ptr<NotificationService> notifications;
     ProcessWatcher watcher;
     FolderWatcher folderWatcher;
     GameProcessTracker tracker; // games started by their platform (no process id known)

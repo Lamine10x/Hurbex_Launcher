@@ -254,5 +254,22 @@
     "badge_early_bird_text": "5 parties commencées entre 5 h et 9 h.",
     "badge_centurion": "Centenaire",
     "badge_centurion_text": "100 heures de jeu au total."
+  },
+  "notes": {
+    "title": "Notifications",
+    "unread": "NON LUES",
+    "all": "Tout",
+    "games": "Jeux",
+    "system": "Système",
+    "read_all": "Tout marquer comme lu",
+    "empty": "Rien de nouveau pour l'instant.",
+    "game_added": "a été ajouté à ta bibliothèque",
+    "games_added": "nouveaux jeux trouvés sur ton PC",
+    "game_removed": "a été désinstallé (ton temps de jeu est gardé)",
+    "update_needed": "a besoin d'une mise à jour",
+    "badge": "Nouveau badge :",
+    "see_page": "Voir la fiche",
+    "see_library": "Voir la bibliothèque",
+    "see_profile": "Voir mon profil"
   }
 }

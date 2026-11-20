@@ -48,6 +48,8 @@ public:
     [[nodiscard]] Rml::String initials() const;
     // "+120 XP · level 7" for the end-of-session recap: XP won by the last session.
     [[nodiscard]] Rml::String lastSessionXpText();
+    // Ids of the badges unlocked by the last recorded session.
+    [[nodiscard]] std::vector<std::string> lastSessionNewBadges();
 
 private:
     void onEdit(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);

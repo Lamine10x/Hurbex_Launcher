@@ -1,0 +1,60 @@
+/* Notifications panel (design/captures/Notifications.png): a column on the right. */
+
+body#notes-doc { background-color: transparent; z-index: 18; }
+#backdrop {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background-color: #00000099;
+}
+#panel {
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 460dp;
+    padding: 24dp 22dp;
+    background-color: #0e0e0e;
+    border-left: 1dp #ffffff14;
+    overflow-y: auto;
+}
+#top { display: flex; align-items: center; margin-bottom: 18dp; }
+#top .bell, .note .badge {
+    display: inline-block;
+    width: 42dp;
+    height: 42dp;
+    border-radius: 12dp;
+    background-color: #1c1c1c;
+    flex-shrink: 0;
+}
+#top .bell .icon, .note .badge .icon { margin: 12dp; width: 18dp; height: 18dp; }
+#top .title { font-size: 26dp; margin: 0 14dp; flex: 1; }
+#top .unread { margin-right: 14dp; }
+#top .close { cursor: pointer; padding: 6dp; }
+#top .close .icon { width: 14dp; height: 14dp; }
+.segmented {
+    display: inline-block;
+    padding: 4dp;
+    border-radius: 999dp;
+    background-color: #161616;
+    margin-bottom: 8dp;
+}
+.segmented span {
+    display: inline-block;
+    padding: 7dp 14dp;
+    border-radius: 999dp;
+    font-size: 13dp;
+    color: #a3a3a3;
+    cursor: pointer;
+}
+.segmented span.active { background-color: #f2f2f2; color: #000; }
+.read-all { text-align: right; font-size: 13dp; margin-bottom: 14dp; cursor: pointer; }
+.empty { margin-top: 30dp; }
+.note {
+    display: flex;
+    padding: 14dp 12dp;
+    margin-bottom: 10dp;
+    border-radius: 16dp;
+    border-left: 2dp transparent;
+}
+.note.unread { border-left-color: #f2f2f2; background-color: #121212; }
+.note .body { margin-left: 14dp; flex: 1; }
+.small { font-size: 12dp; margin: 3dp 0 8dp 0; }
+.button.small { padding: 5dp 12dp; font-size: 12dp; }

@@ -20,6 +20,7 @@
 #include "hurbex/ui/GameViewModel.h"
 #include "hurbex/ui/HomeViewModel.h"
 #include "hurbex/ui/NavViewModel.h"
+#include "hurbex/ui/NotificationsViewModel.h"
 #include "hurbex/ui/PaletteViewModel.h"
 #include "hurbex/ui/ProfileViewModel.h"
 #include "hurbex/ui/SessionViewModel.h"
@@ -295,6 +296,39 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         }
     });
 
+    // Notifications panel (header's bell). The service may change on the scan thread:
+    // the panel is refreshed on the UI thread, with a sound when something new arrives.
+    hurbex::NotificationsViewModel notesPanel(*app.notifications, *app.library, screens, translator);
+    notesPanel.bind(*context);
+    Rml::ElementDocument* notesDoc = context->LoadDocument(screenFile("notifications.rml"));
+    if (notesDoc != nullptr) {
+        notesDoc->Hide();
+    }
+    notesPanel.setVisibility([&screens, notesDoc](bool visible) {
+        if (notesDoc == nullptr) {
+            return;
+        }
+        if (visible) {
+            notesDoc->Show(Rml::ModalFlag::None, Rml::FocusFlag::Document);
+        } else {
+            notesDoc->Hide();
+            if (Rml::ElementDocument* current = screens.document(screens.current())) {
+                current->Focus();
+            }
+        }
+    });
+    int lastUnread = app.notifications->unreadCount();
+    notesPanel.setOnUnread([&nav, &sounds, &lastUnread](int unread) {
+        if (unread > lastUnread) {
+            sounds.play("notify/notification.ogg");
+        }
+        lastUnread = unread;
+        nav.setUnreadCount(unread);
+    });
+    nav.setUnreadCount(lastUnread);
+    app.notifications->setOnChanged([&dispatcher, &notesPanel] { dispatcher.post([&notesPanel] { notesPanel.refresh(); }); });
+    nav.setNotificationsToggle([&notesPanel] { notesPanel.toggle(); });
+
     // Command palette (Ctrl K or the header's Search button), a document above every screen.
     hurbex::PaletteViewModel palette(*app.library, *app.launch, *app.sessions, gameSettings, screens, translator);
     palette.bind(*context);
@@ -399,8 +433,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             sessionScreen.gameEnded(e.session);
             const auto xp = profilePage.lastSessionXpText();
             sessionScreen.setRecapExtra(xp);
-            if (xp.find(translator.tr("profile.new_badge")) != std::string::npos) {
+            for (const auto& badge : profilePage.lastSessionNewBadges()) {
                 sounds.play("notify/badge.ogg");
+                app.notifications->add({.kind = hurbex::NotificationKind::BadgeUnlocked, .detail = badge});
             }
         });
     }
@@ -466,6 +501,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     benchmark.reset(); // stops its timer thread before the view-model goes away
 
     home.setView(nullptr);
+    app.notifications->setOnChanged({});
     g_shortcuts = {};
     Rml::Shutdown();
     Backend::Shutdown();

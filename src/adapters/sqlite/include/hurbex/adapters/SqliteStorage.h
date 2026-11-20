@@ -44,6 +44,11 @@ public:
     void removeFromCollection(std::int64_t collectionId, const GameId& game) override;
     std::vector<GameId> gamesInCollection(std::int64_t collectionId) override;
 
+    std::int64_t addNotification(const Notification& notification) override;
+    void updateNotification(const Notification& notification) override;
+    std::vector<Notification> notifications(std::size_t limit) override;
+    void markNotificationsRead() override;
+
     // Version of the schema of this database, and the newest version this Hurbex knows.
     [[nodiscard]] int schemaVersion();
     [[nodiscard]] static int latestSchemaVersion();
