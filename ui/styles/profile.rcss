@@ -139,3 +139,23 @@
     background-color: #161616;
 }
 #badge-detail .detail-name { font-size: 20dp; margin: 0 14dp; }
+
+/* Badge icons (as in the mockup): light on a locked badge, dark on the white medal of an
+   unlocked one. */
+.badge-icon[badge="night_owl"] { decorator: image(../../assets/icons/moon.tga fill); }
+.badge.unlocked .badge-icon[badge="night_owl"] { decorator: image(../../assets/icons/moon-dark.tga fill); }
+.badge-icon[badge="marathon"] { decorator: image(../../assets/icons/clock.tga fill); }
+.badge.unlocked .badge-icon[badge="marathon"] { decorator: image(../../assets/icons/clock-dark.tga fill); }
+.badge-icon[badge="streak"] { decorator: image(../../assets/icons/bolt.tga fill); }
+.badge.unlocked .badge-icon[badge="streak"] { decorator: image(../../assets/icons/bolt-dark.tga fill); }
+.badge-icon[badge="loyal"] { decorator: image(../../assets/icons/heart.tga fill); }
+.badge.unlocked .badge-icon[badge="loyal"] { decorator: image(../../assets/icons/heart-dark.tga fill); }
+.badge-icon[badge="explorer"] { decorator: image(../../assets/icons/globe.tga fill); }
+.badge.unlocked .badge-icon[badge="explorer"] { decorator: image(../../assets/icons/globe-dark.tga fill); }
+.badge-icon[badge="collector"] { decorator: image(../../assets/icons/grid.tga fill); }
+.badge.unlocked .badge-icon[badge="collector"] { decorator: image(../../assets/icons/grid-dark.tga fill); }
+.badge-icon[badge="early_bird"] { decorator: image(../../assets/icons/sun.tga fill); }
+.badge.unlocked .badge-icon[badge="early_bird"] { decorator: image(../../assets/icons/sun-dark.tga fill); }
+.badge-icon[badge="centurion"] { decorator: image(../../assets/icons/trophy.tga fill); }
+.badge.unlocked .badge-icon[badge="centurion"] { decorator: image(../../assets/icons/trophy-dark.tga fill); }
+.badge:not(.unlocked) .badge-icon { opacity: 0.55; }

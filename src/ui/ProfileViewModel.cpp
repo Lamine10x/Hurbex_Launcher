@@ -140,8 +140,10 @@ void ProfileViewModel::refresh() {
     const int nextTier = titleTier(progress.level + 1);
     nextTitle_ = std::format("{} {} · {}", tr_.tr("profile.level"), progress.level,
                              nextTier != titleTier(progress.level)
-                                 ? std::format("{} {} : « {} »", tr_.tr("profile.next_title_at"), progress.level + 1,
-                                               tr_.tr("profile.title_" + std::to_string(nextTier)))
+                                 ? std::format("{} {}{}{}{}", tr_.tr("profile.next_title_at"), progress.level + 1,
+                                               tr_.tr("profile.quote_open"),
+                                               tr_.tr("profile.title_" + std::to_string(nextTier)),
+                                               tr_.tr("profile.quote_close"))
                                  : tr_.tr("profile.keep_playing"));
 
     std::chrono::seconds total{0};

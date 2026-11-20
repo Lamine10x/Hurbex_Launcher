@@ -289,7 +289,9 @@
     "badge_early_bird": "Lève-tôt",
     "badge_early_bird_text": "5 parties commencées entre 5 h et 9 h.",
     "badge_centurion": "Centenaire",
-    "badge_centurion_text": "100 heures de jeu au total."
+    "badge_centurion_text": "100 heures de jeu au total.",
+    "quote_open": " : « ",
+    "quote_close": " »"
   },
   "notes": {
     "title": "Notifications",

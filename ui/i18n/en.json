@@ -289,7 +289,9 @@
     "badge_early_bird": "Early bird",
     "badge_early_bird_text": "5 sessions started between 5 and 9 am.",
     "badge_centurion": "Centurion",
-    "badge_centurion_text": "100 hours played in total."
+    "badge_centurion_text": "100 hours played in total.",
+    "quote_open": ": “",
+    "quote_close": "”"
   },
   "notes": {
     "title": "Notifications",

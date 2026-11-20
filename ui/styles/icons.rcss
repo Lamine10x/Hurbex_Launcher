@@ -65,6 +65,8 @@
 .i-medal-dark { decorator: image(../../assets/icons/medal-dark.tga fill); }
 .i-monitor { decorator: image(../../assets/icons/monitor.tga fill); }
 .i-monitor-dark { decorator: image(../../assets/icons/monitor-dark.tga fill); }
+.i-moon { decorator: image(../../assets/icons/moon.tga fill); }
+.i-moon-dark { decorator: image(../../assets/icons/moon-dark.tga fill); }
 .i-note { decorator: image(../../assets/icons/note.tga fill); }
 .i-note-dark { decorator: image(../../assets/icons/note-dark.tga fill); }
 .i-notifications { decorator: image(../../assets/icons/notifications.tga fill); }
@@ -101,6 +103,8 @@
 .i-star-full-dark { decorator: image(../../assets/icons/star-full-dark.tga fill); }
 .i-stats { decorator: image(../../assets/icons/stats.tga fill); }
 .i-stats-dark { decorator: image(../../assets/icons/stats-dark.tga fill); }
+.i-sun { decorator: image(../../assets/icons/sun.tga fill); }
+.i-sun-dark { decorator: image(../../assets/icons/sun-dark.tga fill); }
 .i-trophy { decorator: image(../../assets/icons/trophy.tga fill); }
 .i-trophy-dark { decorator: image(../../assets/icons/trophy-dark.tga fill); }
 .i-user-plus { decorator: image(../../assets/icons/user-plus.tga fill); }
