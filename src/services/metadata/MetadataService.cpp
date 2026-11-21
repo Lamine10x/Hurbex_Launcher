@@ -2,6 +2,8 @@
 
 #include <yyjson.h>
 
+#include <algorithm>
+#include <array>
 #include <cstdio>
 #include <fstream>
 #include <utility>
@@ -71,6 +73,9 @@ std::optional<GameMetadata> parseMetadata(const std::string& json) {
         if (const char* lang = yyjson_get_str(yyjson_obj_get(root, "descriptionLang"))) {
             m.descriptionLang = lang;
         }
+        if (m.descriptionLang == "fr" && looksEnglish(m.description)) {
+            m.descriptionLang = "en";
+        }
         yyjson_val* genres = yyjson_obj_get(root, "genres");
         std::size_t i = 0;
         std::size_t count = 0;
@@ -84,6 +89,35 @@ std::optional<GameMetadata> parseMetadata(const std::string& json) {
     }
     yyjson_doc_free(doc);
     return result;
+}
+
+bool looksEnglish(std::string_view text) {
+    static constexpr std::array<std::string_view, 20> kEnglish = {
+        "the", "and", "of", "to", "you", "your", "with", "is", "in", "for",
+        "this", "that", "are", "it", "from", "into", "its", "their", "can", "be"};
+    static constexpr std::array<std::string_view, 24> kFrench = {
+        "le", "la", "les", "et", "de", "des", "du", "un", "une", "vous", "votre", "est",
+        "dans", "pour", "avec", "sur", "au", "aux", "qui", "que", "ce", "cette", "son", "ses"};
+    int english = 0;
+    int french = 0;
+    std::string word;
+    const auto count = [&] {
+        if (std::ranges::find(kEnglish, word) != kEnglish.end()) {
+            ++english;
+        } else if (std::ranges::find(kFrench, word) != kFrench.end()) {
+            ++french;
+        }
+        word.clear();
+    };
+    for (const char ch : text) {
+        if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
+            word += static_cast<char>(ch >= 'A' && ch <= 'Z' ? ch - 'A' + 'a' : ch);
+        } else {
+            count(); // any other character (space, accent, apostrophe…) ends the word
+        }
+    }
+    count();
+    return english >= 2 && english > french;
 }
 
 MetadataService::MetadataService(INetwork& network, IStorage& storage, MetadataLinks links,

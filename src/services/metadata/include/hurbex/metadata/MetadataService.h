@@ -19,6 +19,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace hurbex {
@@ -32,7 +33,13 @@ struct GameMetadata {
 };
 
 // Reads the function's answer ({"cover": …, "description": …, "genres": […]}).
+// A description announced in French but written in English (the Steam store gives the English
+// text when a game has no French one) is marked "en".
 [[nodiscard]] std::optional<GameMetadata> parseMetadata(const std::string& json);
+
+// Is this text English rather than French? Counts the small common words of each language
+// ("the", "and", "you"… against "le", "et", "vous"…). Enough for a game description.
+[[nodiscard]] bool looksEnglish(std::string_view text);
 
 std::string urlEncode(const std::string& text);
 

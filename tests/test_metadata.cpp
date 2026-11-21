@@ -63,6 +63,19 @@ TEST_CASE("Metadata: the function's answer is read, only https covers are kept")
     CHECK_FALSE(parseMetadata("not json").has_value());
 }
 
+TEST_CASE("Metadata: English text announced as French is marked English") {
+    // The Steam store answers in English when a game has no French description.
+    CHECK(looksEnglish("You've inherited your grandfather's old farm plot in Stardew Valley. Armed with tools and a few coins."));
+    CHECK_FALSE(looksEnglish("Vous héritez de la vieille ferme de votre grand-père dans la vallée de Stardew."));
+    CHECK_FALSE(looksEnglish("Puzzles"));
+    CHECK_FALSE(looksEnglish(""));
+    const auto m = parseMetadata(R"({"descriptionLang":"fr","description":"Explore the ruins and fight with your friends in the dark."})");
+    REQUIRE(m.has_value());
+    CHECK(m->descriptionLang == "en");
+    const auto f = parseMetadata(R"({"descriptionLang":"fr","description":"Explorez les ruines et combattez avec vos amis dans le noir."})");
+    CHECK(f->descriptionLang == "fr");
+}
+
 TEST_CASE("Metadata: the cover is asked with the anon key, downloaded and saved once", "[cover]") {
     Setup s;
     const auto game = portal();
