@@ -295,7 +295,7 @@
 /* ---------- 3D carousel ---------- */
 /* Each card is placed by its distance to the chosen game (attribute pos, -4 to 4):
    right of the centre: x = 240 + (d - 1) × 100, depth = -60 d - 40, turned -55°;
-   the chosen card comes forward (depth 120). Every place uses the same three transforms,
+   the chosen card comes forward (depth 120). Every place uses the same six transforms,
    so RmlUi can interpolate between them (0.6 s, soft exit curve). */
 #stage { position: relative; flex: 1; min-height: 300dp; }
 /* RmlUi does not cut 3D-turned cards at the edges of a box: instead the cards stay inside the
@@ -322,18 +322,20 @@
     margin-top: -175dp;
     cursor: pointer;
     perspective: 700dp;
-    transform: translateX(0dp) translateZ(-280dp) rotateY(0deg);
+    /* Always six transforms, here, in .cv[pos] and in HomeView (CardDrag.h): RmlUi only
+       animates between identical lists. */
+    transform: translateX(0dp) translateY(0dp) translateZ(-280dp) rotateY(0deg) rotateZ(0deg) scale(1);
     transition: transform 0.6s cubic-out;
 }
-.cv[pos="0"] { transform: translateX(0dp) translateZ(120dp) rotateY(0deg); z-index: 50; }
-.cv[pos="1"] { transform: translateX(240dp) translateZ(-100dp) rotateY(-55deg); z-index: 49; }
-.cv[pos="2"] { transform: translateX(340dp) translateZ(-160dp) rotateY(-55deg); z-index: 48; }
-.cv[pos="3"] { transform: translateX(440dp) translateZ(-220dp) rotateY(-55deg); z-index: 47; }
-.cv[pos="4"] { transform: translateX(540dp) translateZ(-280dp) rotateY(-55deg); z-index: 46; }
-.cv[pos="-1"] { transform: translateX(-240dp) translateZ(-100dp) rotateY(55deg); z-index: 49; }
-.cv[pos="-2"] { transform: translateX(-340dp) translateZ(-160dp) rotateY(55deg); z-index: 48; }
-.cv[pos="-3"] { transform: translateX(-440dp) translateZ(-220dp) rotateY(55deg); z-index: 47; }
-.cv[pos="-4"] { transform: translateX(-540dp) translateZ(-280dp) rotateY(55deg); z-index: 46; }
+.cv[pos="0"] { transform: translateX(0dp) translateY(0dp) translateZ(120dp) rotateY(0deg) rotateZ(0deg) scale(1); z-index: 50; }
+.cv[pos="1"] { transform: translateX(240dp) translateY(0dp) translateZ(-100dp) rotateY(-55deg) rotateZ(0deg) scale(1); z-index: 49; }
+.cv[pos="2"] { transform: translateX(340dp) translateY(0dp) translateZ(-160dp) rotateY(-55deg) rotateZ(0deg) scale(1); z-index: 48; }
+.cv[pos="3"] { transform: translateX(440dp) translateY(0dp) translateZ(-220dp) rotateY(-55deg) rotateZ(0deg) scale(1); z-index: 47; }
+.cv[pos="4"] { transform: translateX(540dp) translateY(0dp) translateZ(-280dp) rotateY(-55deg) rotateZ(0deg) scale(1); z-index: 46; }
+.cv[pos="-1"] { transform: translateX(-240dp) translateY(0dp) translateZ(-100dp) rotateY(55deg) rotateZ(0deg) scale(1); z-index: 49; }
+.cv[pos="-2"] { transform: translateX(-340dp) translateY(0dp) translateZ(-160dp) rotateY(55deg) rotateZ(0deg) scale(1); z-index: 48; }
+.cv[pos="-3"] { transform: translateX(-440dp) translateY(0dp) translateZ(-220dp) rotateY(55deg) rotateZ(0deg) scale(1); z-index: 47; }
+.cv[pos="-4"] { transform: translateX(-540dp) translateY(0dp) translateZ(-280dp) rotateY(55deg) rotateZ(0deg) scale(1); z-index: 46; }
 
 .cv .in {
     position: absolute;
@@ -477,7 +479,12 @@
     padding: 6dp 6dp 20dp 6dp;
     overflow: hidden auto;
 }
-#grid .tile { width: 136dp; display: flex; flex-direction: column; gap: 8dp; cursor: pointer; perspective: 900dp; }
+#grid .tile {
+    width: 136dp; display: flex; flex-direction: column; gap: 8dp; cursor: pointer; perspective: 900dp;
+    /* Four transforms, as in HomeView (CardDrag.h): the tiles glide to their places after a drop. */
+    transform: translateX(0dp) translateY(0dp) rotate(0deg) scale(1);
+    transition: transform 0.45s cubic-out;
+}
 #grid .cover {
     position: relative;
     height: 190dp; /* 5:7, like a box cover */
@@ -657,15 +664,22 @@ body.anim-reduced .cv { transition: transform 0.26s cubic-out; }
 body.anim-reduced .cv .in { animation: none; }
 
 /* ---------- Drag and drop of the cards in "My layout" (H3) ---------- */
-/* In the grid a copy of the card follows the mouse; in the carousel the card stays and the
-   card under the mouse is outlined. */
-.cv.draggable { drag: drag-drop; } /* 'drag' alone sends no drop events */
-#grid .tile.draggable { drag: clone; }
+/* The card itself follows the mouse (HomeView, CardDrag.h), above the others, without its
+   reflection; the card under the mouse is outlined. After the drop every card glides to its
+   new place and the moved one is outlined for a moment ("landing"). */
+.cv.draggable, #grid .tile.draggable { drag: drag-drop; } /* 'drag' alone sends no drop events */
+.cv.held, .cv.landing { z-index: 90; }
+.cv.held .reflect, .cv.held .shadow { visibility: hidden; }
+/* The held card lets the mouse through: the card under it receives the drop (and the release
+   is not a click on the held card, which would open its page). */
+.cv.held, .cv.held *, #grid .tile.held, #grid .tile.held * { pointer-events: none; }
+#grid .tile.held, #grid .tile.landing { position: relative; z-index: 10; }
+.cv.landing .in, #grid .tile.landing .cover { border: 2dp #f2f2f2; }
 .cv.drop .in, #grid .tile.drop .cover { border: 2dp #f2f2f2; }
 /* From the start of a drag until the cards are back in place: no card transition. A transform
    transition interrupted by the reorder stops RmlUi in debug builds ("Transform primitives can
    not be interpolated"). */
-body.settling .cv, body.settling .cv .in, body.settling #grid .cover { transition: none; }
+body.settling .cv, body.settling .cv .in, body.settling #grid .cover, body.settling #grid .tile { transition: none; }
 
 /* ---------- Easter egg: retro mode (Konami code) ---------- */
 /* Lines of an old TV over everything (a pre-drawn image: scripts/make_ui_images.py), and the
@@ -697,6 +711,6 @@ body.retro .title, body.retro .cv .t, body.retro #grid .tname {
 #grid .tname { max-height: 33dp; overflow: hidden; }
 
 /* A held arrow key (HomeViewModel::repeatMove): short linear moves the cards can follow. */
-body.fast .cv { transition: transform 0.1s linear; }
-body.fast .cv .dim { transition: background-color 0.1s linear; }
+body.fast .cv { transition: transform 0.1s linear-in-out; }
+body.fast .cv .dim { transition: background-color 0.1s linear-in-out; }
 body.fast .cv .in { animation: none; }

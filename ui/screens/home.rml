@@ -134,7 +134,7 @@
                 <!-- HomeView scales this box down in windows narrower than the mockup. -->
                 <div id="cards">
                 <div class="cv" data-for="game, i : games" data-if="i >= selected - 4 && selected + 4 >= i"
-                     data-attr-pos="i - selected" data-class-selected="i == selected"
+                     data-attr-pos="i - selected" data-attr-game="game.id" data-class-selected="i == selected"
                      data-event-click="select(i)" data-event-dblclick="play(i)"
                      data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
                      data-class-draggable="can_drag" data-class-drop="drop_target == i"
@@ -162,7 +162,7 @@
                  sort, an index of letters on the right. -->
             <div id="grid-wrap" data-if="games.size > 0 && grid_view">
                 <div id="grid">
-                    <div class="tile rise" data-for="game, i : games" data-class-selected="i == selected"
+                    <div class="tile rise" data-for="game, i : games" data-attr-game="game.id" data-class-selected="i == selected"
                          data-event-click="select(i)" data-event-dblclick="play(i)"
                          data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
                          data-class-draggable="can_drag" data-class-drop="drop_target == i"

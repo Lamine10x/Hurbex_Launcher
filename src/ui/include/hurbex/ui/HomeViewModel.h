@@ -30,6 +30,8 @@
 #include <filesystem>
 #include <functional>
 #include <map>
+#include <optional>
+#include <utility>
 #include <random>
 #include <string>
 #include <vector>
@@ -109,6 +111,10 @@ public:
     // Number of cards on one row of the grid (it depends on the window width): Up and Down
     // move by one row. 1 when the grid is not shown.
     [[nodiscard]] virtual int gridColumns() const = 0;
+    // End of a card drag. `reorder` (may be empty: dropped outside the cards) changes the order
+    // of the games; `settled` turns the card transitions back on. The view runs both after the
+    // next update, then makes every card glide from where it was to its new place.
+    virtual void glideAfterDrop(std::function<void()> reorder, std::function<void()> settled) = 0;
 };
 
 // A collection line of the right-click menu (tick = the game is in it).
@@ -288,6 +294,7 @@ private:
     bool canDrag_ = false;
     int dragFrom_ = -1;
     int dropTarget_ = -1;
+    std::optional<std::pair<GameId, GameId>> pendingMove_; // dropped: (moved game, the game whose place it takes)
     bool moveNote_ = false; // which of the two "move" notes plays next
     bool settling_ = false; // the cards were just reordered: no transition for one frame
     Rml::String newCollectionPlaceholder_;

@@ -592,37 +592,40 @@ void HomeViewModel::onDragDrop(Rml::DataModelHandle, Rml::Event&, const Rml::Var
         target >= static_cast<int>(list_.size())) {
         return;
     }
-    const GameId moved = list_[static_cast<std::size_t>(from)].id;
-    const GameId place = list_[static_cast<std::size_t>(target)].id;
-    const auto apply = [this, moved, place] {
-        library_.moveToPlaceOf(moved, place);
-        playSound("ui/arrange.wav");
-        // The cards change places at once: card transitions stay off from the drag start until
-        // this is drawn (a transform transition interrupted by the reorder stopped RmlUi with
-        // the debug assertion "Transform primitives can not be interpolated").
-        rebuildList(moved); // the moved game stays selected, at its new place
-    };
-    if (view_ != nullptr) {
-        view_->afterNextUpdate(apply);
-    } else {
-        apply();
-    }
+    // Applied at the end of the drag (onDragEnd), which comes right after the drop.
+    pendingMove_ = std::make_pair(list_[static_cast<std::size_t>(from)].id, list_[static_cast<std::size_t>(target)].id);
 }
 
 void HomeViewModel::onDragEnd(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
     dragFrom_ = -1;
-    if (settling_ && view_ != nullptr) {
-        // Turned back on after the drop has been applied (also queued after the next update).
-        view_->afterNextUpdate([this] {
-            view_->afterNextUpdate([this] {
-                settling_ = false;
-                model_.DirtyVariable("settling");
-            });
-        });
-    }
     if (dropTarget_ != -1) {
         dropTarget_ = -1;
         model_.DirtyVariable("drop_target");
+    }
+    // The new order (when the card was dropped on another one), then the card transitions back
+    // on. The view runs both after the next update and makes every card glide to its place.
+    std::function<void()> reorder;
+    if (pendingMove_) {
+        reorder = [this, move = *pendingMove_] {
+            library_.moveToPlaceOf(move.first, move.second);
+            playSound("ui/arrange.wav");
+            rebuildList(move.first); // the moved game stays selected, at its new place
+        };
+        pendingMove_.reset();
+    }
+    const auto settled = [this] {
+        if (settling_) {
+            settling_ = false;
+            model_.DirtyVariable("settling");
+        }
+    };
+    if (view_ != nullptr) {
+        view_->glideAfterDrop(std::move(reorder), settled);
+    } else {
+        if (reorder) {
+            reorder();
+        }
+        settled();
     }
 }
 

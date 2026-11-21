@@ -11,6 +11,8 @@
 
 #include <RmlUi/Core/EventListener.h>
 
+#include <RmlUi/Core/Types.h>
+
 #include <functional>
 #include <vector>
 
@@ -35,6 +37,7 @@ public:
     void afterNextUpdate(std::function<void()> work) override { later_.push_back(std::move(work)); }
     void later(float seconds, std::function<void()> work) override;
     [[nodiscard]] int gridColumns() const override;
+    void glideAfterDrop(std::function<void()> reorder, std::function<void()> settled) override;
 
     // To call after Rml::Context::Update(): the cards created by the data bindings
     // exist only from then on, so the scrolling asked by revealSelected() happens here.
@@ -69,6 +72,20 @@ private:
     void ProcessEvent(Rml::Event& event) override;
     void untilt();
     Rml::ObserverPtr<Rml::Element> tilted_; // card (.cv or .tile) leaning now
+
+    // A card moved with the mouse (CardDrag.h): it follows the mouse while held, then every
+    // card glides from its old place to its new one.
+    void pickUp(Rml::Event& event);
+    void follow(Rml::Event& event);
+    void glide();
+    Rml::ObserverPtr<Rml::Element> held_; // the card under the mouse button
+    bool heldInCarousel_ = false;
+    int heldPos_ = 0;                     // its place in the carousel when picked up
+    Rml::String heldGame_;
+    Rml::Vector2f dragStart_;             // mouse, in pixels
+    Rml::Vector2f dragMove_;              // mouse move since, in dp (of the carousel or the grid)
+    bool glidePending_ = false;
+    std::function<void()> reorder_, settled_;
 };
 
 } // namespace hurbex

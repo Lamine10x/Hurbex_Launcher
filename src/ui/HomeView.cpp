@@ -1,5 +1,6 @@
 #include "hurbex/ui/HomeView.h"
 
+#include "hurbex/ui/CardDrag.h"
 #include "hurbex/ui/HomeSheet.h"
 #include "hurbex/ui/MenuPlacement.h"
 
@@ -15,6 +16,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <format>
 
 namespace hurbex {
@@ -50,6 +52,8 @@ Rml::Element* cardOf(Rml::Element* element) {
 HomeView::HomeView(Rml::ElementDocument& document) : document_(document) {
     document_.AddEventListener(Rml::EventId::Mousemove, this);
     document_.AddEventListener(Rml::EventId::Mouseout, this);
+    document_.AddEventListener(Rml::EventId::Dragstart, this);
+    document_.AddEventListener(Rml::EventId::Drag, this);
 }
 
 HomeView::~HomeView() { detach(); }
@@ -60,8 +64,11 @@ void HomeView::detach() {
     }
     attached_ = false;
     tilted_.reset();
+    held_.reset();
     document_.RemoveEventListener(Rml::EventId::Mousemove, this);
     document_.RemoveEventListener(Rml::EventId::Mouseout, this);
+    document_.RemoveEventListener(Rml::EventId::Dragstart, this);
+    document_.RemoveEventListener(Rml::EventId::Drag, this);
 }
 
 void HomeView::untilt() {
@@ -82,6 +89,14 @@ void HomeView::untilt() {
 }
 
 void HomeView::ProcessEvent(Rml::Event& event) {
+    if (event.GetId() == Rml::EventId::Dragstart) {
+        pickUp(event);
+        return;
+    }
+    if (event.GetId() == Rml::EventId::Drag) {
+        follow(event);
+        return;
+    }
     Rml::Context* context = document_.GetContext();
     // Only with "Full" animations, and not while a card is being dragged.
     if (context == nullptr || document_.IsClassSet("anim-reduced") || document_.IsClassSet("anim-none") ||
@@ -119,6 +134,144 @@ void HomeView::ProcessEvent(Rml::Event& event) {
                                                    tilt.spotX, tilt.spotY));
     }
     tilted_ = card->GetObserverPtr();
+}
+
+void HomeView::pickUp(Rml::Event& event) {
+    Rml::Element* card = cardOf(event.GetTargetElement());
+    if (card == nullptr || !card->IsClassSet("draggable")) {
+        return; // cards can be moved only in "My layout"
+    }
+    untilt();
+    held_ = card->GetObserverPtr();
+    heldInCarousel_ = card->IsClassSet("cv");
+    heldPos_ = card->GetAttribute<int>("pos", 0);
+    heldGame_ = card->GetAttribute<Rml::String>("game", "");
+    dragStart_ = Rml::Vector2f(event.GetParameter<float>("mouse_x", 0.0F), event.GetParameter<float>("mouse_y", 0.0F));
+    dragMove_ = Rml::Vector2f(0.0F, 0.0F);
+    card->SetClass("held", true);
+}
+
+void HomeView::follow(Rml::Event& event) {
+    Rml::Element* card = held_.get();
+    if (card == nullptr) {
+        return;
+    }
+    // The mouse move in dp; the carousel is also scaled down in narrow windows (fitCarousel).
+    const Rml::Vector2f mouse(event.GetParameter<float>("mouse_x", 0.0F), event.GetParameter<float>("mouse_y", 0.0F));
+    float divide = document_.GetContext()->GetDensityIndependentPixelRatio();
+    if (heldInCarousel_ && cardsScale_ > 0) {
+        divide *= cardsScale_;
+    }
+    dragMove_ = (mouse - dragStart_) / divide;
+    card->SetProperty("transform", heldInCarousel_ ? heldTransform(heldCard(heldPos_, dragMove_.x, dragMove_.y))
+                                                   : tileTransform(dragMove_.x, dragMove_.y, dragLean(dragMove_.x), kHeldScale));
+}
+
+void HomeView::glideAfterDrop(std::function<void()> reorder, std::function<void()> settled) {
+    reorder_ = std::move(reorder);
+    settled_ = std::move(settled);
+    glidePending_ = true; // done in afterUpdate: never while RmlUi is still finishing the drag
+}
+
+void HomeView::glide() {
+    glidePending_ = false;
+    Rml::Context* context = document_.GetContext();
+    const float ratio = context->GetDensityIndependentPixelRatio();
+
+    // 1. Where each game's card is before the new order: its place in the carousel, or its
+    //    position in the grid (each card says which game it shows: attribute "game").
+    std::map<Rml::String, int> oldPlace;
+    std::map<Rml::String, Rml::Vector2f> oldTile;
+    Rml::ElementList cards;
+    document_.QuerySelectorAll(cards, ".cv");
+    for (Rml::Element* e : cards) {
+        oldPlace[e->GetAttribute<Rml::String>("game", "")] = e->GetAttribute<int>("pos", 0);
+    }
+    Rml::ElementList tiles;
+    document_.QuerySelectorAll(tiles, "#grid .tile");
+    for (Rml::Element* e : tiles) {
+        oldTile[e->GetAttribute<Rml::String>("game", "")] = e->GetAbsoluteOffset(Rml::BoxArea::Border);
+    }
+    const Rml::String held = heldGame_;
+    const Rml::Vector2f move = dragMove_;
+    const int heldPos = heldPos_;
+    if (Rml::Element* card = held_.get()) {
+        card->RemoveProperty(Rml::PropertyId::Transform); // after the new order it may show another game
+        card->SetClass("held", false);
+    }
+    held_.reset();
+    heldGame_.clear();
+
+    // 2. The new order. Card transitions are still off: every card jumps to its new place.
+    if (reorder_) {
+        reorder_();
+        reorder_ = nullptr;
+    }
+    context->Update();
+
+    // 3. Each card is put back where its game was: the moved one under the mouse.
+    std::vector<Rml::ObserverPtr<Rml::Element>> moving;
+    Rml::Element* landing = nullptr;
+    cards.clear();
+    document_.QuerySelectorAll(cards, ".cv");
+    for (Rml::Element* e : cards) {
+        const auto game = e->GetAttribute<Rml::String>("game", "");
+        const int pos = e->GetAttribute<int>("pos", 0);
+        std::string start;
+        if (!held.empty() && game == held) {
+            start = heldTransform(heldCard(heldPos, move.x, move.y));
+            landing = e;
+        } else if (const auto it = oldPlace.find(game); it != oldPlace.end() && it->second != pos) {
+            start = slotTransform(it->second);
+        } else {
+            continue;
+        }
+        e->SetProperty("transform", start);
+        moving.push_back(e->GetObserverPtr());
+    }
+    tiles.clear();
+    document_.QuerySelectorAll(tiles, "#grid .tile");
+    for (Rml::Element* e : tiles) {
+        const auto game = e->GetAttribute<Rml::String>("game", "");
+        const auto it = oldTile.find(game);
+        if (it == oldTile.end()) {
+            continue;
+        }
+        Rml::Vector2f from = (it->second - e->GetAbsoluteOffset(Rml::BoxArea::Border)) / ratio;
+        const bool isHeld = !held.empty() && game == held;
+        if (isHeld) {
+            from += move;
+            landing = e;
+        } else if (std::abs(from.x) < 0.5F && std::abs(from.y) < 0.5F) {
+            continue;
+        }
+        e->SetProperty("transform", tileTransform(from.x, from.y, isHeld ? dragLean(move.x) : 0.0F,
+                                                  isHeld ? kHeldScale : 1.0F));
+        moving.push_back(e->GetObserverPtr());
+    }
+    context->Update();
+
+    // 4. Transitions back on (an update of its own: otherwise step 3 would be animated too),
+    //    then the cards leave those places: they glide to their new ones.
+    if (settled_) {
+        settled_();
+        settled_ = nullptr;
+    }
+    context->Update();
+    for (auto& card : moving) {
+        if (Rml::Element* e = card.get()) {
+            e->RemoveProperty(Rml::PropertyId::Transform);
+        }
+    }
+    if (landing != nullptr) {
+        landing->SetClass("landing", true); // outlined for a moment, as in the mockup
+        later(0.6F, [card = landing->GetObserverPtr()] {
+            if (Rml::Element* e = card.get()) {
+                e->SetClass("landing", false);
+            }
+        });
+    }
+    context->Update();
 }
 
 void HomeView::showAmbient(Rgb colour, float seconds) {
@@ -219,6 +372,9 @@ void HomeView::afterUpdate() {
     // too long, it is tightened back before anything is drawn.
     for (int pass = 0; pass < 2 && fitToolbar(); ++pass) {
         document_.UpdateDocument();
+    }
+    if (glidePending_) {
+        glide();
     }
     // Timed work that is due (several at once when a frame came late), oldest first.
     const double now = Rml::GetSystemInterface()->GetElapsedTime();
