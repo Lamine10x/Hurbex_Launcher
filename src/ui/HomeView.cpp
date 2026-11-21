@@ -66,11 +66,16 @@ void HomeView::detach() {
 
 void HomeView::untilt() {
     if (Rml::Element* card = tilted_.get()) {
-        for (const char* part : {".in", ".cover", ".spot"}) {
-            if (Rml::Element* e = card->QuerySelector(part)) {
-                e->RemoveProperty(Rml::PropertyId::Transform);
-                e->RemoveProperty(Rml::PropertyId::Decorator);
+        // The face (.in, .cover) only loses the tilt. Its decorator is the cover itself, given
+        // by the data binding: removing it emptied the card (the cover "disappeared").
+        for (const char* part : {".in", ".cover"}) {
+            if (Rml::Element* face = card->QuerySelector(part)) {
+                face->RemoveProperty(Rml::PropertyId::Transform);
             }
+        }
+        // The light spot is drawn only while the card leans.
+        if (Rml::Element* spot = card->QuerySelector(".spot")) {
+            spot->RemoveProperty(Rml::PropertyId::Decorator);
         }
     }
     tilted_.reset();
