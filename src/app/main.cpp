@@ -75,6 +75,7 @@ struct ShortcutTargets {
     bool showFrameCounter = false; // F9 (debug builds)
     hurbex::PaletteViewModel* palette = nullptr; // Ctrl K
     hurbex::LaunchService* launch = nullptr;     // F7 (debug): end the running games
+    hurbex::INavigator* navigator = nullptr;     // Esc on the pages without their own keys
     std::function<void(hurbex::AnimationLevel)> applyAnimations; // F11 (debug)
 };
 ShortcutTargets g_shortcuts;
@@ -93,6 +94,20 @@ bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int modifie
             g_shortcuts.palette->open();
         }
         return false;
+    }
+    // Esc on Statistics, Profile and Settings: back to the previous screen, like the game page
+    // (which handles its keys itself). Not while the palette is open (Esc closes it) or while
+    // the player types in a text box (Esc belongs to the box).
+    if (key == Rml::Input::KI_ESCAPE && g_shortcuts.navigator != nullptr &&
+        (g_shortcuts.palette == nullptr || !g_shortcuts.palette->isOpen())) {
+        const hurbex::Screen screen = g_shortcuts.navigator->current();
+        const Rml::Element* focus = context->GetFocusElement();
+        const bool typing = focus != nullptr && (focus->GetTagName() == "input" || focus->GetTagName() == "textarea");
+        if (!typing && (screen == hurbex::Screen::Stats || screen == hurbex::Screen::Profile ||
+                        screen == hurbex::Screen::Settings)) {
+            g_shortcuts.navigator->show(hurbex::parentScreen(screen));
+            return false;
+        }
     }
     if (key == Rml::Input::KI_F8) { // F8 : recharger les styles pendant le développement
         for (int i = 0; i < context->GetNumDocuments(); ++i) {
@@ -256,7 +271,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     };
     g_shortcuts.applyAnimations = applyAnimations;
     app.bus.subscribe<hurbex::events::PartieTerminee>(
-        [&](const hurbex::events::PartieTerminee&) { home.refresh(); });
+        [&](const hurbex::events::PartieTerminee&) { home.gameEnded(); });
 
     const auto screenFile = [&](const char* name) { return (exeDir / "ui" / "screens" / name).string(); };
     Rml::ElementDocument* doc = context->LoadDocument(screenFile("home.rml"));
@@ -480,7 +495,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     screens.add(hurbex::Screen::Game, context->LoadDocument(screenFile("game.rml")));
     screens.setGameOpener([&gamePage](const hurbex::GameId& id) { gamePage.open(id); });
     app.bus.subscribe<hurbex::events::PartieTerminee>(
-        [&gamePage](const hurbex::events::PartieTerminee&) { gamePage.refresh(); });
+        [&gamePage](const hurbex::events::PartieTerminee&) { gamePage.gameEnded(); });
 
     // Statistics screen: recomputed each time it is shown (sessions may have changed).
     hurbex::StatsViewModel statsPage(*app.storage, *app.library, translator);
@@ -704,6 +719,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     }
     nav.setPaletteOpener([&palette] { palette.open(); });
     g_shortcuts.palette = &palette;
+    g_shortcuts.navigator = &screens;
     g_shortcuts.launch = app.launch.get();
 
     if (!bench && hurbex::WelcomeViewModel::shouldShow(*app.storage)) {
@@ -881,6 +897,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     benchmark.reset(); // stops its timer thread before the view-model goes away
 
     home.setView(nullptr);
+    homeView.detach(); // before Rml::Shutdown() destroys its document
     app.notifications->setOnChanged({});
     g_shortcuts = {};
     Rml::Shutdown();

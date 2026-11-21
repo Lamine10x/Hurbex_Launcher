@@ -90,6 +90,8 @@ public:
     void open(const GameId& id);
     // Reloads the shown game (after a session, a scan…).
     void refresh();
+    // A game ended: the "Launching…" line is out of date, the play time changed.
+    void gameEnded();
     // Plays a UI sound, set by src/app; optional.
     void setSound(std::function<void(const char*)> sound) { sound_ = std::move(sound); }
 

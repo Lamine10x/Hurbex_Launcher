@@ -106,6 +106,9 @@ public:
     // Runs `work` on the first frame drawn `seconds` from now. Frames are drawn only while
     // something moves on screen: use it while an animation runs (the spinning dice).
     virtual void later(float seconds, std::function<void()> work) = 0;
+    // Number of cards on one row of the grid (it depends on the window width): Up and Down
+    // move by one row. 1 when the grid is not shown.
+    [[nodiscard]] virtual int gridColumns() const = 0;
 };
 
 // A collection line of the right-click menu (tick = the game is in it).
@@ -130,6 +133,8 @@ public:
 
     // Relit la bibliothèque (après une analyse, une partie…) et met l'écran à jour.
     void refresh();
+    // A game ended: the "Launching…" line of the sheet is out of date, the play time changed.
+    void gameEnded();
 
     // Connects the View once home.rml is loaded (may stay null, e.g. before loading).
     void setView(IHomeView* view);

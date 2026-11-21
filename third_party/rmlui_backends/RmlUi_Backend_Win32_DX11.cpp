@@ -358,6 +358,16 @@ static LRESULT CALLBACK WindowProcedureHandler(HWND window_handle, UINT message,
 		return 0;
 	}
 	break;
+	case WM_GETMINMAXINFO:
+	{
+		// Hurbex: the window cannot get smaller than the screens are made for (the toolbar
+		// and the game sheet need about 1180 x 700 dp), whatever the screen scale.
+		const float ratio = GetDensityIndependentPixelRatio(window_handle);
+		MINMAXINFO* info = reinterpret_cast<MINMAXINFO*>(l_param);
+		info->ptMinTrackSize.x = static_cast<LONG>(1180.f * ratio);
+		info->ptMinTrackSize.y = static_cast<LONG>(700.f * ratio);
+		return 0;
+	}
 	case WM_SIZE:
 	{
 		const int width = LOWORD(l_param);

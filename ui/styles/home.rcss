@@ -202,7 +202,7 @@
     cursor: text;
 }
 #toolbar .field {
-    width: 150dp;
+    width: 120dp;
     padding: 0 14dp;
     border-radius: 19dp;
     background-color: #161616;
@@ -231,6 +231,10 @@
     transition: background-color 0.2s cubic-out, transform 0.14s back-out;
 }
 #toolbar .pill:hover { background-color: #262626; }
+/* The toolbar would wrap (many collections, a box open, a narrow window): the dice keeps
+   only its icon and the counter steps aside (HomeView::fitToolbar sets "tight"). */
+#toolbar.tight .dice .label, #toolbar.tight .counter { display: none; }
+#toolbar.tight { gap: 6dp; }
 #toolbar .pill:active { transform: scale(0.94); }
 #toolbar .pill .icon { margin: 0; }
 #toolbar .sort .icon { width: 14dp; height: 14dp; }
@@ -572,7 +576,7 @@
 #toast {
     position: absolute;
     left: 0; right: 0;
-    bottom: 28dp;
+    bottom: 54dp; /* above the line of hints */
     width: 420dp;
     margin: 0 auto;
     padding: 12dp 18dp;

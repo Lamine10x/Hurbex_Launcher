@@ -217,10 +217,14 @@ void ProfileViewModel::refresh() {
     shareCard_.fontsFolder = fontsFolder_;
     shareStatus_.clear();
 
-    // Recent activity: the last four sessions.
+    // Recent activity: the last four sessions. A game that closed within the first minute
+    // (failed start) would read "Played 0 min": it is left out.
     activity_.clear();
     const auto now = Clock::now();
     for (auto it = sessions.rbegin(); it != sessions.rend() && activity_.size() < 4; ++it) {
+        if (it->duration() < std::chrono::minutes(1)) {
+            continue;
+        }
         const auto game = library_.find(it->game);
         const int days = daysBetween(it->end, now);
         activity_.push_back({std::format("{} {} {} {}", tr_.tr("profile.played"), formatDuration(it->duration(), units),

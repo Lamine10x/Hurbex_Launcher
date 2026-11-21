@@ -129,6 +129,11 @@ void GameViewModel::open(const GameId& id) {
     refresh();
 }
 
+void GameViewModel::gameEnded() {
+    status_.clear();
+    refresh();
+}
+
 void GameViewModel::refresh() {
     if (game_.id.empty()) {
         return;

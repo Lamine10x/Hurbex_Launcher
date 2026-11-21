@@ -156,6 +156,15 @@ void WelcomeViewModel::onKey(Rml::DataModelHandle, Rml::Event& event, const Rml:
         }
         Rml::VariantList none;
         onNext(model_, event, none);
+    } else if (key == Rml::Input::KI_ESCAPE) {
+        // Esc: one step back; on the first step it leaves the welcome (opened again from the
+        // Settings by mistake, or skipped on the first start: the defaults stay).
+        if (step_ > 1) {
+            --step_;
+            model_.DirtyVariable("step");
+        } else {
+            finish();
+        }
     }
 }
 

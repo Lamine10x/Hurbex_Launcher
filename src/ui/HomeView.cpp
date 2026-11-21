@@ -52,7 +52,14 @@ HomeView::HomeView(Rml::ElementDocument& document) : document_(document) {
     document_.AddEventListener(Rml::EventId::Mouseout, this);
 }
 
-HomeView::~HomeView() {
+HomeView::~HomeView() { detach(); }
+
+void HomeView::detach() {
+    if (!attached_) {
+        return;
+    }
+    attached_ = false;
+    tilted_.reset();
     document_.RemoveEventListener(Rml::EventId::Mousemove, this);
     document_.RemoveEventListener(Rml::EventId::Mouseout, this);
 }
@@ -160,8 +167,54 @@ void HomeView::fitCarousel() {
     document_.GetContext()->Update();
 }
 
+bool HomeView::fitToolbar() {
+    // When the toolbar would take two lines (many collections, a box open, a narrow window),
+    // the dice keeps only its icon and the counter steps aside (class "tight", home.rcss).
+    Rml::Element* bar = document_.GetElementById("toolbar");
+    if (bar == nullptr || bar->GetNumChildren() == 0) {
+        return false;
+    }
+    const float width = bar->GetClientWidth();
+    float content = 0; // width of what comes and goes on the left: chips, collection box, search
+    bool wrapped = false;
+    float firstBottom = -1; // a child starting below the first one's bottom is on a second line
+    for (int i = 0; i < bar->GetNumChildren(); ++i) {
+        Rml::Element* child = bar->GetChild(i);
+        if (!child->IsVisible() || child->GetOffsetWidth() <= 0) {
+            continue;
+        }
+        if (child->IsClassSet("seg") || child->IsClassSet("find") || child->IsClassSet("field") || child->IsClassSet("activity")) {
+            content += child->GetOffsetWidth();
+        }
+        const float top = child->GetAbsoluteTop();
+        if (firstBottom < 0) {
+            firstBottom = top + child->GetOffsetHeight();
+        } else if (top >= firstBottom) {
+            wrapped = true;
+        }
+    }
+    if (!tight_ && wrapped) {
+        tight_ = true;
+        tightWidth_ = width;
+        tightContent_ = content;
+        bar->SetClass("tight", true);
+        return true;
+    }
+    if (tight_ && (width > tightWidth_ + 1.0F || content < tightContent_ - 1.0F)) {
+        tight_ = false; // more room now: try the full toolbar again (tightened back if needed)
+        bar->SetClass("tight", false);
+        return true;
+    }
+    return false;
+}
+
 void HomeView::afterUpdate() {
     fitCarousel();
+    // A change is laid out at once (this frame), then checked again: un-tightened but still
+    // too long, it is tightened back before anything is drawn.
+    for (int pass = 0; pass < 2 && fitToolbar(); ++pass) {
+        document_.UpdateDocument();
+    }
     // Timed work that is due (several at once when a frame came late), oldest first.
     const double now = Rml::GetSystemInterface()->GetElapsedTime();
     const auto due = std::ranges::upper_bound(timed_, now, {}, &Timed::at);
@@ -227,6 +280,30 @@ void HomeView::afterUpdate() {
     if (Rml::Element* card = document_.QuerySelector("#grid .tile.selected")) {
         card->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest));
     }
+}
+
+int HomeView::gridColumns() const {
+    // The cards of the first row share the same top: count them.
+    Rml::Element* grid = document_.GetElementById("grid");
+    if (grid == nullptr) {
+        return 1;
+    }
+    int columns = 0;
+    float firstTop = 0;
+    for (int i = 0; i < grid->GetNumChildren(); ++i) {
+        Rml::Element* tile = grid->GetChild(i);
+        if (!tile->IsClassSet("tile")) {
+            continue;
+        }
+        const float top = tile->GetAbsoluteTop();
+        if (columns == 0) {
+            firstTop = top;
+        } else if (top > firstTop + 1.0F) {
+            break;
+        }
+        ++columns;
+    }
+    return std::max(columns, 1);
 }
 
 void HomeView::focusSearch(bool focus) {

@@ -43,8 +43,9 @@
                     <span class="button ghost" data-if="has_launcher" data-event-click="play_launcher()"><span class="icon i-gamepad"></span>game.open_launcher</span>
                     <span class="button ghost" data-event-click="change_cover()"><span class="icon i-edit"></span><span>game.change_cover</span></span>
                     <span class="button ghost" data-if="has_cover" data-event-click="reset_cover()"><span>game.reset_cover</span></span>
-                    <span class="status">{{ status }}</span>
                 </div>
+                <!-- "Launching…", "Already running…": on its own line under the buttons. -->
+                <div class="status" data-if="status != ''">{{ status }}</div>
             </div>
         </div>
 

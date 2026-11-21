@@ -134,6 +134,8 @@
                     <div class="row"><span class="key">settings.k_arrows</span><span>settings.k_arrows_text</span></div>
                     <div class="row"><span class="key">settings.k_enter</span><span>settings.k_enter_text</span></div>
                     <div class="row"><span class="key">V</span><span>settings.k_v_text</span></div>
+                    <div class="row"><span class="key">R</span><span>settings.k_r_text</span></div>
+                    <div class="row"><span class="key">settings.k_menu</span><span>settings.k_menu_text</span></div>
                     <div class="row"><span class="key">/</span><span>settings.k_slash_text</span></div>
                     <div class="row"><span class="key">CTRL K</span><span>settings.k_ctrlk_text</span></div>
                     <div class="row"><span class="key">settings.k_letter</span><span>settings.k_letter_text</span></div>

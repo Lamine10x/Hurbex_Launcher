@@ -70,7 +70,7 @@
     background-color: #00000022;
     font-size: 10dp;
 }
-.status { margin-left: 8dp; color: #a3a3a3; }
+.status { margin-top: 12dp; font-size: 13dp; color: #a3a3a3; }
 .button.on { border-color: #f2f2f2; }
 
 #tabs {
@@ -113,7 +113,7 @@ textarea.note:focus, input.text:focus { border-color: #a3a3a3; }
     border-radius: 18dp;
     background-color: #0b0b0b;
 }
-.disk .path { font-family: Oxanium; font-size: 12dp; color: #a3a3a3; margin-bottom: 12dp; }
+.disk .path { font-family: Oxanium; font-size: 12dp; color: #a3a3a3; margin-bottom: 12dp; word-break: break-all; }
 .disk .row { display: flex; justify-content: space-between; margin-bottom: 14dp; }
 .disk .value { font-family: Oxanium; font-weight: 700; }
 .button.wide { display: block; text-align: center; }
@@ -173,7 +173,7 @@ textarea.note:focus, input.text:focus { border-color: #a3a3a3; }
 
 /* Properties: the program of the game, with Choose and Automatic. */
 .exe-row { display: flex; align-items: center; gap: 8dp; }
-.exe-row .path { font-family: Oxanium; font-size: 12dp; color: #cfcfcf; }
+.exe-row .path { font-family: Oxanium; font-size: 12dp; color: #cfcfcf; word-break: break-all; }
 .exe-row .grow { flex: 1; }
 
 /* Description of the game (IGDB) at the top of the overview, with its source. */

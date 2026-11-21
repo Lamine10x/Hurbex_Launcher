@@ -160,7 +160,7 @@
     "exe_by_platform": "Lancé par la plateforme",
     "exe_changed": "Programme du jeu enregistré.",
     "info_source": "Infos : boutique Steam et IGDB",
-    "info_source_english": "Infos : IGDB (en anglais, pas de texte français trouvé)"
+    "info_source_english": "Infos en anglais : pas de texte français trouvé pour ce jeu"
   },
   "units": {
     "hour": "h",
@@ -388,6 +388,9 @@
     "k_enter": "ENTRÉE",
     "k_enter_text": "Jouer",
     "k_v_text": "Grille / carrousel",
+    "k_r_text": "Choisir un jeu au hasard",
+    "k_menu": "MENU / CLIC DROIT",
+    "k_menu_text": "Plus d'actions sur le jeu",
     "k_slash_text": "Filtrer par nom",
     "k_ctrlk_text": "Recherche de jeux et d'actions",
     "k_letter": "UNE LETTRE",

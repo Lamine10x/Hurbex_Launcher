@@ -160,7 +160,7 @@
     "exe_by_platform": "Started by the platform",
     "exe_changed": "Game program saved.",
     "info_source": "Details: Steam store and IGDB",
-    "info_source_english": "Details: IGDB"
+    "info_source_english": "Details in English: no French text found for this game"
   },
   "units": {
     "hour": "h",
@@ -388,6 +388,9 @@
     "k_enter": "ENTER",
     "k_enter_text": "Play",
     "k_v_text": "Grid / carousel",
+    "k_r_text": "Pick a random game",
+    "k_menu": "MENU / RIGHT CLICK",
+    "k_menu_text": "More actions on the game",
     "k_slash_text": "Filter by name",
     "k_ctrlk_text": "Search games and actions",
     "k_letter": "A LETTER",

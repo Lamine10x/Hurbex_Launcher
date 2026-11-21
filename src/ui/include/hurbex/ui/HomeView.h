@@ -34,13 +34,19 @@ public:
     void placeMenu(float x, float y, bool atSelectedCard) override;
     void afterNextUpdate(std::function<void()> work) override { later_.push_back(std::move(work)); }
     void later(float seconds, std::function<void()> work) override;
+    [[nodiscard]] int gridColumns() const override;
 
     // To call after Rml::Context::Update(): the cards created by the data bindings
     // exist only from then on, so the scrolling asked by revealSelected() happens here.
     void afterUpdate();
 
+    // Stops listening to the document. To call before Rml::Shutdown(), which destroys the
+    // document: the destructor would otherwise touch it after it is gone (crash on exit).
+    void detach();
+
 private:
     Rml::ElementDocument& document_;
+    bool attached_ = true;
     bool revealPending_ = false;
     bool focusCollectionPending_ = false;
     bool focusSearchPending_ = false;
@@ -54,6 +60,10 @@ private:
     std::vector<Timed> timed_; // kept in time order
     float cardsScale_ = 0;      // scale last given to the carousel (#cards)
     void fitCarousel();
+    // Toolbar on one line: hides the dice's label and the counter when it would wrap.
+    bool fitToolbar(); // true when it changed the toolbar
+    bool tight_ = false;
+    float tightWidth_ = 0, tightContent_ = 0; // toolbar width and left content when tightened
 
     // Cards leaning toward the mouse (HomeSheet.h, cardTilt), with "Full" animations only.
     void ProcessEvent(Rml::Event& event) override;

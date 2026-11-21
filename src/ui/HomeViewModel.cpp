@@ -207,6 +207,14 @@ bool HomeViewModel::bind(Rml::Context& context) {
     return true;
 }
 
+void HomeViewModel::gameEnded() {
+    status_.clear();
+    refresh();
+    if (model_) {
+        model_.DirtyVariable("status");
+    }
+}
+
 void HomeViewModel::refresh() {
     // Playtime and last session of every game, for the "Playtime" / "Last played" sorts.
     stats_.clear();
@@ -248,7 +256,11 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
         std::string sub = tr_.tr("home.never_played");
         if (stats.lastPlayed) {
             const int days = daysBetween(*stats.lastPlayed, now);
-            sub = upper(std::format("{} h · {}", hours,
+            // Under an hour: minutes ("25 MIN"), not "0 H".
+            const auto minutes = std::chrono::duration_cast<std::chrono::minutes>(stats.playtime).count();
+            const std::string played = hours > 0 ? std::format("{} {}", hours, tr_.tr("units.hour"))
+                                                 : std::format("{} {}", minutes, tr_.tr("units.minute"));
+            sub = upper(std::format("{} · {}", played,
                                     days == 0 ? tr_.tr("home.today_short") : std::format("{} {}", days, tr_.tr("home.days_short"))));
         }
         // Games of a local folder: the proper name found online wins over the folder's name.
@@ -731,6 +743,13 @@ void HomeViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
     case Rml::Input::KI_ESCAPE: closeSortMenu(); break;
     case Rml::Input::KI_LEFT: repeatMove(-1); break;
     case Rml::Input::KI_RIGHT: repeatMove(+1); break;
+    case Rml::Input::KI_UP:   // in the grid, one row up or down
+    case Rml::Input::KI_DOWN:
+        if (gridView_ && !searchOpen_ && view_ != nullptr) {
+            const int row = view_->gridColumns();
+            repeatMove(key == Rml::Input::KI_UP ? -row : row);
+        }
+        break;
     case Rml::Input::KI_HOME:
         if (!searchOpen_) {
             select(0);
