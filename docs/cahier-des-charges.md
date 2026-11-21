@@ -328,7 +328,7 @@ Une application native C++20 en un seul processus ; le détail et les justificat
 | Donnée                                                       | Source                                                                                       |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
 | Jeux installés, dossiers, exécutables, mises à jour requises | Fichiers locaux de chaque plateforme                                                         |
-| Fiches (description, genres, captures)                       | IGDB (compte développeur Twitch)                                                             |
+| Fiches (description, genres, captures)                       | API de la boutique Steam (texte en français, sans clé), IGDB en secours (compte Twitch)      |
 | Jaquettes, logos, bannières                                  | SteamGridDB                                                                                  |
 | Prix et promos                                               | GG.deals (cité avec lien)                                                                    |
 | Emplacements des sauvegardes                                 | Manifeste communautaire de Ludusavi                                                          |

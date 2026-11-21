@@ -15,7 +15,7 @@ Specification (French): docs/cahier-des-charges.md · Work plan: docs/plan-de-tr
   - Supabase (free tier, EU region) online, v1.1 only: accounts, profiles, friends, presence, chat, invites, wishlist (supabase/)
 - Login: with the player's DISCORD account only (OAuth2 through Supabase Auth's Discord provider, opened in the system browser). Scopes: identify, guilds; relationships.read (friends list) only if Discord grants Social SDK access — otherwise suggest friends from shared Discord servers. No email codes, no passwords in Hurbex
 - WinHTTP + yyjson, WIC, miniaudio, PresentMon, WinSparkle
-- Metadata from APIs only (IGDB, SteamGridDB, GG.deals, Ludusavi manifest) — no scraping
+- Metadata from APIs only (Steam store API, IGDB, SteamGridDB, GG.deals, Ludusavi manifest) — no scraping
 - No new library without telling me why, its license and its size
 
 ## Budgets (exceeding one = task not done)
