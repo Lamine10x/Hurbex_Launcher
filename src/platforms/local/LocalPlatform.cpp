@@ -30,10 +30,21 @@ std::string simple(const std::string& text) {
 }
 
 bool looksLikeTool(const std::string& filename) {
-    static constexpr std::array<std::string_view, 9> kWords = {
-        "unins", "setup", "install", "crash", "redist", "vc_redist", "dxsetup", "update", "launcherhelper"};
+    static constexpr std::array<std::string_view, 13> kWords = {
+        "unins", "setup", "install", "crash", "redist", "vc_redist", "dxsetup", "update", "launcherhelper",
+        "quicksfv", "prereq", "dxweb", "dotnet"};
     const auto name = lower(filename);
     return std::ranges::any_of(kWords, [&](std::string_view w) { return name.find(w) != std::string::npos; });
+}
+
+// Folders of installers and checksums that come with a game (or with a repack that was not
+// installed yet): nothing inside is the game.
+bool isToolFolder(const std::string& folderName) {
+    static constexpr std::array<std::string_view, 13> kFolders = {
+        "_redist", "redist", "_commonredist", "commonredist", "directx", "md5", "prerequisites",
+        "prereqs", "_installer", "installer", "installers", "dotnet", "vcredist"};
+    const auto name = lower(folderName);
+    return std::ranges::find(kFolders, name) != kFolders.end();
 }
 
 } // namespace
@@ -201,8 +212,13 @@ fs::path LocalPlatform::pickExecutable(const fs::path& gameDir) {
             it.disable_recursion_pending(); // files at depth 3 are read, not their subfolders
         }
         const auto& path = it->path();
-        if (!it->is_regular_file(ec) || lower(path.extension().string()) != ".exe" ||
-            looksLikeTool(path.filename().string())) {
+        // (pathToUtf8, never .string(): a Japanese or Chinese file name would throw.)
+        if (it->is_directory(ec) && isToolFolder(pathToUtf8(path.filename()))) {
+            it.disable_recursion_pending(); // _Redist, MD5…: not looked into
+            continue;
+        }
+        if (!it->is_regular_file(ec) || lower(pathToUtf8(path.extension())) != ".exe" ||
+            looksLikeTool(pathToUtf8(path.filename()))) {
             continue;
         }
         const auto size = it->file_size(ec);
@@ -249,7 +265,7 @@ std::vector<Game> LocalPlatform::detect() const {
             }
             Game g;
             g.platform = PlatformId::Local;
-            g.platformGameId = exe.generic_string();
+            g.platformGameId = pathToGenericUtf8(exe);
             g.id = makeGameId(PlatformId::Local, g.platformGameId);
             g.name = cleanFolderName(pathToUtf8(entry.path().filename()));
             g.installDir = entry.path();

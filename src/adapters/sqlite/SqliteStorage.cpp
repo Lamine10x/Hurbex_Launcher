@@ -1,4 +1,5 @@
 #include "hurbex/adapters/SqliteStorage.h"
+#include "hurbex/core/Utf8Path.h"
 
 #include <array>
 #include <chrono>
@@ -208,8 +209,8 @@ std::vector<Game> SqliteStorage::loadGames() {
         }
         g.platformGameId = s.text(2);
         g.name = s.text(3);
-        g.installDir = std::filesystem::path(s.text(4));
-        g.executable = std::filesystem::path(s.text(5));
+        g.installDir = pathFromUtf8(s.text(4));
+        g.executable = pathFromUtf8(s.text(5));
         g.needsUpdate = s.integer(6) != 0;
         g.favorite = s.integer(7) != 0;
         g.hidden = s.integer(8) != 0;
@@ -229,7 +230,7 @@ void SqliteStorage::upsertGame(const Game& g) {
                 "platform=?2, platform_game_id=?3, name=?4, install_dir=?5, executable=?6, needs_update=?7, "
                 "favorite=?8, hidden=?9, custom_order=?10");
     s.bind(1, g.id).bind(2, std::string(toKey(g.platform))).bind(3, g.platformGameId).bind(4, g.name);
-    s.bind(5, g.installDir.generic_string()).bind(6, g.executable.generic_string());
+    s.bind(5, pathToGenericUtf8(g.installDir)).bind(6, pathToGenericUtf8(g.executable));
     s.bind(7, std::int64_t{g.needsUpdate}).bind(8, std::int64_t{g.favorite}).bind(9, std::int64_t{g.hidden});
     s.bind(10, std::int64_t{g.customOrder}).bind(11, toMs(Clock::now()));
     s.step();
@@ -290,7 +291,7 @@ void SqliteStorage::addSaveCopy(const SaveCopy& c) {
     std::scoped_lock lock(mutex_);
     Statement s(db_.get(), "INSERT INTO saves (game_id, created_ms, location, size_bytes, automatic) "
                            "VALUES (?1, ?2, ?3, ?4, ?5)");
-    s.bind(1, c.game).bind(2, toMs(c.createdAt)).bind(3, c.location.generic_string());
+    s.bind(1, c.game).bind(2, toMs(c.createdAt)).bind(3, pathToGenericUtf8(c.location));
     s.bind(4, static_cast<std::int64_t>(c.sizeBytes)).bind(5, std::int64_t{c.automatic});
     s.step();
 }
@@ -302,7 +303,7 @@ std::vector<SaveCopy> SqliteStorage::saveCopiesFor(const GameId& id) {
                            "ORDER BY created_ms DESC");
     s.bind(1, id);
     while (s.step()) {
-        out.push_back(SaveCopy{id, fromMs(s.integer(0)), std::filesystem::path(s.text(1)),
+        out.push_back(SaveCopy{id, fromMs(s.integer(0)), pathFromUtf8(s.text(1)),
                                static_cast<std::uint64_t>(s.integer(2)), s.integer(3) != 0});
     }
     return out;

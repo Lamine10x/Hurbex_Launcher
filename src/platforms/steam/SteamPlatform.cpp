@@ -1,5 +1,6 @@
 #include "hurbex/platforms/SteamPlatform.h"
 
+#include "hurbex/core/Utf8Path.h"
 #include "hurbex/platforms/Vdf.h"
 
 #include <charconv>
@@ -135,7 +136,7 @@ std::vector<Game> SteamPlatform::detect() const {
     std::error_code ec;
     for (const auto& lib : libraries) {
         for (const auto& entry : fs::directory_iterator(lib / "steamapps", ec)) {
-            const auto file = entry.path().filename().string();
+            const auto file = pathToUtf8(entry.path().filename()); // .string() throws on a Japanese name
             if (!file.starts_with("appmanifest_") || entry.path().extension() != ".acf") {
                 continue;
             }

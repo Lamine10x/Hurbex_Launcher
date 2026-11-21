@@ -1,5 +1,6 @@
 #include "FakeSystem.h"
 #include "TempDir.h"
+#include "hurbex/core/Utf8Path.h"
 #include "hurbex/platforms/LocalPlatform.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -46,6 +47,42 @@ TEST_CASE("Local folder: Unreal games are found three levels down") {
     const auto games = local.detect();
     REQUIRE(games.size() == 1);
     CHECK(games[0].executable.filename() == "Ruins-Win64-Shipping.exe");
+}
+
+TEST_CASE("Local folder: checksum and redistributable tools are never the game") {
+    test::TempDir dir;
+    dir.write("Persona 3 Reload/_Redist/QuickSFV.EXE", std::string(90000, 'x'));
+    dir.write("Persona 3 Reload/MD5/QuickSFV.EXE", std::string(90000, 'x'));
+    dir.write("Persona 3 Reload/P3R/Binaries/Win64/P3R-Win64-Shipping.exe", std::string(70000, 'x'));
+    // A repack that was never installed: only its installer and checksum tool, no game.
+    dir.write("Well Dweller (FitGirl Repack)/setup.exe", std::string(90000, 'x'));
+    dir.write("Well Dweller (FitGirl Repack)/MD5/QuickSFV.EXE", std::string(90000, 'x'));
+    test::FakeSystem sys;
+    LocalPlatform local(sys, {dir.path()});
+    const auto games = local.detect();
+    REQUIRE(games.size() == 1);
+    CHECK(games[0].executable.filename() == "P3R-Win64-Shipping.exe");
+}
+
+TEST_CASE("Local folder: Japanese file names do not stop the scan") {
+    test::TempDir dir;
+    // Japanese games often ship files named in Japanese ("ゲーム" = game, "説明書" = manual).
+    dir.write(std::filesystem::path(L"Shrine/ゲーム.exe"), std::string(5000, 'x'));
+    dir.write(std::filesystem::path(L"Shrine/説明書.txt"), "manual");
+    test::FakeSystem sys;
+    LocalPlatform local(sys, {dir.path()});
+    std::vector<Game> games;
+    REQUIRE_NOTHROW(games = local.detect());
+    REQUIRE(games.size() == 1);
+    CHECK(games[0].name == "Shrine");
+}
+
+TEST_CASE("Paths saved as text: UTF-8 with slashes, accents and Japanese alike") {
+    const std::filesystem::path accents = pathFromUtf8("C:/Jeux/\xc3\x89lan/game.exe"); // "Élan"
+    CHECK(pathToGenericUtf8(accents) == "C:/Jeux/\xc3\x89lan/game.exe");
+    CHECK(pathFromUtf8(pathToGenericUtf8(accents)) == accents);
+    const std::filesystem::path japanese(L"C:/Jeux/\u30b2\u30fc\u30e0/game.exe");
+    CHECK(pathFromUtf8(pathToGenericUtf8(japanese)) == japanese); // generic_string() would throw here
 }
 
 TEST_CASE("Local folder: without a named exe, the biggest one near the top") {
