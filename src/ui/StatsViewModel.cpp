@@ -123,7 +123,6 @@ void StatsViewModel::refresh() {
     const auto best = stats.topGames.empty() ? std::chrono::seconds{1} : stats.topGames.front().playtime;
     for (const auto& g : stats.topGames) {
         const auto game = library_.find(g.game);
-        const auto c = gameColors(g.game);
         const double hours = std::chrono::duration<double, std::ratio<3600>>(g.playtime).count();
         std::string text = hours >= 10.0 ? std::format("{:.0f} {}", hours, units.hour)
                                          : std::format("{:.1f} {}", hours, units.hour);
@@ -132,7 +131,7 @@ void StatsViewModel::refresh() {
         }
         top_.push_back({game ? game->name : g.game, text,
                         std::format("{:.0f}%", 100.0 * static_cast<double>(g.playtime.count()) / static_cast<double>(best.count())),
-                        std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(c.accent), toHex(c.deep))});
+                        cardDecorator(g.game, coverLookup_ ? coverLookup_(g.game) : std::string())});
     }
     if (model_) {
         model_.DirtyAllVariables();

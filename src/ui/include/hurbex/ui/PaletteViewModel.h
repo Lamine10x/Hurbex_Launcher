@@ -43,6 +43,8 @@ public:
 
     // Shows / hides the palette document (set by src/app: the View).
     void setVisibility(std::function<void(bool)> setVisible) { setVisible_ = std::move(setVisible); }
+    // The cover file of a game (empty: none), for the small picture of each game line.
+    void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
 
     void open();
     void close();
@@ -63,6 +65,7 @@ private:
     INavigator& navigator_;
     const Translator& tr_;
     std::function<void(bool)> setVisible_;
+    std::function<std::string(const GameId&)> coverLookup_;
     Rml::DataModelHandle model_;
 
     bool open_ = false;

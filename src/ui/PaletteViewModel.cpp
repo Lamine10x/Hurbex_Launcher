@@ -96,8 +96,7 @@ void PaletteViewModel::rebuild() {
         row.firstOfGroup = i == 0 || entries_[i - 1].kind != e.kind;
         row.group = tr_.tr(row.game ? "palette.group_games" : "palette.group_actions");
         if (row.game) {
-            const auto c = gameColors(e.id);
-            row.art = std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(c.accent), toHex(c.deep));
+            row.art = cardDecorator(e.id, coverLookup_ ? coverLookup_(e.id) : std::string());
             if (const auto g = library_.find(e.id)) {
                 const auto hours = std::chrono::duration_cast<std::chrono::hours>(sessions_.totalPlaytime(e.id));
                 row.hint = std::format("{} · {} {}", tr_.tr("platform." + std::string(toKey(g->platform))),

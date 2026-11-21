@@ -530,6 +530,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
 
     // Statistics screen: recomputed each time it is shown (sessions may have changed).
     hurbex::StatsViewModel statsPage(*app.storage, *app.library, translator);
+    statsPage.setCoverLookup(coverOf);
     statsPage.bind(*context);
     screens.add(hurbex::Screen::Stats, context->LoadDocument(screenFile("stats.rml")));
     screens.onScreenChanged([&statsPage](hurbex::Screen s) {
@@ -543,6 +544,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     profilePage.bind(*context);
     screens.add(hurbex::Screen::Profile, context->LoadDocument(screenFile("profile.rml")));
     profilePage.setOnInitials([&nav](const Rml::String& initials) { nav.setProfileInitials(initials); });
+    profilePage.setCoverLookup(coverOf);
     // Share card: drawn with Hurbex's fonts; saved on a worker thread, copied on this thread.
     static hurbex::ShareCardRenderer shareCards;
     profilePage.setFontsFolder(exeDir / "assets" / "fonts");
@@ -724,6 +726,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
 
     // Command palette (Ctrl K or the header's Search button), a document above every screen.
     hurbex::PaletteViewModel palette(*app.library, *app.launch, *app.sessions, gameSettings, screens, translator);
+    palette.setCoverLookup(coverOf);
     palette.bind(*context);
     Rml::ElementDocument* paletteDoc = context->LoadDocument(screenFile("palette.rml"));
     palette.setVisibility([&screens, &sounds, &motion, paletteDoc](bool visible) {

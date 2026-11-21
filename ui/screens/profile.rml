@@ -50,6 +50,7 @@
                 <div class="muted" data-if="showcase.size == 0">profile.showcase_empty</div>
                 <div id="showcase">
                     <div class="card" data-for="g : showcase" data-style-decorator="g.art">
+                        <div class="shade"></div>
                         <div class="gloss"></div>
                         <div class="card-name">{{ g.name }}</div>
                         <div class="card-caption label">{{ g.caption }}</div>

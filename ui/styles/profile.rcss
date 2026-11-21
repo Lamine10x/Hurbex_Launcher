@@ -82,6 +82,13 @@
     border-radius: 16dp;
     border: 1dp #ffffff26;
 }
+/* Dark at the bottom, so that the name stays readable on a light cover. */
+#showcase .shade {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: 15dp;
+    decorator: vertical-gradient(#00000000 #000000c0);
+}
 #showcase .gloss {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;

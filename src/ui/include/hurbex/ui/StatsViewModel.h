@@ -9,6 +9,7 @@
 #include "hurbex/ui/Navigator.h"
 #include "hurbex/ui/Translator.h"
 
+#include <functional>
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Types.h>
 
@@ -41,8 +42,11 @@ public:
 
     bool bind(Rml::Context& context);
     void refresh(); // reads the sessions again (when the screen is shown, after a session)
+    // The cover file of a game (empty: none), for the small pictures of the most played games.
+    void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
 
 private:
+    std::function<std::string(const GameId&)> coverLookup_;
     void onPeriod(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
 
     IStorage& storage_;

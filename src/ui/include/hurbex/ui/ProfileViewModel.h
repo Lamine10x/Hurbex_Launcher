@@ -47,6 +47,8 @@ public:
 
     // Called with the new initials when the name changes (the header's avatar).
     void setOnInitials(std::function<void(const Rml::String&)> callback) { onInitials_ = std::move(callback); }
+    // The cover file of a game (empty: none), for the showcase cards; same lookup as the home screen.
+    void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
     // Share card (F-ST-07): `save` asks where ("Save as") and draws the PNG, then done(picked, ok)
     // on the UI thread; `copy` puts the picture on the clipboard. Both optional.
     void setShare(std::function<void(const ShareCard&, std::function<void(bool, bool)>)> save,
@@ -73,6 +75,7 @@ private:
     INavigator& navigator_;
     const Translator& tr_;
     std::function<void(const Rml::String&)> onInitials_;
+    std::function<std::string(const GameId&)> coverLookup_;
     std::function<void(const ShareCard&, std::function<void(bool, bool)>)> shareSave_;
     std::function<bool(const ShareCard&)> shareCopy_;
     std::filesystem::path fontsFolder_;

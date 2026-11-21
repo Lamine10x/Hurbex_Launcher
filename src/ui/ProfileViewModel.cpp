@@ -189,11 +189,11 @@ void ProfileViewModel::refresh() {
     showcase_.clear();
     for (std::size_t i = 0; i < ranked.size() && i < 3; ++i) {
         const auto game = library_.find(ranked[i].first);
-        const auto c = gameColors(ranked[i].first);
+        // The game's cover when it has one, otherwise its colour gradient (as on the home screen).
         showcase_.push_back({game ? game->name : ranked[i].first,
                              std::format("{} {} · {}", formatHours(ranked[i].second), units.hour,
                                          tr_.tr("profile.showcase_" + std::to_string(i))),
-                             std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(c.accent), toHex(c.deep))});
+                             cardDecorator(ranked[i].first, coverLookup_ ? coverLookup_(ranked[i].first) : std::string())});
     }
 
     // Share card: the same facts, already translated (the adapter only draws).
