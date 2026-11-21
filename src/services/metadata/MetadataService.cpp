@@ -65,6 +65,12 @@ std::optional<GameMetadata> parseMetadata(const std::string& json) {
         if (const char* text = yyjson_get_str(yyjson_obj_get(root, "description"))) {
             m.description = text;
         }
+        if (const char* name = yyjson_get_str(yyjson_obj_get(root, "name"))) {
+            m.name = name;
+        }
+        if (const char* lang = yyjson_get_str(yyjson_obj_get(root, "descriptionLang"))) {
+            m.descriptionLang = lang;
+        }
         yyjson_val* genres = yyjson_obj_get(root, "genres");
         std::size_t i = 0;
         std::size_t count = 0;
@@ -95,7 +101,8 @@ void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
         return;
     }
     const std::string url = links_.endpoint + "?name=" + urlEncode(game.name) +
-                            "&platform=" + std::string(toKey(game.platform)) + "&id=" + urlEncode(game.platformGameId);
+                            "&platform=" + std::string(toKey(game.platform)) + "&id=" + urlEncode(game.platformGameId) +
+                            "&lang=" + urlEncode(links_.language);
     const HttpHeaders headers = {{"Authorization", "Bearer " + links_.anonKey}, {"apikey", links_.anonKey}};
     network_.get(url, headers, [this, game, done = std::move(done)](HttpResponse r) mutable {
         if (r.status != 200) {

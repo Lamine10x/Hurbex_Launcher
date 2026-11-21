@@ -27,7 +27,7 @@ Game portal() {
 }
 
 std::string askUrl(const Game& g) {
-    return kEndpoint + "?name=" + urlEncode(g.name) + "&platform=steam&id=" + g.platformGameId;
+    return kEndpoint + "?name=" + urlEncode(g.name) + "&platform=steam&id=" + g.platformGameId + "&lang=en";
 }
 
 struct Setup {
@@ -51,8 +51,10 @@ struct Setup {
 } // namespace
 
 TEST_CASE("Metadata: the function's answer is read, only https covers are kept") {
-    const auto m = parseMetadata(R"({"cover":"https://cdn2.steamgriddb.com/grid/a.png","description":"Puzzles","genres":["Puzzle","Shooter"]})");
+    const auto m = parseMetadata(R"({"name":"Portal 2","descriptionLang":"fr","cover":"https://cdn2.steamgriddb.com/grid/a.png","description":"Puzzles","genres":["Puzzle","Shooter"]})");
     REQUIRE(m.has_value());
+    CHECK(m->name == "Portal 2");
+    CHECK(m->descriptionLang == "fr");
     CHECK(m->coverUrl == "https://cdn2.steamgriddb.com/grid/a.png");
     CHECK(m->description == "Puzzles");
     CHECK(m->genres.size() == 2);

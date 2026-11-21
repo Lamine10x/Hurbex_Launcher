@@ -24,6 +24,8 @@
 namespace hurbex {
 
 struct GameMetadata {
+    std::string name;                   // proper name (Steam store or IGDB), empty when unknown
+    std::string descriptionLang;        // "fr" or "en"
     std::string coverUrl;               // empty: no cover found
     std::string description;            // IGDB, when configured
     std::vector<std::string> genres;
@@ -47,6 +49,7 @@ struct MetadataLinks {
     std::string anonKey;  // public key of the project (may ship in the app)
     std::function<bool(const GameId&)> hasCover;
     std::function<bool(const GameId&, const std::filesystem::path& picture)> saveCover;
+    std::string language = "en"; // "fr": the Steam store's French texts when they exist
 };
 
 class MetadataService {
@@ -63,8 +66,8 @@ public:
     // database: call it when the screen needs it, not in a loop.
     [[nodiscard]] std::optional<GameMetadata> cached(const GameId& id);
 
-    // Version 2: the answers of version 1 had the cover only, they are asked again once.
-    [[nodiscard]] static std::string cacheKey(const GameId& id) { return "metadata.v2." + id; }
+    // Version 3: the answers before it had no proper name nor French text: asked again once.
+    [[nodiscard]] static std::string cacheKey(const GameId& id) { return "metadata.v3." + id; }
 
 private:
     void download(const Game& game, const std::string& url, std::function<void(bool)> done);
