@@ -87,6 +87,7 @@ private:
     Rml::DataModelHandle model_;
 
     Rml::String section_ = "library", animations_ = "full", language_ = "fr", newFolder_, platforms_, status_;
+    bool launchScreen_ = true;
     bool sounds_ = true, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
          metadataOnline_ = true, languageChanged_ = false;
     int volume_ = 50;

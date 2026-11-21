@@ -44,6 +44,7 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.Bind("volume", &volume_);
     ctor.Bind("sleep", &sleep_);
     ctor.Bind("close_launcher", &closeLauncher_);
+    ctor.Bind("launch_screen", &launchScreen_);
     ctor.Bind("saves_auto", &savesAuto_);
     ctor.Bind("scan_on_start", &scanOnStart_);
     ctor.Bind("metadata_online", &metadataOnline_);
@@ -97,6 +98,7 @@ void SettingsViewModel::refresh() {
     language_ = readLanguage(storage_.setting(key(kLanguage)), tr_.tr("app.locale"));
     sleep_ = readSwitch(storage_.setting(key(kSleep)), true);
     closeLauncher_ = readSwitch(storage_.setting(key(kCloseLauncher)), true);
+    launchScreen_ = readSwitch(storage_.setting(key(kLaunchScreen)), true);
     savesAuto_ = readSwitch(storage_.setting(key(kSavesAuto)), true);
     scanOnStart_ = readSwitch(storage_.setting(key(kScanOnStart)), true);
     metadataOnline_ = readSwitch(storage_.setting(key(kMetadataOnline)), true);
@@ -185,6 +187,8 @@ void SettingsViewModel::onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::V
         if (actions_.applySleep) {
             actions_.applySleep(sleep_);
         }
+    } else if (name == "launch_screen") {
+        flip(launchScreen_, kLaunchScreen); // read at each launch by src/app
     } else if (name == "close_launcher") {
         flip(closeLauncher_, kCloseLauncher);
         if (actions_.applyCloseLauncher) {

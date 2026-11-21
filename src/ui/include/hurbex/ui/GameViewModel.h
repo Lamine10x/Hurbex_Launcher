@@ -50,8 +50,10 @@ struct GameActions {
     std::function<void(const GameId&)> resetCover;
     // Description and genres found online (IGDB); empty when unknown.
     std::function<GameInfo(const GameId&)> info;
-    // Asks for a program (Windows "Open" window, starting in `folder`); nothing if cancelled.
-    std::function<std::optional<std::filesystem::path>(const std::filesystem::path& folder)> pickProgram;
+    // Asks for a program (Windows "Open" window, starting in `folder`), right after the click;
+    // done(nothing) if cancelled.
+    std::function<void(const std::filesystem::path& folder, std::function<void(std::optional<std::filesystem::path>)>)>
+        pickProgram;
 };
 
 // A genre tag of the game page ("PLATFORM"); its own type (see SheetGenreVM in HomeViewModel.h).
@@ -141,6 +143,8 @@ private:
     bool favorite_ = false, hidden_ = false, admin_ = false, needsUpdate_ = false, hasExecutable_ = false, missing_ = false;
     bool hasCover_ = false; // the player chose a cover picture
     bool customExe_ = false; // the player chose the program
+    bool hasLauncher_ = false; // the game's store has a launcher (not a local folder)
+    bool infoEnglish_ = false; // the description is IGDB's English one
     Rml::String executable_; // program launched for this game (shown in Properties)
     Rml::String glow_;      // colour gradient of the glow at the top of the page
     Rml::String description_;          // IGDB, empty when unknown

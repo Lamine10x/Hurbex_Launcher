@@ -46,6 +46,52 @@ std::vector<std::uint8_t> encodeTga(const DecodedImage& image) {
     return out;
 }
 
+void roundCorners(DecodedImage& image, float radius) {
+    const int r = static_cast<int>(std::ceil(radius));
+    for (int y = 0; y < image.height; ++y) {
+        for (int x = 0; x < image.width; ++x) {
+            // Distance to the centre of the corner circle, for the pixels inside a corner square.
+            const float cx = x < r ? radius - 0.5F : (x >= image.width - r ? static_cast<float>(image.width) - radius - 0.5F : -1);
+            const float cy = y < r ? radius - 0.5F : (y >= image.height - r ? static_cast<float>(image.height) - radius - 0.5F : -1);
+            if (cx < 0 || cy < 0) {
+                continue;
+            }
+            const float d = std::hypot(static_cast<float>(x) - cx, static_cast<float>(y) - cy);
+            const float keep = std::clamp(radius - d + 0.5F, 0.0F, 1.0F); // 1 inside, 0 outside, soft edge
+            auto& alpha = image.rgba[(static_cast<std::size_t>(y) * image.width + x) * 4 + 3];
+            alpha = static_cast<std::uint8_t>(std::lround(alpha * keep));
+        }
+    }
+}
+
+bool roundTgaCorners(const std::filesystem::path& file, float radius) {
+    std::ifstream in(file, std::ios::binary);
+    std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    in.close();
+    if (bytes.size() < 18 || bytes[2] != 2 || bytes[16] != 32 || (bytes[17] & 0x20) == 0) {
+        return false; // not an uncompressed 32-bit TGA with rows from the top
+    }
+    DecodedImage image;
+    image.width = bytes[12] | (bytes[13] << 8);
+    image.height = bytes[14] | (bytes[15] << 8);
+    const std::size_t size = static_cast<std::size_t>(image.width) * image.height * 4;
+    if (bytes.size() < 18 + size) {
+        return false;
+    }
+    image.rgba.resize(size);
+    for (std::size_t i = 0; i < size; i += 4) { // BGRA -> RGBA
+        image.rgba[i] = bytes[18 + i + 2];
+        image.rgba[i + 1] = bytes[18 + i + 1];
+        image.rgba[i + 2] = bytes[18 + i];
+        image.rgba[i + 3] = bytes[18 + i + 3];
+    }
+    roundCorners(image, radius);
+    const auto out = encodeTga(image);
+    std::ofstream write(file, std::ios::binary | std::ios::trunc);
+    write.write(reinterpret_cast<const char*>(out.data()), static_cast<std::streamsize>(out.size()));
+    return static_cast<bool>(write);
+}
+
 std::optional<DecodedImage> WicImageDecoder::decodeCropped(const std::filesystem::path& file, int width, int height) {
     // WIC is COM: it needs COM started on this thread (a worker thread: multithreaded).
     const HRESULT init = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
@@ -88,10 +134,11 @@ std::optional<DecodedImage> WicImageDecoder::decodeCropped(const std::filesystem
 
 bool WicCoverImages::makeCover(const std::filesystem::path& picture, const std::filesystem::path& target) {
     WicImageDecoder decoder;
-    const auto image = decoder.decodeCropped(picture, kWidth, kHeight);
+    auto image = decoder.decodeCropped(picture, kWidth, kHeight);
     if (!image) {
         return false;
     }
+    roundCorners(*image, kCornerRadius);
     const auto bytes = encodeTga(*image);
     std::ofstream out(target, std::ios::binary | std::ios::trunc);
     out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));

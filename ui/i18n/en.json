@@ -70,7 +70,11 @@
     "today_short": "today",
     "never_played": "NEVER PLAYED",
     "retro_on": "Retro mode on. Type the code again to come back.",
-    "retro_off": "Back to the present."
+    "retro_off": "Back to the present.",
+    "scanning": "Scanning your games…",
+    "fetching_before": "Covers and details… ",
+    "fetching_after": " left",
+    "already_running": "This game is already running: Hurbex shows its window."
   },
   "platform": {
     "steam": "Steam",
@@ -155,7 +159,8 @@
     "exe_custom_help": "Chosen by you: Hurbex starts this program and follows it for the playtime.",
     "exe_by_platform": "Started by the platform",
     "exe_changed": "Game program saved.",
-    "info_source": "Description and genres: IGDB"
+    "info_source": "Details: Steam store and IGDB",
+    "info_source_english": "Details: IGDB"
   },
   "units": {
     "hour": "h",
@@ -404,7 +409,9 @@
     "export_button": "Export…",
     "export_running": "Choose where to save the export…",
     "export_done": "Export saved:",
-    "export_failed": "The export cannot be written there."
+    "export_failed": "The export cannot be written there.",
+    "launch_screen": "Launching screen",
+    "launch_screen_help": "The game’s name and \"Where I was\" while the game starts. It goes away as soon as the game is on screen."
   },
   "welcome": {
     "headline": "Your game library, on your PC, and nothing else.",

@@ -102,6 +102,10 @@
 
             <!-- Game and performance -->
             <div class="cascade" data-if="section == 'game'">
+                <div class="switch-row" data-event-click="toggle('launch_screen')">
+                    <div class="grow"><div>settings.launch_screen</div><div class="muted small">settings.launch_screen_help</div></div>
+                    <span class="switch" data-class-on="launch_screen"><span class="knob"></span></span>
+                </div>
                 <div class="switch-row" data-event-click="toggle('close_launcher')">
                     <div class="grow"><div>settings.close_launcher</div><div class="muted small">settings.close_launcher_help</div></div>
                     <span class="switch" data-class-on="close_launcher"><span class="knob"></span></span>

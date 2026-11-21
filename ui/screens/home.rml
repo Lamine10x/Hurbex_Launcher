@@ -11,7 +11,7 @@
 <body data-model="home" data-event-keydown="key_down(ev.key_identifier)" data-event-mousedown="body_mouse()"
       data-event-textinput="text_input(ev.text)"
       data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'"
-      data-class-settling="settling" data-class-retro="retro">
+      data-class-settling="settling" data-class-retro="retro" data-class-fast="fast">
     <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
     <div id="ambient"><div id="ambient-shade"></div></div>
 
@@ -96,6 +96,8 @@
                            data-event-focus="search_focus()" data-event-blur="search_blur()"/>
                 </div>
                 <div class="grow"></div>
+                <!-- What Hurbex is busy with: a scan, then covers and details. -->
+                <div class="pill activity pop" data-if="activity != ''"><span class="icon i-spinner"></span><span>{{ activity }}</span></div>
                 <div class="sort-wrap">
                     <div class="pill sort" data-event-mousedown="menu_stop()" data-event-click="toggle_sort_menu()">
                         <span>{{ sort_label }}</span><span class="icon alone small i-chevron-down"></span>

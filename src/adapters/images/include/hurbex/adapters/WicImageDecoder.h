@@ -33,6 +33,14 @@ struct CropRect {
 // The bytes of an uncompressed 32-bit TGA file of this image (rows from the top).
 [[nodiscard]] std::vector<std::uint8_t> encodeTga(const DecodedImage& image);
 
+// Makes the four corners transparent, rounded with this radius in pixels (soft edge): RmlUi
+// draws a picture as a plain rectangle, it does not cut it to the card's rounded corners.
+void roundCorners(DecodedImage& image, float radius);
+
+// The same on a TGA file made by encodeTga (covers made before corners were rounded).
+// False when the file is not such a TGA.
+bool roundTgaCorners(const std::filesystem::path& file, float radius);
+
 class WicImageDecoder {
 public:
     // Reads the picture, keeps its middle part with the shape width:height and scales it to
@@ -47,6 +55,7 @@ public:
 
     static constexpr int kWidth = 400;
     static constexpr int kHeight = 560;
+    static constexpr float kCornerRadius = 28.0F; // the cards' 16 dp radius at 250 dp, scaled to 400 px
 };
 
 } // namespace hurbex

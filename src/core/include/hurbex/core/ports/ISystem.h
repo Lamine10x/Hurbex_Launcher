@@ -26,6 +26,10 @@ public:
 
     // Ouvre une adresse (steam://rungameid/570, com.epicgames.launcher://…).
     virtual bool openUri(const std::string& uri) = 0;
+    // Shows this folder in the Windows Explorer.
+    virtual bool openFolder(const std::filesystem::path& folder) = 0;
+    // Brings the main window of a running program to the front ("Wonderlands.exe").
+    virtual bool bringToFront(const std::string& exeName) = 0;
 
     // Démarre un exécutable ; renvoie l'identifiant du processus.
     virtual std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe,

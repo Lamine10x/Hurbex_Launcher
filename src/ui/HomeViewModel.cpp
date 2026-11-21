@@ -108,6 +108,8 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("picked", &picked_);
     ctor.Bind("toast", &toast_);
     ctor.Bind("retro", &retro_);
+    ctor.Bind("activity", &activity_);
+    ctor.Bind("fast", &fast_);
     ctor.RegisterArray<std::vector<GameCardVM>>();
     if (auto chip = ctor.RegisterStruct<FilterChipVM>()) {
         chip.RegisterMember("key", &FilterChipVM::key);
@@ -249,7 +251,14 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
             sub = upper(std::format("{} h · {}", hours,
                                     days == 0 ? tr_.tr("home.today_short") : std::format("{} {}", days, tr_.tr("home.days_short"))));
         }
-        games_.push_back(GameCardVM{g.id, g.name, tr_.tr("platform." + std::string(toKey(g.platform))), tag,
+        // Games of a local folder: the proper name found online wins over the folder's name.
+        std::string shown = g.name;
+        if (g.platform == PlatformId::Local && infoLookup_) {
+            if (auto info = infoLookup_(g.id); !info.name.empty()) {
+                shown = std::move(info.name);
+            }
+        }
+        games_.push_back(GameCardVM{g.id, shown, tr_.tr("platform." + std::string(toKey(g.platform))), tag,
                                     std::to_string(hours) + " h", g.needsUpdate, g.favorite,
                                     cardDecorator(g.id, coverLookup_ ? coverLookup_(g.id) : std::string()),
                                     cardReflection(g.id), sub});
@@ -310,7 +319,11 @@ void HomeViewModel::play(int index) {
         if (!result.ok) {
             playSound("ui/deny.wav");
         }
+        if (result.alreadyRunning) {
+            playSound("ui/tap.wav");
+        }
         status_ = !result.ok              ? tr_.tr(result.error)
+                  : result.alreadyRunning ? tr_.tr("home.already_running")
                   : result.openedLauncher ? tr_.tr("home.launcher_opened")
                                           : tr_.tr("home.launching");
         model_.DirtyVariable("status");
@@ -359,6 +372,16 @@ void HomeViewModel::setFilter(const HomeFilter& filter) {
     playSound("ui/tap.wav");
     selected_ = 0;
     rebuildList(current_.id); // the chosen game stays selected when it is in the new list
+}
+
+void HomeViewModel::setActivity(const std::string& text) {
+    if (text == activity_) {
+        return;
+    }
+    activity_ = text;
+    if (model_) {
+        model_.DirtyVariable("activity");
+    }
 }
 
 void HomeViewModel::showFilter(const std::string& key) {
@@ -617,6 +640,33 @@ void HomeViewModel::select(int index) {
 
 void HomeViewModel::moveSelection(int delta) { select(selected_ + delta); }
 
+void HomeViewModel::repeatMove(int delta) {
+    // A held arrow key repeats about 30 times a second: the cards could not follow and would
+    // smear. Moves closer than 150 ms switch to "fast" (short, linear transitions, no float),
+    // and are kept at most one every 80 ms.
+    const auto now = std::chrono::steady_clock::now();
+    const auto since = now - lastMove_;
+    if (since < std::chrono::milliseconds(80)) {
+        return;
+    }
+    const bool repeating = since < std::chrono::milliseconds(150);
+    lastMove_ = now;
+    if (repeating != fast_) {
+        fast_ = repeating;
+        model_.DirtyVariable("fast");
+    }
+    moveSelection(delta);
+    if (fast_ && view_ != nullptr) {
+        const int ticket = ++fastTicket_;
+        view_->later(0.25F, [this, ticket] { // the key was released: back to the normal motion
+            if (ticket == fastTicket_ && fast_) {
+                fast_ = false;
+                model_.DirtyVariable("fast");
+            }
+        });
+    }
+}
+
 void HomeViewModel::setAnimationLevel(AnimationLevel level) {
     animationLevel_ = level;
     animations_ = toString(level);
@@ -679,8 +729,8 @@ void HomeViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
         }
         break;
     case Rml::Input::KI_ESCAPE: closeSortMenu(); break;
-    case Rml::Input::KI_LEFT: moveSelection(-1); break;
-    case Rml::Input::KI_RIGHT: moveSelection(+1); break;
+    case Rml::Input::KI_LEFT: repeatMove(-1); break;
+    case Rml::Input::KI_RIGHT: repeatMove(+1); break;
     case Rml::Input::KI_HOME:
         if (!searchOpen_) {
             select(0);

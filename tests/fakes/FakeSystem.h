@@ -25,6 +25,16 @@ public:
         openedUris.push_back(uri);
         return true;
     }
+    std::vector<std::filesystem::path> openedFolders;
+    std::vector<std::string> broughtToFront;
+    bool openFolder(const std::filesystem::path& folder) override {
+        openedFolders.push_back(folder);
+        return true;
+    }
+    bool bringToFront(const std::string& exe) override {
+        broughtToFront.push_back(exe);
+        return running.contains(exe);
+    }
     std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe, const std::string& arguments,
                                               const std::filesystem::path& folder, bool) override {
         startedExes.push_back(exe);

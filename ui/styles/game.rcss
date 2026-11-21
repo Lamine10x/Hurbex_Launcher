@@ -179,3 +179,4 @@ textarea.note:focus, input.text:focus { border-color: #a3a3a3; }
 /* Description of the game (IGDB) at the top of the overview, with its source. */
 .about { margin-bottom: 22dp; font-size: 15dp; line-height: 1.6; color: #d4d4d4; max-width: 760dp; }
 .about .source { margin-top: 6dp; font-size: 11dp; }
+#top .name { word-break: break-word; }

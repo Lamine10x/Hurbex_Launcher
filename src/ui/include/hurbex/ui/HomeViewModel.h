@@ -26,6 +26,7 @@
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Types.h>
 
+#include <chrono>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -143,6 +144,8 @@ public:
     void setOpenFolder(std::function<void(const std::filesystem::path&)> open) { openFolder_ = std::move(open); }
     // Cover chosen by the player for a game (UTF-8 path, empty = colour gradient); optional.
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
+    // What Hurbex is busy with ("Scanning your games…"), shown in the toolbar; empty = nothing.
+    void setActivity(const std::string& text);
     // Description and genres found online (IGDB); optional.
     void setInfoLookup(std::function<GameInfo(const GameId&)> lookup) { infoLookup_ = std::move(lookup); }
     // Shows the list of all keyboard shortcuts (Settings, Shortcuts section); optional.
@@ -153,6 +156,8 @@ public:
 
     // Moves the selection by `delta` games (used by the keyboard and by the benchmark).
     void moveSelection(int delta);
+    // An arrow key: like moveSelection, but a held key moves at a pace the cards can follow.
+    void repeatMove(int delta);
     [[nodiscard]] int selectedIndex() const { return selected_; }
     [[nodiscard]] int gameCount() const { return static_cast<int>(games_.size()); }
 
@@ -243,6 +248,11 @@ private:
     std::function<void()> openShortcuts_;
     std::function<std::string(const GameId&)> coverLookup_;
     std::function<GameInfo(const GameId&)> infoLookup_;
+    Rml::String activity_;
+    // Held arrow key (repeatMove): time of the last move, fast motion on, and its end.
+    std::chrono::steady_clock::time_point lastMove_{};
+    bool fast_ = false;
+    int fastTicket_ = 0;
     KonamiCode konami_;      // easter egg: the Konami code toggles the retro mode
     bool retro_ = false;
     bool skipLetter_ = false;

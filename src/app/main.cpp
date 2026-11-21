@@ -47,9 +47,11 @@
 #include <RmlUi/Core.h>
 #include <RmlUi_Backend.h>
 #include <windows.h>
+#include <objbase.h>
 
 #include <array>
 #include <atomic>
+#include <map>
 #include <thread>
 #include <mutex>
 #include <condition_variable>
@@ -205,6 +207,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     const std::string lang = app.storage->setting("language").value_or(defaultLanguage());
     translator.load(exeDir / "ui" / "i18n" / (lang + ".json"));
 
+    // COM on the UI thread (single-threaded apartment): the Windows shell needs it to open links
+    // and folders reliably, and the "Open" windows use it too.
+    const HRESULT comReady = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     if (!Backend::Initialize("Hurbex", kWidth, kHeight, true)) {
         return 1;
     }
@@ -288,7 +293,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     home.setNavigator(&screens);
     home.setGameSettings(&gameSettings);
     home.setStorage(app.storage.get());
-    home.setOpenFolder([&app](const std::filesystem::path& folder) { app.system.openUri(hurbex::pathToUtf8(folder)); });
+    home.setOpenFolder([&app](const std::filesystem::path& folder) { app.system.openFolder(folder); });
 
     // Covers chosen by the player: made in Hurbex's own folder ("covers"), drawn instead of the
     // colour gradient on the cards and the game page.
@@ -311,39 +316,87 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                               [&covers](const hurbex::GameId& id) { return covers.cover(id).has_value(); },
                               [&covers](const hurbex::GameId& id, const std::filesystem::path& picture) {
                                   return covers.importCover(id, picture);
-                              }},
+                              },
+                              hurbex::isFrench(translator.tr("app.locale")) ? "fr" : "en"},
         hurbex::paths::dataDir() / "covers" / "downloads");
-    const auto infoOf = [&metadata](const hurbex::GameId& id) {
+    // What was found online, kept in memory (the database is read once per game); emptied when
+    // a new answer arrives.
+    auto infoCache = std::make_shared<std::map<hurbex::GameId, hurbex::GameInfo>>();
+    const bool playerReadsFrench = hurbex::isFrench(translator.tr("app.locale"));
+    const auto infoOf = [&metadata, infoCache, playerReadsFrench](const hurbex::GameId& id) {
+        if (const auto it = infoCache->find(id); it != infoCache->end()) {
+            return it->second;
+        }
         hurbex::GameInfo info;
         if (const auto page = metadata.cached(id)) {
+            info.name = page->name;
             info.description = page->description;
+            info.english = playerReadsFrench && page->descriptionLang != "fr" && !page->description.empty();
             info.genres = page->genres;
         }
+        infoCache->emplace(id, info);
         return info;
     };
     home.setInfoLookup(infoOf);
     auto coversRefreshPending = std::make_shared<std::atomic<bool>>(false);
-    const auto fetchCovers = [&app, &metadata, &dispatcher, &home, coversRefreshPending, settingOf] {
+    auto fetchesLeft = std::make_shared<std::atomic<int>>(0);
+    const auto fetchCovers = [&app, &metadata, &dispatcher, &home, &translator, coversRefreshPending, fetchesLeft,
+                              infoCache, settingOf] {
         if (!hurbex::settings::readSwitch(settingOf(hurbex::settings::kMetadataOnline), true)) {
+            home.setActivity({});
             return;
         }
+        // The toolbar says how many games are still waiting for their cover and details.
+        const auto showLeft = [&home, &translator](int left) {
+            home.setActivity(left > 0 ? translator.tr("home.fetching_before") + std::to_string(left) +
+                                            translator.tr("home.fetching_after")
+                                      : std::string());
+        };
         for (const auto& game : app.library->games({})) {
             if (game.platform == hurbex::PlatformId::Demo) {
                 continue; // invented names: nothing to find
             }
-            metadata.fetch(game, [&dispatcher, &home, coversRefreshPending](bool changed) {
-                // Network thread: one refresh of the screen for a burst of new covers and pages.
-                if (changed && !coversRefreshPending->exchange(true)) {
-                    dispatcher.post([&home, coversRefreshPending] {
-                        coversRefreshPending->store(false);
-                        home.refresh();
-                    });
+            ++*fetchesLeft;
+            metadata.fetch(game, [&dispatcher, &home, coversRefreshPending, fetchesLeft, infoCache, showLeft](bool changed) {
+                const int left = --*fetchesLeft;
+                if (!changed && left > 0) {
+                    return; // already known: nothing to show
                 }
+                // Network thread: one refresh of the screen for a burst of new covers and pages.
+                const bool refresh = changed && !coversRefreshPending->exchange(true);
+                dispatcher.post([&home, coversRefreshPending, infoCache, showLeft, left, refresh] {
+                    showLeft(left);
+                    if (refresh) {
+                        coversRefreshPending->store(false);
+                        infoCache->clear();
+                        home.refresh();
+                    }
+                });
             });
         }
+        if (fetchesLeft->load() == 0) {
+            home.setActivity({});
+        }
     };
+    app.beforeEveryScan = [&home, &translator] { home.setActivity(translator.tr("home.scanning")); };
     app.afterEveryScan = fetchCovers;
     fetchCovers();
+    // Covers made before their corners were rounded: rounded once, on a worker thread.
+    if (settingOf("covers.rounded").value_or("") != "1") {
+        background.run(
+            [] {
+                std::error_code ec;
+                for (const auto& entry : std::filesystem::directory_iterator(hurbex::paths::dataDir() / "covers", ec)) {
+                    if (entry.path().extension() == ".tga") {
+                        hurbex::roundTgaCorners(entry.path(), hurbex::WicCoverImages::kCornerRadius);
+                    }
+                }
+            },
+            [&app, &home] {
+                app.storage->setSetting("covers.rounded", "1");
+                home.refresh();
+            });
+    }
     home.refresh(); // the cards were built before the covers and the storage were known
     // The Windows "Open" and "Save as" windows, owned by the Hurbex window (the active window
     // of this thread), with translated file filters.
@@ -357,9 +410,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     const auto pickFile = [makePicker](hurbex::FileKind kind) { return makePicker().pickFile(kind, {}); };
     home.refresh(); // with the collections
     hurbex::GameActions gameActions;
-    gameActions.openFolder = [&app](const std::filesystem::path& folder) {
-        app.system.openUri(hurbex::pathToUtf8(folder));
-    };
+    gameActions.openFolder = [&app](const std::filesystem::path& folder) { app.system.openFolder(folder); };
     gameActions.folderSize = [&background](const std::filesystem::path& folder,
                                            std::function<void(std::uint64_t)> done) {
         auto bytes = std::make_shared<std::uint64_t>(0);
@@ -395,11 +446,16 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     };
     gameActions.cover = coverOf;
     gameActions.info = infoOf;
-    gameActions.pickProgram = [makePicker](const std::filesystem::path& folder) {
-        return makePicker().pickFile(hurbex::FileKind::Program, folder);
+    // The Windows "Open" / "Save as" windows run their own message loop: never open one inside
+    // an RmlUi event (a click), RmlUi would get new events while still handling the click and
+    // crash. They open right after the click, from the UI dispatcher.
+    gameActions.pickProgram = [makePicker, &dispatcher](const std::filesystem::path& folder,
+                                                        std::function<void(std::optional<std::filesystem::path>)> done) {
+        dispatcher.post([makePicker, folder, done] { done(makePicker().pickFile(hurbex::FileKind::Program, folder)); });
     };
-    gameActions.changeCover = [&covers, &background, &home, pickFile](const hurbex::GameId& id,
-                                                                     std::function<void(bool, bool)> done) {
+    gameActions.changeCover = [&covers, &background, &home, &dispatcher, pickFile](const hurbex::GameId& id,
+                                                                                  std::function<void(bool, bool)> done) {
+        dispatcher.post([&covers, &background, &home, pickFile, id, done] { // after the click (see above)
         const auto picture = pickFile(hurbex::FileKind::Picture);
         if (!picture) {
             done(false, false);
@@ -411,6 +467,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                            home.refresh(); // the cards show the new cover
                            done(true, *ok);
                        });
+        });
     };
     gameActions.resetCover = [&covers, &home](const hurbex::GameId& id) {
         covers.resetCover(id);
@@ -444,7 +501,8 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     static hurbex::ShareCardRenderer shareCards;
     profilePage.setFontsFolder(exeDir / "assets" / "fonts");
     profilePage.setShare(
-        [&background, &translator, makePicker](const hurbex::ShareCard& card, std::function<void(bool, bool)> done) {
+        [&background, &translator, &dispatcher, makePicker](const hurbex::ShareCard& card, std::function<void(bool, bool)> done) {
+            dispatcher.post([&background, &translator, makePicker, card, done] { // after the click
             const auto file = makePicker().pickSaveFile(hurbex::FileKind::Png, translator.tr("profile.share_file"));
             if (!file) {
                 done(false, false);
@@ -452,6 +510,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             }
             auto ok = std::make_shared<bool>(false);
             background.run([card, file, ok] { *ok = shareCards.savePng(card, *file); }, [ok, done] { done(true, *ok); });
+            });
         },
         [](const hurbex::ShareCard& card) { return shareCards.copyToClipboard(card); });
     nav.setProfileInitials(profilePage.initials());
@@ -538,8 +597,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     };
     // Export of the player's data (Settings > Library): "Save as", then the files are written on
     // a worker thread (JSON + CSV with the separator of the player's spreadsheets).
-    settingsActions.exportData = [&app, &background, &translator, makePicker](
+    settingsActions.exportData = [&app, &background, &translator, &dispatcher, makePicker](
                                      std::function<void(bool picked, bool ok, std::string file)> done) {
+        dispatcher.post([&app, &background, &translator, makePicker, done] { // after the click
         const auto today = std::format("{:%Y-%m-%d}", std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now()));
         const auto file = makePicker().pickSaveFile(hurbex::FileKind::Export, "hurbex-export-" + today);
         if (!file) {
@@ -554,6 +614,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 *ok = hurbex::DataExport::write(exporter.collect(), *file, separator);
             },
             [ok, file, done] { done(true, *ok, hurbex::pathToUtf8(*file)); });
+        });
     };
     settingsActions.hiddenGames = [&app] { return static_cast<int>(app.library->games({.showHidden = true}).size()); };
     settingsActions.showHiddenGames = [&home, &screens] {
@@ -709,10 +770,13 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             if (sleepPolicy.gameStarted() != hurbex::GameSleepPolicy::Action::Sleep) {
                 return; // a second game at the same time: already asleep
             }
-            // How long the launching screen stays, from the animations setting.
+            // How long the launching screen stays at most, from the animations setting; none when
+            // the player switched it off. It also ends as soon as the game's window is in front.
             const auto level = home.animationLevel();
-            const auto shown = level == hurbex::AnimationLevel::Full      ? std::chrono::milliseconds(2500)
-                               : level == hurbex::AnimationLevel::Reduced ? std::chrono::milliseconds(800)
+            const bool screenOn = hurbex::settings::readSwitch(settingOf(hurbex::settings::kLaunchScreen), true);
+            const auto shown = !screenOn                                  ? std::chrono::milliseconds(0)
+                               : level == hurbex::AnimationLevel::Full    ? std::chrono::milliseconds(1500)
+                               : level == hurbex::AnimationLevel::Reduced ? std::chrono::milliseconds(600)
                                                                           : std::chrono::milliseconds(0);
             sounds.play("launch/chime.wav");
             sessionScreen.gameStarted(e.game, e.at);
@@ -720,11 +784,21 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 sessionScreen.launchTimeUp();
                 return;
             }
-            launchTimer = std::jthread([&dispatcher, &sessionScreen, shown](std::stop_token stop) {
+            const HWND self = GetActiveWindow(); // this thread's window: Hurbex
+            launchTimer = std::jthread([&dispatcher, &sessionScreen, shown, self](std::stop_token stop) {
                 std::mutex m;
                 std::condition_variable_any cv;
                 std::unique_lock lock(m);
-                if (!cv.wait_for(lock, stop, shown, [] { return false; }) && !stop.stop_requested()) {
+                const auto end = std::chrono::steady_clock::now() + shown;
+                // Every 100 ms: another window in front (the game's) ends the screen at once.
+                while (!stop.stop_requested() && std::chrono::steady_clock::now() < end) {
+                    cv.wait_for(lock, stop, std::chrono::milliseconds(100), [] { return false; });
+                    const HWND front = GetForegroundWindow();
+                    if (front != nullptr && self != nullptr && front != self) {
+                        break;
+                    }
+                }
+                if (!stop.stop_requested()) {
                     dispatcher.post([&sessionScreen] { sessionScreen.launchTimeUp(); });
                 }
             });
@@ -811,5 +885,8 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     g_shortcuts = {};
     Rml::Shutdown();
     Backend::Shutdown();
+    if (SUCCEEDED(comReady)) {
+        CoUninitialize();
+    }
     return 0;
 }

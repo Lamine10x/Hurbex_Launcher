@@ -1,5 +1,7 @@
 #include "hurbex/launch/LaunchService.h"
 
+#include "hurbex/core/Utf8Path.h"
+
 #include "hurbex/core/Events.h"
 
 #include <algorithm>
@@ -18,6 +20,17 @@ LaunchResult LaunchService::play(const Game& detected, const LaunchOptions& opti
     IPlatform* platform = platforms_.find(game.platform);
     if (platform == nullptr) {
         return {.ok = false, .processId = std::nullopt, .error = "error.platform_missing"};
+    }
+
+    // Already running (started by Hurbex, or by the player outside Hurbex): never a second copy,
+    // its window comes to the front instead.
+    const std::string exeName = pathToUtf8(game.executable.filename());
+    const bool runningNow = isRunning(game.id) || (!exeName.empty() && system_.isProcessRunning(exeName));
+    if (runningNow) {
+        if (!exeName.empty()) {
+            system_.bringToFront(exeName);
+        }
+        return {.ok = true, .processId = std::nullopt, .error = {}, .openedLauncher = false, .alreadyRunning = true};
     }
 
     // On note si le joueur avait déjà ouvert le launcher : dans ce cas on n'y touchera pas.

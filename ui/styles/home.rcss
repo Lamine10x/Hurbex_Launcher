@@ -325,11 +325,11 @@
 .cv[pos="1"] { transform: translateX(240dp) translateZ(-100dp) rotateY(-55deg); z-index: 49; }
 .cv[pos="2"] { transform: translateX(340dp) translateZ(-160dp) rotateY(-55deg); z-index: 48; }
 .cv[pos="3"] { transform: translateX(440dp) translateZ(-220dp) rotateY(-55deg); z-index: 47; }
-.cv[pos="4"] { transform: translateX(540dp) translateZ(-280dp) rotateY(-55deg); z-index: 46; visibility: hidden; }
+.cv[pos="4"] { transform: translateX(540dp) translateZ(-280dp) rotateY(-55deg); z-index: 46; }
 .cv[pos="-1"] { transform: translateX(-240dp) translateZ(-100dp) rotateY(55deg); z-index: 49; }
 .cv[pos="-2"] { transform: translateX(-340dp) translateZ(-160dp) rotateY(55deg); z-index: 48; }
 .cv[pos="-3"] { transform: translateX(-440dp) translateZ(-220dp) rotateY(55deg); z-index: 47; }
-.cv[pos="-4"] { transform: translateX(-540dp) translateZ(-280dp) rotateY(55deg); z-index: 46; visibility: hidden; }
+.cv[pos="-4"] { transform: translateX(-540dp) translateZ(-280dp) rotateY(55deg); z-index: 46; }
 
 .cv .in {
     position: absolute;
@@ -370,6 +370,9 @@
 .cv[pos="0"] .dim { background-color: #00000000; }
 .cv[pos="1"] .dim, .cv[pos="-1"] .dim { background-color: #00000063; }
 .cv[pos="2"] .dim, .cv[pos="-2"] .dim { background-color: #00000087; }
+/* The furthest cards fade to black instead of popping in and out (behind the sheet on the left). */
+.cv[pos="4"] .dim, .cv[pos="-4"] .dim { background-color: #000000eb; }
+.cv[pos="4"] .reflect, .cv[pos="-4"] .reflect, .cv[pos="4"] .shadow, .cv[pos="-4"] .shadow { visibility: hidden; }
 .cv .shade {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
@@ -679,3 +682,17 @@ body.retro .title, body.retro .cv .t, body.retro #grid .tname {
 
 /* Description of the chosen game in the sheet (IGDB, cut to three lines' worth). */
 #sheet .desc { font-size: 14dp; line-height: 1.55; color: #a3a3a3; margin-top: -4dp; }
+
+/* Scan in progress (toolbar): a turning spinner and what is being done. */
+#toolbar .activity { cursor: auto; color: #a3a3a3; font-weight: 500; }
+#toolbar .activity:hover { background-color: #161616; }
+#toolbar .activity .icon { width: 15dp; height: 15dp; animation: 0.9s linear infinite spin; }
+
+/* Long names (one word without spaces, like a folder name) break instead of overflowing. */
+#sheet .name, .cv .t, #grid .tname { word-break: break-word; }
+#grid .tname { max-height: 33dp; overflow: hidden; }
+
+/* A held arrow key (HomeViewModel::repeatMove): short linear moves the cards can follow. */
+body.fast .cv { transition: transform 0.1s linear; }
+body.fast .cv .dim { transition: background-color 0.1s linear; }
+body.fast .cv .in { animation: none; }

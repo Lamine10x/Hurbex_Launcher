@@ -17,6 +17,13 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(HurbexWarnings)
 include(HurbexModule)
 
+# No incremental linking in Debug and small symbol files (FASTLINK: the .pdb points to the
+# object files instead of copying them): the usual .ilk and .pdb files weigh about 300 MB,
+# too much on a small disk. Incremental linking would save a few seconds per link.
+if(MSVC)
+    add_link_options($<$<CONFIG:Debug>:/INCREMENTAL:NO> $<$<CONFIG:Debug>:/DEBUG:FASTLINK>)
+endif()
+
 if(HURBEX_LTO)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 endif()

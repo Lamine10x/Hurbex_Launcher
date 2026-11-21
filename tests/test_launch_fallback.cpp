@@ -104,6 +104,35 @@ TEST_CASE("Launch: the program chosen by the player replaces the detected one") 
     game.executable = "D:/Jeux/Ruins/Ruins.exe";
     REQUIRE(launch.play(game, {.executable = "D:/Jeux/Ruins/Ruins/Binaries/Win64/Ruins-Win64-Shipping.exe"}).ok);
     CHECK(local->launchedGames.back().executable.filename() == "Ruins-Win64-Shipping.exe");
-    REQUIRE(launch.play(game).ok); // nothing chosen: the detected program
+    // Nothing chosen: the detected program. (Another game id: the first one is still running.)
+    auto other = game;
+    other.id = makeGameId(PlatformId::Local, "y");
+    REQUIRE(launch.play(other).ok);
     CHECK(local->launchedGames.back().executable.filename() == "Ruins.exe");
+}
+
+TEST_CASE("Launch: a game already running is not started again, its window is shown") {
+    PlatformRegistry reg;
+    auto p = std::make_unique<test::FakePlatform>(PlatformId::Local);
+    auto* local = p.get();
+    reg.add(std::move(p));
+    test::FakeSystem sys;
+    EventBus bus;
+    LaunchService launch(reg, sys, bus);
+
+    auto game = test::FakePlatform::game(PlatformId::Local, "x", "Ruins");
+    game.executable = "D:/Jeux/Ruins/Ruins.exe";
+    sys.running.insert("Ruins.exe"); // started by the player outside Hurbex
+    const auto result = launch.play(game);
+    CHECK(result.ok);
+    CHECK(result.alreadyRunning);
+    CHECK(local->launches == 0);
+    REQUIRE(sys.broughtToFront.size() == 1);
+    CHECK(sys.broughtToFront[0] == "Ruins.exe");
+
+    sys.running.clear();
+    REQUIRE(launch.play(game).ok); // started by Hurbex now
+    CHECK(local->launches == 1);
+    CHECK(launch.play(game).alreadyRunning); // a second click: shown, not started again
+    CHECK(local->launches == 1);
 }

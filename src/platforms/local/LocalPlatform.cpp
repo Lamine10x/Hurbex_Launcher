@@ -76,6 +76,91 @@ std::string LocalPlatform::formatFolders(const std::vector<fs::path>& folders) {
     return text;
 }
 
+std::string LocalPlatform::cleanFolderName(const std::string& folder) {
+    // 1. Text in brackets: [Repack], (2019), {GOG}.
+    std::string s;
+    int depth = 0;
+    for (const char c : folder) {
+        if (c == '[' || c == '(' || c == '{') {
+            ++depth;
+        } else if ((c == ']' || c == ')' || c == '}') && depth > 0) {
+            --depth;
+            s += ' ';
+        } else if (depth == 0) {
+            s += c;
+        }
+    }
+    // 2. Words, cut on spaces, dots and underscores; a hyphen inside a word is kept
+    //    ("Half-Life") unless the part after it is noise ("pcsx2-v2.7-windows").
+    static const std::array<std::string_view, 15> kNoise = {"repack", "portable", "x64", "x86", "win64", "win32",
+                                                             "windows", "setup", "gog", "rip", "qt", "multi",
+                                                             "multi2", "multi5", "multi10"};
+    const auto noisy = [](std::string part) {
+        part = lower(part);
+        if (part.empty()) {
+            return true;
+        }
+        if (std::ranges::find(kNoise, part) != kNoise.end()) {
+            return true;
+        }
+        // Versions and builds: v1, v1.0.1n, v20240912, build123, 1.2.3, 20240912.
+        std::size_t i = (part[0] == 'v' && part.size() > 1 && std::isdigit(static_cast<unsigned char>(part[1])) != 0) ? 1 : 0;
+        if (part.starts_with("build") && part.size() > 5) {
+            i = 5;
+        }
+        const bool startsWithDigit = i < part.size() && std::isdigit(static_cast<unsigned char>(part[i])) != 0;
+        return startsWithDigit && (i > 0 || part.size() >= 6 || part.find('.') != std::string::npos);
+    };
+    // Versions keep their dots ("v1.0.1N"): cut on dots only when they separate words.
+    std::vector<std::string> words;
+    std::string word;
+    const auto flush = [&] {
+        if (!word.empty()) {
+            words.push_back(word);
+            word.clear();
+        }
+    };
+    for (std::size_t k = 0; k < s.size(); ++k) {
+        const char c = s[k];
+        const bool dotInVersion = c == '.' && !word.empty() && k + 1 < s.size() &&
+                                  std::isdigit(static_cast<unsigned char>(s[k + 1])) != 0 &&
+                                  std::isdigit(static_cast<unsigned char>(word.back())) != 0;
+        if (c == ' ' || c == '_' || (c == '.' && !dotInVersion)) {
+            flush();
+        } else {
+            word += c;
+        }
+    }
+    flush();
+    std::string out;
+    for (const auto& w : words) {
+        // Parts joined by hyphens: drop the noisy ones, keep the others joined.
+        std::string kept;
+        std::size_t start = 0;
+        while (start <= w.size()) {
+            const auto end = std::min(w.find('-', start), w.size());
+            const std::string part = w.substr(start, end - start);
+            if (!noisy(part)) {
+                kept += (kept.empty() ? "" : "-") + part;
+            }
+            start = end + 1;
+        }
+        if (w == "-") {
+            kept = "-"; // "MARVEL Tokon - Fighting Souls"
+        }
+        if (!kept.empty()) {
+            out += (out.empty() ? "" : " ") + kept;
+        }
+    }
+    while (out.ends_with(" -") || out.ends_with("-")) {
+        out.erase(out.find_last_not_of(" -") + 1);
+    }
+    if (out.starts_with("- ")) {
+        out.erase(0, 2);
+    }
+    return out.empty() ? folder : out;
+}
+
 bool LocalPlatform::isInstalled() const {
     std::scoped_lock lock(mutex_);
     return !folders_.empty();
@@ -166,7 +251,7 @@ std::vector<Game> LocalPlatform::detect() const {
             g.platform = PlatformId::Local;
             g.platformGameId = exe.generic_string();
             g.id = makeGameId(PlatformId::Local, g.platformGameId);
-            g.name = pathToUtf8(entry.path().filename());
+            g.name = cleanFolderName(pathToUtf8(entry.path().filename()));
             g.installDir = entry.path();
             g.executable = exe;
             games.push_back(std::move(g));

@@ -15,6 +15,7 @@ inline constexpr std::string_view kVolume = "ui.volume";              // 0-100
 inline constexpr std::string_view kLanguage = "language";             // fr / en
 inline constexpr std::string_view kCloseLauncher = "launch.close_launcher"; // on / off
 inline constexpr std::string_view kSleep = "game.sleep";              // on / off
+inline constexpr std::string_view kLaunchScreen = "launch.screen";    // on / off: the launching screen
 inline constexpr std::string_view kSavesAuto = "saves.auto";          // on / off
 inline constexpr std::string_view kScanOnStart = "library.scan_on_start"; // on / off
 inline constexpr std::string_view kMetadataOnline = "metadata.online";  // on / off

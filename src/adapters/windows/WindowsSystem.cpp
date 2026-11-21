@@ -65,7 +65,48 @@ BOOL CALLBACK closeWindowsOf(HWND hwnd, LPARAM param) {
     return TRUE;
 }
 
+// The first visible top-level window of these processes.
+struct FindContext {
+    std::vector<DWORD> pids;
+    HWND found = nullptr;
+};
+
+BOOL CALLBACK findWindowOf(HWND hwnd, LPARAM param) {
+    auto* ctx = reinterpret_cast<FindContext*>(param);
+    DWORD pid = 0;
+    GetWindowThreadProcessId(hwnd, &pid);
+    if (IsWindowVisible(hwnd) != FALSE && GetWindow(hwnd, GW_OWNER) == nullptr &&
+        std::ranges::find(ctx->pids, pid) != ctx->pids.end()) {
+        ctx->found = hwnd;
+        return FALSE; // stop
+    }
+    return TRUE;
+}
+
 } // namespace
+
+bool WindowsSystem::openFolder(const std::filesystem::path& folder) {
+    // The Explorer itself, with the folder in quotes: works without COM and with any path.
+    const std::wstring arguments = L"\"" + folder.wstring() + L"\"";
+    const auto result = reinterpret_cast<INT_PTR>(
+        ShellExecuteW(nullptr, L"open", L"explorer.exe", arguments.c_str(), nullptr, SW_SHOWNORMAL));
+    return result > 32;
+}
+
+bool WindowsSystem::bringToFront(const std::string& exeName) {
+    FindContext ctx{processIds(toWide(exeName)), nullptr};
+    if (ctx.pids.empty()) {
+        return false;
+    }
+    EnumWindows(&findWindowOf, reinterpret_cast<LPARAM>(&ctx));
+    if (ctx.found == nullptr) {
+        return false;
+    }
+    if (IsIconic(ctx.found) != FALSE) {
+        ShowWindow(ctx.found, SW_RESTORE);
+    }
+    return SetForegroundWindow(ctx.found) != FALSE;
+}
 
 bool WindowsSystem::openUri(const std::string& uri) {
     const auto result = reinterpret_cast<INT_PTR>(

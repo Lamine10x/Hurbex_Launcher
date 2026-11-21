@@ -70,7 +70,11 @@
     "today_short": "auj.",
     "never_played": "JAMAIS LANCÉ",
     "retro_on": "Mode rétro activé. Refais le code pour revenir.",
-    "retro_off": "Retour au présent."
+    "retro_off": "Retour au présent.",
+    "scanning": "Analyse de tes jeux…",
+    "fetching_before": "Jaquettes et infos… encore ",
+    "fetching_after": "",
+    "already_running": "Ce jeu est déjà lancé : Hurbex affiche sa fenêtre."
   },
   "platform": {
     "steam": "Steam",
@@ -155,7 +159,8 @@
     "exe_custom_help": "Choisi par toi : Hurbex lance ce programme et le suit pour le temps de jeu.",
     "exe_by_platform": "Lancé par la plateforme",
     "exe_changed": "Programme du jeu enregistré.",
-    "info_source": "Description et genres : IGDB (en anglais)"
+    "info_source": "Infos : boutique Steam et IGDB",
+    "info_source_english": "Infos : IGDB (en anglais, pas de texte français trouvé)"
   },
   "units": {
     "hour": "h",
@@ -404,7 +409,9 @@
     "export_button": "Exporter…",
     "export_running": "Choisis où enregistrer l’export…",
     "export_done": "Export enregistré :",
-    "export_failed": "Impossible d’écrire l’export à cet endroit."
+    "export_failed": "Impossible d’écrire l’export à cet endroit.",
+    "launch_screen": "Écran de lancement",
+    "launch_screen_help": "Le nom du jeu et « Où j’en étais » pendant que le jeu démarre. Il s’efface dès que le jeu est à l’écran."
   },
   "welcome": {
     "headline": "Ta bibliothèque de jeux, en local, et rien d'autre.",

@@ -61,3 +61,24 @@ TEST_CASE("Cover pictures: a real picture becomes a 400 x 560 TGA, a text file i
     CHECK(static_cast<unsigned char>(head[20]) > 150); // red channel of the first pixel
     CHECK_FALSE(covers.makeCover(dir.path() / "notes.txt", dir.path() / "bad.tga"));
 }
+
+TEST_CASE("Cover corners: transparent outside the rounded corners, untouched inside") {
+    DecodedImage image{100, 140, std::vector<std::uint8_t>(100 * 140 * 4, 255)};
+    roundCorners(image, 20.0F);
+    const auto alpha = [&](int x, int y) { return image.rgba[(static_cast<std::size_t>(y) * 100 + x) * 4 + 3]; };
+    CHECK(alpha(0, 0) == 0);      // the very corner
+    CHECK(alpha(99, 139) == 0);
+    CHECK(alpha(50, 70) == 255);  // the middle
+    CHECK(alpha(20, 0) == 255);   // the top edge after the corner
+    CHECK(alpha(10, 10) == 255);  // inside the curve
+
+    TempDir dir;
+    DecodedImage square{4, 4, std::vector<std::uint8_t>(64, 255)};
+    const auto bytes = encodeTga(square);
+    std::ofstream(dir.path() / "c.tga", std::ios::binary).write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+    REQUIRE(roundTgaCorners(dir.path() / "c.tga", 3.0F));
+    std::ifstream in(dir.path() / "c.tga", std::ios::binary);
+    std::vector<char> data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    CHECK(static_cast<unsigned char>(data[18 + 3]) == 0); // first pixel's alpha
+    CHECK_FALSE(roundTgaCorners(dir.path() / "missing.tga", 2.0F));
+}

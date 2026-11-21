@@ -174,6 +174,9 @@ void App::watchTracked(const GameId& id, std::uint32_t pid) {
 }
 
 void App::refreshLibraryInBackground(std::function<void()> onDone) {
+    if (beforeEveryScan) {
+        beforeEveryScan(); // e.g. "Scanning your games…" on the home screen
+    }
     worker_ = std::jthread([this, done = std::move(onDone)] {
         library->refresh();
         dispatcher.post([this, done] {

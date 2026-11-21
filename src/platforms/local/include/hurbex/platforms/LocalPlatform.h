@@ -20,6 +20,11 @@ public:
     static constexpr std::string_view kFoldersSetting = "local.folders";
     [[nodiscard]] static std::vector<std::filesystem::path> parseFolders(std::string_view setting);
     [[nodiscard]] static std::string formatFolders(const std::vector<std::filesystem::path>& folders);
+    // A readable game name from its folder name: "Balatro.v1.0.1N" -> "Balatro",
+    // "Have a Nice Death [Repack]" -> "Have a Nice Death". Dots and underscores become spaces;
+    // versions, builds, text in brackets and packaging words (x64, portable, setup…) go away.
+    // When nothing is left, the folder name is kept as it is.
+    [[nodiscard]] static std::string cleanFolderName(const std::string& folder);
 
     [[nodiscard]] bool isInstalled() const override;
     [[nodiscard]] std::vector<Game> detect() const override;

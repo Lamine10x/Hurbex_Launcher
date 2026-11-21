@@ -60,6 +60,20 @@ TEST_CASE("Local folder: without a named exe, the biggest one near the top") {
     CHECK(games[0].executable.filename() == "play.exe");
 }
 
+TEST_CASE("Local folder: readable names from folder names") {
+    CHECK(LocalPlatform::cleanFolderName("Balatro.v1.0.1N") == "Balatro");
+    CHECK(LocalPlatform::cleanFolderName("Have a Nice Death [FitGirl Repack]") == "Have a Nice Death");
+    CHECK(LocalPlatform::cleanFolderName("pcsx2-v2.7.520-windows-x64-Qt") == "pcsx2");
+    CHECK(LocalPlatform::cleanFolderName("The.Coffin.of.Andy.and.Leyley.v20240912") == "The Coffin of Andy and Leyley");
+    CHECK(LocalPlatform::cleanFolderName("MARVEL Tokon - Fighting Souls") == "MARVEL Tokon - Fighting Souls");
+    CHECK(LocalPlatform::cleanFolderName("SUPERHOT - MIND CONTROL DELETE") == "SUPERHOT - MIND CONTROL DELETE");
+    CHECK(LocalPlatform::cleanFolderName("Half-Life 2") == "Half-Life 2");
+    CHECK(LocalPlatform::cleanFolderName("Persona3 Reload") == "Persona3 Reload");
+    CHECK(LocalPlatform::cleanFolderName("Hollow_Knight_Portable") == "Hollow Knight");
+    CHECK(LocalPlatform::cleanFolderName("Cyberpunk 2077 (GOG)") == "Cyberpunk 2077");
+    CHECK(LocalPlatform::cleanFolderName("[Repack]") == "[Repack]"); // nothing left: the folder name
+}
+
 TEST_CASE("Local folder: the local.folders setting, one folder per line") {
     const auto folders = LocalPlatform::parseFolders("C:/Jeux\r\n  D:/Games/Itch  \n\nC:/Jeux\n\xC3\x89mulation/PC\n");
     REQUIRE(folders.size() == 3); // empty lines and duplicates ignored

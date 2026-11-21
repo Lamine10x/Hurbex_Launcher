@@ -9,8 +9,10 @@
 namespace hurbex {
 
 struct GameInfo {
-    std::string description; // in English (IGDB has no other language)
-    std::vector<std::string> genres; // "Platform", "Adventure"
+    std::string name;        // proper name (Steam store or IGDB); used for local folders' games
+    std::string description; // in the player's language when the Steam store has it
+    bool english = false;    // the description is the English one (IGDB) while the player reads French
+    std::vector<std::string> genres; // "Plateforme", "Aventure"
 };
 
 } // namespace hurbex

@@ -14,6 +14,8 @@ std::string toUtf8(std::wstring_view wide);
 class WindowsSystem final : public ISystem {
 public:
     bool openUri(const std::string& uri) override;
+    bool openFolder(const std::filesystem::path& folder) override;
+    bool bringToFront(const std::string& exeName) override;
     std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe, const std::string& arguments,
                                               const std::filesystem::path& workingDir, bool elevated) override;
     [[nodiscard]] bool isProcessRunning(const std::string& exeName) const override;

@@ -40,7 +40,7 @@
                     <span class="button ghost" data-class-on="favorite" data-event-click="favorite()"><span class="icon i-star"></span>
                         <span data-if="!favorite">game.add_favorite</span><span data-if="favorite">game.remove_favorite</span>
                     </span>
-                    <span class="button ghost" data-event-click="play_launcher()"><span class="icon i-gamepad"></span>game.open_launcher</span>
+                    <span class="button ghost" data-if="has_launcher" data-event-click="play_launcher()"><span class="icon i-gamepad"></span>game.open_launcher</span>
                     <span class="button ghost" data-event-click="change_cover()"><span class="icon i-edit"></span><span>game.change_cover</span></span>
                     <span class="button ghost" data-if="has_cover" data-event-click="reset_cover()"><span>game.reset_cover</span></span>
                     <span class="status">{{ status }}</span>
@@ -58,7 +58,7 @@
                 <div class="trouble-actions">
                     <span class="button" data-event-click="rescan()">trouble.search_again</span>
                     <span class="button ghost" data-event-click="choose_exe()">game.exe_choose</span>
-                    <span class="button ghost" data-event-click="play_launcher()"><span class="icon i-gamepad"></span>trouble.repair_launcher</span>
+                    <span class="button ghost" data-if="has_launcher" data-event-click="play_launcher()"><span class="icon i-gamepad"></span>trouble.repair_launcher</span>
                     <span class="button ghost" data-if="!hidden" data-event-click="toggle_hidden()">trouble.hide_game</span>
                 </div>
             </div>
@@ -76,7 +76,8 @@
             <div class="main">
                 <div class="about" data-if="description != ''">
                     <div>{{ description }}</div>
-                    <div class="muted small source">game.info_source</div>
+                    <div class="muted small source" data-if="!info_english">game.info_source</div>
+                    <div class="muted small source" data-if="info_english">game.info_source_english</div>
                 </div>
                 <div class="label">game.note_title</div>
                 <textarea class="note" rows="4" data-value="note" data-event-change="note_changed(ev.value)"></textarea>

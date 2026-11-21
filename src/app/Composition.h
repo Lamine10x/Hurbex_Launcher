@@ -44,7 +44,8 @@ struct App {
     void setLocalFolders(const std::vector<std::filesystem::path>& folders);
     // Keys of the stores installed on this PC ("steam", "epic"…). Reads files: call off the UI thread.
     [[nodiscard]] std::vector<std::string> installedPlatforms() const;
-    // Called on the UI thread after every scan of the library (set by main).
+    // Called on the UI thread before and after every scan of the library (set by main).
+    std::function<void()> beforeEveryScan;
     std::function<void()> afterEveryScan;
 
     UiDispatcher& dispatcher;

@@ -54,6 +54,8 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("platform", &platform_);
     ctor.Bind("art", &art_);
     ctor.Bind("glow", &glow_);
+    ctor.Bind("has_launcher", &hasLauncher_);
+    ctor.Bind("info_english", &infoEnglish_);
     if (auto genre = ctor.RegisterStruct<PageGenreVM>()) {
         genre.RegisterMember("text", &PageGenreVM::text);
     }
@@ -144,6 +146,11 @@ void GameViewModel::refresh() {
     art_ = cardDecorator(game_.id, cover);
     glow_ = cardDecorator(game_.id, {}); // the glow at the top keeps the game's colours, even with a cover
     const GameInfo info = actions_.info ? actions_.info(game_.id) : GameInfo{};
+    if (game_.platform == PlatformId::Local && !info.name.empty()) {
+        name_ = info.name; // a local folder's game: its proper name
+    }
+    hasLauncher_ = game_.platform != PlatformId::Local;
+    infoEnglish_ = info.english;
     description_ = info.description;
     genres_.clear();
     for (std::size_t i = 0; i < info.genres.size() && i < 3; ++i) {
@@ -261,15 +268,17 @@ void GameViewModel::onChooseExe(Rml::DataModelHandle, Rml::Event&, const Rml::Va
     const auto start = !properties_.executable.empty() ? properties_.executable.parent_path()
                        : !game_.executable.empty()  ? game_.executable.parent_path()
                                                     : game_.installDir;
-    const auto chosen = actions_.pickProgram(start);
-    if (!chosen) {
-        return; // cancelled
-    }
-    properties_.executable = *chosen;
-    saveProperties();
-    hurbex::play(sound_, "ui/saved.wav");
-    setStatus("game.exe_changed");
-    refresh();
+    const GameId id = game_.id;
+    actions_.pickProgram(start, [this, id](std::optional<std::filesystem::path> chosen) {
+        if (!chosen || id != game_.id) {
+            return; // cancelled, or another game is shown now
+        }
+        properties_.executable = *chosen;
+        saveProperties();
+        hurbex::play(sound_, "ui/saved.wav");
+        setStatus("game.exe_changed");
+        refresh();
+    });
 }
 
 void GameViewModel::onAutoExe(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
@@ -303,7 +312,9 @@ void GameViewModel::play(bool viaLauncher) {
         hurbex::play(sound_, "ui/deny.wav");
         setStatus(result.error);
     } else {
-        setStatus(result.openedLauncher || viaLauncher ? "home.launcher_opened" : "home.launching");
+        setStatus(result.alreadyRunning ? "home.already_running"
+                  : result.openedLauncher || viaLauncher ? "home.launcher_opened"
+                                                         : "home.launching");
     }
 }
 
