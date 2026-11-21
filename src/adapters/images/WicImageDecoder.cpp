@@ -12,6 +12,31 @@ using Microsoft::WRL::ComPtr;
 
 namespace hurbex {
 
+namespace {
+
+// Writes a picture file in one step: first under a temporary name, then renamed over the old
+// file. The screen never reads a half-written cover (it would stay empty, see CoverRetry.h).
+bool writeWhole(const std::filesystem::path& file, const std::vector<std::uint8_t>& bytes) {
+    std::filesystem::path temp = file;
+    temp += L".tmp";
+    {
+        std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+        out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+        if (!out) {
+            return false;
+        }
+    }
+    std::error_code ec;
+    std::filesystem::rename(temp, file, ec); // replaces the old file
+    if (ec) {
+        std::filesystem::remove(temp, ec);
+        return false;
+    }
+    return true;
+}
+
+} // namespace
+
 CropRect centreCrop(int width, int height, double ratio) {
     if (width <= 0 || height <= 0 || ratio <= 0) {
         return {};
@@ -86,10 +111,7 @@ bool roundTgaCorners(const std::filesystem::path& file, float radius) {
         image.rgba[i + 3] = bytes[18 + i + 3];
     }
     roundCorners(image, radius);
-    const auto out = encodeTga(image);
-    std::ofstream write(file, std::ios::binary | std::ios::trunc);
-    write.write(reinterpret_cast<const char*>(out.data()), static_cast<std::streamsize>(out.size()));
-    return static_cast<bool>(write);
+    return writeWhole(file, encodeTga(image));
 }
 
 std::optional<DecodedImage> WicImageDecoder::decodeCropped(const std::filesystem::path& file, int width, int height) {
@@ -139,10 +161,7 @@ bool WicCoverImages::makeCover(const std::filesystem::path& picture, const std::
         return false;
     }
     roundCorners(*image, kCornerRadius);
-    const auto bytes = encodeTga(*image);
-    std::ofstream out(target, std::ios::binary | std::ios::trunc);
-    out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
-    return static_cast<bool>(out);
+    return writeWhole(target, encodeTga(*image));
 }
 
 } // namespace hurbex

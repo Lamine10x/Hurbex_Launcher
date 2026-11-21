@@ -42,6 +42,7 @@
 #include "hurbex/ui/PlatformsViewModel.h"
 #include "hurbex/startup/LauncherStartupService.h"
 #include "hurbex/ui/TranslatingSystemInterface.h"
+#include "hurbex/ui/CoverRetry.h"
 #include "hurbex/ui/Translator.h"
 
 #include <RmlUi/Core.h>
@@ -314,11 +315,15 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     // colour gradient on the cards and the game page.
     hurbex::WicCoverImages coverImages;
     hurbex::CoverService covers(*app.storage, coverImages, hurbex::paths::dataDir() / "covers");
-    const auto coverOf = [&covers](const hurbex::GameId& id) {
+    // A cover the screen could not read (file busy for a moment) is asked for again a little
+    // later, under a slightly different name (CoverRetry.h): otherwise its card stays empty.
+    hurbex::CoverRetry coverRetry;
+    const auto coverOf = [&covers, &coverRetry](const hurbex::GameId& id) {
         const auto file = covers.cover(id);
-        return file ? hurbex::pathToUtf8(*file) : std::string();
+        return file ? coverRetry.pathFor(hurbex::pathToUtf8(*file)) : std::string();
     };
     home.setCoverLookup(coverOf);
+    bool coverRetryPending = false;
 
     // Covers from SteamGridDB, through the Supabase function that keeps the API key
     // (assets/online.json; empty = offline). Only for games without a cover, asked once each,
@@ -496,6 +501,32 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     screens.setGameOpener([&gamePage](const hurbex::GameId& id) { gamePage.open(id); });
     app.bus.subscribe<hurbex::events::PartieTerminee>(
         [&gamePage](const hurbex::events::PartieTerminee&) { gamePage.gameEnded(); });
+
+    // RmlUi could not read a cover: the cards and the game page ask for it again in a moment.
+    // The wait has its own small thread (the worker queue must not be blocked for 15 s); the
+    // screens are rebuilt on the UI thread. Stopped at once when Hurbex closes.
+    std::jthread coverRetryTimer;
+    systemInterface.setOnTextureFailed([&](const std::string& file) {
+        if (!coverRetry.failed(file) || coverRetryPending) {
+            return;
+        }
+        coverRetryPending = true;
+        const auto wait = std::chrono::milliseconds(coverRetry.waitMilliseconds(file));
+        coverRetryTimer = std::jthread([&dispatcher, &home, &gamePage, &coverRetryPending, wait](std::stop_token stop) {
+            std::mutex mutex;
+            std::condition_variable_any wake;
+            std::unique_lock lock(mutex);
+            wake.wait_for(lock, stop, wait, [] { return false; }); // returns early only when stopped
+            if (stop.stop_requested()) {
+                return;
+            }
+            dispatcher.post([&home, &gamePage, &coverRetryPending] {
+                coverRetryPending = false;
+                home.refresh();
+                gamePage.refresh();
+            });
+        });
+    });
 
     // Statistics screen: recomputed each time it is shown (sessions may have changed).
     hurbex::StatsViewModel statsPage(*app.storage, *app.library, translator);
@@ -898,6 +929,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
 
     home.setView(nullptr);
     homeView.detach(); // before Rml::Shutdown() destroys its document
+    systemInterface.setOnTextureFailed({}); // no retry scheduled while RmlUi shuts down
     app.notifications->setOnChanged({});
     g_shortcuts = {};
     Rml::Shutdown();

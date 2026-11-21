@@ -6,6 +6,9 @@
 
 #include <RmlUi/Core/SystemInterface.h>
 
+#include <functional>
+#include <string>
+
 namespace hurbex {
 
 class TranslatingSystemInterface final : public Rml::SystemInterface {
@@ -22,7 +25,12 @@ public:
     void ActivateKeyboard(Rml::Vector2f caret_position, float line_height) override;
     void DeactivateKeyboard() override;
 
+    // Called with the file each time RmlUi could not read a picture ("Could not load texture"),
+    // on the UI thread, while RmlUi is working: the callback only schedules work for later.
+    void setOnTextureFailed(std::function<void(const std::string&)> callback) { onTextureFailed_ = std::move(callback); }
+
 private:
+    std::function<void(const std::string&)> onTextureFailed_;
     Rml::SystemInterface& inner_;
     const Translator& translator_;
 };

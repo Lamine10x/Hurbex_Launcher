@@ -1,5 +1,7 @@
 #include "hurbex/ui/TranslatingSystemInterface.h"
 
+#include "hurbex/ui/CoverRetry.h"
+
 namespace hurbex {
 
 TranslatingSystemInterface::TranslatingSystemInterface(Rml::SystemInterface& inner, const Translator& translator)
@@ -22,6 +24,11 @@ void TranslatingSystemInterface::JoinPath(Rml::String& translated_path, const Rm
 }
 
 bool TranslatingSystemInterface::LogMessage(Rml::Log::Type type, const Rml::String& message) {
+    if (onTextureFailed_) {
+        if (const std::string file = CoverRetry::failedFile(message); !file.empty()) {
+            onTextureFailed_(file);
+        }
+    }
     return inner_.LogMessage(type, message);
 }
 
