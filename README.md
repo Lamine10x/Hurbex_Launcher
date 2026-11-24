@@ -29,6 +29,18 @@ ctest --preset debug
 build\debug\src\app\hurbex.exe
 ```
 
+## Installateur
+Avec [Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 ou plus récent (gratuit) :
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\make_installer.ps1
+```
+Il compile la version optimisée et crée `build\installer\Hurbex-<version>-setup.exe` (environ 5 Mo).
+Hurbex s'installe pour l'utilisateur seul, sans droits administrateur, dans
+`%LOCALAPPDATA%\Programs\Hurbex`. La désinstallation garde les données du joueur
+(`%LOCALAPPDATA%\Hurbex` : bibliothèque, temps de jeu, copies des sauvegardes).
+Tant que l'installateur n'est pas signé, Windows SmartScreen affiche un avertissement
+(« Informations complémentaires » puis « Exécuter quand même »).
+
 ## Documentation
 - [docs/RECAP.md](docs/RECAP.md) — tout le projet de A à Z : dossiers, fichiers, dépendances, liens
 - [AGENTS.md](AGENTS.md) — règles du projet (pour les humains et les IA)

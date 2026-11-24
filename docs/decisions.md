@@ -77,3 +77,4 @@ But principal : un seul endroit pour lancer tous ses jeux installés, sans 10 la
 - Hurbex s'ouvre en plein écran (fenêtre agrandie) ; le carrousel grandit sur un grand écran et rétrécit dans une petite fenêtre (taille minimale 1180 × 700).
 - Budget mémoire au repos : 90 Mo visés, marge acceptée jusqu'à 140 Mo (le plein écran, les 10 écrans et les jaquettes ont fait monter la mémoire à environ 96 Mo).
 - Pas d'anticrénelage MSAA : en plein écran, il divisait par deux les images par seconde sur une puce graphique modeste ; les dégradés posés sur chaque carte sont remplacés par une image pré-dessinée.
+- Installateur : Inno Setup (gratuit, open source ; MSIX demanderait un certificat payant pour une installation hors Store). Par utilisateur, sans droits administrateur, dans %LOCALAPPDATA%\Programs\Hurbex ; la désinstallation garde les données du joueur. Pas encore signé : SmartScreen avertit. Icône de l'application dessinée d'après le logo (scripts/make_icon.py).

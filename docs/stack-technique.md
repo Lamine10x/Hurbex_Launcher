@@ -137,7 +137,7 @@ La performance se mesure à chaque version : un test qui dépasse un budget bloq
 | Erreurs mémoire | AddressSanitizer de MSVC dans la CI                                                                           |
 | Budgets         | Banc automatique : RAM, CPU, temps de démarrage, images perdues, comparés aux objectifs                       |
 | CI              | GitHub Actions sur Windows                                                                                    |
-| Installation    | Installateur par utilisateur, sans droits administrateur (Inno Setup ou MSIX, à trancher) + signature de code |
+| Installation    | Installateur par utilisateur, sans droits administrateur : Inno Setup (choisi le 24/11/2026, gratuit ; MSIX exige un certificat payant) + signature de code plus tard |
 
 ## Risques et prototype
 
