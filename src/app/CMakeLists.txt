@@ -1,5 +1,10 @@
 # L'application : le seul endroit qui connaît tous les modules et les assemble.
-add_executable(hurbex WIN32 main.cpp Composition.cpp UiDispatcher.cpp FrameScheduler.cpp Bench.cpp WindowSleep.cpp BackgroundQueue.cpp hurbex.manifest)
+# hurbex.rc : l'icône (hurbex.ico, scripts/make_icon.py) et la version de project() dans les
+# propriétés du fichier.
+set(HURBEX_ICON "${CMAKE_CURRENT_SOURCE_DIR}/hurbex.ico")
+configure_file(hurbex.rc.in "${CMAKE_CURRENT_BINARY_DIR}/hurbex.rc" @ONLY)
+add_executable(hurbex WIN32 main.cpp Composition.cpp UiDispatcher.cpp FrameScheduler.cpp Bench.cpp WindowSleep.cpp BackgroundQueue.cpp hurbex.manifest
+    "${CMAKE_CURRENT_BINARY_DIR}/hurbex.rc")
 target_link_libraries(hurbex PRIVATE
     hurbex_core hurbex_notifications hurbex_startup hurbex_library hurbex_launch hurbex_sessions hurbex_saves hurbex_metadata
     hurbex_platforms hurbex_adapter_sqlite hurbex_adapter_windows hurbex_adapter_images hurbex_export hurbex_adapter_http

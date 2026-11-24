@@ -438,7 +438,10 @@ static HWND InitializeWindow(HINSTANCE instance_handle, const std::wstring& name
 	window_class.cbClsExtra = 0;
 	window_class.cbWndExtra = 0;
 	window_class.hInstance = instance_handle;
-	window_class.hIcon = LoadIcon(nullptr, IDI_WINLOGO);
+	// Hurbex: its own icon (resource 1 of hurbex.exe, src/app/hurbex.rc.in); Windows' one if missing.
+	window_class.hIcon = LoadIcon(instance_handle, MAKEINTRESOURCE(1));
+	if (!window_class.hIcon)
+		window_class.hIcon = LoadIcon(nullptr, IDI_WINLOGO);
 	window_class.hCursor = LoadCursor(nullptr, IDC_ARROW);
 	window_class.hbrBackground = nullptr;
 	window_class.lpszMenuName = nullptr;

@@ -23,7 +23,12 @@ void TrayIcon::show() {
     data.uID = kTrayId;
     data.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     data.uCallbackMessage = kTrayMessage;
-    data.hIcon = LoadIconW(nullptr, IDI_APPLICATION); // TODO (semaine 6) : icône Hurbex (assets/icons)
+    // Hurbex's icon (resource 1 of hurbex.exe, src/app/hurbex.rc.in), small size for the tray.
+    data.hIcon = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON,
+                                               GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0));
+    if (data.hIcon == nullptr) {
+        data.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    }
     lstrcpynW(data.szTip, L"Hurbex", ARRAYSIZE(data.szTip));
     visible_ = Shell_NotifyIconW(NIM_ADD, &data) != FALSE;
     // TODO (semaine 6) : traiter kTrayMessage dans la boucle de la fenêtre (clic / clic droit).
