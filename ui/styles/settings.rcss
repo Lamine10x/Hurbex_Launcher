@@ -16,7 +16,7 @@
     cursor: pointer;
 }
 #menu .item.active { background-color: #161616; color: #f2f2f2; }
-#content { margin-left: 310dp; margin-top: 76dp; max-width: 820dp; }
+#content { margin-left: 310dp; margin-top: 76dp; max-width: 1100dp; }
 #content .label { margin: 20dp 0 10dp 0; }
 .status { margin-bottom: 10dp; }
 .box {

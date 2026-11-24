@@ -50,4 +50,12 @@ inline constexpr float kCarouselPerspective = 1400.0F;
 [[nodiscard]] std::string heldTransform(const HeldCard& card);
 [[nodiscard]] std::string tileTransform(float x, float y, float rotate, float scale);
 
+// Size of the whole carousel for a stage of width x height dp. At 1 the carousel is as in the
+// mockup (980 x 560 dp); smaller in a small window (the side cards stay inside the stage),
+// bigger on a big screen (up to kMaxCarouselScale), so that the cards fill the space.
+inline constexpr float kCarouselWidth = 980.0F;
+inline constexpr float kCarouselHeight = 560.0F;
+inline constexpr float kMaxCarouselScale = 1.45F;
+[[nodiscard]] float carouselScale(float stageWidth, float stageHeight);
+
 } // namespace hurbex

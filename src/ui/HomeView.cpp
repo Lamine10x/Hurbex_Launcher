@@ -26,9 +26,6 @@ namespace {
 // the edges black, so the screen stays mostly black and white.
 constexpr Rml::byte kAmbientAlpha = 150;
 
-// Width of the carousel in the mockup (#cards in home.rcss), in dp.
-constexpr float kCarouselWidth = 980.0F;
-
 // Transform of a card's face (.in in the carousel, .cover in the grid). Always the same list of
 // transforms as in home.rcss, so that RmlUi can interpolate between them.
 std::string faceTransform(bool carousel, float rotateX, float rotateY) {
@@ -306,8 +303,8 @@ void HomeView::later(float seconds, std::function<void()> work) {
 }
 
 void HomeView::fitCarousel() {
-    // The cards keep the mockup's places; in a narrower stage the whole carousel is scaled
-    // down so that the side cards stay inside it.
+    // The cards keep the mockup's places; the whole carousel is scaled to the stage: down in a
+    // small window (the side cards stay inside it), up on a big screen (CardDrag.h).
     Rml::Element* stage = document_.GetElementById("stage");
     Rml::Element* cards = document_.GetElementById("cards");
     if (stage == nullptr || cards == nullptr) {
@@ -315,8 +312,7 @@ void HomeView::fitCarousel() {
         return;
     }
     const float ratio = document_.GetContext()->GetDensityIndependentPixelRatio();
-    const float width = stage->GetClientWidth() / ratio;
-    const float scale = width > 0 ? std::min(1.0F, width / kCarouselWidth) : 1.0F;
+    const float scale = carouselScale(stage->GetClientWidth() / ratio, stage->GetClientHeight() / ratio);
     if (std::abs(scale - cardsScale_) < 0.005F) {
         return;
     }

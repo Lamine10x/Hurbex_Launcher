@@ -6,7 +6,7 @@
     padding: 30dp 60dp 40dp 60dp;
     overflow-y: auto;
 }
-#top { display: flex; justify-content: space-between; align-items: center; width: 1000dp; margin-bottom: 30dp; }
+#top { display: flex; justify-content: space-between; align-items: center; max-width: 1400dp; margin-bottom: 30dp; }
 .big { margin-bottom: 6dp; }
 .empty { margin-top: 40dp; }
 
@@ -63,7 +63,7 @@
 #legend .cell { display: inline-block; margin: 0 2dp; vertical-align: middle; }
 #legend span { vertical-align: middle; }
 
-#top-games .game { display: flex; align-items: center; width: 1000dp; margin-bottom: 14dp; }
+#top-games .game { display: flex; align-items: center; max-width: 1400dp; margin-bottom: 14dp; }
 #top-games .thumb { width: 32dp; height: 42dp; border-radius: 6dp; margin-right: 14dp; flex-shrink: 0; }
 #top-games .name { width: 200dp; font-size: 14dp; }
 #top-games .track {

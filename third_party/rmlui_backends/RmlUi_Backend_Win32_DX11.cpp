@@ -206,8 +206,9 @@ bool Backend::Initialize(const char* window_name, int width, int height, bool al
 	data->window_handle = window_handle;
 	data->system_interface.SetWindow(window_handle);
 
-	// Now we are ready to show the window.
-	::ShowWindow(window_handle, SW_SHOW);
+	// Now we are ready to show the window. Hurbex: maximized, it fills the screen (the size given
+	// to Initialize is the size of the window when the player restores it).
+	::ShowWindow(window_handle, SW_SHOWMAXIMIZED);
 	::SetForegroundWindow(window_handle);
 	::SetFocus(window_handle);
 

@@ -40,6 +40,13 @@ std::string heldTransform(const HeldCard& card) {
     return carouselTransform(card.x, card.y, kHeldZ, 0.0F, card.lean, kHeldScale);
 }
 
+float carouselScale(float stageWidth, float stageHeight) {
+    if (stageWidth <= 0 || stageHeight <= 0) {
+        return 1.0F;
+    }
+    return std::min({stageWidth / kCarouselWidth, stageHeight / kCarouselHeight, kMaxCarouselScale});
+}
+
 std::string tileTransform(float x, float y, float rotate, float scale) {
     return std::format("translateX({:.1f}dp) translateY({:.1f}dp) rotate({:.1f}deg) scale({:.3f})", x, y, rotate, scale);
 }

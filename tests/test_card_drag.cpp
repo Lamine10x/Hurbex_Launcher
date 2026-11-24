@@ -34,3 +34,10 @@ TEST_CASE("Card drag: the held card follows the mouse and leans at most 5 degree
                                   "rotateZ(0.0deg) scale(1.050)");
     CHECK(tileTransform(10.0F, -4.0F, 2.0F, 1.05F) == "translateX(10.0dp) translateY(-4.0dp) rotate(2.0deg) scale(1.050)");
 }
+
+TEST_CASE("Card drag: the carousel grows on a big screen and shrinks in a small window") {
+    CHECK(carouselScale(980.0F, 560.0F) == 1.0F);       // the mockup's stage
+    CHECK(carouselScale(860.0F, 620.0F) < 1.0F);        // 1280 x 800 window: narrower stage
+    CHECK(carouselScale(1520.0F, 860.0F) == kMaxCarouselScale); // maximised on 1920 x 1080
+    CHECK(carouselScale(2000.0F, 600.0F) == 600.0F / 560.0F);   // wide but low: the height decides
+}
