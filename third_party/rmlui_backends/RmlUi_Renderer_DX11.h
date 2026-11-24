@@ -20,9 +20,12 @@
 	#define RMLUI_DX_ASSERTMSG(statement, msg) static_cast<void>(statement)
 #endif
 
-// Allow the user to override the number of MSAA samples
+// Allow the user to override the number of MSAA samples.
+// Hurbex: 1 (no multisampling). With 2 samples every frame was drawn twice over and resolved:
+// on a full screen the Intel UHD 600 fell to 30 frames per second (bench/README.md). The card
+// pictures have soft rounded corners already.
 #ifndef NUM_MSAA_SAMPLES
-	#define NUM_MSAA_SAMPLES 2
+	#define NUM_MSAA_SAMPLES 1
 #endif
 
 enum class ProgramId;

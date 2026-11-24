@@ -363,7 +363,7 @@
     50% { transform: rotateX(0deg) rotateY(0deg) translateY(-6dp); }
     100% { transform: rotateX(0deg) rotateY(0deg) translateY(0dp); }
 }
-.cv[pos="0"] .in { animation: 5s 0.6s sine-in-out 1 bob; }
+.cv[pos="0"] .in { animation: 1.4s 0.4s sine-in-out 1 bob; } /* over 1.8 s after the card arrives: then idle */
 /* Darker the further from the centre (the mockup's brightness 0.61 / 0.47 / 0.33). A colour
    with transparency, not "opacity": in RmlUi a child's opacity replaces its parent's. */
 .cv .dim {
@@ -379,18 +379,20 @@
 /* The furthest cards fade to black instead of popping in and out (behind the sheet on the left). */
 .cv[pos="4"] .dim, .cv[pos="-4"] .dim { background-color: #000000eb; }
 .cv[pos="4"] .reflect, .cv[pos="-4"] .reflect, .cv[pos="4"] .shadow, .cv[pos="-4"] .shadow { visibility: hidden; }
+/* Shade at the bottom and diagonal glass reflection over the art, in one pre-drawn picture
+   with the card's rounded corners (scripts/make_ui_images.py): two gradients on every card
+   halved the frame rate on a full screen (bench/README.md). */
 .cv .shade {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
-    border-radius: 15dp;
-    decorator: vertical-gradient(#00000000 #000000a6);
+    decorator: image(../../assets/images/card-glass.tga fill);
 }
-/* Glass: a diagonal reflection over the art (static: one quad, cheap to draw). */
-.cv .gloss, #grid .gloss {
+.cv .gloss { display: none; } /* in card-glass.tga */
+/* The grid tiles: the glass reflection alone (card-gloss.tga, the tile's corners). */
+#grid .gloss {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
-    border-radius: 15dp;
-    decorator: linear-gradient(115deg, #ffffff00 38%, #ffffff33 46%, #ffffff0a 52%, #ffffff00 57%);
+    decorator: image(../../assets/images/card-gloss.tga fill);
 }
 .cv .t {
     position: absolute;
@@ -495,7 +497,7 @@
 }
 #grid .tile:hover .cover { transform: rotateX(0deg) rotateY(0deg) translateY(-6dp) rotate(-1deg); }
 /* The chosen tile: a light ring around the cover (a border would move the tiles). */
-#grid .tile .cover .gloss { border-radius: 11dp; }
+
 #grid .ptag, #grid .updt {
     position: absolute;
     top: 8dp; left: 8dp;

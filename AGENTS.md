@@ -19,7 +19,7 @@ Specification (French): docs/cahier-des-charges.md · Work plan: docs/plan-de-tr
 - No new library without telling me why, its license and its size
 
 ## Budgets (exceeding one = task not done)
-- Window open and idle: <= 90 MB, 0 % CPU, no frame drawn
+- Window open and idle: <= 140 MB (90 MB aimed + 50 MB margin, owner decision 2026-11-24), 0 % CPU, no frame drawn
 - Minimized or sleeping during a game: <= 25 MB, GPU released
 - 60 fps during animations on the reference PC
 - First frame in under 1 s

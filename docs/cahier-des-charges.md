@@ -264,7 +264,7 @@ Les budgets de performance sont des exigences au même titre qu'une fonction : u
 
 | ID       | Domaine        | Exigence                                                                                                                   |
 | -------- | -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| NF-PE-01 | Performance    | RAM ≤ 90 Mo fenêtre ouverte au repos ; ≤ 25 Mo réduit ou en veille                                                         |
+| NF-PE-01 | Performance    | RAM ≤ 90 Mo visés fenêtre ouverte au repos (marge acceptée jusqu'à 140 Mo, décision du 24/11/2026) ; ≤ 25 Mo réduit ou en veille                                                         |
 | NF-PE-02 | Performance    | 0 % CPU et aucune image dessinée quand rien ne bouge ; 60 images/s pendant les animations                                  |
 | NF-PE-03 | Performance    | Première image < 1 s sur SSD, < 2,5 s sur disque dur ; installateur < 25 Mo                                                |
 | NF-PE-04 | Performance    | Mode PC modeste automatique : flou en temps réel et inclinaison coupés                                                     |

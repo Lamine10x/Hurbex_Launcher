@@ -22,10 +22,34 @@ for the budgets. Do not touch the mouse or the keyboard while it runs (about 45 
 | Start | — | `first_frame`: time between WinMain and the first frame (budget < 1 s) |
 | Moving | 20 s | the carousel moves one card every 250 ms (to the last game, then back). Frame times between two frames of the same animation, `moving_fps`, `dropped_frames` (a frame that took 2 screen refreshes = 1 dropped), CPU of one core |
 | Settle | 2 s | lets the last animation end (not measured) |
-| Idle | 20 s | `idle_frames` (budget 0), `idle_cpu` (budget 0 %), `idle_working_set` and `idle_private_bytes` (budget ≤ 90 MiB) |
+| Idle | 20 s | `idle_frames` (budget 0), `idle_cpu` (budget 0 %), `idle_working_set` and `idle_private_bytes` (budget ≤ 140 MiB: 90 aimed + 50 of margin since 2026-11-24) |
 
 The result is written to `bench/results/<date>_<time>.csv`: one line per metric with its unit,
 its budget and `pass` = yes / NO.
+
+## Results full screen — 2026-11-24, reference PC (release, 1600 × 900 maximized)
+
+Hurbex now opens maximized, with ten screens and the covers. Two costs were found and removed
+(measured with `--windowed` too, which keeps the old 1280 × 800 window):
+- MSAA 2x in the RmlUi DX11 renderer: every frame drawn twice over and resolved. Now 1 sample
+  (`NUM_MSAA_SAMPLES` in `third_party/rmlui_backends/RmlUi_Renderer_DX11.h`).
+- Two gradients (shade and glass) on every carousel card: now one pre-drawn picture
+  (`assets/images/card-glass.tga`, `card-gloss.tga` for the grid; `scripts/make_ui_images.py`).
+- The float of the chosen card lasted 5.6 s and drew frames into the idle phase: now 1.8 s.
+
+| Metric | Before (111530) | After (2026-11-24_124606.csv) | Budget | Verdict |
+|---|---|---|---|---|
+| First frame | 2176 ms | 1686 ms (1072 ms warm) | < 1 s | ❌ |
+| Frames per second, moving | 29.7 | **59.8** | 60 | ✅ (5 dropped frames over 20 s) |
+| CPU while moving (one core) | 11.5 % | 11.1 % | ≤ 5 % | ❌ |
+| Frames drawn while idle | 118 | 0 | 0 | ✅ |
+| CPU while idle | 0.04 % | 0.000 % | 0 % | ✅ |
+| Working set, idle | 110.3 MiB | 95.8 MiB | ≤ 140 MiB (90 aimed + 50 margin) | ✅ |
+| Private bytes, idle | 89.9 MiB | 75.5 MiB | ≤ 140 MiB | ✅ |
+
+The working set grows by about 9 MiB the first time every card has been shown, then stays the
+same (graphics buffers kept by the driver for reuse, not a leak). Still open: the first frame
+and the CPU while moving.
 
 ## Results after the simplification — 2026-11-19, reference PC (release)
 

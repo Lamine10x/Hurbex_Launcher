@@ -229,6 +229,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     if (!Backend::Initialize("Hurbex", kWidth, kHeight, true)) {
         return 1;
     }
+    // The window opens maximized; --windowed keeps it at 1280 x 800 (benchmark comparisons).
+    if (hasArgument(arguments, "--windowed")) {
+        ShowWindow(GetActiveWindow(), SW_RESTORE);
+    }
     hurbex::TranslatingSystemInterface systemInterface(*Backend::GetSystemInterface(), translator);
     Rml::SetSystemInterface(&systemInterface);
     Rml::SetRenderInterface(Backend::GetRenderInterface());

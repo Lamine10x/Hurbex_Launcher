@@ -9,6 +9,11 @@ almost nothing. The RmlUi DX11 backend reads uncompressed 32-bit TGA only.
   radial-gradient(ellipse farthest-corner at 55% 42%, transparent 0%, #000000b4 55%, #000 100%).
 - card-shadow.tga: a soft black ellipse under the selected card (former box-shadow #0008 0 18dp 40dp).
 - scanlines.tga: dark lines one row out of two, like an old TV (retro mode, Konami code).
+- card-glass.tga: what lies over a carousel card, in one picture: the shade at the bottom
+  (former vertical-gradient(#00000000 #000000a6)) and the diagonal glass reflection (former
+  linear-gradient(115deg, #ffffff00 38%, #ffffff33 46%, #ffffff0a 52%, #ffffff00 57%)), with the
+  card's rounded corners. Two gradients on every card halved the frame rate on a full screen.
+- card-gloss.tga: the glass reflection alone, for the grid tiles (same gradient, 5:7 tile).
 Made by the Hurbex project: same licence as the code (MIT).
 """
 import math
@@ -60,6 +65,66 @@ def card_shadow(width=128, height=56):
     write_tga(os.path.join(HERE, 'card-shadow.tga'), width, height, alpha)
 
 
+def write_tga_rgba(path, width, height, rgba_of):
+    """rgba_of(x, y) gives (r, g, b, a) 0-255, straight alpha (the renderer premultiplies)."""
+    header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, width, height, 32, 0x28)
+    pixels = bytearray()
+    for y in range(height):
+        for x in range(width):
+            r, g, b, a = (max(0, min(255, int(round(c)))) for c in rgba_of(x, y))
+            pixels += bytes((b, g, r, a))
+    with open(path, 'wb') as f:
+        f.write(header + pixels)
+
+
+def gloss_alpha(u, v, width, height, angle=115.0):
+    """The CSS linear-gradient(115deg, ...) of the gloss at (u, v) in 0-1 of a width x height box."""
+    a = math.radians(angle)
+    dx, dy = math.sin(a), -math.cos(a)
+    length = abs(width * dx) + abs(height * dy)
+    t = 0.5 + ((u - 0.5) * width * dx + (v - 0.5) * height * dy) / length
+    stops = [(0.38, 0), (0.46, 0x33), (0.52, 0x0a), (0.57, 0)]
+    if t <= stops[0][0] or t >= stops[-1][0]:
+        return 0.0
+    for (t0, a0), (t1, a1) in zip(stops, stops[1:]):
+        if t0 <= t <= t1:
+            return a0 + (a1 - a0) * (t - t0) / (t1 - t0)
+    return 0.0
+
+
+def corner_cover(x, y, width, height, radius):
+    """1 inside a rounded rectangle, 0 outside, soft on the edge (2x2 samples)."""
+    inside = 0
+    for sx in (0.25, 0.75):
+        for sy in (0.25, 0.75):
+            px, py = x + sx, y + sy
+            cx = min(max(px, radius), width - radius)
+            cy = min(max(py, radius), height - radius)
+            inside += (px - cx) ** 2 + (py - cy) ** 2 <= radius * radius
+    return inside / 4
+
+
+def card_glass(width=250, height=350, radius=15):
+    def rgba(x, y):
+        u = (x + 0.5) / width
+        v = (y + 0.5) / height
+        shade = 0xa6 * v / 255           # black, darker toward the bottom
+        gloss = gloss_alpha(u, v, width, height) / 255  # white band
+        out = gloss + shade * (1 - gloss)  # white over black
+        white = 255 * gloss / out if out > 0 else 0
+        return white, white, white, 255 * out * corner_cover(x, y, width, height, radius)
+
+    write_tga_rgba(os.path.join(HERE, 'card-glass.tga'), width, height, rgba)
+
+
+def card_gloss(width=136, height=190, radius=11):
+    def rgba(x, y):
+        a = gloss_alpha((x + 0.5) / width, (y + 0.5) / height, width, height)
+        return 255, 255, 255, a * corner_cover(x, y, width, height, radius)
+
+    write_tga_rgba(os.path.join(HERE, 'card-gloss.tga'), width, height, rgba)
+
+
 def scanlines(width=4, height=400):
     write_tga(os.path.join(HERE, 'scanlines.tga'), width, height, lambda x, y: 90 if y % 2 == 0 else 0)
 
@@ -68,4 +133,6 @@ if __name__ == '__main__':
     vignette()
     card_shadow()
     scanlines()
+    card_glass()
+    card_gloss()
     print('ok')

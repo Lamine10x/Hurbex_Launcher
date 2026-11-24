@@ -18,7 +18,7 @@ constexpr double kMiB = 1024.0 * 1024.0;
 
 // Budgets of AGENTS.md ("the decisive gate" of week 2).
 constexpr double kBudgetFps = 60.0;
-constexpr double kBudgetRamMiB = 90.0;
+constexpr double kBudgetRamMiB = 140.0; // 90 MiB aimed + 50 MiB margin (owner decision, 2026-11-24)
 constexpr double kBudgetIdleCpuPercent = 0.1; // the Task Manager shows 0 % below this
 constexpr double kBudgetFirstFrameMs = 1000.0;
 
@@ -174,8 +174,8 @@ void Bench::finish() {
     row("idle_frames", static_cast<double>(idleFrames_), "frames", "0", verdict(idleFrames_ == 0));
     row("idle_cpu", cpuPercent, "% of all cores", "0", verdict(cpuPercent < kBudgetIdleCpuPercent));
     row("idle_cpu_one_core", cpuOneCorePercent, "% of one core", "", "");
-    row("idle_working_set", workingSet, "MiB", "<= 90", verdict(workingSet <= kBudgetRamMiB));
-    row("idle_private_bytes", privateMiB, "MiB", "<= 90", verdict(privateMiB <= kBudgetRamMiB));
+    row("idle_working_set", workingSet, "MiB", "<= 140", verdict(workingSet <= kBudgetRamMiB));
+    row("idle_private_bytes", privateMiB, "MiB", "<= 140", verdict(privateMiB <= kBudgetRamMiB));
     row("peak_working_set", static_cast<double>(end.peakWorkingSetBytes) / kMiB, "MiB", "", "");
     out.close();
     quit_();

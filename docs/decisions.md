@@ -72,3 +72,8 @@ But principal : un seul endroit pour lancer tous ses jeux installés, sans 10 la
 - Lancement direct : Hurbex ouvre le jeu sans afficher son launcher (exécutable direct quand possible ; sinon commande officielle de la plateforme cachée en arrière-plan). Jamais de contournement de connexion, d'anti-triche ou de protection.
 - Launchers au minimum : retirés du démarrage de Windows, fermés proprement après la partie (après synchro cloud) ; gain affiché dans le récap et, si besoin, dans le menu de la barre des tâches.
 - Métadonnées par API gratuites (pas de scraper) : API de la boutique Steam (noms, descriptions et genres en français, sans clé), IGDB en secours, SteamGridDB, GG.deals ; cache local ; clés secrètes uniquement côté serveur.
+
+## Fenêtre et performances (24/11/2026)
+- Hurbex s'ouvre en plein écran (fenêtre agrandie) ; le carrousel grandit sur un grand écran et rétrécit dans une petite fenêtre (taille minimale 1180 × 700).
+- Budget mémoire au repos : 90 Mo visés, marge acceptée jusqu'à 140 Mo (le plein écran, les 10 écrans et les jaquettes ont fait monter la mémoire à environ 96 Mo).
+- Pas d'anticrénelage MSAA : en plein écran, il divisait par deux les images par seconde sur une puce graphique modeste ; les dégradés posés sur chaque carte sont remplacés par une image pré-dessinée.
