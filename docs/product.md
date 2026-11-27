@@ -64,7 +64,7 @@ management of the other launchers' memory, and friends built in.
   page and properties, sessions and recap, FPS and HUD, saves, search, collections, statistics,
   local profile with badges, tray icon and notifications, Discord status, settings, English and
   French, sounds, Hurbex updates.
-- **v1.1 (about end of January 2027)** — Discord login, online profile, friends (including Discord
+- **v1.1 (about end of January 2027)** — login with Discord or with an e-mail and a password, online profile, friends (including Discord
   and Steam friends), chat, invitations, planned games, linked store accounts, wishlist with the
   best legal deal, Shelf view.
 - **Later** — see [roadmap.md](roadmap.md): emulators (v1.2), translation of game descriptions,
@@ -97,11 +97,12 @@ The Version column says when a requirement arrives.
 ### 6.1 First launch
 | ID | Requirement | Version |
 |---|---|---|
-| F-PL-01 | Welcome screen: "Start" without an account, or "Sign in with Discord" | v1 (account v1.1) |
+| F-PL-01 | Welcome screen: "Start" without an account, "Sign in with Discord" or "Sign in with e-mail" | v1 (account v1.1) |
 | F-PL-02 | Automatic scan of the stores and of a chosen games folder, with visible progress | v1 |
 | F-PL-03 | Choice of the executable when a game has several | v1 |
 | F-PL-04 | Generated cover when no information exists online | v1 |
-| F-PL-05 | Discord login (official OAuth2 page in the browser, no password in Hurbex). The account is created with the Discord name and avatar (editable), then a unique @username (3–20 characters, a-z 0-9 _ .) and a 140-character bio | v1.1 |
+| F-PL-05 | Discord login (official OAuth2 page in the browser; Hurbex never sees the Discord password). The account is created with the Discord name and avatar (editable), then a unique @username (3–20 characters, a-z 0-9 _ .) and a 140-character bio | v1.1 |
+| F-PL-06 | E-mail and password account: sign up with an e-mail and a password (8 characters minimum), e-mail confirmation, "Forgot password" through a link sent by e-mail, then the same @username and bio as F-PL-05. The password only goes to Supabase Auth (HTTPS), which keeps a hash of it; Hurbex never stores it. Discord friends need a Discord login | v1.1 |
 
 ### 6.2 Library (home screen)
 | ID | Requirement | Version |
@@ -264,7 +265,7 @@ The v1 is accepted when all these scenarios pass on 3 modest PCs, end to end, wi
 - Turn on "reduce animations" in Windows: Hurbex follows it
 - Do everything with the keyboard, from the home screen to launching a game
 
-**v1.1 adds:** sign in with Discord, find Discord friends, add a friend, see them playing, join
+**v1.1 adds:** sign in with Discord, sign up and sign in with an e-mail and a password (and reset it), find Discord friends, add a friend, see them playing, join
 them on the right game, plan a game and get the reminder, add a game to the wishlist and see its
 best legal deal, delete the account.
 

@@ -21,8 +21,9 @@ décisions s'ajoutent à la fin de leur section.
 | 2026-10 | Comptes de boutique : liaison **facultative**, seulement par les connexions officielles (Steam OpenID, Battle.net OAuth, Epic Account Services), ou un pseudo saisi à la main ; jamais de mot de passe dans Hurbex | Vie privée et confiance |
 | 2026-10 | Infos des jeux par **API officielles seulement** (API de la boutique Steam, IGDB, SteamGridDB), gardées en cache local ; aucun scraping | Fiable et respecte les conditions des boutiques |
 | 2026-10 | Anglais et français dès la v1 | Les premiers joueurs parlent les deux |
-| 2026-11-10 | **Connexion avec Discord uniquement** (OAuth2 via Supabase Auth, dans le navigateur), à la place des codes par e-mail | Les joueurs l'ont déjà, les amis viennent avec, aucun mot de passe à gérer |
+| 2026-11-10 | **Connexion avec Discord uniquement** (OAuth2 via Supabase Auth, dans le navigateur), à la place des codes par e-mail. *Élargie le 2026-11-27, voir plus bas* | Les joueurs l'ont déjà, les amis viennent avec, aucun mot de passe à gérer |
 | 2026-11-10 | Amis Discord importés seulement si Discord accorde l'accès Social SDK (`relationships.read`) ; sinon suggestions par serveurs Discord communs (`guilds`), ajout par pseudo et lien d'invitation | Discord limite l'accès à la liste d'amis |
+| 2026-11-27 | **Deux façons de se connecter**, toutes deux par Supabase Auth : Discord (la plus simple, recommandée) ou un **e-mail et un mot de passe**. Protection de base d'abord (confirmation de l'e-mail, 8 caractères minimum, limites de tentatives de Supabase) ; sécurité renforcée plus tard | Tous les joueurs n'utilisent pas Discord. Supabase Auth ne garde qu'une empreinte du mot de passe, Hurbex ne le garde jamais |
 
 ## Technique
 
@@ -49,6 +50,6 @@ décisions s'ajoutent à la fin de leur section.
 | 2026-10-25 | **Émulateurs** : les jeux émulés dans la bibliothèque comme les autres ; un profil de données par émulateur ; Hurbex ne fournit, ne télécharge et ne cherche jamais de ROM, BIOS ou firmware | Demandé par les joueurs ; légal seulement avec les fichiers du joueur |
 | 2026-11-27 | Émulateurs prévus en **v1.2** | Va bien avec la manette et le mode TV |
 | 2026-10-25 | **Sauvegardes cloud** seulement pour les jeux sans cloud de boutique (dossier local, émulateurs…), jamais pour les jeux déjà synchronisés (Steam Cloud…) ; facultatif, demande un compte | Deux clouds sur la même sauvegarde entreraient en conflit |
-| 2026-11-27 | **Traduction des descriptions de jeux** (anglais ↔ français) après la connexion Discord, par une fonction serveur, gardée en cache local ; ensuite d'autres langues d'interface | Beaucoup de descriptions n'existent qu'en anglais ; la clé doit rester sur le serveur |
+| 2026-11-27 | **Traduction des descriptions de jeux** (anglais ↔ français) après la connexion (v1.1), par une fonction serveur, gardée en cache local ; ensuite d'autres langues d'interface | Beaucoup de descriptions n'existent qu'en anglais ; la clé doit rester sur le serveur |
 
 Le détail de chaque fonction à venir est dans [roadmap.fr.md](roadmap.fr.md).

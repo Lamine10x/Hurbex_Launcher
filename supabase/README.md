@@ -6,7 +6,7 @@ the player's PC for everything personal, and Supabase (Postgres, free tier, EU r
 - **v1**: only the **Edge Functions**, which keep the secret API keys (SteamGridDB, IGDB,
   GG.deals). The app never has a secret key; it only knows the project's public address and
   "anon" key (`assets/online.json`).
-- **v1.1**: accounts (login with Discord), profiles, friends, presence, chat, invitations,
+- **v1.1**: accounts (login with Discord, or with an e-mail and a password), profiles, friends, presence, chat, invitations,
   planned games, wishlist.
 
 ## Content
@@ -51,5 +51,16 @@ supabase functions deploy metadata
    form on Discord's OAuth2 documentation page). Without it, Hurbex suggests players who share a
    Discord server (`guilds` scope).
 
-Docs: https://supabase.com/docs/guides/functions · https://supabase.com/docs/guides/database/postgres/row-level-security ·
+## Login with an e-mail and a password (v1.1)
+
+1. In Supabase: Authentication > Providers > Email: enabled, with **Confirm email** on.
+2. Authentication > Policies (or Settings): minimum password length 8 or more.
+3. Authentication > URL Configuration: add `hurbex://auth-callback` to the redirect URLs, for the
+   confirmation and "Forgot password" links.
+4. Hurbex sends the e-mail and the password to Supabase Auth over HTTPS with the public anon key;
+   Supabase keeps only a hash of the password. Hurbex never stores the password.
+5. Later: two-factor authentication and a check against leaked passwords (see docs/roadmap.md).
+
+Docs: https://supabase.com/docs/guides/auth/passwords ·
+https://supabase.com/docs/guides/functions · https://supabase.com/docs/guides/database/postgres/row-level-security ·
 https://supabase.com/docs/guides/auth/social-login/auth-discord · https://docs.discord.com/developers/topics/oauth2

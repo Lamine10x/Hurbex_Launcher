@@ -64,7 +64,7 @@ active de la mémoire des autres launchers et les amis intégrés.
   mise à jour, fiche et propriétés, sessions et récap, FPS et HUD, sauvegardes, recherche,
   collections, statistiques, profil local avec badges, icône de la barre des tâches et
   notifications, statut Discord, paramètres, anglais et français, sons, mises à jour d'Hurbex.
-- **v1.1 (vers fin janvier 2027)** — connexion avec Discord, profil en ligne, amis (dont amis
+- **v1.1 (vers fin janvier 2027)** — connexion avec Discord ou avec un e-mail et un mot de passe, profil en ligne, amis (dont amis
   Discord et Steam), chat, invitations, parties prévues, comptes de boutique liés, wishlist avec
   la meilleure offre légale, vue Étagère.
 - **Plus tard** — voir [roadmap.fr.md](roadmap.fr.md) : émulateurs (v1.2), traduction des
@@ -97,11 +97,12 @@ La colonne Version dit quand une exigence arrive.
 ### 6.1 Premier lancement
 | ID | Exigence | Version |
 |---|---|---|
-| F-PL-01 | Écran d'accueil : « Commencer » sans compte, ou « Se connecter avec Discord » | v1 (compte en v1.1) |
+| F-PL-01 | Écran d'accueil : « Commencer » sans compte, « Se connecter avec Discord » ou « Se connecter avec un e-mail » | v1 (compte en v1.1) |
 | F-PL-02 | Analyse automatique des boutiques et d'un dossier de jeux choisi, avec progression visible | v1 |
 | F-PL-03 | Choix de l'exécutable quand un jeu en a plusieurs | v1 |
 | F-PL-04 | Jaquette générée quand aucune info n'existe en ligne | v1 |
-| F-PL-05 | Connexion avec Discord (page OAuth2 officielle dans le navigateur, aucun mot de passe dans Hurbex). Le compte est créé avec le pseudo et l'avatar Discord (modifiables), puis un @username unique (3 à 20 caractères, a-z 0-9 _ .) et une bio de 140 caractères | v1.1 |
+| F-PL-05 | Connexion avec Discord (page OAuth2 officielle dans le navigateur ; Hurbex ne voit jamais le mot de passe Discord). Le compte est créé avec le pseudo et l'avatar Discord (modifiables), puis un @username unique (3 à 20 caractères, a-z 0-9 _ .) et une bio de 140 caractères | v1.1 |
+| F-PL-06 | Compte e-mail et mot de passe : inscription avec un e-mail et un mot de passe (8 caractères minimum), confirmation de l'e-mail, « Mot de passe oublié » par un lien envoyé par e-mail, puis le même @username et la même bio qu'en F-PL-05. Le mot de passe ne part que vers Supabase Auth (HTTPS), qui n'en garde qu'une empreinte ; Hurbex ne le garde jamais. Les amis Discord demandent une connexion Discord | v1.1 |
 
 ### 6.2 Bibliothèque (accueil)
 | ID | Exigence | Version |
@@ -264,7 +265,7 @@ La v1 est acceptée quand tous ces scénarios passent sur 3 PC modestes, de bout
 - Activer « réduire les animations » dans Windows : Hurbex le respecte
 - Tout faire au clavier, de l'accueil au lancement d'un jeu
 
-**La v1.1 ajoute :** se connecter avec Discord, retrouver ses amis Discord, ajouter un ami, le
+**La v1.1 ajoute :** se connecter avec Discord, créer un compte et se connecter avec un e-mail et un mot de passe (et le réinitialiser), retrouver ses amis Discord, ajouter un ami, le
 voir jouer, le rejoindre sur le bon jeu, prévoir une partie et recevoir le rappel, ajouter un jeu
 à la wishlist et voir sa meilleure offre légale, supprimer son compte.
 

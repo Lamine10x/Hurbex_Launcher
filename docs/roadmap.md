@@ -19,7 +19,7 @@ scenarios of [product.md](product.md#8-acceptance-v1).
 
 ## v1.1 — online (about end of January 2027)
 
-Discord login, online profile, friends (Discord and Steam friends included), chat, invitations,
+Login with Discord or with an e-mail and a password, online profile, friends (Discord and Steam friends included), chat, invitations,
 planned games, linked store accounts, wishlist with the best legal deal, Shelf view, public profile
 link. Everything local keeps working if the server is down. A privacy policy is published first.
 
@@ -70,6 +70,8 @@ sync), never for games already synced by their launcher:
 
 Storage: Supabase Storage (a private folder per player, access rules), the database keeping only
 the index (game, date, size, hash); behind a port, so it can move to Cloudflare R2 or Backblaze B2.
+
+**Stronger e-mail login**: two-factor authentication, a check against leaked passwords.
 
 **Customisation** (maybe v1.2, to be decided): themes chosen by the player, a more personal
 profile.

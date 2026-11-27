@@ -53,6 +53,10 @@ Seulement si tu te connectes :
   identifiant, ton pseudo et ton avatar Discord, et la liste de tes serveurs Discord (pour
   suggérer des amis). Ta liste d'amis seulement si Discord accorde cet accès à Hurbex. Hurbex ne
   voit jamais ton mot de passe Discord.
+- **Connexion par e-mail** : ton e-mail et ton mot de passe ne partent que vers Supabase Auth
+  (HTTPS). Supabase garde ton e-mail et une empreinte du mot de passe, jamais le mot de passe
+  lui-même ; Hurbex ne le garde jamais. Ton e-mail ne sert qu'aux messages de confirmation et de
+  « Mot de passe oublié ».
 - **Données en ligne** (Supabase, hébergé dans l'UE) : ton profil (@username, bio, photo, niveau),
   tes amitiés, le jeu auquel tu joues (seulement si tu le partages), tes messages, invitations,
   parties prévues, ta wishlist. Row Level Security sur chaque table : un joueur ne lit que ses

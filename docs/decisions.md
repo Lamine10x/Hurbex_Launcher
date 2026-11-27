@@ -21,8 +21,9 @@ end of their section.
 | 2026-10 | Store accounts: **optional** link, through official logins only (Steam OpenID, Battle.net OAuth, Epic Account Services), or a name typed by hand; never a password in Hurbex | Privacy and trust |
 | 2026-10 | Game information from **official APIs only** (Steam store API, IGDB, SteamGridDB), cached locally; no scraping | Reliable and respects the stores' terms |
 | 2026-10 | English and French from v1 | The first players speak both |
-| 2026-11-10 | **Login with Discord only** (OAuth2 through Supabase Auth, in the browser), replacing e-mail codes | Players already have it, friends come with it, no password to manage |
+| 2026-11-10 | **Login with Discord only** (OAuth2 through Supabase Auth, in the browser), replacing e-mail codes. *Widened on 2026-11-27, see below* | Players already have it, friends come with it, no password to manage |
 | 2026-11-10 | Discord friends imported only if Discord grants Social SDK access (`relationships.read`); otherwise suggestions from shared Discord servers (`guilds`), add by name and invitation link | Discord restricts the friends list |
+| 2026-11-27 | **Two ways to log in**, both through Supabase Auth: Discord (the simplest, recommended) or an **e-mail and a password**. Basic protection first (e-mail confirmation, 8 characters minimum, Supabase's rate limits); stronger security later | Not every player uses Discord. Supabase Auth keeps only a hash of the password, Hurbex never stores it |
 
 ## Technical
 
@@ -49,6 +50,6 @@ end of their section.
 | 2026-10-25 | **Emulators**: emulated games in the library like any other; one data profile per emulator; Hurbex never provides, downloads or searches for ROMs, BIOS or firmware | Wanted by players; legal only with the player's own files |
 | 2026-11-27 | Emulators planned for **v1.2** | Fits with the gamepad and TV mode |
 | 2026-10-25 | **Cloud saves** only for games without a store cloud (local folder, emulators…), never for games already synced (Steam Cloud…); optional, needs an account | Two clouds on the same save would conflict |
-| 2026-11-27 | **Translation of game descriptions** (English ↔ French) after the Discord login, through a server function, cached locally; then more interface languages | Many descriptions only exist in English; the key must stay on the server |
+| 2026-11-27 | **Translation of game descriptions** (English ↔ French) after the login (v1.1), through a server function, cached locally; then more interface languages | Many descriptions only exist in English; the key must stay on the server |
 
 The details of each later feature are in [roadmap.md](roadmap.md).

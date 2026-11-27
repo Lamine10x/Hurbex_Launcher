@@ -48,6 +48,9 @@ Only if you sign in:
 - **Discord login** (OAuth2, on Discord's own page in your browser): Hurbex receives your Discord
   identifier, name and avatar, and the list of your Discord servers (to suggest friends). Your
   friends list only if Discord grants Hurbex that access. Hurbex never sees your Discord password.
+- **E-mail login**: your e-mail and password go only to Supabase Auth (HTTPS). Supabase keeps your
+  e-mail and a hash of the password, never the password itself; Hurbex never stores it. Your
+  e-mail is used for the confirmation and "Forgot password" messages only.
 - **Online data** (Supabase, hosted in the EU): your profile (@username, bio, picture, level),
   friendships, the game you are playing (only if you share it), messages, invitations, planned
   games, wishlist. Row Level Security on every table: a player only reads their own data and what

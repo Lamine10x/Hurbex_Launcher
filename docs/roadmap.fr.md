@@ -21,7 +21,7 @@ scénarios de recette de [product.fr.md](product.fr.md#8-recette-v1).
 
 ## v1.1 — en ligne (vers fin janvier 2027)
 
-Connexion avec Discord, profil en ligne, amis (dont amis Discord et Steam), chat, invitations,
+Connexion avec Discord ou avec un e-mail et un mot de passe, profil en ligne, amis (dont amis Discord et Steam), chat, invitations,
 parties prévues, comptes de boutique liés, wishlist avec la meilleure offre légale, vue Étagère,
 lien de profil public. Tout le local continue de marcher si le serveur est coupé. Une politique de
 confidentialité est publiée avant.
@@ -74,6 +74,9 @@ boutiques sans synchro), jamais pour les jeux déjà synchronisés par leur laun
 Stockage : Supabase Storage (un dossier privé par joueur, règles d'accès), la base ne gardant que
 l'index (jeu, date, taille, empreinte) ; derrière un port, pour pouvoir passer à Cloudflare R2 ou
 Backblaze B2.
+
+**Connexion par e-mail renforcée** : double authentification, vérification des mots de passe
+ayant fuité.
 
 **Personnalisation** (peut-être en v1.2, à décider) : thèmes choisis par le joueur, un profil plus
 personnel.
