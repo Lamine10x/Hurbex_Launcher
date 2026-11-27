@@ -168,8 +168,38 @@ struct BackendData {
 	// Arguments set during event processing and nulled otherwise.
 	Rml::Context* context = nullptr;
 	KeyDownCallback key_down_callback = nullptr;
+
+	// Hurbex: the "interface size" setting (Backend::SetInterfaceScale); empty = Windows' scale.
+	std::function<float(float, float)> interface_scale;
 };
 static Rml::UniquePtr<BackendData> data;
+
+// Hurbex: the dp-ratio given to RmlUi: Windows' scale, times the interface size.
+static float ContextDpRatio()
+{
+	const float system_ratio = GetDensityIndependentPixelRatio(data->window_handle);
+	if (!data->interface_scale)
+		return system_ratio;
+	const float width_dp = float(data->window_dimensions.x) / system_ratio;
+	const float height_dp = float(data->window_dimensions.y) / system_ratio;
+	return system_ratio * data->interface_scale(width_dp, height_dp);
+}
+
+static void ApplyContextDimensions(Rml::Context* context)
+{
+	data->context_dimensions_dirty = false;
+	context->SetDimensions(data->window_dimensions);
+	context->SetDensityIndependentPixelRatio(ContextDpRatio());
+}
+
+void Backend::SetInterfaceScale(Rml::Context* context, std::function<float(float width_dp, float height_dp)> scale)
+{
+	RMLUI_ASSERT(data);
+	data->interface_scale = std::move(scale);
+	data->context_dimensions_dirty = true;
+	if (context)
+		ApplyContextDimensions(context);
+}
 
 bool Backend::Initialize(const char* window_name, int width, int height, bool allow_resize)
 {
@@ -269,12 +299,7 @@ bool Backend::ProcessEvents(Rml::Context* context, KeyDownCallback key_down_call
 
 	// The initial window size may have been affected by system DPI settings, apply the actual pixel size and dp-ratio to the context.
 	if (data->context_dimensions_dirty)
-	{
-		data->context_dimensions_dirty = false;
-		const float dp_ratio = GetDensityIndependentPixelRatio(data->window_handle);
-		context->SetDimensions(data->window_dimensions);
-		context->SetDensityIndependentPixelRatio(dp_ratio);
-	}
+		ApplyContextDimensions(context);
 
 	data->context = context;
 	data->key_down_callback = key_down_callback;
@@ -379,7 +404,7 @@ static LRESULT CALLBACK WindowProcedureHandler(HWND window_handle, UINT message,
 		if (data->render_interface)
 			data->render_interface->SetViewport(data->window_dimensions.x, data->window_dimensions.y);
 		if (data->context)
-			data->context->SetDimensions(data->window_dimensions);
+			ApplyContextDimensions(data->context); // Hurbex: the interface size depends on the window size
 		return 0;
 	}
 	break;
@@ -389,7 +414,7 @@ static LRESULT CALLBACK WindowProcedureHandler(HWND window_handle, UINT message,
 		SetWindowPos(window_handle, NULL, new_pos->left, new_pos->top, new_pos->right - new_pos->left, new_pos->bottom - new_pos->top,
 			SWP_NOZORDER | SWP_NOACTIVATE);
 		if (data->context && has_dpi_support)
-			data->context->SetDensityIndependentPixelRatio(GetDensityIndependentPixelRatio(window_handle));
+			ApplyContextDimensions(data->context); // Hurbex: with the interface size
 		return 0;
 	}
 	break;

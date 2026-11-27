@@ -6,6 +6,7 @@
 #include "hurbex/core/ports/IStorage.h"
 #include "hurbex/startup/LauncherStartupService.h"
 #include "hurbex/ui/AnimationLevel.h"
+#include "hurbex/ui/InterfaceSize.h"
 #include "hurbex/ui/Navigator.h"
 #include "hurbex/ui/Translator.h"
 
@@ -24,6 +25,7 @@ namespace hurbex {
 
 struct SettingsActions {
     std::function<void(AnimationLevel)> applyAnimations;
+    std::function<void(InterfaceSize)> applyInterfaceSize;
     std::function<void(bool on, int volume)> applySounds;
     std::function<void(bool on)> applySleep;
     std::function<void(bool on)> applyCloseLauncher;
@@ -66,6 +68,7 @@ public:
 private:
     void onSection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onAnimations(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onSize(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onVolume(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onLanguage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
@@ -86,7 +89,7 @@ private:
     SettingsActions actions_;
     Rml::DataModelHandle model_;
 
-    Rml::String section_ = "library", animations_ = "full", language_ = "fr", newFolder_, platforms_, status_;
+    Rml::String section_ = "library", animations_ = "full", size_ = "auto", language_ = "fr", newFolder_, platforms_, status_;
     bool launchScreen_ = true;
     bool sounds_ = true, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
          metadataOnline_ = true, languageChanged_ = false;

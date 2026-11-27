@@ -29,6 +29,7 @@
 #include "hurbex/ui/GameSleep.h"
 #include "hurbex/ui/GameViewModel.h"
 #include "hurbex/ui/HomeViewModel.h"
+#include "hurbex/ui/InterfaceSize.h"
 #include "hurbex/ui/NavViewModel.h"
 #include "hurbex/ui/NotificationsViewModel.h"
 #include "hurbex/ui/PaletteViewModel.h"
@@ -253,6 +254,16 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         Backend::Shutdown();
         return 1;
     }
+    // Interface size (Settings > Appearance): Windows' scale, times this factor. The benchmark
+    // always measures 100 % (comparisons between runs).
+    const auto applyInterfaceSize = [context](hurbex::InterfaceSize size) {
+        Backend::SetInterfaceScale(context, [size](float widthDp, float heightDp) {
+            return hurbex::interfaceScale(size, widthDp, heightDp);
+        });
+    };
+    applyInterfaceSize(bench ? hurbex::InterfaceSize::Normal
+                             : hurbex::parseInterfaceSize(
+                                   app.storage->setting(std::string(hurbex::kInterfaceSizeSettingKey)).value_or("")));
 
     // MVVM : le modèle de vue est créé AVANT de charger l'écran qui l'utilise.
     // Platforms the player left out of the library (Platforms screen), before the first list.
@@ -620,6 +631,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         applyAnimations(level);
         (void)homeView;
     };
+    settingsActions.applyInterfaceSize = applyInterfaceSize;
     settingsActions.applySounds = [&sounds](bool on, int volume) {
         sounds.setEnabled(on);
         sounds.setVolume(static_cast<float>(volume) / 100.0F);

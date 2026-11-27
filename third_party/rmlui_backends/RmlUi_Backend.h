@@ -5,6 +5,8 @@
 #include <RmlUi/Core/SystemInterface.h>
 #include <RmlUi/Core/Types.h>
 
+#include <functional>
+
 using KeyDownCallback = bool (*)(Rml::Context* context, Rml::Input::KeyIdentifier key, int key_modifier, float native_dp_ratio, bool priority);
 
 /**
@@ -32,6 +34,11 @@ Rml::RenderInterface* GetRenderInterface();
 bool ProcessEvents(Rml::Context* context, KeyDownCallback key_down_callback = nullptr, bool power_save = false);
 // Request application closure during the next event processing call.
 void RequestExit();
+
+// Hurbex: the "interface size" setting. `scale` receives the window size in dp (pixels divided
+// by Windows' scale) and returns the factor to multiply Windows' scale with (1 = as Windows
+// asks). Applied at once to `context` when given, then at every resize and screen change.
+void SetInterfaceScale(Rml::Context* context, std::function<float(float width_dp, float height_dp)> scale);
 
 // Prepares the render state to accept rendering commands from RmlUi, call before rendering the RmlUi context.
 void BeginFrame();

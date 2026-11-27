@@ -38,6 +38,7 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.RegisterArray<std::vector<Rml::String>>();
     ctor.Bind("section", &section_);
     ctor.Bind("animations", &animations_);
+    ctor.Bind("size", &size_);
     ctor.Bind("language", &language_);
     ctor.Bind("language_changed", &languageChanged_);
     ctor.Bind("sounds", &sounds_);
@@ -77,6 +78,7 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.Bind("launchers", &launcherRows_);
     ctor.BindEventCallback("set_section", &SettingsViewModel::onSection, this);
     ctor.BindEventCallback("set_animations", &SettingsViewModel::onAnimations, this);
+    ctor.BindEventCallback("set_size", &SettingsViewModel::onSize, this);
     ctor.BindEventCallback("toggle", &SettingsViewModel::onSwitch, this);
     ctor.BindEventCallback("volume_changed", &SettingsViewModel::onVolume, this);
     ctor.BindEventCallback("set_language", &SettingsViewModel::onLanguage, this);
@@ -93,6 +95,7 @@ bool SettingsViewModel::bind(Rml::Context& context) {
 void SettingsViewModel::refresh() {
     using namespace settings;
     animations_ = toString(parseAnimationLevel(storage_.setting(key(kAnimations)).value_or("full")));
+    size_ = toString(parseInterfaceSize(storage_.setting(key(kInterfaceSizeSettingKey)).value_or("")));
     sounds_ = readSwitch(storage_.setting(key(kSounds)), true);
     volume_ = readVolume(storage_.setting(key(kVolume)));
     language_ = readLanguage(storage_.setting(key(kLanguage)), tr_.tr("app.locale"));
@@ -168,6 +171,16 @@ void SettingsViewModel::onAnimations(Rml::DataModelHandle, Rml::Event&, const Rm
         actions_.applyAnimations(level);
     }
     model_.DirtyVariable("animations");
+}
+
+void SettingsViewModel::onSize(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const auto size = parseInterfaceSize(args.empty() ? "auto" : args[0].Get<Rml::String>());
+    size_ = toString(size);
+    storage_.setSetting(key(kInterfaceSizeSettingKey), size_);
+    if (actions_.applyInterfaceSize) {
+        actions_.applyInterfaceSize(size);
+    }
+    model_.DirtyVariable("size");
 }
 
 void SettingsViewModel::onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
