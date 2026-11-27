@@ -24,7 +24,7 @@ Tout ce qui marche sans serveur entre dans la v1 ; tout ce qui demande un compte
 | En ligne       | Hors ligne par défaut                                                                                                                                                                                     | Connexion avec Discord, profil, amis, chat, invitations, parties prévues, amis Steam, comptes liés, wishlist et promos (GG.deals) |                                   |
 | Livraison      | Installateur, mises à jour (WinSparkle), rapports de plantage sur accord, page GitHub                                                                                                                     | Signature de code si budget                                                                                                       |                                   |
 
-Après la v1.1, deux grosses fonctions sont déjà décidées (voir cahier des charges §6.13) : **les émulateurs** (jeux d'émulateur dans la bibliothèque, Jouer lance l'émulateur avec le jeu) et **les sauvegardes cloud** pour les jeux sans cloud de plateforme (Supabase Storage).
+Après la v1.1, plusieurs grosses fonctions sont déjà décidées (voir cahier des charges §6.13 et docs/decisions.md) : **les émulateurs en v1.2** (jeux d'émulateur dans la bibliothèque, Jouer lance l'émulateur avec le jeu), **la traduction automatique des descriptions de jeux** (fr ↔ en, après la connexion Discord) puis d'autres langues, et **les sauvegardes cloud** pour les jeux sans cloud de plateforme (Supabase Storage).
 
 Pour tenir 8 semaines, on retire de la v1 le mode Étagère et tout le social. Ce sont les deux plus gros morceaux qui ne bloquent pas l'usage quotidien.
 

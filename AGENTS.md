@@ -67,9 +67,10 @@ Specification (French): docs/cahier-des-charges.md · Work plan: docs/plan-de-tr
 - Commits use the owner's git identity, no AI co-author or AI mention; push to main after each green task; repository docs are written in English.
 
 ## Roadmap after v1.1 (planned, NOT to build yet — keep the architecture ready for it)
+Order decided by the owner (2026-11-27): emulators in v1.2; automatic translation of game descriptions (fr <-> en, through a Supabase function, cached locally) after the Discord login; more UI languages after that.
 Details: docs/cahier-des-charges.md §6.13 and docs/decisions.md.
 
-### Emulators
+### Emulators (v1.2)
 - Games playable through an emulator (Dolphin, RetroArch, PCSX2, DuckStation, PPSSPP…) appear in the library like any other game.
 - Clicking Play launches the emulator with the game file in one step (e.g. `Dolphin.exe -b -e "{rom}"`, `retroarch.exe -L <core>.dll "{rom}"`); Hurbex tracks the emulator process for playtime and sessions.
 - Lives in src/platforms/emulators (one IPlatform). Each emulator is a data profile (assets/emulators/<name>.json: exe, command template, systems, file extensions, save folders), so adding an emulator = adding a profile, no new code.
