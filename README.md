@@ -16,18 +16,18 @@ Hurbex n'injecte rien dans les jeux, ne contourne aucun anti-triche, ne demande
 jamais tes mots de passe de plateforme et ne pointe vers aucun site de piratage.
 
 ## Compiler
-Prérequis : Windows 10/11 64 bits. Tout s'installe avec :
+Prérequis : Windows 10/11 64 bits. Les outils s'installent avec :
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
-powershell -ExecutionPolicy Bypass -File scripts\install-config.ps1   # .vscode et .github
 ```
-Puis, dans « Developer PowerShell for VS 2026 » :
+Puis, dans la console ouverte par `scripts\dev.bat` :
 ```powershell
 cmake --preset debug          # la 1re fois, vcpkg télécharge et compile les bibliothèques
 cmake --build --preset debug
 ctest --preset debug
-build\debug\src\app\hurbex.exe
+build\debug\src\app\hurbex.exe --demo
 ```
+Guide complet : [docs/development.fr.md](docs/development.fr.md) ([English](docs/development.md)).
 
 ## Installateur
 Avec [Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 ou plus récent (gratuit) :
@@ -42,10 +42,9 @@ Tant que l'installateur n'est pas signé, Windows SmartScreen affiche un avertis
 (« Informations complémentaires » puis « Exécuter quand même »).
 
 ## Documentation
-- [docs/RECAP.md](docs/RECAP.md) — tout le projet de A à Z : dossiers, fichiers, dépendances, liens
-- [AGENTS.md](AGENTS.md) — règles du projet (pour les humains et les IA)
-- [docs/cahier-des-charges.md](docs/cahier-des-charges.md) · [docs/plan-de-travail.md](docs/plan-de-travail.md) · [docs/stack-technique.md](docs/stack-technique.md) · [docs/plan-de-projet.md](docs/plan-de-projet.md) · [docs/decisions.md](docs/decisions.md)
-- [design/](design/) — maquette de chaque écran
+- [docs/](docs/README.md) — tous les documents, en anglais et en français : produit, feuille de route, décisions, architecture, développement, design, vie privée
+- [CONTRIBUTING.md](CONTRIBUTING.md) ([français](CONTRIBUTING.fr.md)) — comment contribuer
+- [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## Licence
 MIT — voir [LICENSE](LICENSE). Polices : SIL Open Font License (assets/fonts). Backend RmlUi : MIT (third_party).

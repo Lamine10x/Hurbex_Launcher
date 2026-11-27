@@ -3,7 +3,7 @@
 ;   /DAppVersion=<project version>   /DSourceDir=<build\release\src\app>
 ;
 ; - For the current player only, without administrator rights: Hurbex goes to
-;   %LOCALAPPDATA%\Programs\Hurbex (cahier des charges NF-CO-02).
+;   %LOCALAPPDATA%\Programs\Hurbex (docs/product.md, NF-CO-02).
 ; - French or English, chosen from Windows' language.
 ; - A running Hurbex is closed before the files are replaced (update over an older version).
 ; - Uninstalling removes the program only. The player's data (%LOCALAPPDATA%\Hurbex: library,

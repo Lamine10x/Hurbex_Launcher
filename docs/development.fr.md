@@ -1,0 +1,177 @@
+[English](development.md) · **Français**
+
+# Guide de développement
+
+Tout ce qu'il faut pour compiler, lancer, tester et mesurer Hurbex, plus des recettes pas à pas
+pour les changements les plus courants. Organisation du code : [architecture.fr.md](architecture.fr.md).
+Proposer un changement : [CONTRIBUTING.fr.md](../CONTRIBUTING.fr.md).
+
+## 1. Ce qu'il faut
+
+- Windows 10 ou 11, 64 bits.
+- Environ 15 Go libres sur le disque : le compilateur C++ prend environ 8 Go, les bibliothèques
+  et un dossier de compilation quelques Go de plus. Un disque plein se traduit par des erreurs
+  étranges (voir [Problèmes courants](#7-problèmes-courants)).
+- Une connexion Internet pour la première compilation (vcpkg télécharge les bibliothèques).
+
+## 2. Installer les outils (une fois)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+```
+
+Le script utilise `winget` (fourni avec Windows) et installe Git, CMake, Ninja, VS Code et ses
+extensions C++, les **Build Tools for Visual Studio** (compilateur MSVC, « Développement Desktop
+en C++ »), et **vcpkg** dans `C:\dev\vcpkg` (il règle aussi la variable utilisateur `VCPKG_ROOT`).
+Il ne touche jamais au projet. Ferme puis rouvre le terminal ensuite.
+
+## 3. Compiler et lancer
+
+### La console de compilation
+
+Compile toujours depuis la console ouverte par **`scripts\dev.bat`** (double-clic). Elle charge
+le compilateur 64 bits, règle `VCPKG_ROOT` sur `C:\dev\vcpkg` et ouvre le dossier du projet.
+
+> N'utilise pas « Developer Command Prompt / PowerShell for Visual Studio » : elle règle
+> `VCPKG_ROOT` sur la copie de vcpkg fournie avec Visual Studio, trop ancienne pour ce projet
+> (erreur `Operation REMOVE_DUPLICATES not recognized`).
+
+### Commandes
+
+```powershell
+cmake --preset debug            # la 1re fois : 10 à 30 min, vcpkg compile les bibliothèques
+cmake --build --preset debug
+ctest --preset debug
+build\debug\src\app\hurbex.exe --demo
+```
+
+| Preset | Usage |
+|---|---|
+| `debug` | Le travail de tous les jours |
+| `debug-asan` | Debug avec AddressSanitizer (erreurs de mémoire) ; aussi lancé par la CI |
+| `release` | Version optimisée avec LTO, sans tests : pour le benchmark et l'installateur |
+
+Les options CMake sont dans `CMakeLists.txt` : `HURBEX_BUILD_TESTS` (activée),
+`HURBEX_WITH_SOCIAL` (désactivée jusqu'à la v1.1), `HURBEX_ASAN`, `HURBEX_LTO`.
+
+### Lancer Hurbex
+
+| Ligne de commande | Effet |
+|---|---|
+| `hurbex.exe` | Ta vraie bibliothèque (`%LOCALAPPDATA%\Hurbex\hurbex.db`) |
+| `hurbex.exe --demo` | 50 faux jeux et un an de fausses sessions, dans un `demo.db` séparé : ta vraie bibliothèque n'est jamais touchée. Pour vérifier les écrans |
+| `hurbex.exe --windowed` | S'ouvre en 1280 × 800 au lieu d'agrandi |
+| `hurbex.exe --demo --bench` | Mode benchmark (voir section 5) |
+
+Touches de débogage (versions debug) : **F8** recharge les styles (modifie un fichier `.rcss` et
+vois le résultat sans relancer), **F9** affiche le nombre d'images dessinées (vérifie le rendu à
+la demande), **F11** fait tourner le réglage d'animations, **F7** fait comme si les jeux en cours
+étaient terminés (les jeux de démo ne se terminent jamais).
+
+## 4. Tests
+
+```powershell
+ctest --preset debug
+```
+
+- Catch2, un fichier par sujet dans `tests/` (`test_steam.cpp`, `test_saves.cpp`…), inscrit dans
+  `tests/CMakeLists.txt`.
+- `tests/fakes/` contient les faux : `FakeSystem`, `FakeNetwork`, `FakePlatform`,
+  `MemoryStorage`, `TempDir`… Un test n'a jamais besoin d'une vraie boutique, d'un vrai jeu ni
+  d'Internet.
+- Les fichiers qui finissent par `_windows.cpp` utilisent de vraies parties de Windows (WIC, un
+  vrai fichier SQLite, le registre en lecture seule) ; ils sont dans la section `WIN32` de
+  `tests/CMakeLists.txt`.
+- Chaque correction vient avec un test qui échoue sans elle.
+
+**CI** (`.github/workflows/build.yml`) : à chaque envoi, Windows compile `debug` et `debug-asan`,
+lance les tests et clang-tidy. Style du code : `.clang-format` (appliqué par VS Code à
+l'enregistrement) ; les avertissements sont des erreurs (`/W4 /WX`).
+
+## 5. Benchmark (les budgets)
+
+```powershell
+cmake --preset release
+cmake --build --preset release
+powershell -ExecutionPolicy Bypass -File bench\run.ps1 -Preset release
+```
+
+Environ 45 secondes, sans toucher la souris ni le clavier. Il mesure la première image, les images
+par seconde pendant que le carrousel bouge, puis le CPU, les images et la mémoire au repos, et les
+compare aux budgets. Les résultats vont dans `bench/results/<date>_<heure>.csv` (non commités).
+Détails et chiffres de référence : [bench/README.md](../bench/README.md).
+
+## 6. Installateur
+
+Il faut [Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 ou plus récent (gratuit).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\make_installer.ps1
+```
+
+Il compile la version optimisée et crée `build\installer\Hurbex-<version>-setup.exe` (environ
+5 Mo). Hurbex s'installe pour l'utilisateur seul, sans droits administrateur, dans
+`%LOCALAPPDATA%\Programs\Hurbex`. La désinstallation garde les données du joueur
+(`%LOCALAPPDATA%\Hurbex`). L'installateur n'est pas encore signé : Windows SmartScreen affiche un
+avertissement (« Informations complémentaires », puis « Exécuter quand même »).
+
+## 7. Problèmes courants
+
+| Symptôme | Cause et solution |
+|---|---|
+| `Operation REMOVE_DUPLICATES not recognized` pendant `cmake --preset` | Mauvaise console : utilise `scripts\dev.bat` |
+| `No space left on device`, `LNK1140`, une compilation qui s'arrête sans raison | Le disque est plein : libère de la place, supprime `build\debug\src\app\hurbex.pdb` et `.ilk`, recompile |
+| Un plantage juste après la modification d'un en-tête, ou du code qui ne semble pas recompilé | Ninja a perdu le suivi des en-têtes : lance `cmake --preset debug --fresh` depuis la console `dev.bat`, puis recompile |
+| La première compilation est très longue | Normal : vcpkg compile chaque bibliothèque une fois, puis les réutilise |
+
+## 8. Recettes
+
+### Ajouter une boutique (plateforme)
+
+1. Crée `src/platforms/<nom>/` avec une classe qui implémente `IPlatform`
+   (`src/core/include/hurbex/core/ports/IPlatform.h`). Copie une boutique proche : `gog/` pour
+   une boutique dans le registre, `epic/` pour des fichiers manifestes, `common/ExecutablePlatform`
+   pour lancer un .exe.
+2. Ne détecte que les jeux **installés**, à partir des fichiers locaux de la boutique (registre,
+   manifestes). Ne demande jamais de mot de passe, n'utilise jamais le réseau pour la détection.
+3. Ajoute la plateforme à `PlatformId` et sa clé à `toKey` (`src/core/include/hurbex/core/Types.h`).
+4. Inscris-la dans `src/app/Composition.cpp`.
+5. Ajoute `tests/test_<nom>.cpp` avec des fichiers d'exemple (faux dossiers ou faux registre via
+   `FakeSystem`) : détection, commande de lancement, repli.
+6. Ajoute son nom dans `ui/i18n/en.json` et `fr.json` s'il est affiché.
+
+### Ajouter un écran
+
+1. `ui/screens/<écran>.rml` (structure) et `ui/styles/<écran>.rcss` (apparence).
+2. Un modèle de vue `src/ui/<Ecran>ViewModel.h/.cpp` : données et actions reliées par la liaison
+   de données de RmlUi, sans logique métier (il appelle les services).
+3. Les règles pures (comptes, choix, mise en forme) dans `src/ui/logic/` avec un test.
+4. Tous les textes par `ui/i18n` (recette suivante).
+5. Vérifie-le en `--demo`, avec F8 pour ajuster les styles.
+
+### Ajouter un texte affiché
+
+Ajoute la même clé dans `ui/i18n/en.json` et `ui/i18n/fr.json`, puis utilise la clé dans le
+fichier RML (ou par le `Translator` en C++). N'écris jamais un texte affiché directement dans le code.
+
+> Astuce RmlUi : dans les expressions de liaison de données, `size` est un mot réservé (`.size`
+> est la longueur d'une liste). Choisis un autre nom de variable.
+
+### Ajouter un son
+
+Mets le fichier dans `assets/sfx/ui`, `launch` ou `notify` (`.wav` ou `.ogg`, court, mono) et
+ajoute une ligne dans `assets/sfx/LICENCES.md` avec sa source, son auteur et sa licence (CC0 de
+préférence). Un son sans ligne de licence n'est pas accepté.
+
+### Ajouter un réglage
+
+Enregistre-le par les réglages d'`IStorage` (une clé texte courte comme `ui.size`), expose-le dans
+`SettingsViewModel`, ajoute ses textes dans les deux langues, et mets sa règle pure dans
+`src/ui/logic` avec un test (exemple : `InterfaceSize`).
+
+### Partie en ligne (Supabase)
+
+Le dossier `supabase/` contient les migrations SQL (chaque table avec Row Level Security) et les
+Edge Functions qui gardent les clés d'API. Installation et commandes :
+[supabase/README.md](../supabase/README.md). Sans projet, `assets/online.json` peut rester vide :
+Hurbex marche alors entièrement hors ligne.

@@ -11,7 +11,7 @@ namespace hurbex {
 // par exemple "steam:570" ou "local:C:/Jeux/Celeste/Celeste.exe".
 using GameId = std::string;
 
-// Les plateformes prises en charge en v1 (cahier des charges, F-LA-01).
+// Les plateformes prises en charge en v1 (docs/product.md, F-LA-01).
 enum class PlatformId : std::uint8_t {
     Steam,
     Epic,

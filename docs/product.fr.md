@@ -1,0 +1,283 @@
+[English](product.md) · **Français**
+
+# Hurbex — le produit
+
+Ce que fait Hurbex, pour qui, et ce qu'il promet. Chaque exigence a un identifiant (par exemple
+`F-LA-01`) ; le code et les tests citent ces identifiants.
+
+## 1. En une minute
+
+Un joueur PC a aujourd'hui Steam, Epic, Battle.net, EA, Ubisoft, Riot, HoYoPlay… Chacun a sa
+fenêtre, démarre avec Windows et prend de la mémoire en arrière-plan. Les jeux sont éparpillés et
+les PC modestes en souffrent.
+
+Hurbex est un launcher de jeux gratuit et open source (MIT) pour Windows 10 et 11 qui :
+
+- trouve tout seul les jeux **installés**, sans compte ni connexion ;
+- les lance en un clic, **sans afficher le launcher de leur boutique** ;
+- garde les autres launchers fermés quand ils ne servent pas, et montre la mémoire libérée ;
+- suit le temps de jeu et les FPS, et protège les sauvegardes ;
+- rend la bibliothèque belle et amusante, et (à partir de la v1.1) permet de jouer avec ses amis.
+
+« Hurbex » est un nom provisoire.
+
+### Principes qui ne changent jamais
+
+| Principe | Ce que ça veut dire |
+|---|---|
+| Local d'abord | Tout marche hors ligne ; Internet sert seulement aux jaquettes, aux prix et aux amis |
+| Léger | Fluide sur un PC modeste, presque rien en mémoire pendant qu'on joue |
+| Seulement les jeux installés | Jamais la liste des jeux possédés |
+| Respect des jeux et des joueurs | Aucune injection dans un jeu, aucun contournement d'anti-triche ou de protection, aucun lien vers du piratage |
+| Vie privée | Aucun mot de passe de plateforme dans Hurbex, données personnelles minimales, RGPD respecté (voir [privacy.fr.md](privacy.fr.md)) |
+
+## 2. Objectifs
+
+| Objectif | Mesure | Cible |
+|---|---|---|
+| Tous les jeux au même endroit | Jeux installés trouvés automatiquement | 100 % des jeux des boutiques prises en charge |
+| Lancer sans friction | Actions du joueur entre l'ouverture d'Hurbex et le jeu qui démarre | Moins de 3 s |
+| Aucun launcher visible | Lancements sans fenêtre de boutique | Au moins 9 sur 10 (hors mises à jour) |
+| Léger, fenêtre ouverte | Mémoire au repos | ≤ 90 Mo visés, 140 Mo au maximum |
+| Léger, pendant un jeu | Mémoire en veille | ≤ 25 Mo, GPU libéré |
+| Discret | CPU quand rien ne bouge | 0 % (aucune image dessinée) |
+| Fluide | Images par seconde pendant les animations | 60 sur le PC de référence |
+| Démarrage rapide | Première image | < 1 s sur SSD, < 2,5 s sur disque dur |
+| Petit | Taille de l'installateur | < 25 Mo |
+| Fiable | Sauvegardes de jeux perdues | Aucune |
+
+## 3. Pour qui
+
+| Profil | Situation | Ce qu'il attend |
+|---|---|---|
+| Le joueur exigeant (la référence) | Plus de 100 jeux sur 5 à 10 boutiques, joue tous les soirs | Tout voir, lancer vite, propriétés avancées, FPS, sauvegardes sûres, zéro risque de bannissement |
+| Le joueur sur PC modeste (la contrainte) | 4 Go de RAM, GPU intégré | Un launcher qui ne ralentit pas ses jeux et ferme les launchers gourmands |
+| Le joueur en groupe | Joue en ligne avec ses amis, vit sur Discord | Voir qui joue, inviter, rejoindre, prévoir une partie |
+
+Alternatives de référence : Playnite et GOG Galaxy. Hurbex se distingue par son design, sa gestion
+active de la mémoire des autres launchers et les amis intégrés.
+
+## 4. Périmètre
+
+- **v1 (objectif : 20 décembre 2026)** — tout ce qui marche sans serveur : jeux installés de
+  10 boutiques + un dossier local, lancement direct, launchers fermés automatiquement, badge de
+  mise à jour, fiche et propriétés, sessions et récap, FPS et HUD, sauvegardes, recherche,
+  collections, statistiques, profil local avec badges, icône de la barre des tâches et
+  notifications, statut Discord, paramètres, anglais et français, sons, mises à jour d'Hurbex.
+- **v1.1 (vers fin janvier 2027)** — connexion avec Discord, profil en ligne, amis (dont amis
+  Discord et Steam), chat, invitations, parties prévues, comptes de boutique liés, wishlist avec
+  la meilleure offre légale, vue Étagère.
+- **Plus tard** — voir [roadmap.fr.md](roadmap.fr.md) : émulateurs (v1.2), traduction des
+  descriptions de jeux, d'autres langues, sauvegardes cloud, manette et mode TV.
+
+### Jamais (des choix, pas des oublis)
+
+| Exclu | Pourquoi |
+|---|---|
+| Afficher les jeux possédés non installés | Hurbex montre ce qui se joue maintenant |
+| Télécharger ou installer des jeux | Les boutiques le font ; Hurbex les ouvre au bon endroit |
+| Succès des boutiques | Remplacés par les badges et niveaux Hurbex |
+| Injection dans les jeux, contournement d'anti-triche, de connexion ou de protection | Risque de bannissement, conditions d'utilisation |
+| Liens ou recherche vers des sites de piratage | Illégal ; mettrait le projet en danger |
+| Fournir, télécharger ou chercher des ROM, BIOS ou firmwares | Illégal ; seuls les fichiers du joueur sont utilisés |
+| Scraping de sites | Fragile et contraire aux conditions des boutiques ; API officielles à la place |
+| Saisir un mot de passe de boutique dans Hurbex | Les connexions se font seulement sur les pages officielles |
+| macOS et Linux | Windows 10 et 11 seulement |
+
+## 5. La boucle principale
+
+Choisir un jeu → jouer → voir le récap, sans jamais passer par un autre launcher. Une fenêtre de
+boutique n'apparaît que quand un jeu exige une mise à jour ; sinon la boutique reste cachée et se
+ferme après la partie.
+
+## 6. Exigences fonctionnelles
+
+La colonne Version dit quand une exigence arrive.
+
+### 6.1 Premier lancement
+| ID | Exigence | Version |
+|---|---|---|
+| F-PL-01 | Écran d'accueil : « Commencer » sans compte, ou « Se connecter avec Discord » | v1 (compte en v1.1) |
+| F-PL-02 | Analyse automatique des boutiques et d'un dossier de jeux choisi, avec progression visible | v1 |
+| F-PL-03 | Choix de l'exécutable quand un jeu en a plusieurs | v1 |
+| F-PL-04 | Jaquette générée quand aucune info n'existe en ligne | v1 |
+| F-PL-05 | Connexion avec Discord (page OAuth2 officielle dans le navigateur, aucun mot de passe dans Hurbex). Le compte est créé avec le pseudo et l'avatar Discord (modifiables), puis un @username unique (3 à 20 caractères, a-z 0-9 _ .) et une bio de 140 caractères | v1.1 |
+
+### 6.2 Bibliothèque (accueil)
+| ID | Exigence | Version |
+|---|---|---|
+| F-BI-01 | Vue carrousel 3D en verre et vue grille, bascule avec V | v1 |
+| F-BI-02 | Vue Étagère (tranches de jeux) | v1.1 |
+| F-BI-03 | Tri : récents, plus joués, A → Z avec saut par lettre, « Ma disposition » | v1 |
+| F-BI-04 | Filtres : Tous, Favoris, collections personnelles (création avec +), Masqués quand il y en a | v1 |
+| F-BI-05 | Résumé du jeu choisi : nom, genres, boutique, description sur 3 lignes, heures, sessions, dernière fois, derniers FPS, « Où j'en étais » | v1 |
+| F-BI-06 | Lancer : bouton Jouer, Entrée, double-clic | v1 |
+| F-BI-07 | Menu clic droit (aussi touche Menu, Maj+F10) : Jouer ou Mettre à jour, fiche, propriétés, sauvegardes, dossier, raccourci bureau, favori, masquer, désinstaller | v1 |
+| F-BI-08 | Masquer un jeu avec « Annuler » pendant 5 s | v1 |
+| F-BI-09 | Cartes qui penchent vers le curseur avec un reflet ; cartes déplaçables, ordre mémorisé | v1 |
+| F-BI-10 | Dé « Je sais pas à quoi jouer » (R) | v1 |
+| F-BI-11 | Fond d'ambiance aux couleurs de la jaquette | v1 |
+| F-BI-12 | Barre de raccourcis : Jouer, clic droit, recherche, lien vers tous les raccourcis | v1 |
+| F-BI-13 | Colonne des amis connectés | v1.1 |
+
+### 6.3 Recherche
+| ID | Exigence | Version |
+|---|---|---|
+| F-RE-01 | Une seule recherche, ouverte par / ou Ctrl K | v1 |
+| F-RE-02 | Trouve jeux (nom et genre), actions et amis ; Entrée lance le premier résultat | v1 (amis en v1.1) |
+
+### 6.4 Lancement et boutiques
+| ID | Exigence | Version |
+|---|---|---|
+| F-LA-01 | Détection des jeux installés : Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox, Riot Client, HoYoPlay, Rockstar Games Launcher, dossier local | v1 |
+| F-LA-02 | Dossiers surveillés : un jeu installé apparaît, un jeu désinstallé disparaît, sans action | v1 |
+| F-LA-03 | Lancement direct : l'exécutable quand le jeu démarre seul, sinon la commande officielle de la boutique, cachée en arrière-plan | v1 |
+| F-LA-04 | Repli par jeu : « Ouvrir le launcher de la boutique » | v1 |
+| F-LA-05 | Proposer de retirer les launchers du démarrage de Windows ; les lancer seulement quand un jeu l'exige | v1 |
+| F-LA-06 | Fermer proprement le launcher après la partie, après la synchro cloud ; jamais pendant un jeu, jamais un launcher ouvert par le joueur | v1 |
+| F-LA-07 | Badge « MISE À JOUR » pour les boutiques qui l'indiquent ; Jouer devient « Mettre à jour » et ouvre la boutique sur la bonne page | v1 |
+| F-LA-08 | Page Plateformes : par boutique, jeux installés, dossier, inclure ou non, « Analyser à nouveau » | v1 |
+| F-LA-09 | Liaison facultative des comptes (Steam, Battle.net, Epic) ou pseudo saisi à la main, pour le jeu en ligne | v1.1 |
+
+### 6.5 Session de jeu
+| ID | Exigence | Version |
+|---|---|---|
+| F-SE-01 | Animation de lancement, complète puis raccourcie après 5 parties, toujours passable (Espace, Échap, clic) | v1 |
+| F-SE-02 | Veille pendant le jeu (ou fermeture, au choix) : rendu coupé, mémoire rendue à Windows | v1 |
+| F-SE-03 | Temps de jeu et sessions enregistrés automatiquement | v1 |
+| F-SE-04 | Récap de fin : durée, série de la semaine, FPS, XP, badge gagné, sauvegarde copiée, launcher fermé et mémoire libérée, « Où en es-tu ? » | v1 |
+| F-SE-05 | FPS mesurés sans injection (PresentMon) ; HUD par-dessus le jeu, position réglable, Maj+F1 | v1 |
+
+### 6.6 Fiche d'un jeu
+| ID | Exigence | Version |
+|---|---|---|
+| F-FI-01 | Onglet Aperçu : description, captures, « Où j'en étais » modifiable, collections, emplacement et taille sur le disque | v1 |
+| F-FI-02 | Onglet Sessions : dernières sessions avec durée et FPS, FPS moyen, 1 % bas, session moyenne et la plus longue | v1 |
+| F-FI-03 | Onglet Propriétés : exécutable, rendu, résolution, arguments, mode de lancement, administrateur, optimisations plein écran, compatibilité, scripts avant et après, « avant de lancer » (Ne pas déranger, HUD), masquer, vérifier, désinstaller | v1 |
+| F-FI-04 | Onglet Sauvegardes : copie après chaque session, copie manuelle, restauration confirmée avec copie de sécurité préalable, garder 5, 10 ou 20 copies | v1 |
+| F-FI-05 | Modifier la fiche : nom affiché, jaquette parmi plusieurs propositions ou image importée, genres | v1 |
+
+### 6.7 Statistiques, profil et badges
+| ID | Exigence | Version |
+|---|---|---|
+| F-ST-01 | Statistiques : temps total, sessions, jeux, calendrier d'activité, semaine, jeux les plus joués, jour et heure préférés | v1 |
+| F-ST-02 | Profil : niveau, titre, barre d'XP, explication des gains d'XP (+10/heure, +50/partie entre amis, +100 à +500/badge, +30/série de jours) | v1 |
+| F-ST-03 | Badges débloqués et à débloquer avec progression, dont un badge secret | v1 |
+| F-ST-04 | Vitrine de 3 jeux et activité récente | v1 |
+| F-ST-05 | Pseudo, bio, statut, photo modifiables ; comptes de jeu liés affichés | v1.1 |
+| F-ST-06 | Export des données du joueur : bibliothèque, temps de jeu, sessions, notes et collections, en JSON (tout) et CSV (sessions), enregistré où le joueur veut. Local, sans réseau | v1 |
+| F-ST-07 | Image de partage : une image PNG du profil (nom, niveau, titre, temps de jeu, 3 jeux favoris avec leurs jaquettes, badges), enregistrée ou copiée. Faite sur le PC, sans réseau | v1 |
+| F-ST-08 | Lien de partage : une page de profil publique en ligne, avec ce que le joueur choisit de montrer | v1.1 |
+
+### 6.8 Amis (v1.1)
+| ID | Exigence | Version |
+|---|---|---|
+| F-AM-01 | Hub : demandes d'ami, « En jeu maintenant » (jeu, depuis quand, « T'invite », Rejoindre, Message, Profil), tous les amis, parties prévues, activité des amis | v1.1 |
+| F-AM-02 | Ajouter un ami par pseudo ; accepter ou refuser une demande | v1.1 |
+| F-AM-03 | Amis Discord importés automatiquement si Discord accorde l'accès Social SDK (`relationships.read`) ; sinon, suggestions des joueurs Hurbex qui partagent un serveur Discord (`guilds`). Amis Steam via le compte Steam lié. « Ajouter » s'ils utilisent Hurbex, sinon « Inviter sur Hurbex » | v1.1 |
+| F-AM-04 | Panneau d'ami, onglet Profil : Rejoindre, pseudos de boutique, jeux installés en commun avec Inviter, prévoir une partie (rappel 15 min avant pour les deux), temps comparé | v1.1 |
+| F-AM-05 | Panneau d'ami, onglet Messages : chat et invitations (Rejoindre, Plus tard) ; le chat ne s'ouvre que sur demande | v1.1 |
+| F-AM-06 | Rejoindre : lance directement le bon jeu quand il est installé | v1.1 |
+
+### 6.9 Notifications et barre des tâches
+| ID | Exigence | Version |
+|---|---|---|
+| F-NO-01 | Panneau de notifications filtrable (Tout, Invitations, Amis, Système), « Tout marquer comme lu », actions directes | v1 (sociales en v1.1) |
+| F-NO-02 | La croix réduit Hurbex dans la barre des tâches (réglable : Réduire ou Quitter), avec une notification la première fois | v1 |
+| F-NO-03 | Icône : clic pour ouvrir ; clic droit pour profil, 3 derniers jeux, « launchers ouverts pour rien » si besoin, Amis, Notifications, Hors ligne, Paramètres, Quitter | v1 |
+| F-NO-04 | Notifications Windows pour les invitations et les promos quand Hurbex est réduit | v1.1 |
+| F-NO-05 | Une seule instance ; liens hurbex:// pour lancer un jeu ; raccourcis bureau | v1 |
+| F-NO-06 | Statut Discord « Joue à X · via Hurbex », désactivable | v1 |
+
+### 6.10 Wishlist (v1.1)
+| ID | Exigence | Version |
+|---|---|---|
+| F-WI-01 | Ajouter un jeu par son seul nom | v1.1 |
+| F-WI-02 | Meilleure offre légale trouvée automatiquement : prix, boutique, plus bas historique, « Voir l'offre » ; GG.deals cité avec un lien | v1.1 |
+| F-WI-03 | Alertes de sortie et de promo, par jeu | v1.1 |
+| F-WI-04 | Wishlist visible par les amis (réglable), « Aya le veut aussi » | v1.1 |
+
+### 6.11 Paramètres et modes
+| ID | Exigence | Version |
+|---|---|---|
+| F-PA-01 | Bibliothèque : vue, boutiques, dossiers, copie des sauvegardes, jeux masqués, analyse au démarrage, infos en ligne | v1 |
+| F-PA-02 | Apparence : taille de l'interface (Auto, Normale, Grande, Très grande) ; un seul réglage d'animations (Complètes, Réduites, Aucune), choisi seul sur PC modeste ; fond d'ambiance et sa force ; sons d'interface | v1 |
+| F-PA-03 | Jeu : quand un jeu se lance (En veille ou Fermer), HUD par défaut et sa position, récap, launchers seulement si besoin, les fermer après la partie, bouton fermer, démarrer hors ligne, lancer avec Windows | v1 |
+| F-PA-04 | Amis et confidentialité : qui peut m'inviter, montrer à quoi je joue, partager mes badges, statut Discord, wishlist visible | v1 (social en v1.1) |
+| F-PA-05 | Raccourcis clavier listés | v1 |
+| F-PA-06 | Mode hors ligne : pastille EN LIGNE / HORS LIGNE, bandeau explicatif, tout le local reste utilisable | v1 |
+| F-PA-07 | Langue : anglais et français | v1 |
+
+### 6.12 Cas difficiles et petits plaisirs
+| ID | Exigence | Version |
+|---|---|---|
+| F-CD-01 | Exécutable introuvable : chercher automatiquement, choisir le fichier, retirer le jeu (avec Annuler) | v1 |
+| F-CD-02 | Jeu sans infos : jaquette générée, choix ou import d'une image | v1 |
+| F-CD-03 | Bibliothèque vide : choisir un autre dossier, ajouter un jeu à la main | v1 |
+| F-CD-04 | Jeu fermé aussitôt : relancer en DirectX 11, en administrateur, voir les propriétés. Un jeu dont l'exécutable exige les droits administrateur est lancé en administrateur (confirmation Windows) | v1 |
+| F-CD-05 | Easter eggs : code Konami (mode arcade), logo cliqué 5 fois | v1 |
+
+Les exigences des émulateurs (F-EM-01 à 09) et des sauvegardes cloud (F-SC-01 à 05) sont dans
+[roadmap.fr.md](roadmap.fr.md).
+
+## 7. Exigences non fonctionnelles
+
+Une version qui dépasse un budget de performance ne sort pas.
+
+| ID | Domaine | Exigence |
+|---|---|---|
+| NF-PE-01 | Performance | Mémoire ≤ 90 Mo visés fenêtre ouverte au repos (marge acceptée jusqu'à 140 Mo) ; ≤ 25 Mo réduit ou en veille |
+| NF-PE-02 | Performance | 0 % CPU et aucune image dessinée quand rien ne bouge ; 60 images/s pendant les animations |
+| NF-PE-03 | Performance | Première image < 1 s sur SSD, < 2,5 s sur disque dur ; installateur < 25 Mo |
+| NF-PE-04 | Performance | Mode PC modeste automatique : flou en temps réel et inclinaison des cartes coupés |
+| NF-CO-01 | Compatibilité | Windows 10 et 11, 64 bits ; 2 cœurs, 4 Go de RAM, GPU Direct3D 11 (niveau 10_0) |
+| NF-CO-02 | Compatibilité | Installation par utilisateur, sans droits administrateur |
+| NF-AC-01 | Accessibilité | Tout est utilisable au clavier ; vrais boutons et liens, libellés pour les lecteurs d'écran |
+| NF-AC-02 | Accessibilité | Respect du réglage Windows « réduire les animations » ; contraste du texte d'au moins 4,5:1 |
+| NF-IN-01 | Langues | Aucun texte en dur ; anglais et français complets |
+| NF-SE-01 | Sécurité | Aucune clé secrète dans l'appli ni dans le dépôt public ; appels aux API par une fonction serveur |
+| NF-SE-02 | Sécurité | Aucun mot de passe de boutique saisi dans Hurbex ; connexions sur les pages officielles |
+| NF-SE-03 | Sécurité | Aucune injection dans un jeu ; aucun contournement d'anti-triche, de connexion ou de protection |
+| NF-VP-01 | Vie privée | RGPD : politique de confidentialité, suppression du compte en un clic, hébergement dans l'UE, données minimales |
+| NF-VP-02 | Vie privée | Rapports de plantage envoyés seulement après accord du joueur |
+| NF-FI-01 | Fiabilité | Aucune sauvegarde de jeu écrasée sans copie de sécurité ; base locale en mode WAL |
+| NF-FI-02 | Fiabilité | Hors ligne, tout le local reste utilisable ; le social revient tout seul |
+| NF-MA-01 | Maintenabilité | Code open source MIT ; tests automatiques, CI, avertissements traités comme des erreurs |
+| NF-LE-01 | Légal | Licences des bibliothèques, polices (OFL) et sons listées ; conditions des API respectées (GG.deals cité avec un lien) |
+
+## 8. Recette (v1)
+
+La v1 est acceptée quand tous ces scénarios passent sur 3 PC modestes, de bout en bout, sans aide :
+
+- Installer Hurbex sans droits administrateur ; première analyse : tous les jeux installés des boutiques présentes apparaissent avec une jaquette
+- Installer puis désinstaller un jeu depuis sa boutique : il apparaît puis disparaît seul, son temps de jeu est gardé
+- Lancer un jeu Steam, Epic, Battle.net et Riot par double-clic : aucune fenêtre de launcher ne s'affiche (hors mise à jour)
+- Jouer 30 minutes : Hurbex reste à 25 Mo ou moins, le récap affiche la bonne durée, les FPS, la sauvegarde copiée et la mémoire libérée
+- Restaurer une ancienne sauvegarde : le jeu la charge, et la sauvegarde précédente existe toujours en copie
+- Un jeu Steam qui demande une mise à jour affiche le badge, et « Mettre à jour » ouvre Steam au bon endroit
+- Retrouver un jeu parmi 100 avec / ou Ctrl K et le lancer en moins de 3 secondes
+- Masquer un jeu, annuler, le masquer à nouveau, le retrouver dans « Masqués »
+- Fermer la fenêtre : Hurbex passe dans la barre des tâches ; relancer un jeu récent depuis son menu
+- Couper Internet : tout le local marche, le bandeau hors ligne s'affiche ; au retour, tout se rétablit
+- Fenêtre ouverte immobile : 0 % CPU et ≤ 90 Mo pendant 10 minutes ; carrousel à 60 images/s
+- Passer l'interface en anglais : aucun texte français restant (et l'inverse)
+- Activer « réduire les animations » dans Windows : Hurbex le respecte
+- Tout faire au clavier, de l'accueil au lancement d'un jeu
+
+**La v1.1 ajoute :** se connecter avec Discord, retrouver ses amis Discord, ajouter un ami, le
+voir jouer, le rejoindre sur le bon jeu, prévoir une partie et recevoir le rappel, ajouter un jeu
+à la wishlist et voir sa meilleure offre légale, supprimer son compte.
+
+## 9. Glossaire
+
+| Terme | Sens |
+|---|---|
+| Launcher / boutique | Programme d'une boutique (Steam, Epic…) qui installe et lance ses jeux |
+| Lancement direct | Lancer un jeu sans afficher son launcher |
+| Veille | État d'Hurbex pendant un jeu : fenêtre cachée, rendu coupé, mémoire rendue |
+| Récap | Écran de fin de partie avec durée, FPS, XP, badges |
+| HUD | Petit affichage des FPS par-dessus le jeu |
+| 1 % bas | FPS des 1 % d'images les plus lentes ; révèle les saccades |
+| Budget | Limite de mémoire, de CPU ou de temps à ne pas dépasser |
+| PC de référence | Le PC modeste sur lequel les budgets sont mesurés (Intel UHD Graphics 600, 60 Hz) |
+| Fonction serveur | Petit programme en ligne qui garde les clés d'API secrètes (Supabase Edge Function) |

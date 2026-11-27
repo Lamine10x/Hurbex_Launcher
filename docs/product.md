@@ -1,0 +1,283 @@
+**English** · [Français](product.fr.md)
+
+# Hurbex — the product
+
+What Hurbex does, for whom, and what it promises. Each requirement has an ID (for example
+`F-LA-01`); the code and the tests cite these IDs.
+
+## 1. In one minute
+
+A PC player today has Steam, Epic, Battle.net, EA, Ubisoft, Riot, HoYoPlay… Each one has its own
+window, starts with Windows and uses memory in the background. The games are scattered, and modest
+PCs suffer.
+
+Hurbex is a free, open source (MIT) game launcher for Windows 10 and 11 that:
+
+- finds the **installed** games by itself, with no account and no connection;
+- launches them in one click, **without showing their store launcher**;
+- keeps the other launchers closed when they are not needed, and shows the memory saved;
+- tracks playtime and FPS, and protects game saves;
+- makes the library beautiful and fun, and (from v1.1) lets players play with their friends.
+
+"Hurbex" is a working name.
+
+### Principles that never change
+
+| Principle | What it means |
+|---|---|
+| Local first | Everything works offline; the Internet is only used for covers, prices and friends |
+| Light | Smooth on a modest PC, almost nothing in memory while a game runs |
+| Installed games only | Never the list of owned games |
+| Respect for games and players | No injection into a game, no bypassing of anti-cheat or protection, no link to piracy |
+| Privacy | No platform password in Hurbex, minimal personal data, GDPR respected (see [privacy.md](privacy.md)) |
+
+## 2. Goals
+
+| Goal | Measure | Target |
+|---|---|---|
+| All games in one place | Installed games found automatically | 100 % of the games of the supported stores |
+| Launch without friction | Player actions between opening Hurbex and the game starting | Under 3 s |
+| No visible launcher | Launches without a store window | At least 9 out of 10 (updates excluded) |
+| Light, window open | Memory when idle | ≤ 90 MB aimed, 140 MB maximum |
+| Light, during a game | Memory while sleeping | ≤ 25 MB, GPU released |
+| Discreet | CPU when nothing moves | 0 % (no frame drawn) |
+| Smooth | Frames per second during animations | 60 on the reference PC |
+| Fast start | First frame | < 1 s on SSD, < 2.5 s on a hard disk |
+| Small | Installer size | < 25 MB |
+| Reliable | Game saves lost | None |
+
+## 3. Who it is for
+
+| Profile | Situation | What they expect |
+|---|---|---|
+| The demanding player (the reference) | 100+ games on 5 to 10 stores, plays every evening | See everything, launch fast, advanced properties, FPS, safe saves, zero ban risk |
+| The player on a modest PC (the constraint) | 4 GB of RAM, integrated GPU | A launcher that does not slow the games down and closes greedy launchers |
+| The group player | Plays online with friends, lives on Discord | See who plays, invite, join, plan a game |
+
+Reference alternatives: Playnite and GOG Galaxy. Hurbex stands out with its design, its active
+management of the other launchers' memory, and friends built in.
+
+## 4. Scope
+
+- **v1 (target: 20 December 2026)** — everything that works without a server: installed games of
+  10 stores + a local folder, direct launch, launchers closed automatically, update badge, game
+  page and properties, sessions and recap, FPS and HUD, saves, search, collections, statistics,
+  local profile with badges, tray icon and notifications, Discord status, settings, English and
+  French, sounds, Hurbex updates.
+- **v1.1 (about end of January 2027)** — Discord login, online profile, friends (including Discord
+  and Steam friends), chat, invitations, planned games, linked store accounts, wishlist with the
+  best legal deal, Shelf view.
+- **Later** — see [roadmap.md](roadmap.md): emulators (v1.2), translation of game descriptions,
+  more languages, cloud saves, gamepad and TV mode.
+
+### Never (deliberate choices, not omissions)
+
+| Excluded | Why |
+|---|---|
+| Showing owned games that are not installed | Hurbex shows what can be played now |
+| Downloading or installing games | The stores do it; Hurbex opens them at the right place |
+| Store achievements | Replaced by Hurbex badges and levels |
+| Injecting into games, bypassing anti-cheat, login or protection | Ban risk, terms of service |
+| Links to or searches on piracy sites | Illegal; would endanger the project |
+| Providing, downloading or searching for ROMs, BIOS or firmware | Illegal; only the player's own files are used |
+| Scraping websites | Fragile and against the stores' terms; official APIs instead |
+| Typing a store password into Hurbex | Logins only happen on the official pages |
+| macOS and Linux | Windows 10 and 11 only |
+
+## 5. The core loop
+
+Choose a game → play → see the recap, without ever going through another launcher. A store window
+only appears when a game requires an update; otherwise the store stays hidden and is closed after
+the game.
+
+## 6. Functional requirements
+
+The Version column says when a requirement arrives.
+
+### 6.1 First launch
+| ID | Requirement | Version |
+|---|---|---|
+| F-PL-01 | Welcome screen: "Start" without an account, or "Sign in with Discord" | v1 (account v1.1) |
+| F-PL-02 | Automatic scan of the stores and of a chosen games folder, with visible progress | v1 |
+| F-PL-03 | Choice of the executable when a game has several | v1 |
+| F-PL-04 | Generated cover when no information exists online | v1 |
+| F-PL-05 | Discord login (official OAuth2 page in the browser, no password in Hurbex). The account is created with the Discord name and avatar (editable), then a unique @username (3–20 characters, a-z 0-9 _ .) and a 140-character bio | v1.1 |
+
+### 6.2 Library (home screen)
+| ID | Requirement | Version |
+|---|---|---|
+| F-BI-01 | 3D glass carousel and grid views, switched with V | v1 |
+| F-BI-02 | Shelf view (game spines) | v1.1 |
+| F-BI-03 | Sorts: recent, most played, A → Z with letter jump, "My layout" | v1 |
+| F-BI-04 | Filters: All, Favorites, personal collections (created with +), Hidden when there are some | v1 |
+| F-BI-05 | Summary of the chosen game: name, genres, store, 3-line description, hours, sessions, last time, last FPS, "Where I was" | v1 |
+| F-BI-06 | Launch: Play button, Enter, double click | v1 |
+| F-BI-07 | Right-click menu (also the Menu key, Shift+F10): Play or Update, game page, properties, saves, folder, desktop shortcut, favorite, hide, uninstall | v1 |
+| F-BI-08 | Hide a game with "Undo" for 5 s | v1 |
+| F-BI-09 | Cards tilt towards the cursor with a reflection; cards can be moved, the order is kept | v1 |
+| F-BI-10 | "I don't know what to play" dice (R) | v1 |
+| F-BI-11 | Ambient background in the colours of the cover | v1 |
+| F-BI-12 | Shortcut bar: Play, right click, search, link to all shortcuts | v1 |
+| F-BI-13 | Column of online friends | v1.1 |
+
+### 6.3 Search
+| ID | Requirement | Version |
+|---|---|---|
+| F-RE-01 | One single search, opened with / or Ctrl K | v1 |
+| F-RE-02 | Finds games (name and genre), actions and friends; Enter launches the first result | v1 (friends v1.1) |
+
+### 6.4 Launching and stores
+| ID | Requirement | Version |
+|---|---|---|
+| F-LA-01 | Installed games detected: Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox, Riot Client, HoYoPlay, Rockstar Games Launcher, local folder | v1 |
+| F-LA-02 | Folders watched: an installed game appears, an uninstalled game disappears, with no action | v1 |
+| F-LA-03 | Direct launch: the executable when the game starts alone, otherwise the store's official command, hidden in the background | v1 |
+| F-LA-04 | Fallback per game: "Open the store's launcher" | v1 |
+| F-LA-05 | Offer to remove the launchers from Windows start-up; start them only when a game needs them | v1 |
+| F-LA-06 | Close the launcher properly after the game, after the cloud sync; never during a game, never a launcher the player opened | v1 |
+| F-LA-07 | "UPDATE" badge for the stores that report it; Play becomes "Update" and opens the store at the right page | v1 |
+| F-LA-08 | Platforms page: per store, installed games, folder, include or not, "Scan again" | v1 |
+| F-LA-09 | Optional link of store accounts (Steam, Battle.net, Epic) or a name typed by hand, for online play | v1.1 |
+
+### 6.5 Game session
+| ID | Requirement | Version |
+|---|---|---|
+| F-SE-01 | Launch animation, full then shorter after 5 games, always skippable (Space, Esc, click) | v1 |
+| F-SE-02 | Sleep during the game (or quit, as chosen): no rendering, memory given back to Windows | v1 |
+| F-SE-03 | Playtime and sessions recorded automatically | v1 |
+| F-SE-04 | End recap: duration, weekly streak, FPS, XP, badge earned, save copied, launcher closed and memory saved, "Where are you?" | v1 |
+| F-SE-05 | FPS measured without injection (PresentMon); HUD over the game, position adjustable, Shift+F1 | v1 |
+
+### 6.6 Game page
+| ID | Requirement | Version |
+|---|---|---|
+| F-FI-01 | Overview tab: description, screenshots, editable "Where I was", collections, location and size on disk | v1 |
+| F-FI-02 | Sessions tab: last sessions with duration and FPS, average FPS, 1 % low, average and longest session | v1 |
+| F-FI-03 | Properties tab: executable, renderer, resolution, arguments, launch mode, administrator, fullscreen optimizations, compatibility, scripts before and after, "before launching" (Do not disturb, HUD), hide, verify, uninstall | v1 |
+| F-FI-04 | Saves tab: copy after each session, manual copy, confirmed restore with a safety copy first, keep 5, 10 or 20 copies | v1 |
+| F-FI-05 | Edit the page: displayed name, cover among several proposals or an imported picture, genres | v1 |
+
+### 6.7 Statistics, profile and badges
+| ID | Requirement | Version |
+|---|---|---|
+| F-ST-01 | Statistics: total time, sessions, games, activity calendar, week, most played games, favourite day and hour | v1 |
+| F-ST-02 | Profile: level, title, XP bar, how XP is earned (+10/hour, +50/game with friends, +100 to +500/badge, +30/day streak) | v1 |
+| F-ST-03 | Unlocked and locked badges with progress, including a secret badge | v1 |
+| F-ST-04 | Showcase of 3 games and recent activity | v1 |
+| F-ST-05 | Editable name, bio, status, picture; linked game accounts shown | v1.1 |
+| F-ST-06 | Export of the player's data: library, playtime, sessions, notes and collections, as JSON (everything) and CSV (sessions), saved where the player chooses. Local, no network | v1 |
+| F-ST-07 | Share card: a PNG picture of the profile (name, level, title, playtime, top 3 games with covers, badges), saved or copied. Made on the PC, no network | v1 |
+| F-ST-08 | Share link: a public profile page online, showing what the player chooses | v1.1 |
+
+### 6.8 Friends (v1.1)
+| ID | Requirement | Version |
+|---|---|---|
+| F-AM-01 | Hub: friend requests, "Playing now" (game, since when, "Invites you", Join, Message, Profile), all friends, planned games, friends' activity | v1.1 |
+| F-AM-02 | Add a friend by name; accept or decline a request | v1.1 |
+| F-AM-03 | Discord friends imported automatically if Discord grants Social SDK access (`relationships.read`); otherwise suggestions of Hurbex players who share a Discord server (`guilds`). Steam friends through the linked Steam account. "Add" if they use Hurbex, otherwise "Invite to Hurbex" | v1.1 |
+| F-AM-04 | Friend panel, Profile tab: Join, store names, installed games in common with Invite, plan a game (reminder 15 min before for both), compared playtime | v1.1 |
+| F-AM-05 | Friend panel, Messages tab: chat and invitations (Join, Later); the chat only opens on request | v1.1 |
+| F-AM-06 | Join: launches the right game directly when it is installed | v1.1 |
+
+### 6.9 Notifications and tray
+| ID | Requirement | Version |
+|---|---|---|
+| F-NO-01 | Notifications panel with filters (All, Invitations, Friends, System), "Mark all as read", direct actions | v1 (social v1.1) |
+| F-NO-02 | The close button minimizes Hurbex to the tray (setting: Minimize or Quit), with a notification the first time | v1 |
+| F-NO-03 | Tray icon: click opens; right click shows profile, 3 last games, "launchers open for nothing" when needed, Friends, Notifications, Offline, Settings, Quit | v1 |
+| F-NO-04 | Windows notifications for invitations and deals when Hurbex is minimized | v1.1 |
+| F-NO-05 | One instance only; hurbex:// links to launch a game; desktop shortcuts | v1 |
+| F-NO-06 | Discord status "Playing X · via Hurbex", can be turned off | v1 |
+
+### 6.10 Wishlist (v1.1)
+| ID | Requirement | Version |
+|---|---|---|
+| F-WI-01 | Add a game by its name only | v1.1 |
+| F-WI-02 | Best legal deal found automatically: price, store, historical low, "See the deal"; GG.deals credited with a link | v1.1 |
+| F-WI-03 | Release and sale alerts, per game | v1.1 |
+| F-WI-04 | Wishlist visible to friends (setting), "Aya wants it too" | v1.1 |
+
+### 6.11 Settings and modes
+| ID | Requirement | Version |
+|---|---|---|
+| F-PA-01 | Library: view, stores, folders, save copies, hidden games, scan at start-up, online information | v1 |
+| F-PA-02 | Look: interface size (Auto, Normal, Large, Larger); one animations setting (Full, Reduced, None), chosen automatically on a modest PC; ambient background and its strength; interface sounds | v1 |
+| F-PA-03 | Game: when a game starts (Sleep or Quit), default HUD and its position, recap, launchers only when needed, close them after the game, close button, start offline, start with Windows | v1 |
+| F-PA-04 | Friends and privacy: who can invite me, show what I play, share badges, Discord status, wishlist visibility | v1 (social v1.1) |
+| F-PA-05 | Keyboard shortcuts listed | v1 |
+| F-PA-06 | Offline mode: ONLINE / OFFLINE badge, explanation banner, everything local still works | v1 |
+| F-PA-07 | Language: English and French | v1 |
+
+### 6.12 Difficult cases and small pleasures
+| ID | Requirement | Version |
+|---|---|---|
+| F-CD-01 | Executable not found: search automatically, choose the file, remove the game (with Undo) | v1 |
+| F-CD-02 | Game without information: generated cover, choose or import a picture | v1 |
+| F-CD-03 | Empty library: choose another folder, add a game by hand | v1 |
+| F-CD-04 | Game closed right away: relaunch with DirectX 11, as administrator, see the properties. A game whose executable requires administrator rights is started elevated (Windows confirmation) | v1 |
+| F-CD-05 | Easter eggs: Konami code (arcade mode), logo clicked 5 times | v1 |
+
+The requirements for emulators (F-EM-01 to 09) and cloud saves (F-SC-01 to 05) are in
+[roadmap.md](roadmap.md).
+
+## 7. Non-functional requirements
+
+A version that exceeds a performance budget is not released.
+
+| ID | Area | Requirement |
+|---|---|---|
+| NF-PE-01 | Performance | Memory ≤ 90 MB aimed with the window open and idle (accepted margin up to 140 MB); ≤ 25 MB minimized or sleeping |
+| NF-PE-02 | Performance | 0 % CPU and no frame drawn when nothing moves; 60 fps during animations |
+| NF-PE-03 | Performance | First frame < 1 s on SSD, < 2.5 s on a hard disk; installer < 25 MB |
+| NF-PE-04 | Performance | Modest PC mode, automatic: real-time blur and card tilt turned off |
+| NF-CO-01 | Compatibility | Windows 10 and 11, 64-bit; 2 cores, 4 GB of RAM, Direct3D 11 GPU (feature level 10_0) |
+| NF-CO-02 | Compatibility | Per-user installation, without administrator rights |
+| NF-AC-01 | Accessibility | Everything works with the keyboard; real buttons and links, labels for screen readers |
+| NF-AC-02 | Accessibility | Windows' "reduce animations" setting respected; text contrast at least 4.5:1 |
+| NF-IN-01 | Languages | No hard-coded text; English and French complete |
+| NF-SE-01 | Security | No secret key in the app or in the public repository; API calls go through a server function |
+| NF-SE-02 | Security | No store password typed into Hurbex; logins on the official pages |
+| NF-SE-03 | Security | No injection into a game; no bypassing of anti-cheat, login or protection |
+| NF-VP-01 | Privacy | GDPR: privacy policy, account deletion in one click, hosting in the EU, minimal data |
+| NF-VP-02 | Privacy | Crash reports sent only after the player agrees |
+| NF-FI-01 | Reliability | No game save overwritten without a safety copy; local database in WAL mode |
+| NF-FI-02 | Reliability | Offline, everything local stays usable; social features come back by themselves |
+| NF-MA-01 | Maintainability | MIT open source code; automatic tests, CI, warnings treated as errors |
+| NF-LE-01 | Legal | Licences of libraries, fonts (OFL) and sounds listed; API terms respected (GG.deals credited with a link) |
+
+## 8. Acceptance (v1)
+
+The v1 is accepted when all these scenarios pass on 3 modest PCs, end to end, without help:
+
+- Install Hurbex without administrator rights; first scan: every installed game of the present stores appears with a cover
+- Install then uninstall a game from its store: it appears then disappears by itself, its playtime is kept
+- Launch a Steam, Epic, Battle.net and Riot game with a double click: no launcher window appears (updates excluded)
+- Play 30 minutes: Hurbex stays at 25 MB or less, the recap shows the right duration, the FPS, the save copied and the memory saved
+- Restore an old save: the game loads it, and the previous save still exists as a copy
+- A Steam game that needs an update shows the badge, and "Update" opens Steam at the right place
+- Find a game among 100 with / or Ctrl K and launch it in under 3 seconds
+- Hide a game, undo, hide it again, find it in "Hidden"
+- Close the window: Hurbex goes to the tray; relaunch a recent game from its menu
+- Cut the Internet: everything local works, the offline banner shows; when it comes back, everything recovers
+- Window open and still: 0 % CPU and ≤ 90 MB for 10 minutes; carousel at 60 fps
+- Switch the interface to French: no English text left (and the other way round)
+- Turn on "reduce animations" in Windows: Hurbex follows it
+- Do everything with the keyboard, from the home screen to launching a game
+
+**v1.1 adds:** sign in with Discord, find Discord friends, add a friend, see them playing, join
+them on the right game, plan a game and get the reminder, add a game to the wishlist and see its
+best legal deal, delete the account.
+
+## 9. Glossary
+
+| Term | Meaning |
+|---|---|
+| Launcher / store | A store's program (Steam, Epic…) that installs and launches its games |
+| Direct launch | Launching a game without showing its launcher |
+| Sleep | Hurbex's state during a game: window hidden, no rendering, memory given back |
+| Recap | End-of-game screen with duration, FPS, XP, badges |
+| HUD | Small FPS display over the game |
+| 1 % low | FPS of the slowest 1 % of frames; reveals stutters |
+| Budget | A memory, CPU or time limit that must not be exceeded |
+| Reference PC | The modest PC on which the budgets are measured (Intel UHD Graphics 600, 60 Hz) |
+| Server function | A small online program that keeps the API keys secret (Supabase Edge Function) |

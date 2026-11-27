@@ -1,0 +1,29 @@
+**English** · [Français](CHANGELOG.fr.md)
+
+# Changelog
+
+What changes in each version of Hurbex, for players. Format inspired by
+[Keep a Changelog](https://keepachangelog.com); versions follow [Semantic Versioning](https://semver.org).
+
+## Unreleased — towards v1.0 (target: 20 December 2026)
+
+### Added
+- Library of installed games from Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox,
+  Riot Client, HoYoPlay, Rockstar Games Launcher and local folders, updated when a game is
+  installed or uninstalled.
+- Direct launch without the store window, with an "open the launcher" fallback; launchers closed
+  after the game; update badge.
+- Home screen with a 3D carousel and a grid, sorts, filters, collections, favorites, hidden games,
+  cards that can be moved, the random dice, search with / or Ctrl K.
+- Game page (overview, sessions, properties, saves), session screen with the end-of-game recap,
+  statistics, local profile with levels and badges, share card with the game covers.
+- Copies of game saves after each session, restore with a safety copy.
+- Covers and game information from official APIs, kept on the PC for offline use.
+- Settings, including the interface size for big screens and one animations setting.
+- English and French, interface sounds, tray icon.
+- Export of the player's data as JSON and CSV.
+- Windows installer, per user, without administrator rights.
+
+### Fixed (beta)
+- Games whose executable requires administrator rights now start (Windows asks for confirmation).
+- A cover lost with the connection is asked for again.

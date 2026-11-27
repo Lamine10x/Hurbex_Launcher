@@ -1,43 +1,55 @@
-# Supabase — partie en ligne de Hurbex (v1.1)
+# Supabase — the online part of Hurbex
 
-Hurbex utilise **deux bases** :
+Hurbex uses two databases (see [docs/architecture.md](../docs/architecture.md#3-data)): SQLite on
+the player's PC for everything personal, and Supabase (Postgres, free tier, EU region) online.
 
-| Base | Où | Contenu | Quand |
-|---|---|---|---|
-| SQLite | PC du joueur (`%LOCALAPPDATA%\Hurbex\hurbex.db`) | bibliothèque, temps de jeu, sessions, sauvegardes, réglages, cache | v1 |
-| Supabase (Postgres, offre gratuite, région UE) | en ligne | comptes (connexion avec Discord), profils, amis, présence, chat, invitations, parties prévues, wishlist | v1.1 |
+- **v1**: only the **Edge Functions**, which keep the secret API keys (SteamGridDB, IGDB,
+  GG.deals). The app never has a secret key; it only knows the project's public address and
+  "anon" key (`assets/online.json`).
+- **v1.1**: accounts (login with Discord), profiles, friends, presence, chat, invitations,
+  planned games, wishlist.
 
-Dès la v1, Supabase sert aussi à une seule chose : les **Edge Functions** qui gardent
-les clés secrètes d'IGDB / SteamGridDB / GG.deals. L'application n'a jamais de clé secrète.
+## Content
 
-## Contenu
-- `config.toml` — configuration du projet local (créé par `supabase init`, à compléter)
-- `migrations/` — schéma SQL des tables en ligne, avec Row Level Security partout
-- `functions/metadata/` — fiche + jaquette d'un jeu (IGDB, SteamGridDB), clés côté serveur
-- `functions/deals/` — meilleure offre légale d'un jeu (GG.deals, cité avec lien) — v1.1
-- `.env.example` — noms des secrets à définir avec `supabase secrets set` (jamais commités)
+| Path | Role |
+|---|---|
+| `config.toml` | Local project configuration (Discord provider for Supabase Auth) |
+| `migrations/` | SQL schema of the online tables, with Row Level Security on every table |
+| `functions/metadata/` | Name, description, genres and cover of a game (Steam store API, IGDB, SteamGridDB) |
+| `functions/deals/` | Best legal deal of a game (GG.deals, credited with a link) — v1.1 |
+| `.env.example` | Names of the secrets to set (the real `.env` is never committed) |
 
-## Commandes
-```
+## Commands
+
+```powershell
 supabase login
 supabase link --project-ref <ref>
-supabase db push                       # applique migrations/
-supabase secrets set --env-file supabase/.env   # fichier ignoré par Git
+supabase db push                                  # applies migrations/
+supabase secrets set --env-file supabase/.env     # file ignored by git
 supabase functions deploy metadata
 ```
-Docs : https://supabase.com/docs/guides/local-development · https://supabase.com/docs/guides/functions · https://supabase.com/docs/guides/database/postgres/row-level-security
 
-## Covers in Hurbex (v1)
-1. Put the SteamGridDB key in `supabase/.env` as `STEAMGRIDDB_API_KEY=...` (ignored by git), then
-   `supabase secrets set --env-file supabase/.env` and `supabase functions deploy metadata`.
+## Covers and game information (v1)
+
+1. Put the SteamGridDB key in `supabase/.env` as `STEAMGRIDDB_API_KEY=...` (optional:
+   `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` for IGDB), then `supabase secrets set --env-file
+   supabase/.env` and `supabase functions deploy metadata`.
 2. Copy the project's address and its public **anon** key (Project Settings > API) into
-   `assets/online.json`. Only these two public values ship in the app; empty = Hurbex stays offline.
-3. Hurbex asks the function once per game without a cover (setting "Get covers and information
-   online"), downloads the picture and keeps it in `%LOCALAPPDATA%\Hurbex\covers`.
+   `assets/online.json`. Only these two public values ship in the app; empty values keep Hurbex
+   offline.
+3. Hurbex asks the function once per game (setting "Get covers and information online"),
+   downloads the picture and keeps everything in `%LOCALAPPDATA%\Hurbex`.
 
-## Connexion avec Discord
-1. Crée une application sur https://discord.com/developers/applications (onglet OAuth2) et ajoute l'adresse de rappel de Supabase : `https://<projet>.supabase.co/auth/v1/callback`.
-2. Dans Supabase : Authentication > Providers > Discord > colle le Client ID et le Client Secret (le secret reste chez Supabase, jamais dans l'application).
-3. Hurbex ouvre la page de connexion dans le navigateur ; le retour se fait par le lien `hurbex://auth-callback`.
-4. Amis Discord : le scope `relationships.read` demande l'accès au Social SDK de Discord (formulaire sur la page OAuth2 de la doc Discord). Sans cet accès, Hurbex propose les joueurs qui partagent un serveur Discord (scope `guilds`).
-Docs : https://supabase.com/docs/guides/auth/social-login/auth-discord · https://docs.discord.com/developers/topics/oauth2
+## Login with Discord (v1.1)
+
+1. Create an application on https://discord.com/developers/applications (OAuth2 tab) and add
+   Supabase's callback address: `https://<project>.supabase.co/auth/v1/callback`.
+2. In Supabase: Authentication > Providers > Discord, paste the Client ID and the Client Secret
+   (the secret stays at Supabase, never in the app).
+3. Hurbex opens the login page in the browser; it comes back through the `hurbex://auth-callback` link.
+4. Discord friends: the `relationships.read` scope needs access to Discord's Social SDK (request
+   form on Discord's OAuth2 documentation page). Without it, Hurbex suggests players who share a
+   Discord server (`guilds` scope).
+
+Docs: https://supabase.com/docs/guides/functions · https://supabase.com/docs/guides/database/postgres/row-level-security ·
+https://supabase.com/docs/guides/auth/social-login/auth-discord · https://docs.discord.com/developers/topics/oauth2
