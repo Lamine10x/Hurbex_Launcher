@@ -5,7 +5,7 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/palette.rcss"/>
 </head>
-<!-- Command palette (design/captures/Commande.png), above every screen.
+<!-- Command palette (mockup screen Commande), above every screen.
      Data and actions: PaletteViewModel (data model "palette"). -->
 <body id="palette-doc" data-model="palette">
     <div id="backdrop" data-event-click="close()"></div>

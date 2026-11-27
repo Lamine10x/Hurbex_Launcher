@@ -5,7 +5,7 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/settings.rcss"/>
 </head>
-<!-- Settings (design/captures/Parametres.png). Data: SettingsViewModel (data model "settings").
+<!-- Settings (mockup screen Parametres). Data: SettingsViewModel (data model "settings").
      Every change is saved at once. -->
 <body data-model="settings">
     <span class="back" data-event-click="go('home')"><span class="icon i-back"></span><span>nav.home</span></span>

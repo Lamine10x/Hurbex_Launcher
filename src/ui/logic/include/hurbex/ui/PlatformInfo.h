@@ -1,5 +1,5 @@
 #pragma once
-// Small rules of the platforms screen (design/captures/Plateformes.png): which platforms are
+// Small rules of the platforms screen (mockup screen Plateformes): which platforms are
 // listed, their two-letter badge, the folder shown on their card, and the "include in my
 // library" setting. Pure functions, unit-tested.
 

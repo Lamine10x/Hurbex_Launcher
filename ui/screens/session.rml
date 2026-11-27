@@ -5,7 +5,7 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/session.rcss"/>
 </head>
-<!-- Session screen (design/captures/Session.png): launching, playing, recap.
+<!-- Session screen (mockup screen Session): launching, playing, recap.
      Data and actions: SessionViewModel (data model "session"). -->
 <body id="session-doc" data-model="session" data-event-keydown="key(ev.key_identifier)">
     <div id="glow" data-style-background-color="art"></div>
@@ -45,7 +45,7 @@
             <div class="figure" data-if="fps != ''"><div class="value">{{ fps }}</div><div class="label">session.average_fps</div></div>
         </div>
         <div class="extra" data-if="extra != ''">{{ extra }}</div>
-        <!-- Difficult case: the game stopped after a few seconds (design/captures/Etats.png). -->
+        <!-- Difficult case: the game stopped after a few seconds (mockup screen Etats). -->
         <div class="trouble rise" data-if="quick_exit">
             <div class="label"><span class="icon small i-warning"></span>trouble.quick_label</div>
             <div class="quick-text">{{ quick_text }}</div>

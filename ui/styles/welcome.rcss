@@ -1,4 +1,4 @@
-/* Welcome / first launch (design/captures/Bienvenue.png). No header on this screen. */
+/* Welcome / first launch (mockup screen Bienvenue). No header on this screen. */
 
 body { z-index: 12; }
 #glow {

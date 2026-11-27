@@ -5,7 +5,7 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/profile.rcss"/>
 </head>
-<!-- Local profile (design/captures/Profil.png). Data: ProfileViewModel (data model "profile").
+<!-- Local profile (mockup screen Profil). Data: ProfileViewModel (data model "profile").
      Linked accounts and "available for coop" need an account: v1.1. -->
 <body data-model="profile">
     <div id="hero"></div>

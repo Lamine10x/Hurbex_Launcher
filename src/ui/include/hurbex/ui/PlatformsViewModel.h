@@ -1,6 +1,6 @@
 #pragma once
 // View-model of the platforms screen (ui/screens/platforms.rml, data model "platforms"),
-// opened from Settings > Platforms or from the empty library (design/captures/Plateformes.png).
+// opened from Settings > Platforms or from the empty library (mockup screen Plateformes).
 // One card per platform: detected or not, installed games, folder, "include in my library",
 // "Scan again". No account in v1: linked accounts come with the social module (v1.1).
 

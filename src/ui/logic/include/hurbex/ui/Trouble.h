@@ -1,5 +1,5 @@
 #pragma once
-// Rules of the "difficult cases" (design/captures/Etats.png): when Hurbex shows a help card
+// Rules of the "difficult cases" (mockup screen Etats): when Hurbex shows a help card
 // instead of failing silently. Pure functions (no disk access): the view-models ask the
 // disk on a worker thread and use these rules to decide what to show.
 

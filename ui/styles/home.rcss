@@ -1,5 +1,5 @@
 /* Home screen: summary sheet, toolbar, 3D carousel or grid, hints.
-   Sizes, colours and timings come from design/ecrans/Main.dc.html (1440 x 900 mockup). */
+   Sizes, colours and timings come from mockup screen Main (1440 x 900 mockup). */
 
 /* Ambient background: a glow in the colour of the selected game, behind everything.
    Its background-color is animated by HomeView (600 ms); the shade keeps the edges black. */

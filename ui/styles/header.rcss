@@ -1,4 +1,4 @@
-/* Header above every screen (design/ecrans/Main.dc.html, .top). */
+/* Header above every screen (mockup screen Main, .top). */
 
 body#header-doc {
     background-color: transparent; /* the screen below shows through (ambient colour) */

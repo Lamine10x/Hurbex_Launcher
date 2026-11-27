@@ -1,5 +1,5 @@
 #pragma once
-// Small rules of the home screen (design/ecrans/Main.dc.html): the "03 / 28" counter, the
+// Small rules of the home screen (mockup screen Main): the "03 / 28" counter, the
 // frame rate verdict of the last session, and the timing of the "Random" dice.
 // Pure functions (no RmlUi, no Windows), unit-tested in tests/test_home_sheet.cpp.
 

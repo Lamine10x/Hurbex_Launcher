@@ -5,7 +5,7 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/platforms.rcss"/>
 </head>
-<!-- Platforms screen (design/captures/Plateformes.png). Data and actions: PlatformsViewModel
+<!-- Platforms screen (mockup screen Plateformes). Data and actions: PlatformsViewModel
      (data model "platforms"). Esc goes back to Settings. Linked accounts come in v1.1. -->
 <body data-model="platforms" data-event-keydown="key(ev.key_identifier)">
     <span class="back" data-event-click="back()"><span class="icon i-back"></span><span>platforms.back</span></span>

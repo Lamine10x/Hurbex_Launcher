@@ -27,3 +27,10 @@ supabase/.temp/
 Thumbs.db
 .DS_Store
 *.dmp
+
+# The owner's local working files (kept on the owner's PC, never published)
+JOURNAL.md
+CLAUDE.local.md
+archive/
+design/
+bench/results/

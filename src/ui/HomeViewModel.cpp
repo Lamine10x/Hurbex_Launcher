@@ -26,7 +26,7 @@ Rml::String cardReflection(const GameId& id) {
     return std::format("vertical-gradient({}59 {}00)", deep, deep);
 }
 
-// The sorts in the order of the sort menu (design/ecrans/Main.dc.html), with their key
+// The sorts in the order of the sort menu (mockup screen Main), with their key
 // in home.rml and in the translation files (home.sort.<key>).
 struct SortChoice {
     LibrarySort sort;

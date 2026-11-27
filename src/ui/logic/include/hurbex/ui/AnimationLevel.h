@@ -22,7 +22,7 @@ inline constexpr std::string_view kAnimationSettingKey = "ui.animations";
 // Duration of the ambient colour change for this level, in seconds.
 [[nodiscard]] float ambientSeconds(AnimationLevel level);
 
-// Motion tokens of design/captures/Animations.png: Flash 140 ms (hover, press, switches),
+// Motion tokens of mockup screen Animations: Flash 140 ms (hover, press, switches),
 // Base 260 ms (appearing, tabs, menus), Wide 600 ms (carousel, panels, ambience),
 // Hero 900 ms (game launch, recap, badge unlocked).
 enum class MotionSpeed { Flash, Base, Wide, Hero };

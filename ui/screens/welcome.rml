@@ -5,7 +5,7 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/welcome.rcss"/>
 </head>
-<!-- Welcome / first launch (design/captures/Bienvenue.png). Data: WelcomeViewModel ("welcome").
+<!-- Welcome / first launch (mockup screen Bienvenue). Data: WelcomeViewModel ("welcome").
      No account in v1: Discord sign-in comes with the social module (v1.1). -->
 <body data-model="welcome" data-event-keydown="key(ev.key_identifier)">
     <div id="glow"></div>

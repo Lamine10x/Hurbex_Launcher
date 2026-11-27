@@ -1,4 +1,4 @@
-/* Notifications panel (design/captures/Notifications.png): a column on the right. */
+/* Notifications panel (mockup screen Notifications): a column on the right. */
 
 body#notes-doc { background-color: transparent; z-index: 18; }
 #backdrop {

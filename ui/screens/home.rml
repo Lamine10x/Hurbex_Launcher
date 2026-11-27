@@ -5,7 +5,7 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/home.rcss"/>
 </head>
-<!-- Home screen (design/ecrans/Main.dc.html): the summary sheet of the chosen game on the left,
+<!-- Home screen (mockup screen Main): the summary sheet of the chosen game on the left,
      the toolbar, the 3D carousel or the grid, and the shortcut hints.
      Data and actions come from HomeViewModel (src/ui); texts are translation keys (ui/i18n). -->
 <body data-model="home" data-event-keydown="key_down(ev.key_identifier)" data-event-mousedown="body_mouse()"
@@ -15,7 +15,7 @@
     <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
     <div id="ambient"><div id="ambient-shade"></div></div>
 
-    <!-- Difficult case: empty library (design/captures/Etats.png). -->
+    <!-- Difficult case: empty library (mockup screen Etats). -->
     <div id="empty" data-if="games.size == 0 && query == '' && filter == 'all'">
         <div class="title">home.empty_title</div>
         <div class="muted">home.empty_body</div>

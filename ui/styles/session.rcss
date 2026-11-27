@@ -1,4 +1,4 @@
-/* Session screen (design/captures/Session.png). Above the header, below the palette. */
+/* Session screen (mockup screen Session). Above the header, below the palette. */
 
 body#session-doc {
     z-index: 15;

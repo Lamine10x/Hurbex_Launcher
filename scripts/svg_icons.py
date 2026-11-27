@@ -1,4 +1,4 @@
-"""Turns the line icons of the mockup (design/ecrans/*.dc.html, inline SVG, 24 x 24 view box)
+"""Turns the line icons of the mockup (its HTML screens, inline SVG, 24 x 24 view box)
 into the 64 x 64 TGA images the RmlUi DX11 backend can load (uncompressed 32-bit, top-left).
 
 Only what the mockup uses is supported: <path> (M L H V C S A Z, absolute and relative),
@@ -10,6 +10,9 @@ Usage:
 names.txt: one line per icon to keep, "<number> <name>" (numbers from the sheet).
 Icons the mockup does not draw (EXTRA below) are drawn here in the same style (24 x 24 view
 box, 2-unit round strokes), so the whole set looks the same. They are Hurbex's own work.
+
+The mockup files (design/ecrans) stay on the owner's PC and are not in the repository: the
+icons in assets/icons are the reference. Without the mockup, this script cannot rebuild them.
 """
 import glob
 import math

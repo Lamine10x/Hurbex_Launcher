@@ -76,7 +76,7 @@ button:active, .button:active { transform: scale(0.97); }
 }
 .chip.active { color: #000; background-color: #f2f2f2; border-color: #f2f2f2; }
 
-/* Motion (design/captures/Animations.png): 140 / 260 / 600 / 900 ms, soft exit curve
+/* Motion (mockup screen Animations): 140 / 260 / 600 / 900 ms, soft exit curve
    (cubic-out) for what moves, a small rebound (back-out) for what is touched.
    Screens, panels and ".cascade" lists are animated by src/ui/Motion.cpp; what a data-if
    creates (menus, cards, steps) uses these keyframes: they play when the element appears. */

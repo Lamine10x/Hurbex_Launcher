@@ -1,4 +1,4 @@
-/* Platforms screen (design/captures/Plateformes.png). */
+/* Platforms screen (mockup screen Plateformes). */
 
 #page {
     position: absolute;
@@ -94,6 +94,6 @@
 .step-title { font-weight: 600; font-size: 14dp; margin-bottom: 8dp; }
 .step .muted { line-height: 1.5; font-size: 12dp; }
 
-/* Hover: the card lifts 6 dp (design/captures/Animations.png, "Survol"). */
+/* Hover: the card lifts 6 dp (mockup screen Animations, "Survol"). */
 .card, .step { transition: transform 0.14s cubic-out; }
 .card:hover, .step:hover { transform: translateY(-6dp); }

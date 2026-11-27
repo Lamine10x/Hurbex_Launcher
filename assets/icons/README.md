@@ -3,7 +3,7 @@
 Line icons in the style of the mockup: 24 x 24 view box, 2-unit round strokes, white
 (and "-dark" black versions for light buttons). No emoji (visual identity).
 
-- Most of them are the icons drawn in the Hurbex mockup itself (design/ecrans/*.dc.html, inline
+- Most of them are the icons drawn in the Hurbex mockup itself (inline
   SVG), part of this project.
 - The ones the mockup does not draw (star, star-full, gamepad, save, restore, trophy, medal,
   locked, sound-off, wrench, clock, note) were drawn for Hurbex in the same style

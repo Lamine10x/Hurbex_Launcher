@@ -1,5 +1,5 @@
 #pragma once
-// The motion language of Hurbex (design/captures/Animations.png), for what CSS cannot do alone:
+// The motion language of Hurbex (mockup screen Animations), for what CSS cannot do alone:
 //   - a screen or a panel that is shown fades in (and slides a little with Full animations);
 //   - "cascade": the items of every element with the class "cascade" enter one by one.
 // Elements created by data-if use RCSS keyframes instead (base.rcss: .rise, .pop).

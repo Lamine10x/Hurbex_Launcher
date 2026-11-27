@@ -6,7 +6,7 @@
     <link type="text/rcss" href="../styles/header.rcss"/>
 </head>
 <!-- Header shown above every screen (its own document, always in front), as in
-     design/ecrans/Main.dc.html. Data and actions: NavViewModel (data model "nav").
+     mockup screen Main. Data and actions: NavViewModel (data model "nav").
      Friends and Wishlist are v1.1. -->
 <body id="header-doc" data-model="nav">
     <div id="header" class="rise">

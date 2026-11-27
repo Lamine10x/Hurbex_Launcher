@@ -5,7 +5,7 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/stats.rcss"/>
 </head>
-<!-- Statistics (design/captures/Stats.png). Data: StatsViewModel (data model "stats"). -->
+<!-- Statistics (mockup screen Stats). Data: StatsViewModel (data model "stats"). -->
 <body data-model="stats">
     <div id="page">
         <div id="top">

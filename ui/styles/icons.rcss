@@ -1,4 +1,4 @@
-/* Interface icons (assets/icons): the line icons of the mockup (design/ecrans), plus a few drawn
+/* Interface icons (assets/icons): the line icons of the mockup, plus a few drawn
    in the same style, made by scripts/svg_icons.py. Usage: <span class="icon i-home"></span>;
    "-dark" = black version for light buttons. Images are 64 x 64, scaled down by the GPU. */
 .icon {

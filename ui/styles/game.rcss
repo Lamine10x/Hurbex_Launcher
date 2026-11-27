@@ -1,4 +1,4 @@
-/* Game page (design/captures/Fiche.png). */
+/* Game page (mockup screen Fiche). */
 
 /* Glow of the game's colour at the top, faded to black by a pre-drawn image (cheap to draw). */
 #game-glow {
@@ -154,7 +154,7 @@ textarea.note:focus, input.text:focus { border-color: #a3a3a3; }
 .switch.on { background-color: #f2f2f2; }
 .switch.on .knob { left: 19dp; background-color: #000; }
 
-/* Difficult cases (design/captures/Etats.png): a card with what happened and what to do. */
+/* Difficult cases (mockup screen Etats): a card with what happened and what to do. */
 .trouble {
     display: flex;
     margin-bottom: 22dp;

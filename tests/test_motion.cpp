@@ -1,4 +1,4 @@
-// Tests of the motion tokens (src/ui/logic/AnimationLevel.cpp, design/captures/Animations.png).
+// Tests of the motion tokens (src/ui/logic/AnimationLevel.cpp, mockup screen Animations).
 #include "hurbex/ui/AnimationLevel.h"
 
 #include <catch2/catch_test_macros.hpp>

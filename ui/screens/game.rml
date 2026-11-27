@@ -5,7 +5,7 @@
     <link type="text/rcss" href="../styles/icons.rcss"/>
     <link type="text/rcss" href="../styles/game.rcss"/>
 </head>
-<!-- Game page (design/captures/Fiche.png). Data and actions: GameViewModel (data model "game").
+<!-- Game page (mockup screen Fiche). Data and actions: GameViewModel (data model "game").
      Esc goes back to the library, Enter plays. -->
 <body data-model="game" data-event-keydown="key_down(ev.key_identifier)">
     <div id="game-glow" data-style-decorator="glow"></div>
@@ -49,7 +49,7 @@
             </div>
         </div>
 
-        <!-- Difficult case: the executable was moved or deleted (design/captures/Etats.png). -->
+        <!-- Difficult case: the executable was moved or deleted (mockup screen Etats). -->
         <div class="trouble rise" data-if="missing">
             <span class="icon i-warning"></span>
             <div class="trouble-text">

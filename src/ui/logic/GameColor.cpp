@@ -53,7 +53,7 @@ Rgb hslToRgb(double hue, double saturation, double lightness) {
 GameColors gameColors(std::string_view gameId) {
     const std::uint32_t hash = stableHash(gameId);
     // Hue: anywhere on the colour wheel. Saturation stays low (0.30 to 0.44) so the
-    // colours look calm and "muted", like in the mockup (design/captures/Main.png).
+    // colours look calm and "muted", like in the mockup (mockup screen Main).
     const double hue = static_cast<double>(hash % 360U);
     const double saturation = 0.30 + static_cast<double>((hash >> 9U) % 15U) / 100.0;
     return GameColors{

@@ -1,5 +1,5 @@
 #pragma once
-// The filter chips of the home screen (design/captures/Main.png): All, Favorites, one chip per
+// The filter chips of the home screen (mockup screen Main): All, Favorites, one chip per
 // collection of the player, and Hidden. The chip is kept as a short text key in the screen
 // ("all", "favorites", "hidden", "c:12" for the collection 12). Pure functions, unit-tested.
 

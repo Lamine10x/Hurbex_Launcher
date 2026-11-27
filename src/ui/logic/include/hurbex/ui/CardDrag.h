@@ -1,5 +1,5 @@
 #pragma once
-// Cards moved with the mouse (design/ecrans/Main.dc.html, "dnd"): while it is held, a card
+// Cards moved with the mouse (mockup screen Main, "dnd"): while it is held, a card
 // follows the mouse, a little bigger and leaning with the move; after the drop every card
 // glides to its new place. This file only computes the transforms; HomeView applies them.
 //

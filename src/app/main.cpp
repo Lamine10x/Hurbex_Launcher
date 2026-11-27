@@ -274,7 +274,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     if (bench) {
         home.setAnimationLevel(hurbex::AnimationLevel::Full); // always measure the full effects (not saved)
     }
-    // Entrances of screens and panels, cascades (design/captures/Animations.png).
+    // Entrances of screens and panels, cascades (mockup screen Animations).
     hurbex::Motion motion;
     motion.setLevel(home.animationLevel());
     home.bind(*context);

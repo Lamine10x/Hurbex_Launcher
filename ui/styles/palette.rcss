@@ -1,4 +1,4 @@
-/* Command palette (design/captures/Commande.png). */
+/* Command palette (mockup screen Commande). */
 
 body#palette-doc {
     background-color: transparent;
