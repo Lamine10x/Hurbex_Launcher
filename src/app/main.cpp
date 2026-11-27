@@ -549,6 +549,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     screens.add(hurbex::Screen::Profile, context->LoadDocument(screenFile("profile.rml")));
     profilePage.setOnInitials([&nav](const Rml::String& initials) { nav.setProfileInitials(initials); });
     profilePage.setCoverLookup(coverOf);
+    profilePage.setCoverFileLookup([&covers](const hurbex::GameId& id) {
+        return covers.cover(id).value_or(std::filesystem::path());
+    });
     // Share card: drawn with Hurbex's fonts; saved on a worker thread, copied on this thread.
     static hurbex::ShareCardRenderer shareCards;
     profilePage.setFontsFolder(exeDir / "assets" / "fonts");

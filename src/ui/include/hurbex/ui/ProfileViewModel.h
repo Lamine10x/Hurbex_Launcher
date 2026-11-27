@@ -49,6 +49,10 @@ public:
     void setOnInitials(std::function<void(const Rml::String&)> callback) { onInitials_ = std::move(callback); }
     // The cover file of a game (empty: none), for the showcase cards; same lookup as the home screen.
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
+    // The cover as a file on disk (empty: none), for the share card picture.
+    void setCoverFileLookup(std::function<std::filesystem::path(const GameId&)> lookup) {
+        coverFileLookup_ = std::move(lookup);
+    }
     // Share card (F-ST-07): `save` asks where ("Save as") and draws the PNG, then done(picked, ok)
     // on the UI thread; `copy` puts the picture on the clipboard. Both optional.
     void setShare(std::function<void(const ShareCard&, std::function<void(bool, bool)>)> save,
@@ -76,6 +80,7 @@ private:
     const Translator& tr_;
     std::function<void(const Rml::String&)> onInitials_;
     std::function<std::string(const GameId&)> coverLookup_;
+    std::function<std::filesystem::path(const GameId&)> coverFileLookup_;
     std::function<void(const ShareCard&, std::function<void(bool, bool)>)> shareSave_;
     std::function<bool(const ShareCard&)> shareCopy_;
     std::filesystem::path fontsFolder_;

@@ -210,7 +210,8 @@ void ProfileViewModel::refresh() {
         const auto c = gameColors(ranked[i].first);
         const auto pack = [](Rgb rgb) { return (std::uint32_t{rgb.r} << 16) | (std::uint32_t{rgb.g} << 8) | rgb.b; };
         shareCard_.games.push_back({showcase_[i].name, std::format("{} {}", formatHours(ranked[i].second), units.hour),
-                                    pack(c.accent), pack(c.deep)});
+                                    pack(c.accent), pack(c.deep),
+                                    coverFileLookup_ ? coverFileLookup_(ranked[i].first) : std::filesystem::path()});
     }
     shareCard_.footer = std::format("{} · {}", tr_.tr("profile.share_footer"),
                                     formatDateTime(Clock::now(), tr_.tr("app.locale")).substr(0, 10));

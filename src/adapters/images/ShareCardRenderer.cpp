@@ -95,6 +95,49 @@ void text(ID2D1RenderTarget& target, const std::string& utf8, IDWriteTextFormat*
     target.DrawText(w.c_str(), static_cast<UINT32>(w.size()), format, box, &brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
 }
 
+// A brush painted with the game's cover, scaled to fill the box (the overflow is cut, like
+// background-size: cover) and centred on it. Null when the file is missing or unreadable.
+ComPtr<ID2D1BitmapBrush> coverBrush(ID2D1RenderTarget& target, IWICImagingFactory& wic,
+                                    const std::filesystem::path& file, const D2D1_RECT_F& box) {
+    std::error_code ec;
+    if (file.empty() || !std::filesystem::is_regular_file(file, ec)) {
+        return nullptr;
+    }
+    ComPtr<IWICBitmapDecoder> decoder;
+    ComPtr<IWICBitmapFrameDecode> frame;
+    UINT width = 0;
+    UINT height = 0;
+    if (FAILED(wic.CreateDecoderFromFilename(file.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand,
+                                             &decoder)) ||
+        FAILED(decoder->GetFrame(0, &frame)) || FAILED(frame->GetSize(&width, &height)) || width == 0 || height == 0) {
+        return nullptr;
+    }
+    // Shrink first with a good filter (Fant): Direct2D alone would only skip pixels.
+    const float boxW = box.right - box.left;
+    const float boxH = box.bottom - box.top;
+    const float scale = std::max(boxW / static_cast<float>(width), boxH / static_cast<float>(height));
+    const auto scaledW = std::max(1U, static_cast<UINT>(static_cast<float>(width) * scale + 0.5F));
+    const auto scaledH = std::max(1U, static_cast<UINT>(static_cast<float>(height) * scale + 0.5F));
+    ComPtr<IWICBitmapScaler> scaler;
+    ComPtr<IWICFormatConverter> converter;
+    ComPtr<ID2D1Bitmap> bitmap;
+    ComPtr<ID2D1BitmapBrush> brush;
+    if (FAILED(wic.CreateBitmapScaler(&scaler)) ||
+        FAILED(scaler->Initialize(frame.Get(), scaledW, scaledH, WICBitmapInterpolationModeFant)) ||
+        FAILED(wic.CreateFormatConverter(&converter)) ||
+        FAILED(converter->Initialize(scaler.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr, 0.0,
+                                     WICBitmapPaletteTypeMedianCut)) ||
+        FAILED(target.CreateBitmapFromWicBitmap(converter.Get(), nullptr, &bitmap)) ||
+        FAILED(target.CreateBitmapBrush(bitmap.Get(), &brush))) {
+        return nullptr;
+    }
+    // The brush starts at (0, 0) of the card: move the picture onto the box, centred.
+    const float x = box.left - (static_cast<float>(scaledW) - boxW) / 2.0F;
+    const float y = box.top - (static_cast<float>(scaledH) - boxH) / 2.0F;
+    brush->SetTransform(D2D1::Matrix3x2F::Translation(x, y));
+    return brush;
+}
+
 // Draws the card into a new 1200 × 630 WIC bitmap (premultiplied BGRA).
 ComPtr<IWICBitmap> draw(const ShareCard& card, IWICImagingFactory& wic) {
     constexpr int W = ShareCardRenderer::kWidth;
@@ -169,7 +212,7 @@ ComPtr<IWICBitmap> draw(const ShareCard& card, IWICImagingFactory& wic) {
         text(*target.Get(), card.figures[i].label, label.Get(), D2D1::RectF(x, 388, x + 165, 440), *muted.Get());
     }
 
-    // Most played games: small covers in their colours, name and playtime under them.
+    // Most played games: their covers (their colours when there is none), name and playtime under them.
     const auto heading = fonts.format(L"Oxanium", DWRITE_FONT_WEIGHT_BOLD, 15);
     text(*target.Get(), card.gamesTitle, heading.Get(), D2D1::RectF(786, 150, 1160, 176), *muted.Get());
     const auto gameName = fonts.format(L"Rubik", DWRITE_FONT_WEIGHT_SEMI_BOLD, 17);
@@ -185,6 +228,9 @@ ComPtr<IWICBitmap> draw(const ShareCard& card, IWICImagingFactory& wic) {
             D2D1::LinearGradientBrushProperties(D2D1::Point2F(x, 186), D2D1::Point2F(x + 118, 352)), collection.Get(), &art);
         const auto cover = D2D1::RoundedRect(D2D1::RectF(x, 186, x + 118, 352), 12, 12);
         target->FillRoundedRectangle(cover, art.Get());
+        if (const auto picture = coverBrush(*target.Get(), wic, g.cover, cover.rect)) {
+            target->FillRoundedRectangle(cover, picture.Get()); // over the gradient (transparent covers)
+        }
         target->DrawRoundedRectangle(cover, line.Get(), 1.0F);
         text(*target.Get(), g.name, gameName.Get(), D2D1::RectF(x, 362, x + 122, 390), *white.Get());
         text(*target.Get(), g.caption, caption.Get(), D2D1::RectF(x, 392, x + 122, 430), *muted.Get());

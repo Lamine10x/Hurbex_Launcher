@@ -15,6 +15,7 @@ struct ShareCardGame {
     std::string caption;      // "100 h · favourite"
     std::uint32_t accent = 0; // 0xRRGGBB, the game's colours (gradient of its small cover)
     std::uint32_t deep = 0;
+    std::filesystem::path cover; // the game's cover file; empty or unreadable: the gradient
 };
 
 struct ShareCardFigure {
