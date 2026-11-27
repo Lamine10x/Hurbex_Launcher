@@ -130,7 +130,17 @@ std::optional<GameMetadata> MetadataService::cached(const GameId& id) {
 }
 
 void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
-    if (links_.endpoint.empty() || storage_.setting(cacheKey(game.id)).has_value()) {
+    if (links_.endpoint.empty()) {
+        done(false);
+        return;
+    }
+    if (storage_.setting(cacheKey(game.id)).has_value()) {
+        // Already asked. Only a cover that could not be downloaded last time is asked again.
+        const auto retry = storage_.setting(coverRetryKey(game.id));
+        if (retry && !retry->empty() && !(links_.hasCover && links_.hasCover(game.id))) {
+            download(game, *retry, false, std::move(done));
+            return;
+        }
         done(false);
         return;
     }
@@ -150,16 +160,22 @@ void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
             done(meta.has_value()); // the page (description, genres) is new
             return;
         }
-        download(game, meta->coverUrl, std::move(done));
+        download(game, meta->coverUrl, true, std::move(done));
     });
 }
 
-void MetadataService::download(const Game& game, const std::string& url, std::function<void(bool)> done) {
-    network_.get(url, {}, [this, game, done = std::move(done)](HttpResponse r) {
+void MetadataService::download(const Game& game, const std::string& url, bool pageIsNew,
+                               std::function<void(bool)> done) {
+    network_.get(url, {}, [this, game, url, pageIsNew, done = std::move(done)](HttpResponse r) {
         if (r.status != 200 || r.body.empty() || !links_.saveCover) {
-            done(true); // no picture, but the page was kept
+            // No network (status 0) or the image server is down (5xx): asked again next time.
+            // Any other answer (404…): the picture is gone, not asked again.
+            const bool tryAgain = r.status == 0 || r.status >= 500;
+            storage_.setSetting(coverRetryKey(game.id), tryAgain ? url : std::string());
+            done(pageIsNew); // no picture, but the page was kept
             return;
         }
+        storage_.setSetting(coverRetryKey(game.id), std::string());
         std::error_code ec;
         std::filesystem::create_directories(tempFolder_, ec);
         std::string safe;

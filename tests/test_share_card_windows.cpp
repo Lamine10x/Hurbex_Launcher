@@ -1,13 +1,13 @@
 // Test of the share card (src/adapters/images/ShareCardRenderer.cpp): a real PNG is drawn,
 // read back with WIC, and the light circle of the initials and the covers are where they should be.
 #include "TempDir.h"
+#include "TestImages.h"
 #include "hurbex/adapters/ShareCardRenderer.h"
 #include "hurbex/adapters/WicImageDecoder.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <fstream>
-#include <vector>
 
 using namespace hurbex;
 using hurbex::test::TempDir;
@@ -41,42 +41,9 @@ TEST_CASE("Share card: a 1200 x 630 PNG with the player's circle, readable by WI
     CHECK(pixel(30, 600) < 40);   // dark background in the bottom corner
 }
 
-namespace {
-
-// A tiny all-red BMP (24 bits, rows from the bottom): WIC reads it like any cover.
-void writeRedBmp(const std::filesystem::path& file, int width, int height) {
-    const int rowSize = (width * 3 + 3) / 4 * 4;
-    const int dataSize = rowSize * height;
-    std::vector<unsigned char> bytes(54 + static_cast<std::size_t>(dataSize), 0);
-    const auto put32 = [&](std::size_t at, int value) {
-        for (int i = 0; i < 4; ++i) {
-            bytes[at + i] = static_cast<unsigned char>((value >> (8 * i)) & 0xFF);
-        }
-    };
-    bytes[0] = 'B';
-    bytes[1] = 'M';
-    put32(2, 54 + dataSize);
-    put32(10, 54);
-    put32(14, 40);
-    put32(18, width);
-    put32(22, height);
-    bytes[26] = 1;  // planes
-    bytes[28] = 24; // bits per pixel
-    put32(34, dataSize);
-    for (int y = 0; y < height; ++y) {
-        for (int x = 0; x < width; ++x) {
-            bytes[54 + static_cast<std::size_t>(y * rowSize + x * 3 + 2)] = 0xFF; // B, G, R: red only
-        }
-    }
-    std::ofstream out(file, std::ios::binary);
-    out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
-}
-
-} // namespace
-
 TEST_CASE("Share card: a game's cover file is drawn in its box, the gradient stays without one") {
     TempDir dir;
-    writeRedBmp(dir.path() / "cover.bmp", 60, 90);
+    test::writeRedBmp(dir.path() / "cover.bmp", 60, 90);
     ShareCard card;
     card.initials = "JO";
     card.name = "Joueur";

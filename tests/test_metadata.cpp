@@ -142,3 +142,39 @@ TEST_CASE("Metadata: the online config gives the function's address, empty means
     CHECK(readOnlineConfig(dir.path() / "empty.json").metadataEndpoint.empty());
     CHECK(readOnlineConfig(dir.path() / "missing.json").metadataEndpoint.empty());
 }
+
+TEST_CASE("Metadata: a picture lost with the connection is asked again alone; a dead link is not", "[cover]") {
+    Setup s;
+    const auto game = portal();
+    s.network.answers[askUrl(game)] = {200, R"({"cover":"https://cdn2.steamgriddb.com/grid/p2.png","description":"Puzzles"})"};
+    // The page arrives, then the connection drops before the picture (no answer = status 0).
+    s.service.fetch(game, [](bool changed) { CHECK(changed); }); // the page is new
+    CHECK(s.saved.empty());
+    CHECK(s.service.cached(game.id).has_value());
+
+    // Next scan, network back: only the picture is asked, the page is not asked again.
+    s.network.asked.clear();
+    s.network.answers["https://cdn2.steamgriddb.com/grid/p2.png"] = {200, "PNGDATA"};
+    bool changed = false;
+    s.service.fetch(game, [&](bool ok) { changed = ok; });
+    CHECK(changed);
+    CHECK(s.network.asked == std::vector<std::string>{"https://cdn2.steamgriddb.com/grid/p2.png"});
+    CHECK(s.saved.at("steam:620") == "PNGDATA");
+
+    // Saved: never asked again, even if the cover goes away (the player reset it).
+    s.covers.clear();
+    s.network.asked.clear();
+    s.service.fetch(game, [](bool) {});
+    CHECK(s.network.asked.empty());
+
+    // A picture that no longer exists (404) is not asked again either.
+    Game other = portal();
+    other.id = "steam:400";
+    other.platformGameId = "400";
+    s.network.answers[askUrl(other)] = {200, R"({"cover":"https://cdn2.steamgriddb.com/grid/gone.png"})"};
+    s.network.answers["https://cdn2.steamgriddb.com/grid/gone.png"] = {404, ""};
+    s.service.fetch(other, [](bool) {});
+    s.network.asked.clear();
+    s.service.fetch(other, [](bool) {});
+    CHECK(s.network.asked.empty());
+}

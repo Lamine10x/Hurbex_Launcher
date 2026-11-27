@@ -3,11 +3,13 @@
 // Supabase function "metadata" that KEEPS THE API KEYS (supabase/functions/metadata). Hurbex
 // only sends the public "anon" key of the project.
 //
-// For each game: asked once (the answer is kept in the database as "metadata.v2.<id>", even
+// For each game: asked once (the answer is kept in the database as "metadata.v3.<id>", even
 // when nothing was found): description and genres (IGDB), and a cover (SteamGridDB) that is
 // downloaded and handed to `saveCover` (CoverService, wired by src/app) only when the game has
 // no cover yet, so a cover chosen by the player always stays. Network errors are not kept:
-// the next scan asks again.
+// the next scan asks again. When the page arrived but the picture did not (the connection
+// dropped, the image server was down), the picture alone is asked again at the next scan.
+// Everything kept (page in the database, cover file on disk) stays usable offline.
 //
 // Threads: the callbacks of INetwork run on the network thread; so do `saveCover` and `done`.
 
@@ -75,9 +77,12 @@ public:
 
     // Version 3: the answers before it had no proper name nor French text: asked again once.
     [[nodiscard]] static std::string cacheKey(const GameId& id) { return "metadata.v3." + id; }
+    // The address of a cover whose download failed for lack of network (empty: nothing to retry).
+    [[nodiscard]] static std::string coverRetryKey(const GameId& id) { return "metadata.cover_retry." + id; }
 
 private:
-    void download(const Game& game, const std::string& url, std::function<void(bool)> done);
+    // pageIsNew: what done() says when no picture could be saved (the page itself is new).
+    void download(const Game& game, const std::string& url, bool pageIsNew, std::function<void(bool)> done);
 
     INetwork& network_;
     IStorage& storage_;
