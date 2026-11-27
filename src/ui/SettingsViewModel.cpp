@@ -38,7 +38,7 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.RegisterArray<std::vector<Rml::String>>();
     ctor.Bind("section", &section_);
     ctor.Bind("animations", &animations_);
-    ctor.Bind("size", &size_);
+    ctor.Bind("ui_size", &size_); // not "size": RmlUi reads ".size" as the length of a list
     ctor.Bind("language", &language_);
     ctor.Bind("language_changed", &languageChanged_);
     ctor.Bind("sounds", &sounds_);
@@ -180,7 +180,7 @@ void SettingsViewModel::onSize(Rml::DataModelHandle, Rml::Event&, const Rml::Var
     if (actions_.applyInterfaceSize) {
         actions_.applyInterfaceSize(size);
     }
-    model_.DirtyVariable("size");
+    model_.DirtyVariable("ui_size");
 }
 
 void SettingsViewModel::onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {

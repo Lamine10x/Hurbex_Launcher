@@ -77,10 +77,10 @@
             <div class="cascade" data-if="section == 'look'">
                 <div class="label">settings.size</div>
                 <div class="segmented">
-                    <span data-class-active="size == 'auto'" data-event-click="set_size('auto')">settings.size_auto</span>
-                    <span data-class-active="size == 'normal'" data-event-click="set_size('normal')">settings.size_normal</span>
-                    <span data-class-active="size == 'large'" data-event-click="set_size('large')">settings.size_large</span>
-                    <span data-class-active="size == 'larger'" data-event-click="set_size('larger')">settings.size_larger</span>
+                    <span data-class-active="ui_size == 'auto'" data-event-click="set_size('auto')">settings.size_auto</span>
+                    <span data-class-active="ui_size == 'normal'" data-event-click="set_size('normal')">settings.size_normal</span>
+                    <span data-class-active="ui_size == 'large'" data-event-click="set_size('large')">settings.size_large</span>
+                    <span data-class-active="ui_size == 'larger'" data-event-click="set_size('larger')">settings.size_larger</span>
                 </div>
                 <div class="muted small spaced">settings.size_help</div>
                 <div class="label">settings.animations</div>
