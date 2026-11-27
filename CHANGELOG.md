@@ -22,6 +22,8 @@ What changes in each version of Hurbex, for players. Format inspired by
 - Settings, including the interface size for big screens and one animations setting.
 - English and French, interface sounds, tray icon.
 - Export of the player's data as JSON and CSV.
+- Start-up screen: the Hurbex logo fades in on black while Hurbex loads, instead of a white window.
+- Launch screen: the game's cover above its name, on a background in the colour of the cover.
 - Windows installer, per user, without administrator rights.
 
 ### Fixed (beta)

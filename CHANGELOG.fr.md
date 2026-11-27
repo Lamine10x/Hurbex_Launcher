@@ -24,6 +24,8 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 - Paramètres, dont la taille de l'interface pour les grands écrans et un seul réglage d'animations.
 - Anglais et français, sons d'interface, icône dans la barre des tâches.
 - Export des données du joueur en JSON et CSV.
+- Écran de démarrage : le logo Hurbex apparaît en fondu sur fond noir pendant le chargement, au lieu d'une fenêtre blanche.
+- Écran de lancement : la jaquette du jeu au-dessus de son nom, sur un fond de la couleur de la jaquette.
 - Installateur Windows, par utilisateur, sans droits administrateur.
 
 ### Corrigé (bêta)

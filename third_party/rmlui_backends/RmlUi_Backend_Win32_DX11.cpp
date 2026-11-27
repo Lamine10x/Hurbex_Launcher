@@ -468,7 +468,8 @@ static HWND InitializeWindow(HINSTANCE instance_handle, const std::wstring& name
 	if (!window_class.hIcon)
 		window_class.hIcon = LoadIcon(nullptr, IDI_WINLOGO);
 	window_class.hCursor = LoadCursor(nullptr, IDC_ARROW);
-	window_class.hbrBackground = nullptr;
+	// Hurbex: black until the first frame is drawn (the default left a white window for a moment).
+	window_class.hbrBackground = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
 	window_class.lpszMenuName = nullptr;
 	window_class.lpszClassName = name.data();
 

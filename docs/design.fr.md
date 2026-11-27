@@ -12,7 +12,8 @@ Noir et blanc ; **la seule couleur vient des jaquettes** : c'est le jeu qui habi
 | Élément | Règle |
 |---|---|
 | Couleurs | Fond `#000`, surfaces `#0b0b0b` et `#161616`, lignes `#262626`, texte `#f2f2f2`, texte discret `#a3a3a3` |
-| Couleur d'ambiance | Le fond reprend les couleurs de la jaquette du jeu choisi, avec une force réglable |
+| Couleur d'ambiance | Le fond reprend la couleur qui ressort de la jaquette du jeu choisi (calculée une fois par jaquette, `CoverTint`), avec une force réglable ; un jeu sans jaquette garde sa propre couleur stable |
+| Démarrage | Le logo Hurbex (`docs/brand/`) apparaît en fondu sur fond noir pendant le chargement, puis s'efface au-dessus du premier écran |
 | Polices | Anybody (titres, étirée à 125 %), Rubik (texte), Oxanium (chiffres et libellés) — SIL OFL, dans `assets/fonts` |
 | Jaquettes | Effet verre avec des reflets variés, coins arrondis, un reflet qui suit la souris |
 | Icônes | Icônes au trait fin (cadre 24 × 24, traits ronds de 2 unités), versions blanches et « -dark » ; pas d'emoji |

@@ -1,0 +1,11 @@
+<rml>
+<head>
+    <title>app.title</title>
+    <link type="text/rcss" href="../styles/splash.rcss"/>
+</head>
+<!-- Start-up screen (src/app/Splash.cpp): the logo on black while Hurbex loads, then a fade-out
+     above the first screen. No text, so it needs no font: it can be drawn before they load. -->
+<body id="splash-doc">
+    <div id="splash-logo"></div>
+</body>
+</rml>

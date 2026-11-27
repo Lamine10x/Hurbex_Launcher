@@ -4,6 +4,7 @@
 // 3. Boucle : attend un événement Windows (0 % CPU au repos), met à jour, dessine.
 
 #include "BackgroundQueue.h"
+#include "Splash.h"
 #include "Bench.h"
 #include "Composition.h"
 #include "FrameScheduler.h"
@@ -239,15 +240,6 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     Rml::SetRenderInterface(Backend::GetRenderInterface());
     Rml::Initialise();
 
-    // Polices (assets/fonts, licence OFL).
-    constexpr std::array kFonts = {"Anybody-Expanded-ExtraBold.ttf", "Anybody-Expanded-SemiBold.ttf",
-                                   "Rubik-Regular.ttf",              "Rubik-Medium.ttf",
-                                   "Rubik-SemiBold.ttf",             "Oxanium-Medium.ttf",
-                                   "Oxanium-Bold.ttf"};
-    for (const char* font : kFonts) {
-        Rml::LoadFontFace((exeDir / "assets" / "fonts" / font).string(), std::string_view(font) == "Rubik-Regular.ttf");
-    }
-
     Rml::Context* context = Rml::CreateContext("main", Rml::Vector2i(kWidth, kHeight));
     if (context == nullptr) {
         Rml::Shutdown();
@@ -265,12 +257,30 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                              : hurbex::parseInterfaceSize(
                                    app.storage->setting(std::string(hurbex::kInterfaceSizeSettingKey)).value_or("")));
 
+    // Start-up screen (Splash.h): the logo on black right away, while the rest loads. It needs
+    // no font, so it comes before them. Not in the benchmark (its first frame is the home screen).
+    const auto savedAnimations = hurbex::parseAnimationLevel(
+        app.storage->setting(std::string(hurbex::kAnimationSettingKey)).value_or(windowsAnimationsOff() ? "none" : "full"));
+    hurbex::Splash splash;
+    if (!bench) {
+        splash.show(*context, (exeDir / "ui" / "screens" / "splash.rml").string(), savedAnimations);
+    }
+
+    // Polices (assets/fonts, licence OFL).
+    constexpr std::array kFonts = {"Anybody-Expanded-ExtraBold.ttf", "Anybody-Expanded-SemiBold.ttf",
+                                   "Rubik-Regular.ttf",              "Rubik-Medium.ttf",
+                                   "Rubik-SemiBold.ttf",             "Oxanium-Medium.ttf",
+                                   "Oxanium-Bold.ttf"};
+    for (const char* font : kFonts) {
+        Rml::LoadFontFace((exeDir / "assets" / "fonts" / font).string(), std::string_view(font) == "Rubik-Regular.ttf");
+    }
+
+
     // MVVM : le modèle de vue est créé AVANT de charger l'écran qui l'utilise.
     // Platforms the player left out of the library (Platforms screen), before the first list.
     hurbex::PlatformsViewModel::applyExcluded(*app.library, *app.storage);
     hurbex::HomeViewModel home(*app.library, *app.launch, *app.sessions, translator);
-    home.setAnimationLevel(hurbex::parseAnimationLevel(
-        app.storage->setting(std::string(hurbex::kAnimationSettingKey)).value_or(windowsAnimationsOff() ? "none" : "full")));
+    home.setAnimationLevel(savedAnimations);
     if (bench) {
         home.setAnimationLevel(hurbex::AnimationLevel::Full); // always measure the full effects (not saved)
     }
@@ -935,6 +945,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     }
 
     motion.applyClasses(*context); // every document is loaded now
+    splash.finish(); // Hurbex is ready: the logo fades out above the first screen
     while (running) {
         // power_save = true : la boucle dort tant qu'il ne se passe rien (0 % CPU).
         running = Backend::ProcessEvents(context, &onKeyDown, true);
@@ -962,6 +973,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         context->Update();
         homeView.afterUpdate();
         motion.afterUpdate(*context);
+        splash.afterUpdate();
         Backend::BeginFrame();
         context->Render();
         Backend::PresentFrame();

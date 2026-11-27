@@ -12,7 +12,8 @@ Black and white; **the only colour comes from the covers**: the game dresses the
 | Element | Rule |
 |---|---|
 | Colours | Background `#000`, surfaces `#0b0b0b` and `#161616`, lines `#262626`, text `#f2f2f2`, quiet text `#a3a3a3` |
-| Ambient colour | The background takes the colours of the chosen game's cover, with an adjustable strength |
+| Ambient colour | The background takes the colour that stands out in the chosen game's cover (computed once per cover, `CoverTint`), with an adjustable strength; a game without a cover has its own stable colour |
+| Start-up | The Hurbex logo (`docs/brand/`) fades in on black while Hurbex loads, then fades out above the first screen |
 | Fonts | Anybody (titles, 125 % wide), Rubik (text), Oxanium (numbers and labels) — SIL OFL, in `assets/fonts` |
 | Covers | Glass effect with varied reflections, rounded corners, a reflection that follows the mouse |
 | Icons | Thin line icons (24 × 24 view box, 2-unit round strokes), white and "-dark" versions; no emoji |
