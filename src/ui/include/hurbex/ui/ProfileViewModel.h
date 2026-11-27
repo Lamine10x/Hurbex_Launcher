@@ -8,6 +8,7 @@
 #include "hurbex/library/LibraryService.h"
 #include "hurbex/sessions/Progress.h"
 #include "hurbex/ui/Format.h"
+#include "hurbex/ui/GameColor.h"
 #include "hurbex/ui/Navigator.h"
 #include "hurbex/ui/Translator.h"
 
@@ -16,6 +17,7 @@
 
 #include <filesystem>
 #include <functional>
+#include <optional>
 #include <vector>
 
 namespace Rml {
@@ -49,6 +51,8 @@ public:
     void setOnInitials(std::function<void(const Rml::String&)> callback) { onInitials_ = std::move(callback); }
     // The cover file of a game (empty: none), for the showcase cards; same lookup as the home screen.
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
+    // The tint of a game's cover (CoverTint.h), for the colours of the share card.
+    void setTintLookup(std::function<std::optional<Rgb>(const GameId&)> lookup) { tintLookup_ = std::move(lookup); }
     // The cover as a file on disk (empty: none), for the share card picture.
     void setCoverFileLookup(std::function<std::filesystem::path(const GameId&)> lookup) {
         coverFileLookup_ = std::move(lookup);
@@ -80,6 +84,7 @@ private:
     const Translator& tr_;
     std::function<void(const Rml::String&)> onInitials_;
     std::function<std::string(const GameId&)> coverLookup_;
+    std::function<std::optional<Rgb>(const GameId&)> tintLookup_;
     std::function<std::filesystem::path(const GameId&)> coverFileLookup_;
     std::function<void(const ShareCard&, std::function<void(bool, bool)>)> shareSave_;
     std::function<bool(const ShareCard&)> shareCopy_;

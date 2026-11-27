@@ -40,6 +40,7 @@ add_executable(hurbex_tests
     test_motion.cpp
     test_home_sheet.cpp
     test_covers.cpp
+    test_cover_tint.cpp
     test_cover_images_windows.cpp
     test_export.cpp
     test_share_card_windows.cpp

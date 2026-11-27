@@ -21,8 +21,8 @@ int argIndex(const Rml::VariantList& args) { return args.empty() ? -1 : args[0].
 
 
 // Reflection of a card on the floor: its dark colour, fading out downwards.
-Rml::String cardReflection(const GameId& id) {
-    const std::string deep = toHex(gameColors(id).deep);
+Rml::String cardReflection(const GameColors& colours) {
+    const std::string deep = toHex(colours.deep);
     return std::format("vertical-gradient({}59 {}00)", deep, deep);
 }
 
@@ -273,7 +273,7 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
         games_.push_back(GameCardVM{g.id, shown, tr_.tr("platform." + std::string(toKey(g.platform))), tag,
                                     std::to_string(hours) + " h", g.needsUpdate, g.favorite,
                                     cardDecorator(g.id, coverLookup_ ? coverLookup_(g.id) : std::string()),
-                                    cardReflection(g.id), sub});
+                                    cardReflection(colorsFor(g.id, tintLookup_ ? tintLookup_(g.id) : std::nullopt)), sub});
     }
     // The same game stays selected after a new sort or a new scan, when it is still in the list.
     const auto it = std::ranges::find(list_, keepSelected, &Game::id);
@@ -315,7 +315,7 @@ void HomeViewModel::showCurrentColour(float seconds) {
         return;
     }
     shownColourOf_ = current_.id;
-    view_->showAmbient(gameColors(current_.id).accent, seconds);
+    view_->showAmbient(colorsFor(current_.id, tintLookup_ ? tintLookup_(current_.id) : std::nullopt).accent, seconds);
 }
 
 void HomeViewModel::onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {

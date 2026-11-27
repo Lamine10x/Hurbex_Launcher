@@ -12,7 +12,8 @@
     <div id="glow-shade"></div>
 
     <!-- Launching: shown a moment, then Hurbex goes to sleep. Space, Esc or a click skips it. -->
-    <div class="centre" data-if="state == 'launching'" data-event-click="skip()">
+    <div class="centre" data-if="state == 'launching'" data-class-with-cover="cover != ''" data-event-click="skip()">
+        <div class="cover pop-in" data-if="cover != ''" data-style-decorator="cover"></div>
         <div class="label">session.launching</div>
         <div class="title name">{{ name }}</div>
         <div class="bar"><div class="fill"></div></div>
@@ -27,7 +28,8 @@
     </div>
 
     <!-- Playing: the player opened Hurbex during the game. -->
-    <div class="centre rise" data-if="state == 'playing'">
+    <div class="centre rise" data-if="state == 'playing'" data-class-with-cover="cover != ''">
+        <div class="cover" data-if="cover != ''" data-style-decorator="cover"></div>
         <div class="label">session.playing</div>
         <div class="title name">{{ name }}</div>
         <div class="muted">session.since <span>{{ started_at }}</span></div>

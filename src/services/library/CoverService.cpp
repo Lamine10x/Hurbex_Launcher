@@ -9,6 +9,7 @@ namespace hurbex {
 namespace {
 
 std::string key(const GameId& id) { return "game." + id + ".cover"; }
+std::string tintKey(const GameId& id) { return "game." + id + ".tint"; }
 
 } // namespace
 
@@ -65,9 +66,44 @@ bool CoverService::importCover(const GameId& id, const std::filesystem::path& pi
         storage_.setSetting(key(id), pathToUtf8(target));
         cache_[id] = target;
     }
+    keepTint(id, target);
     if (previous) {
         removeOwnFile(*previous);
     }
+    return true;
+}
+
+void CoverService::keepTint(const GameId& id, const std::filesystem::path& file) {
+    const auto tint = tintOfTgaFile(file);
+    std::scoped_lock lock(mutex_);
+    storage_.setSetting(tintKey(id), tint ? tintToText(*tint) : std::string());
+    tints_[id] = tint;
+}
+
+std::optional<Tint> CoverService::tint(const GameId& id) {
+    if (!cover(id)) {
+        return std::nullopt; // no cover (or its file was deleted): the game's own colour
+    }
+    std::scoped_lock lock(mutex_);
+    auto it = tints_.find(id);
+    if (it == tints_.end()) {
+        it = tints_.emplace(id, tintFromText(storage_.setting(tintKey(id)).value_or(""))).first;
+    }
+    return it->second;
+}
+
+bool CoverService::computeMissingTint(const GameId& id) {
+    const auto file = cover(id);
+    if (!file) {
+        return false;
+    }
+    {
+        std::scoped_lock lock(mutex_);
+        if (storage_.setting(tintKey(id)).has_value()) {
+            return false; // already computed (an empty value means: no colour found)
+        }
+    }
+    keepTint(id, *file);
     return true;
 }
 
@@ -76,7 +112,9 @@ void CoverService::resetCover(const GameId& id) {
     {
         std::scoped_lock lock(mutex_);
         storage_.setSetting(key(id), "");
+        storage_.setSetting(tintKey(id), "");
         cache_[id] = std::nullopt;
+        tints_[id] = std::nullopt;
     }
     if (previous) {
         removeOwnFile(*previous);

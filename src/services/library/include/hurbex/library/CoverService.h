@@ -1,10 +1,14 @@
 #pragma once
-// Covers chosen by the player for their games (game page, "Change the cover").
+// Covers chosen by the player for their games (game page, "Change the cover"), and the covers
+// downloaded with the game information: both go through importCover().
 //
 // The picture is turned into a cover file in Hurbex's own folder (ICoverImages), and the
 // file name is kept in the local database as the setting "game.<id>.cover". The original
 // picture is never changed. Games without a chosen cover keep their colour gradient
 // (covers from IGDB / SteamGridDB come with the metadata step).
+//
+// Each cover also has a tint (CoverTint.h), computed once from the cover file and kept as the
+// setting "game.<id>.tint" ("#rrggbb"; empty = no colour found).
 //
 // Thread safety: importCover() is slow (it reads and writes files) and runs on a worker
 // thread; cover() is called by the UI thread. A mutex protects the cache shared by both.
@@ -12,6 +16,7 @@
 #include "hurbex/core/Types.h"
 #include "hurbex/core/ports/ICoverImages.h"
 #include "hurbex/core/ports/IStorage.h"
+#include "hurbex/library/CoverTint.h"
 
 #include <filesystem>
 #include <map>
@@ -33,6 +38,13 @@ public:
     // Returns false when the picture cannot be read: the old cover stays.
     bool importCover(const GameId& id, const std::filesystem::path& picture);
 
+    // The tint of this game's cover, if it has a cover and its tint is known.
+    [[nodiscard]] std::optional<Tint> tint(const GameId& id);
+
+    // For a cover made before tints existed: computes and keeps its tint. Returns true when a
+    // tint was computed. Slow (reads the file): never call it on the UI thread.
+    bool computeMissingTint(const GameId& id);
+
     // Back to the original look (colour gradient): forgets the cover and removes its file.
     void resetCover(const GameId& id);
 
@@ -41,12 +53,14 @@ public:
 
 private:
     void removeOwnFile(const std::filesystem::path& file) const;
+    void keepTint(const GameId& id, const std::filesystem::path& file);
 
     IStorage& storage_;
     ICoverImages& images_;
     std::filesystem::path folder_;
     std::mutex mutex_;
     std::map<GameId, std::optional<std::filesystem::path>> cache_; // read once per game
+    std::map<GameId, std::optional<Tint>> tints_;                    // read once per game
     std::uint64_t counter_ = 0;
 };
 

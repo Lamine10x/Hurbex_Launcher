@@ -338,6 +338,12 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         return file ? coverRetry.pathFor(hurbex::pathToUtf8(*file)) : std::string();
     };
     home.setCoverLookup(coverOf);
+    // The tint of each cover (CoverTint.h): the colour of the backgrounds for that game.
+    const auto tintOf = [&covers](const hurbex::GameId& id) -> std::optional<hurbex::Rgb> {
+        const auto tint = covers.tint(id);
+        return tint ? std::optional<hurbex::Rgb>(hurbex::Rgb{tint->r, tint->g, tint->b}) : std::nullopt;
+    };
+    home.setTintLookup(tintOf);
     bool coverRetryPending = false;
 
     // Covers from SteamGridDB, through the Supabase function that keeps the API key
@@ -430,6 +436,25 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             [&app, &home] {
                 app.storage->setSetting("covers.rounded", "1");
                 home.refresh();
+            });
+    }
+    // Covers made before tints existed: their tint is computed once, on the worker thread.
+    {
+        auto ids = std::make_shared<std::vector<hurbex::GameId>>();
+        for (const auto& game : app.library->games()) {
+            ids->push_back(game.id);
+        }
+        auto computed = std::make_shared<bool>(false);
+        background.run(
+            [&covers, ids, computed] {
+                for (const auto& id : *ids) {
+                    *computed = covers.computeMissingTint(id) || *computed;
+                }
+            },
+            [&home, computed] {
+                if (*computed) {
+                    home.refresh();
+                }
             });
     }
     home.refresh(); // the cards were built before the covers and the storage were known
@@ -560,6 +585,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     screens.add(hurbex::Screen::Profile, context->LoadDocument(screenFile("profile.rml")));
     profilePage.setOnInitials([&nav](const Rml::String& initials) { nav.setProfileInitials(initials); });
     profilePage.setCoverLookup(coverOf);
+    profilePage.setTintLookup(tintOf);
     profilePage.setCoverFileLookup([&covers](const hurbex::GameId& id) {
         return covers.cover(id).value_or(std::filesystem::path());
     });
@@ -798,6 +824,8 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::WindowSleep windowSleep(frames.window());
     // Session screen (session.rml): "launching" for a moment, then sleep; recap at the end.
     hurbex::SessionViewModel sessionScreen(*app.library, *app.sessions, *app.storage, translator);
+    sessionScreen.setCoverLookup(coverOf);
+    sessionScreen.setTintLookup(tintOf);
     sessionScreen.bind(*context);
     Rml::ElementDocument* sessionDoc = context->LoadDocument(screenFile("session.rml"));
     if (sessionDoc != nullptr) {

@@ -10,6 +10,7 @@
 // This file has no RmlUi or Windows dependency, so it is unit-tested.
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -25,6 +26,7 @@ struct Rgb {
 struct GameColors {
     Rgb accent; // lighter colour (top of the card, ambient glow)
     Rgb deep;   // dark colour (bottom of the card)
+    friend bool operator==(const GameColors&, const GameColors&) = default;
 };
 
 // FNV-1a 32-bit hash: small, fast and identical on every compiler.
@@ -35,6 +37,13 @@ struct GameColors {
 
 // The two colours of a game, derived from its id ("steam:570").
 [[nodiscard]] GameColors gameColors(std::string_view gameId);
+
+// The two colours of a game whose cover has a tint (CoverTint.h): same hue as the cover, a bit
+// calmer, at the same lightness as gameColors() so the text stays readable.
+[[nodiscard]] GameColors tintColors(Rgb tint);
+
+// The colours to paint for a game: from its cover's tint when it has one, else from its id.
+[[nodiscard]] GameColors colorsFor(std::string_view gameId, const std::optional<Rgb>& tint);
 
 // "#rrggbb", the format RCSS understands.
 [[nodiscard]] std::string toHex(Rgb colour);

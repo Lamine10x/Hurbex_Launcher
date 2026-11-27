@@ -24,9 +24,25 @@ body#session-doc {
     margin-top: -40dp;
     text-align: center;
 }
+.centre.with-cover { margin-top: -200dp; } /* the cover above the name: the block moves up */
 .centre.recap { margin-top: -210dp; }
 .centre.recap.quick { margin-top: -330dp; } /* taller with the "closed right away" card */
 .centre .name { font-size: 46dp; margin: 6dp 0 14dp 0; }
+
+/* The game's cover above its name (5:7, like the cards). */
+.centre .cover {
+    width: 150dp;
+    height: 210dp;
+    margin: 0 auto 22dp auto;
+    border-radius: 14dp;
+}
+/* It appears with a short grow, the "Hero" motion of the launch (900 ms). */
+.pop-in { animation: 0.9s back-out 1 cover-in; }
+.anim-reduced .pop-in { animation: 0.14s cubic-out 1 fade-in; } /* "None": base.rcss stops every animation */
+@keyframes cover-in {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+}
 
 /* Launching bar: grows from 0 to full while the screen is shown (one transform animation). */
 .bar {

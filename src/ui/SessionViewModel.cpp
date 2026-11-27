@@ -37,6 +37,7 @@ bool SessionViewModel::bind(Rml::Context& context) {
     ctor.Bind("state", &state_);
     ctor.Bind("name", &name_);
     ctor.Bind("art", &art_);
+    ctor.Bind("cover", &cover_);
     ctor.Bind("note", &note_);
     ctor.Bind("started_at", &startedAt_);
     ctor.Bind("duration", &duration_);
@@ -84,7 +85,10 @@ void SessionViewModel::gameStarted(const GameId& id, Clock::time_point at) {
     gameId_ = id;
     const auto game = library_.find(id);
     name_ = game ? game->name : id;
-    const auto c = gameColors(id);
+    // The colour of the cover when it has one (red cover, red background), else the game's own.
+    const auto c = colorsFor(id, tintLookup_ ? tintLookup_(id) : std::nullopt);
+    const std::string coverFile = coverLookup_ ? coverLookup_(id) : std::string();
+    cover_ = coverFile.empty() ? Rml::String() : cardDecorator(id, coverFile);
     art_ = toHex(c.accent); // plain colour under the pre-drawn vignette (a full-screen gradient is too slow)
     note_ = storage_.note(id);
     startedAt_ = formatDateTime(at, tr_.tr("app.locale")).substr(11); // "21:05"

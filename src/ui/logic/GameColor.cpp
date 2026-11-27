@@ -62,6 +62,39 @@ GameColors gameColors(std::string_view gameId) {
     };
 }
 
+GameColors tintColors(Rgb tint) {
+    // RGB -> hue and saturation (HSL), then the same lightness as gameColors().
+    const double r = tint.r / 255.0;
+    const double g = tint.g / 255.0;
+    const double b = tint.b / 255.0;
+    const double max = std::max({r, g, b});
+    const double min = std::min({r, g, b});
+    const double chroma = max - min;
+    double hue = 0.0;
+    if (chroma > 0.0) {
+        if (max == r) {
+            hue = 60.0 * std::fmod((g - b) / chroma + 6.0, 6.0);
+        } else if (max == g) {
+            hue = 60.0 * ((b - r) / chroma + 2.0);
+        } else {
+            hue = 60.0 * ((r - g) / chroma + 4.0);
+        }
+    }
+    const double lightness = (max + min) / 2.0;
+    const double saturation =
+        (lightness <= 0.0 || lightness >= 1.0) ? 0.0 : chroma / (1.0 - std::abs(2.0 * lightness - 1.0));
+    // Clearly coloured, but never loud: at most 0.62 (the id colours stay between 0.30 and 0.44).
+    const double calm = std::min(saturation, 0.62);
+    return GameColors{
+        .accent = hslToRgb(hue, calm, 0.42),
+        .deep = hslToRgb(hue, calm, 0.11),
+    };
+}
+
+GameColors colorsFor(std::string_view gameId, const std::optional<Rgb>& tint) {
+    return tint ? tintColors(*tint) : gameColors(gameId);
+}
+
 std::string toHex(Rgb colour) { return std::format("#{:02x}{:02x}{:02x}", colour.r, colour.g, colour.b); }
 
 std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8) {

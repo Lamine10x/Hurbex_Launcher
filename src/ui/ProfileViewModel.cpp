@@ -207,7 +207,7 @@ void ProfileViewModel::refresh() {
                           {badgeCount_, tr_.tr("profile.badges_unlocked")}};
     shareCard_.gamesTitle = upperTag(tr_.tr("profile.share_most_played"));
     for (std::size_t i = 0; i < ranked.size() && i < 3; ++i) {
-        const auto c = gameColors(ranked[i].first);
+        const auto c = colorsFor(ranked[i].first, tintLookup_ ? tintLookup_(ranked[i].first) : std::nullopt);
         const auto pack = [](Rgb rgb) { return (std::uint32_t{rgb.r} << 16) | (std::uint32_t{rgb.g} << 8) | rgb.b; };
         shareCard_.games.push_back({showcase_[i].name, std::format("{} {}", formatHours(ranked[i].second), units.hour),
                                     pack(c.accent), pack(c.deep),

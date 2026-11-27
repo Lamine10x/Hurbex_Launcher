@@ -155,6 +155,8 @@ public:
     void setOpenFolder(std::function<void(const std::filesystem::path&)> open) { openFolder_ = std::move(open); }
     // Cover chosen by the player for a game (UTF-8 path, empty = colour gradient); optional.
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
+    // The tint of a game's cover (CoverTint.h): the ambient colour and the card reflection.
+    void setTintLookup(std::function<std::optional<Rgb>(const GameId&)> lookup) { tintLookup_ = std::move(lookup); }
     // What Hurbex is busy with ("Scanning your games…"), shown in the toolbar; empty = nothing.
     void setActivity(const std::string& text);
     // Description and genres found online (IGDB); optional.
@@ -258,6 +260,7 @@ private:
     int toastTicket_ = 0;
     std::function<void()> openShortcuts_;
     std::function<std::string(const GameId&)> coverLookup_;
+    std::function<std::optional<Rgb>(const GameId&)> tintLookup_;
     std::function<GameInfo(const GameId&)> infoLookup_;
     Rml::String activity_;
     // Held arrow key (repeatMove): time of the last move, fast motion on, and its end.
