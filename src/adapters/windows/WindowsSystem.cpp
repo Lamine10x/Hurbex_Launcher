@@ -83,6 +83,26 @@ BOOL CALLBACK findWindowOf(HWND hwnd, LPARAM param) {
     return TRUE;
 }
 
+// Starts the program "as administrator": Windows shows its confirmation (UAC) first.
+// Empty when the player says no or the start fails.
+std::optional<std::uint32_t> startElevated(const std::filesystem::path& exe, const std::wstring& args,
+                                           const std::wstring& dir) {
+    SHELLEXECUTEINFOW info{};
+    info.cbSize = sizeof(info);
+    info.fMask = SEE_MASK_NOCLOSEPROCESS;
+    info.lpVerb = L"runas";
+    info.lpFile = exe.c_str();
+    info.lpParameters = args.empty() ? nullptr : args.c_str();
+    info.lpDirectory = dir.empty() ? nullptr : dir.c_str();
+    info.nShow = SW_SHOWNORMAL;
+    if (!ShellExecuteExW(&info) || info.hProcess == nullptr) {
+        return std::nullopt;
+    }
+    const DWORD pid = GetProcessId(info.hProcess);
+    CloseHandle(info.hProcess);
+    return pid;
+}
+
 } // namespace
 
 bool WindowsSystem::openFolder(const std::filesystem::path& folder) {
@@ -119,20 +139,7 @@ std::optional<std::uint32_t> WindowsSystem::startProcess(const std::filesystem::
     const std::wstring args = toWide(arguments);
     const std::wstring dir = workingDir.wstring();
     if (elevated) {
-        SHELLEXECUTEINFOW info{};
-        info.cbSize = sizeof(info);
-        info.fMask = SEE_MASK_NOCLOSEPROCESS;
-        info.lpVerb = L"runas";
-        info.lpFile = exe.c_str();
-        info.lpParameters = args.empty() ? nullptr : args.c_str();
-        info.lpDirectory = dir.empty() ? nullptr : dir.c_str();
-        info.nShow = SW_SHOWNORMAL;
-        if (!ShellExecuteExW(&info) || info.hProcess == nullptr) {
-            return std::nullopt;
-        }
-        const DWORD pid = GetProcessId(info.hProcess);
-        CloseHandle(info.hProcess);
-        return pid;
+        return startElevated(exe, args, dir);
     }
 
     std::wstring commandLine = L"\"" + exe.wstring() + L"\"";
@@ -144,6 +151,11 @@ std::optional<std::uint32_t> WindowsSystem::startProcess(const std::filesystem::
     PROCESS_INFORMATION pi{};
     if (!CreateProcessW(exe.c_str(), commandLine.data(), nullptr, nullptr, FALSE, 0, nullptr,
                         dir.empty() ? nullptr : dir.c_str(), &si, &pi)) {
+        // Some games ask for administrator rights in their own .exe: Windows then refuses a
+        // normal start (error 740). Start them again as administrator, as a double click would.
+        if (GetLastError() == ERROR_ELEVATION_REQUIRED) {
+            return startElevated(exe, args, dir);
+        }
         return std::nullopt;
     }
     CloseHandle(pi.hThread);

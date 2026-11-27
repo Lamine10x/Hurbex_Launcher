@@ -31,7 +31,8 @@ public:
     // Brings the main window of a running program to the front ("Wonderlands.exe").
     virtual bool bringToFront(const std::string& exeName) = 0;
 
-    // Démarre un exécutable ; renvoie l'identifiant du processus.
+    // Démarre un exécutable ; renvoie l'identifiant du processus. A program that requires
+    // administrator rights in its own .exe is started elevated even when elevated is false.
     virtual std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe,
                                                       const std::string& arguments,
                                                       const std::filesystem::path& workingDir,
