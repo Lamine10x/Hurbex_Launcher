@@ -1,5 +1,7 @@
 #include "hurbex/adapters/WindowsSystem.h"
 
+#include "hurbex/adapters/ElevationFallback.h"
+
 #include <windows.h>
 #include <shellapi.h>
 #include <tlhelp32.h>
@@ -142,25 +144,26 @@ std::optional<std::uint32_t> WindowsSystem::startProcess(const std::filesystem::
         return startElevated(exe, args, dir);
     }
 
-    std::wstring commandLine = L"\"" + exe.wstring() + L"\"";
-    if (!args.empty()) {
-        commandLine += L" " + args;
-    }
-    STARTUPINFOW si{};
-    si.cb = sizeof(si);
-    PROCESS_INFORMATION pi{};
-    if (!CreateProcessW(exe.c_str(), commandLine.data(), nullptr, nullptr, FALSE, 0, nullptr,
-                        dir.empty() ? nullptr : dir.c_str(), &si, &pi)) {
-        // Some games ask for administrator rights in their own .exe: Windows then refuses a
-        // normal start (error 740). Start them again as administrator, as a double click would.
-        if (GetLastError() == ERROR_ELEVATION_REQUIRED) {
-            return startElevated(exe, args, dir);
+    // A game that requires administrator rights in its own .exe is started again as
+    // administrator, as a double click would (ElevationFallback.h).
+    static_assert(kErrorElevationRequired == ERROR_ELEVATION_REQUIRED);
+    const auto normal = [&]() -> NormalStart {
+        std::wstring commandLine = L"\"" + exe.wstring() + L"\"";
+        if (!args.empty()) {
+            commandLine += L" " + args;
         }
-        return std::nullopt;
-    }
-    CloseHandle(pi.hThread);
-    CloseHandle(pi.hProcess);
-    return pi.dwProcessId;
+        STARTUPINFOW si{};
+        si.cb = sizeof(si);
+        PROCESS_INFORMATION pi{};
+        if (!CreateProcessW(exe.c_str(), commandLine.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                            dir.empty() ? nullptr : dir.c_str(), &si, &pi)) {
+            return {.pid = std::nullopt, .error = GetLastError()};
+        }
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        return {.pid = pi.dwProcessId, .error = 0};
+    };
+    return startWithElevationFallback(normal, [&] { return startElevated(exe, args, dir); });
 }
 
 bool WindowsSystem::isProcessRunning(const std::string& exeName) const { return !processIds(toWide(exeName)).empty(); }
