@@ -1,5 +1,6 @@
 #include "hurbex/ui/StatsViewModel.h"
 
+#include "hurbex/ui/CalendarLabels.h"
 #include "hurbex/ui/GameColor.h"
 
 #include <RmlUi/Core/Context.h>
@@ -95,7 +96,7 @@ void StatsViewModel::refresh() {
     const int pad = stats.calendarFirstWeekday;
     const int total = pad + static_cast<int>(stats.calendar.size());
     const auto firstDay = std::chrono::floor<std::chrono::days>(now) - std::chrono::days(stats.calendar.size() - 1);
-    int lastMonth = -1;
+    std::vector<int> weekMonths; // the month of each column, for its name (year view)
     for (int start = 0; start < total; start += 7) {
         CalendarWeekVM week;
         for (int i = start; i < start + 7; ++i) {
@@ -108,15 +109,19 @@ void StatsViewModel::refresh() {
             }
             week.days.push_back(std::move(day));
         }
-        // Month label when a month starts in this week (only on the year view).
         const int firstIndex = std::max(0, start - pad);
         const auto date = std::chrono::year_month_day(firstDay + std::chrono::days(firstIndex));
-        const int month = static_cast<int>(static_cast<unsigned>(date.month()));
-        if (period_ == StatsPeriod::Year && month != lastMonth) {
-            week.month = tr_.tr("stats.month_" + std::to_string(month));
-            lastMonth = month;
-        }
+        weekMonths.push_back(static_cast<int>(static_cast<unsigned>(date.month())));
         weeks_.push_back(std::move(week));
+    }
+    // Month names on the year view, where each month starts, never two overlapping (CalendarLabels.h).
+    if (period_ == StatsPeriod::Year) {
+        const std::vector<bool> shown = monthLabelColumns(weekMonths);
+        for (std::size_t i = 0; i < weeks_.size(); ++i) {
+            if (shown[i]) {
+                weeks_[i].month = tr_.tr("stats.month_" + std::to_string(weekMonths[i]));
+            }
+        }
     }
 
     top_.clear();
