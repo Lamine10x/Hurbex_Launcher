@@ -115,6 +115,45 @@ Il compile la version optimisée et crée `build\installer\Hurbex-<version>-setu
 (`%LOCALAPPDATA%\Hurbex`). L'installateur n'est pas encore signé : Windows SmartScreen affiche un
 avertissement (« Informations complémentaires », puis « Exécuter quand même »).
 
+### Publier une version
+
+Les versions sont publiées par GitHub Actions (`.github/workflows/release.yml`), jamais depuis un PC.
+
+1. Une seule fois : dans le dépôt GitHub, **Settings → Secrets and variables → Actions → New
+   repository secret**, nommé `HURBEX_UPDATE_KEY`, avec toute la clé privée de mise à jour (un texte
+   PEM qui commence par `-----BEGIN EC PRIVATE KEY-----`). Sa moitié publique est dans
+   `src/app/UpdateKey.h`. Garde une copie de la clé privée en lieu sûr (un gestionnaire de mots de
+   passe) et ne la commite jamais : sans elle, les Hurbex installés ne peuvent plus accepter de
+   nouvelle version.
+2. Change la version dans `CMakeLists.txt` : `project(Hurbex VERSION 1.0.0 ...)`.
+3. Dans `CHANGELOG.md` et `CHANGELOG.fr.md`, renomme le titre « Unreleased » / « Pas encore
+   publié » en `## 1.0.0 — 2026-12-05`. Le texte sous ce titre dans `CHANGELOG.md` devient les notes
+   de la version.
+4. Commite, puis pousse une étiquette (tag) avec la même version :
+
+```powershell
+git tag v1.0.0
+git push origin main v1.0.0
+```
+
+Le workflow vérifie que l'étiquette correspond à la version, lance les tests, construit
+l'installateur, le signe (`Hurbex-1.0.0-setup.exe.sig`, ECDSA P-256 sur SHA-256) et crée la version
+GitHub avec les deux fichiers. On le suit dans l'onglet **Actions** du dépôt.
+
+Côté joueur, quand le réglage « Rechercher les mises à jour » est activé, Hurbex demande à GitHub
+la dernière version une fois au démarrage (`src/services/update`) et la propose dans l'en-tête. Il
+ne la télécharge que si le joueur clique sur Installer, refuse tant qu'un jeu tourne, vérifie la
+signature avec `UpdateKey.h`, puis lance l'installateur en silence et se ferme ; l'installateur
+ouvre la nouvelle version.
+
+Une nouvelle paire de clés, si un jour il en faut une (les 65 derniers octets de
+`hurbex-update-public.der` vont alors dans `UpdateKey.h`, et seules les versions compilées avec elle pourront installer les suivantes) :
+
+```powershell
+openssl ecparam -name prime256v1 -genkey -noout -out hurbex-update-private.pem
+openssl ec -in hurbex-update-private.pem -pubout -outform DER -out hurbex-update-public.der
+```
+
 ## 7. Problèmes courants
 
 | Symptôme | Cause et solution |

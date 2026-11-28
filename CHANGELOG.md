@@ -5,7 +5,7 @@
 What changes in each version of Hurbex, for players. Format inspired by
 [Keep a Changelog](https://keepachangelog.com); versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased — towards v1.0 (target: 20 December 2026)
+## Unreleased — towards v1.0 (target: 5 December 2026)
 
 ### Added
 - Library of installed games from Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox,
@@ -28,6 +28,8 @@ What changes in each version of Hurbex, for players. Format inspired by
 - Game page: the game's banner at the top, or a glow in the colour of its cover.
 - Game descriptions translated automatically between English and French (MyMemory), marked as such.
 - Windows installer, per user, without administrator rights.
+- Updates: a new version of Hurbex is offered in the header and installed only when the player
+  says so (never during a game), after checking its signature; can be turned off in the settings.
 
 ### Fixed (beta)
 - Games whose executable requires administrator rights now start (Windows asks for confirmation).

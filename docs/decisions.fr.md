@@ -43,6 +43,7 @@ décisions s'ajoutent à la fin de leur section.
 | 2026-11-24 | Installateur : **Inno Setup**, par utilisateur, sans droits administrateur ; la désinstallation garde les données du joueur. Pas encore signé | Gratuit et open source ; MSIX hors Store demande un certificat payant |
 | 2026-11-27 | Réglage **Taille de l'interface** : Auto (suit la fenêtre, jusqu'à 125 %), Normale, Grande (115 %), Très grande (130 %), en plus de l'échelle de Windows, réduit quand les écrans ne tiendraient plus | Des testeurs trouvaient le texte trop petit sur certains grands écrans |
 | 2026-11-27 | Un jeu dont l'exécutable exige les droits administrateur est lancé en administrateur (confirmation Windows) au lieu d'échouer | Certains jeux locaux refusaient de démarrer |
+| 2026-11-28 | **Mises à jour d'Hurbex faites maison** au lieu de WinSparkle : la dernière version GitHub, un installateur signé en ECDSA P-256 (clé gardée en secret GitHub, signature vérifiée avec CNG, fourni par Windows), proposée dans l'en-tête et installée seulement si le joueur le veut et qu'aucun jeu ne tourne | Aucune nouvelle bibliothèque ni DLL : Windows a déjà le HTTPS et la vérification de signature. L'installateur n'est pas encore signé par un certificat, donc cette signature prouve qu'il vient du projet |
 
 ## Fonctions à venir
 

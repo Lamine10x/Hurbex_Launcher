@@ -59,7 +59,7 @@ management of the other launchers' memory, and friends built in.
 
 ## 4. Scope
 
-- **v1 (target: 20 December 2026)** — everything that works without a server: installed games of
+- **v1 (target: 5 December 2026)** — everything that works without a server: installed games of
   10 stores + a local folder, direct launch, launchers closed automatically, update badge, game
   page and properties, sessions and recap, FPS and HUD, saves, search, collections, statistics,
   local profile with badges, tray icon and notifications, Discord status, settings, English and

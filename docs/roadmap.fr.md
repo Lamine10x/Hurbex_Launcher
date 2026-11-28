@@ -7,7 +7,7 @@ et de la v1.1 sont dans [product.fr.md](product.fr.md) ; les raisons de l'ordre 
 [decisions.fr.md](decisions.fr.md). Ce qui a changé dans chaque version publiée :
 [CHANGELOG.fr.md](../CHANGELOG.fr.md).
 
-## v1.0 — tout ce qui marche sans serveur (objectif : 20 décembre 2026)
+## v1.0 — tout ce qui marche sans serveur (objectif : 5 décembre 2026)
 
 En cours de développement. La bibliothèque des jeux installés de 10 boutiques et des dossiers
 locaux, lancement direct, launchers fermés automatiquement, badge de mise à jour, fiche et

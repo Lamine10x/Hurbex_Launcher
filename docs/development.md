@@ -111,6 +111,43 @@ It builds the release version and writes `build\installer\Hurbex-<version>-setup
 The installer is not signed yet, so Windows SmartScreen shows a warning ("More info", then
 "Run anyway").
 
+### Publishing a version
+
+Versions are published by GitHub Actions (`.github/workflows/release.yml`), never from a PC.
+
+1. Once: in the GitHub repository, **Settings → Secrets and variables → Actions → New repository
+   secret**, named `HURBEX_UPDATE_KEY`, containing the whole private update key (a PEM text that
+   starts with `-----BEGIN EC PRIVATE KEY-----`). Its public half is in `src/app/UpdateKey.h`.
+   Keep a copy of the private key in a safe place (a password manager) and never commit it: without
+   it, the installed copies of Hurbex can no longer accept a new version.
+2. Change the version in `CMakeLists.txt`: `project(Hurbex VERSION 1.0.0 ...)`.
+3. In `CHANGELOG.md` and `CHANGELOG.fr.md`, rename the "Unreleased" heading to
+   `## 1.0.0 — 2026-12-05`. The text under this heading in `CHANGELOG.md` becomes the notes of the
+   release.
+4. Commit, then push a tag with the same version:
+
+```powershell
+git tag v1.0.0
+git push origin main v1.0.0
+```
+
+The workflow checks that the tag matches the version, runs the tests, builds the installer, signs
+it (`Hurbex-1.0.0-setup.exe.sig`, ECDSA P-256 over SHA-256) and creates the GitHub release with
+both files. Follow it in the **Actions** tab of the repository.
+
+On the players' side, when the setting "Check for updates" is on, Hurbex asks GitHub for the latest
+release once at start (`src/services/update`) and offers it in the header. It downloads it only when
+the player clicks Install, refuses while a game runs, checks the signature against
+`UpdateKey.h`, then starts the installer silently and closes; the installer opens the new version.
+
+A new key pair, if one is ever needed (the last 65 bytes of `hurbex-update-public.der` then go into
+`UpdateKey.h`, and only the versions built with it can install the next ones):
+
+```powershell
+openssl ecparam -name prime256v1 -genkey -noout -out hurbex-update-private.pem
+openssl ec -in hurbex-update-private.pem -pubout -outform DER -out hurbex-update-public.der
+```
+
 ## 7. Troubleshooting
 
 | Symptom | Cause and fix |

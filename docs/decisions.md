@@ -43,6 +43,7 @@ end of their section.
 | 2026-11-24 | Installer: **Inno Setup**, per user, without administrator rights; uninstalling keeps the player's data. Not signed yet | Free and open source; MSIX outside the Store needs a paid certificate |
 | 2026-11-27 | **Interface size** setting: Auto (follows the window, up to 125 %), Normal, Large (115 %), Larger (130 %), on top of Windows' scale, reduced when the screens would not fit | Testers found the text too small on some big screens |
 | 2026-11-27 | A game whose executable requires administrator rights is started elevated (Windows confirmation) instead of failing | Some local games refused to start |
+| 2026-11-28 | **Updates of Hurbex made in-house** instead of WinSparkle: the latest GitHub release, an installer signed with ECDSA P-256 (key kept as a GitHub secret, signature checked with Windows' CNG), offered in the header and installed only when the player says so and no game runs | No new library or DLL: Windows already has HTTPS and signature checking. The installer is not code-signed yet, so this signature is what proves it comes from the project |
 
 ## Later features
 

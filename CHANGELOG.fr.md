@@ -6,7 +6,7 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com) ; les versions suivent le
 [versionnage sémantique](https://semver.org/lang/fr/).
 
-## Pas encore publié — vers la v1.0 (objectif : 20 décembre 2026)
+## Pas encore publié — vers la v1.0 (objectif : 5 décembre 2026)
 
 ### Ajouté
 - Bibliothèque des jeux installés de Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox,
@@ -30,6 +30,9 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 - Fiche d'un jeu : sa bannière en haut, ou une lueur de la couleur de sa jaquette.
 - Descriptions des jeux traduites automatiquement entre l'anglais et le français (MyMemory), avec une mention.
 - Installateur Windows, par utilisateur, sans droits administrateur.
+- Mises à jour : une nouvelle version d'Hurbex est proposée dans l'en-tête et installée seulement si
+  le joueur le veut (jamais pendant une partie), après vérification de sa signature ; désactivable
+  dans les réglages.
 
 ### Corrigé (bêta)
 - Les jeux dont l'exécutable exige les droits administrateur démarrent maintenant (Windows demande

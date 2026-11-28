@@ -79,7 +79,7 @@ touches Windows, the disk, the network or a store plugs into it through an inter
 | `Events.h`, `EventBus.h` | Every event between modules; thread-safe publish / subscribe |
 | `PlatformRegistry.h` | The registry of the stores |
 | `Utf8Path.h` | Paths with accents read from the registry or JSON |
-| `ports/` | The interfaces the outside world implements: `IPlatform`, `IStorage`, `ISystem`, `INetwork`, `IFolderWatcher`, `IStartupEntries`, `ICoverImages`, `IShareCard`, `IFilePicker` |
+| `ports/` | The interfaces the outside world implements: `IPlatform`, `IStorage`, `ISystem`, `INetwork`, `IFolderWatcher`, `IStartupEntries`, `ICoverImages`, `IShareCard`, `IFilePicker`, `ISignatureCheck` |
 
 ### `src/services` — the logic
 
@@ -93,6 +93,7 @@ touches Windows, the disk, the network or a store plugs into it through an inter
 | `notifications/` | `NotificationService` |
 | `startup/` | `LauncherStartupService`: store launchers started with Windows, turned off or on only on request |
 | `export/` | `DataExport`: the player's data as JSON and CSV |
+| `update/` | `UpdateService`: asks GitHub for the latest release, compares versions, downloads the installer and checks its signature before it is run |
 | `social/` | `SocialService` (v1.1, optional module) |
 
 ### `src/platforms` — one store per folder
@@ -120,7 +121,7 @@ All detect **installed** games only, from the store's own local files.
 | Folder | Content |
 |---|---|
 | `sqlite/` | `SqliteStorage` (`IStorage`): versioned schema with migrations, WAL mode |
-| `windows/` | `WindowsSystem` (`ISystem`: processes, registry, URIs, start as administrator when Windows requires it), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats` |
+| `windows/` | `WindowsSystem` (`ISystem`: processes, registry, URIs, start as administrator when Windows requires it), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats`, `EcdsaSignatureCheck` (`ISignatureCheck`: update signatures, ECDSA P-256 with CNG) |
 | `http/` | `WinHttpNetwork` (`INetwork`): HTTPS on a dedicated thread, with Windows' own TLS |
 | `images/` | `WicImageDecoder` and `WicCoverImages` (covers, WIC), `ShareCardRenderer` (share card, Direct2D + DirectWrite) |
 | `audio/` | `SoundPlayer` (miniaudio, preloaded sounds) |
@@ -187,7 +188,7 @@ C++ libraries, installed by vcpkg at the first build (versions pinned by `builti
 | Catch2 | Tests | BSL-1.0 |
 
 Provided by Windows (nothing to ship): Win32, Direct3D 11 / DXGI, WinHTTP, WIC, Direct2D and
-DirectWrite, ETW. Planned: PresentMon (FPS, MIT), WinSparkle (Hurbex updates, MIT).
+DirectWrite, CNG (update signatures), ETW. Planned: PresentMon (FPS, MIT).
 
 Other shipped material: fonts Anybody, Rubik and Oxanium (SIL OFL 1.1, `assets/fonts`), sounds
 (CC0 and MIT, listed in `assets/sfx/LICENCES.md`), icons and images drawn for Hurbex (MIT).

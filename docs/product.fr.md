@@ -59,7 +59,7 @@ active de la mémoire des autres launchers et les amis intégrés.
 
 ## 4. Périmètre
 
-- **v1 (objectif : 20 décembre 2026)** — tout ce qui marche sans serveur : jeux installés de
+- **v1 (objectif : 5 décembre 2026)** — tout ce qui marche sans serveur : jeux installés de
   10 boutiques + un dossier local, lancement direct, launchers fermés automatiquement, badge de
   mise à jour, fiche et propriétés, sessions et récap, FPS et HUD, sauvegardes, recherche,
   collections, statistiques, profil local avec badges, icône de la barre des tâches et

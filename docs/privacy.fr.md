@@ -46,6 +46,15 @@ fois. Réglage désactivé, ou sans connexion, Hurbex ne fait aucune demande.
 Comme pour toute requête web, les serveurs concernés (Supabase, l'hébergeur des jaquettes) voient
 ton adresse IP.
 
+### v1 — mises à jour d'Hurbex (désactivable)
+
+Quand le réglage **« Rechercher les mises à jour »** est activé (il l'est par défaut), Hurbex demande
+à GitHub, une fois au démarrage, quelle est la dernière version d'Hurbex (la page publique des
+versions du projet sur `api.github.com`). La demande ne contient rien sur toi, tes jeux ou ton PC ;
+GitHub voit ton adresse IP, comme pour toute requête web. Une nouvelle version est seulement
+affichée dans l'en-tête : Hurbex ne la télécharge depuis GitHub que si tu cliques sur Installer,
+vérifie qu'elle est signée par le projet, puis l'installe. Jamais pendant une partie.
+
 ### v1.1 — compte et amis (facultatif)
 
 Seulement si tu te connectes :
@@ -69,7 +78,6 @@ Seulement si tu te connectes :
 
 - **Statut Discord** (« Joue à X · via Hurbex ») : envoyé à l'application Discord de ton PC, désactivable.
 - **Rapports de plantage** : envoyés seulement après ton accord, à chaque fois.
-- **Mises à jour d'Hurbex** : une vérification de nouvelle version (WinSparkle).
 
 ## 3. Ce qu'Hurbex ne fait jamais
 

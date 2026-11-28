@@ -6,7 +6,7 @@ What comes when. Dates are targets, not promises. The requirements of v1 and v1.
 [product.md](product.md); the reasons behind the order are in [decisions.md](decisions.md).
 What changed in each released version: [CHANGELOG.md](../CHANGELOG.md).
 
-## v1.0 — everything that works without a server (target: 20 December 2026)
+## v1.0 — everything that works without a server (target: 5 December 2026)
 
 In development. The library of installed games from 10 stores and local folders, direct launch,
 launchers closed automatically, update badge, game page and properties, sessions and recap, FPS

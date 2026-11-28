@@ -43,6 +43,14 @@ or without an Internet connection, Hurbex makes no request at all.
 
 As with any web request, the servers involved (Supabase, the cover host) see your IP address.
 
+### v1 — Hurbex updates (can be turned off)
+
+When the setting **"Check for updates"** is on (it is by default), Hurbex asks GitHub once at start
+which version of Hurbex is the latest (the project's public release page on `api.github.com`). The
+request contains nothing about you, your games or your PC; GitHub sees your IP address, as for any
+web request. A new version is only shown in the header: Hurbex downloads it from GitHub only when
+you click Install, checks that it is signed by the project, then installs it. Never during a game.
+
 ### v1.1 — account and friends (optional)
 
 Only if you sign in:
@@ -64,7 +72,6 @@ Only if you sign in:
 
 - **Discord status** ("Playing X · via Hurbex"): sent to the Discord app on your PC, can be turned off.
 - **Crash reports**: sent only after you agree, each time.
-- **Hurbex updates**: a check for a new version (WinSparkle).
 
 ## 3. What Hurbex never does
 
