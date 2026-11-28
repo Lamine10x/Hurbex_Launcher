@@ -9,7 +9,8 @@ namespace hurbex {
 
 class SoundPlayer {
 public:
-    explicit SoundPlayer(std::filesystem::path sfxDir);
+    // sfxDir: assets/sfx (short sounds). musicDir: assets/music (long tracks, streamed).
+    explicit SoundPlayer(std::filesystem::path sfxDir, std::filesystem::path musicDir = {});
     ~SoundPlayer();
     SoundPlayer(const SoundPlayer&) = delete;
     SoundPlayer& operator=(const SoundPlayer&) = delete;
@@ -24,11 +25,24 @@ public:
     // False when Windows has no audio device: play() then does nothing.
     [[nodiscard]] bool isReady() const;
 
+    // Background music: one track at a time, looped, streamed from disk (never fully decoded in
+    // memory) and faded in. name: path relative to assets/music, e.g. "menu.ogg". Does nothing when
+    // music is off, there is no audio device or the file is missing. The master volume
+    // (setVolume) applies to the music too.
+    void playMusic(const std::string& name);
+    // Stops and releases the track (the stream is freed: used while a game runs).
+    void stopMusic();
+    // Music on/off (Settings). Turning it off stops the track.
+    void setMusicEnabled(bool enabled);
+    [[nodiscard]] bool isMusicEnabled() const { return musicEnabled_; }
+
 private:
     struct Engine;
     std::unique_ptr<Engine> engine_;
     std::filesystem::path dir_;
+    std::filesystem::path musicDir_;
     bool enabled_ = true;
+    bool musicEnabled_ = true;
 };
 
 } // namespace hurbex
