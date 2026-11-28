@@ -57,9 +57,8 @@ across all of them. Hurbex brings them together:
 
 ## Hurbex's promises
 
-- **Never** injects anything into a game, never bypasses an anti-cheat, a login or a protection.
 - **Never** asks for a store password: logins only happen on the official pages.
-- **Never** shows the games you own but have not installed, and never links to piracy.
+- **Never** shows the games you own but have not installed.
 - **No tracking, no advertising.** What goes online and why: [privacy](docs/privacy.md).
 
 ## Download
