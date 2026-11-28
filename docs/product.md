@@ -75,12 +75,9 @@ management of the other launchers' memory, and friends built in.
 | Excluded | Why |
 |---|---|
 | Showing owned games that are not installed | Hurbex shows what can be played now |
-| Downloading or installing games | The stores do it; Hurbex opens them at the right place |
 | Store achievements | Replaced by Hurbex badges and levels |
 | Injecting into games, bypassing anti-cheat, login or protection | Ban risk, terms of service |
 | Links to or searches on piracy sites | Illegal; would endanger the project |
-| Providing, downloading or searching for ROMs, BIOS or firmware | Illegal; only the player's own files are used |
-| Scraping websites | Fragile and against the stores' terms; official APIs instead |
 | Typing a store password into Hurbex | Logins only happen on the official pages |
 | macOS and Linux | Windows 10 and 11 only |
 
