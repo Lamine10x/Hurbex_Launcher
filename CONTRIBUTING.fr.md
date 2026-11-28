@@ -14,27 +14,6 @@ Les signalements de bugs, les idées, le code, les traductions et les tests sont
   version suivante, voir [docs/roadmap.fr.md](docs/roadmap.fr.md)).
 - Sois bienveillant : voir le [code de conduite](CODE_OF_CONDUCT.fr.md).
 
-## Les règles non négociables
-
-Un changement qui enfreint l'une de ces règles n'est pas fusionné, quelle que soit sa qualité :
-
-- **Jamais d'injection dans un jeu**, jamais de contournement d'anti-triche, de connexion ou de
-  protection.
-- **Jamais de mot de passe de boutique demandé** ; les connexions se font seulement sur les pages
-  officielles.
-- **Pas de piratage** : aucun lien ni recherche vers des sites de piratage ; Hurbex ne fournit,
-  ne télécharge et ne cherche jamais de ROM, BIOS ou firmware.
-- **Pas de scraping** : les infos des jeux viennent seulement d'API officielles.
-- **Aucune clé secrète dans le dépôt ni dans l'appli** : les secrets vivent dans les fonctions
-  serveur Supabase ; seule la clé publique « anon » est livrée. Chaque table en ligne a la Row
-  Level Security.
-- **Une sauvegarde de jeu n'est jamais écrasée sans copie de sécurité.**
-- **Seulement les jeux installés** : Hurbex ne montre jamais la liste des jeux possédés.
-- **Budgets** : au repos fenêtre ouverte ≤ 140 Mo (90 Mo visés), 0 % CPU, aucune image dessinée ;
-  ≤ 25 Mo pendant un jeu ; 60 images/s pendant les animations ; première image en moins de 1 s.
-  Un changement qui en dépasse un n'est pas terminé.
-- **Pas de nouvelle bibliothèque** sans expliquer pourquoi, sa licence et sa taille.
-
 ## Installer et compiler
 
 Tout est dans [docs/development.fr.md](docs/development.fr.md). En bref : lance
