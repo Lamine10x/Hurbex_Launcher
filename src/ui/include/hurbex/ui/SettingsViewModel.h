@@ -92,7 +92,7 @@ private:
 
     Rml::String section_ = "library", animations_ = "full", size_ = "auto", language_ = "fr", newFolder_, platforms_, status_;
     bool launchScreen_ = true;
-    bool sounds_ = true, music_ = true, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
+    bool sounds_ = true, music_ = false, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
          metadataOnline_ = true, languageChanged_ = false;
     int volume_ = 50;
     std::vector<Rml::String> folders_;

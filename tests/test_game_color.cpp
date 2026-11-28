@@ -149,3 +149,13 @@ TEST_CASE("Settings values: switches, volume, language") {
     CHECK(readLanguage(std::string("de"), "fr") == "fr");
     CHECK(readLanguage(std::nullopt, "en") == "en");
 }
+
+#include "hurbex/ui/SettingValues.h"
+
+TEST_CASE("Menu music: off until the player turns it on") {
+    using namespace settings;
+    CHECK_FALSE(kMusicOnByDefault);
+    CHECK_FALSE(readSwitch(std::nullopt, kMusicOnByDefault)); // never set: no music
+    CHECK(readSwitch(std::string("on"), kMusicOnByDefault));  // turned on in Settings
+    CHECK_FALSE(readSwitch(std::string("off"), kMusicOnByDefault));
+}

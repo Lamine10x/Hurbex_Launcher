@@ -98,7 +98,7 @@ void SettingsViewModel::refresh() {
     animations_ = toString(parseAnimationLevel(storage_.setting(key(kAnimations)).value_or("full")));
     size_ = toString(parseInterfaceSize(storage_.setting(key(kInterfaceSizeSettingKey)).value_or("")));
     sounds_ = readSwitch(storage_.setting(key(kSounds)), true);
-    music_ = readSwitch(storage_.setting(key(kMusic)), true);
+    music_ = readSwitch(storage_.setting(key(kMusic)), kMusicOnByDefault);
     volume_ = readVolume(storage_.setting(key(kVolume)));
     language_ = readLanguage(storage_.setting(key(kLanguage)), tr_.tr("app.locale"));
     sleep_ = readSwitch(storage_.setting(key(kSleep)), true);

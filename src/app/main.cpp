@@ -318,7 +318,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     // Menu background music (assets/music/menu.ogg, streamed, looped). Setting "ui.music". Never in
     // the benchmark; the track stops while a game runs and comes back after the last one.
     constexpr const char* kMenuMusic = "menu.ogg";
-    sounds.setMusicEnabled(!bench && keys::readSwitch(settingOf(keys::kMusic), true));
+    sounds.setMusicEnabled(!bench && keys::readSwitch(settingOf(keys::kMusic), keys::kMusicOnByDefault));
     sounds.playMusic(kMenuMusic);
     app.launch->setSettings({.closeLauncherAfterGame = keys::readSwitch(settingOf(keys::kCloseLauncher), true)});
     const auto playSound = [&sounds](const char* name) { sounds.play(name); };

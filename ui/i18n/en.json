@@ -378,7 +378,7 @@
     "sounds": "Interface sounds",
     "sounds_help": "Clicks, carousel, launch, notifications.",
     "music": "Menu music",
-    "music_help": "A soft background ambience, stopped while a game runs.",
+    "music_help": "A soft background ambience, stopped while a game runs. Off at first.",
     "language": "LANGUAGE",
     "lang_fr": "Français",
     "lang_en": "English",

@@ -378,7 +378,7 @@
     "sounds": "Sons de l'interface",
     "sounds_help": "Clics, carrousel, lancement, notifications.",
     "music": "Musique du menu",
-    "music_help": "Une ambiance douce en fond, coupée pendant un jeu.",
+    "music_help": "Une ambiance douce en fond, coupée pendant un jeu. Désactivée au départ.",
     "language": "LANGUE",
     "lang_fr": "Français",
     "lang_en": "English",

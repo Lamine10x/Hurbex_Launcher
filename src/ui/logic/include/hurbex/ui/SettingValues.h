@@ -13,6 +13,8 @@ inline constexpr std::string_view kAnimations = "ui.animations";      // full / 
 inline constexpr std::string_view kSounds = "ui.sounds";              // on / off
 inline constexpr std::string_view kVolume = "ui.volume";              // 0-100
 inline constexpr std::string_view kMusic = "ui.music";                // on / off: menu background music
+// The menu music stays off until the player turns it on (Settings): no surprise sound at start.
+inline constexpr bool kMusicOnByDefault = false;
 inline constexpr std::string_view kLanguage = "language";             // fr / en
 inline constexpr std::string_view kCloseLauncher = "launch.close_launcher"; // on / off
 inline constexpr std::string_view kSleep = "game.sleep";              // on / off
