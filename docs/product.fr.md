@@ -173,12 +173,32 @@ La colonne Version dit quand une exigence arrive.
 ### 6.8 Amis (v1.1)
 | ID | Exigence | Version |
 |---|---|---|
-| F-AM-01 | Hub : demandes d'ami, « En jeu maintenant » (jeu, depuis quand, « T'invite », Rejoindre, Message, Profil), tous les amis, parties prévues, activité des amis | v1.1 |
+| F-AM-01 | Hub : demandes d'ami, « En jeu maintenant » (jeu, depuis quand, « T'invite », Message, Profil ; Rejoindre en v1.2), tous les amis, parties prévues, activité des amis | v1.1 |
 | F-AM-02 | Ajouter un ami par pseudo ; accepter ou refuser une demande | v1.1 |
 | F-AM-03 | Amis Discord importés automatiquement si Discord accorde l'accès Social SDK (`relationships.read`) ; sinon, suggestions des joueurs Hurbex qui partagent un serveur Discord (`guilds`). Amis Steam via le compte Steam lié. « Ajouter » s'ils utilisent Hurbex, sinon « Inviter sur Hurbex » | v1.1 |
-| F-AM-04 | Panneau d'ami, onglet Profil : Rejoindre, pseudos de boutique, jeux installés en commun avec Inviter, prévoir une partie (rappel 15 min avant pour les deux), temps comparé | v1.1 |
-| F-AM-05 | Panneau d'ami, onglet Messages : chat et invitations (Rejoindre, Plus tard) ; le chat ne s'ouvre que sur demande | v1.1 |
-| F-AM-06 | Rejoindre : lance directement le bon jeu quand il est installé | v1.1 |
+| F-AM-04 | Panneau d'ami, onglet Profil : pseudos de boutique, jeux installés en commun avec Inviter, prévoir une partie (rappel 15 min avant pour les deux), temps comparé (Rejoindre en v1.2) | v1.1 |
+| F-AM-05 | Panneau d'ami, onglet Messages : chat et invitations (Lancer le jeu, Plus tard) ; le chat ne s'ouvre que sur demande | v1.1 |
+| F-AM-06 | Rejoindre un ami en jeu, autant que le jeu et sa boutique le permettent (section 6.8.1) | v1.2 |
+| F-AM-07 | Chaque jeu sait comment il se joue : solo seulement, multijoueur (en ligne, local) et/ou coopération, d'après les catégories de la boutique Steam et les modes de jeu d'IGDB ; affiché sur la fiche du jeu | v1.2 |
+| F-AM-08 | Un jeu uniquement solo ne propose jamais Rejoindre ni Inviter : les amis voient seulement « Joue à X » | v1.2 |
+
+#### 6.8.1 Ce que veut dire « Rejoindre »
+
+Rejoindre un ami, c'est arriver dans **la même partie** que lui. Hurbex ne peut pas le faire seul
+pour tous les jeux : un jeu ne laisse rejoindre que par sa propre liste d'amis, l'overlay de sa
+boutique ou ses serveurs. Hurbex propose donc le maximum possible, **seulement par des moyens
+officiels** (jamais d'injection, jamais d'API non officielle), dans cet ordre :
+
+| Niveau | Quand | Ce que fait « Rejoindre » |
+|---|---|---|
+| 1. Rejoindre la partie | Jeu Steam, l'ami est dans un salon ou sur un serveur rejoignable, son profil Steam est public (présence de la Steam Web API) | Ouvre le lien officiel de Steam (`steam://joinlobby/<jeu>/<salon>/<ami>` ou l'adresse du serveur) : le joueur arrive dans la partie de son ami |
+| 2. Lancer pour rejoindre | Jeu multijoueur installé, aucune partie rejoignable visible (Battle.net, Riot, Epic, EA, Ubisoft, dossiers locaux, la plupart des jeux) | Lance le jeu et explique comment finir : « Rejoins-le depuis la liste d'amis du jeu ». L'ami est prévenu que le joueur arrive |
+| 3. Obtenir le jeu | Le jeu n'est pas installé | Pas de Rejoindre : « Ouvrir dans la boutique » (la page de la boutique), jamais de téléchargement par Hurbex |
+| — | Jeu uniquement solo | Ni Rejoindre ni Inviter : seulement l'activité de l'ami |
+
+Le bouton dit ce qui va vraiment se passer (« Rejoindre la partie », « Lancer pour rejoindre ») :
+jamais une promesse que le jeu ne peut pas tenir.
+
 
 ### 6.9 Notifications et barre des tâches
 | ID | Exigence | Version |
@@ -218,7 +238,8 @@ La colonne Version dit quand une exigence arrive.
 | F-CD-04 | Jeu fermé aussitôt : relancer en DirectX 11, en administrateur, voir les propriétés. Un jeu dont l'exécutable exige les droits administrateur est lancé en administrateur (confirmation Windows) | v1 |
 | F-CD-05 | Easter eggs : code Konami (mode arcade), logo cliqué 5 fois | v1 |
 
-Les exigences des émulateurs (F-EM-01 à 09) et des sauvegardes cloud (F-SC-01 à 05) sont dans
+Rejoindre (F-AM-06 à 08, section 6.8.1) arrive en v1.2. Les exigences des émulateurs (F-EM-01 à 09)
+et des sauvegardes cloud (F-SC-01 à 05) sont dans
 [roadmap.fr.md](roadmap.fr.md).
 
 ## 7. Exigences non fonctionnelles
@@ -266,7 +287,7 @@ La v1 est acceptée quand tous ces scénarios passent sur 3 PC modestes, de bout
 - Tout faire au clavier, de l'accueil au lancement d'un jeu
 
 **La v1.1 ajoute :** se connecter avec Discord, créer un compte et se connecter avec un e-mail et un mot de passe (et le réinitialiser), retrouver ses amis Discord, ajouter un ami, le
-voir jouer, le rejoindre sur le bon jeu, prévoir une partie et recevoir le rappel, ajouter un jeu
+voir jouer, lancer le même jeu depuis son invitation, prévoir une partie et recevoir le rappel, ajouter un jeu
 à la wishlist et voir sa meilleure offre légale, supprimer son compte.
 
 ## 9. Glossaire

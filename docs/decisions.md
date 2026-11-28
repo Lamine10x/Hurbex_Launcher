@@ -22,6 +22,7 @@ end of their section.
 | 2026-10 | Game information from **official APIs only** (Steam store API, IGDB, SteamGridDB), cached locally; no scraping | Reliable and respects the stores' terms |
 | 2026-10 | English and French from v1 | The first players speak both |
 | 2026-11-10 | **Login with Discord only** (OAuth2 through Supabase Auth, in the browser), replacing e-mail codes. *Widened on 2026-11-27, see below* | Players already have it, friends come with it, no password to manage |
+| 2026-11-28 | **"Join" moves to v1.2**, with three levels: join the session (Steam's official links, when joinable), launch to join (most games: finish from the game's own friends list), nothing for solo games; games classified solo / multiplayer / co-op from Steam categories and IGDB game modes. v1.1 keeps accounts, friends, presence, chat and invitations | A launcher cannot join a session for every game: only the game or its store can. The button must promise only what will happen |
 | 2026-11-10 | Discord friends imported only if Discord grants Social SDK access (`relationships.read`); otherwise suggestions from shared Discord servers (`guilds`), add by name and invitation link | Discord restricts the friends list |
 | 2026-11-27 | **Two ways to log in**, both through Supabase Auth: Discord (the simplest, recommended) or an **e-mail and a password**. Basic protection first (e-mail confirmation, 8 characters minimum, Supabase's rate limits); stronger security later | Not every player uses Discord. Supabase Auth keeps only a hash of the password, Hurbex never stores it |
 

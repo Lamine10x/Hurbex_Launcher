@@ -29,7 +29,15 @@ confidentialité est publiée avant.
 
 ## Après la v1.1, dans cet ordre
 
-### 1. Émulateurs (v1.2)
+### 1. Rejoindre un ami en jeu (v1.2)
+
+Savoir quels jeux se jouent à plusieurs (catégories Steam, modes de jeu IGDB), et « Rejoindre » au
+niveau que chaque jeu et chaque boutique permettent : rejoindre la partie elle-même par les liens
+officiels de Steam quand elle est rejoignable, sinon lancer le jeu et finir depuis sa propre liste
+d'amis ; rien pour les jeux solo. Détails : [product.fr.md](product.fr.md#681-ce-que-veut-dire--rejoindre-)
+(F-AM-06 à 08).
+
+### 1 bis. Émulateurs (v1.2)
 
 Les jeux joués par émulateur (Dolphin, RetroArch, PCSX2, DuckStation, PPSSPP…) apparaissent dans
 la bibliothèque comme les autres.

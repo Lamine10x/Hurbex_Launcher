@@ -173,12 +173,32 @@ The Version column says when a requirement arrives.
 ### 6.8 Friends (v1.1)
 | ID | Requirement | Version |
 |---|---|---|
-| F-AM-01 | Hub: friend requests, "Playing now" (game, since when, "Invites you", Join, Message, Profile), all friends, planned games, friends' activity | v1.1 |
+| F-AM-01 | Hub: friend requests, "Playing now" (game, since when, "Invites you", Message, Profile; Join in v1.2), all friends, planned games, friends' activity | v1.1 |
 | F-AM-02 | Add a friend by name; accept or decline a request | v1.1 |
 | F-AM-03 | Discord friends imported automatically if Discord grants Social SDK access (`relationships.read`); otherwise suggestions of Hurbex players who share a Discord server (`guilds`). Steam friends through the linked Steam account. "Add" if they use Hurbex, otherwise "Invite to Hurbex" | v1.1 |
-| F-AM-04 | Friend panel, Profile tab: Join, store names, installed games in common with Invite, plan a game (reminder 15 min before for both), compared playtime | v1.1 |
-| F-AM-05 | Friend panel, Messages tab: chat and invitations (Join, Later); the chat only opens on request | v1.1 |
-| F-AM-06 | Join: launches the right game directly when it is installed | v1.1 |
+| F-AM-04 | Friend panel, Profile tab: store names, installed games in common with Invite, plan a game (reminder 15 min before for both), compared playtime (Join in v1.2) | v1.1 |
+| F-AM-05 | Friend panel, Messages tab: chat and invitations (Launch the game, Later); the chat only opens on request | v1.1 |
+| F-AM-06 | Join a friend in game, as far as the game and its store allow it (section 6.8.1) | v1.2 |
+| F-AM-07 | Each game knows how it is played: solo only, multiplayer (online, local) and/or co-op, from the Steam store's categories and IGDB's game modes; shown on the game page | v1.2 |
+| F-AM-08 | A solo-only game never offers Join or Invite: friends only see "Playing X" | v1.2 |
+
+#### 6.8.1 What "Join" means
+
+Joining a friend means getting into **the same game session** as them. Hurbex cannot do it by
+itself for every game: a game lets players join only through its own friends list, its store's
+overlay or its servers. Hurbex therefore offers the most it can, through **official ways only**
+(never injection, never an unofficial API), in this order:
+
+| Level | When | What "Join" does |
+|---|---|---|
+| 1. Join the session | Steam game, the friend is in a joinable lobby or on a server, their Steam profile is public (Steam Web API presence) | Opens Steam's official join link (`steam://joinlobby/<app>/<lobby>/<friend>` or the game server address): the player lands in the friend's session |
+| 2. Launch to join | Multiplayer game installed, no joinable session visible (Battle.net, Riot, Epic, EA, Ubisoft, local folders, most games) | Launches the game and says how to finish: "Join them from the game's friends list". The friend is told the player is coming |
+| 3. Get the game | The game is not installed | No Join: "Open in the store" (the store's own page), never a download from Hurbex |
+| — | Solo-only game | No Join and no Invite: the friend's activity only |
+
+The button says what will really happen ("Join the session", "Launch to join"): never a promise
+the game cannot keep.
+
 
 ### 6.9 Notifications and tray
 | ID | Requirement | Version |
@@ -218,7 +238,8 @@ The Version column says when a requirement arrives.
 | F-CD-04 | Game closed right away: relaunch with DirectX 11, as administrator, see the properties. A game whose executable requires administrator rights is started elevated (Windows confirmation) | v1 |
 | F-CD-05 | Easter eggs: Konami code (arcade mode), logo clicked 5 times | v1 |
 
-The requirements for emulators (F-EM-01 to 09) and cloud saves (F-SC-01 to 05) are in
+Join (F-AM-06 to 08, section 6.8.1) comes in v1.2. The requirements for emulators (F-EM-01 to 09)
+and cloud saves (F-SC-01 to 05) are in
 [roadmap.md](roadmap.md).
 
 ## 7. Non-functional requirements
@@ -265,8 +286,8 @@ The v1 is accepted when all these scenarios pass on 3 modest PCs, end to end, wi
 - Turn on "reduce animations" in Windows: Hurbex follows it
 - Do everything with the keyboard, from the home screen to launching a game
 
-**v1.1 adds:** sign in with Discord, sign up and sign in with an e-mail and a password (and reset it), find Discord friends, add a friend, see them playing, join
-them on the right game, plan a game and get the reminder, add a game to the wishlist and see its
+**v1.1 adds:** sign in with Discord, sign up and sign in with an e-mail and a password (and reset it), find Discord friends, add a friend, see them playing, launch
+the same game from their invitation, plan a game and get the reminder, add a game to the wishlist and see its
 best legal deal, delete the account.
 
 ## 9. Glossary

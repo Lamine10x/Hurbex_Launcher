@@ -26,7 +26,14 @@ link. Everything local keeps working if the server is down. A privacy policy is 
 
 ## After v1.1, in this order
 
-### 1. Emulators (v1.2)
+### 1. Join a friend in game (v1.2)
+
+Knowing which games are played together (Steam categories, IGDB game modes), and "Join" at the
+level each game and store allow: join the session itself through Steam's official links when the
+friend's session is joinable, otherwise launch the game and finish from its own friends list;
+nothing for solo games. Details: [product.md](product.md#681-what-join-means) (F-AM-06 to 08).
+
+### 1 bis. Emulators (v1.2)
 
 Games played through an emulator (Dolphin, RetroArch, PCSX2, DuckStation, PPSSPP…) appear in the
 library like any other game.
