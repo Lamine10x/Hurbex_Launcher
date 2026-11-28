@@ -10,7 +10,10 @@
 
 #include <algorithm>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <string>
+#include <vector>
 
 using Microsoft::WRL::ComPtr;
 
@@ -95,21 +98,77 @@ void text(ID2D1RenderTarget& target, const std::string& utf8, IDWriteTextFormat*
     target.DrawText(w.c_str(), static_cast<UINT32>(w.size()), format, box, &brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
 }
 
-// A brush painted with the game's cover, scaled to fill the box (the overflow is cut, like
-// background-size: cover) and centred on it. Null when the file is missing or unreadable.
-ComPtr<ID2D1BitmapBrush> coverBrush(ID2D1RenderTarget& target, IWICImagingFactory& wic,
-                                    const std::filesystem::path& file, const D2D1_RECT_F& box) {
+// An uncompressed 32-bit TGA (the covers and pictures Hurbex makes, ICoverImages): WIC cannot
+// read this format, so it is read here into a WIC bitmap. Null when it is not such a file.
+ComPtr<IWICBitmapSource> readTga(IWICImagingFactory& wic, const std::filesystem::path& file) {
+    std::ifstream in(file, std::ios::binary);
+    const std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    if (bytes.size() < 18 || bytes[2] != 2 || bytes[16] != 32) {
+        return nullptr;
+    }
+    const UINT width = bytes[12] | (bytes[13] << 8);
+    const UINT height = bytes[14] | (bytes[15] << 8);
+    const std::size_t stride = static_cast<std::size_t>(width) * 4;
+    if (width == 0 || height == 0 || bytes.size() < 18 + stride * height) {
+        return nullptr;
+    }
+    // Blue, green, red, alpha per pixel already; rows from the top when bit 5 of byte 17 is set.
+    std::vector<std::uint8_t> pixels(stride * height);
+    const bool fromTop = (bytes[17] & 0x20) != 0;
+    for (UINT y = 0; y < height; ++y) {
+        const std::size_t source = 18 + stride * (fromTop ? y : height - 1 - y);
+        std::memcpy(&pixels[stride * y], &bytes[source], stride);
+    }
+    ComPtr<IWICBitmap> bitmap;
+    if (FAILED(wic.CreateBitmapFromMemory(width, height, GUID_WICPixelFormat32bppBGRA, static_cast<UINT>(stride),
+                                          static_cast<UINT>(pixels.size()), pixels.data(), &bitmap))) {
+        return nullptr; // CreateBitmapFromMemory copies the pixels: `pixels` may go
+    }
+    return bitmap;
+}
+
+// Any picture file: WIC's decoders, or readTga() for Hurbex's own TGA files.
+ComPtr<IWICBitmapSource> readPicture(IWICImagingFactory& wic, const std::filesystem::path& file) {
     std::error_code ec;
     if (file.empty() || !std::filesystem::is_regular_file(file, ec)) {
         return nullptr;
     }
     ComPtr<IWICBitmapDecoder> decoder;
     ComPtr<IWICBitmapFrameDecode> frame;
+    if (SUCCEEDED(wic.CreateDecoderFromFilename(file.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand,
+                                                &decoder)) &&
+        SUCCEEDED(decoder->GetFrame(0, &frame))) {
+        return frame;
+    }
+    return readTga(wic, file);
+}
+
+// The picture scaled to exactly width x height with a good filter (Fant: Direct2D alone would
+// only skip pixels), as a Direct2D bitmap of the card. Null on any failure.
+ComPtr<ID2D1Bitmap> scaledBitmap(ID2D1RenderTarget& target, IWICImagingFactory& wic, IWICBitmapSource& source,
+                                 UINT width, UINT height) {
+    ComPtr<IWICBitmapScaler> scaler;
+    ComPtr<IWICFormatConverter> converter;
+    ComPtr<ID2D1Bitmap> bitmap;
+    if (FAILED(wic.CreateBitmapScaler(&scaler)) ||
+        FAILED(scaler->Initialize(&source, width, height, WICBitmapInterpolationModeFant)) ||
+        FAILED(wic.CreateFormatConverter(&converter)) ||
+        FAILED(converter->Initialize(scaler.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr, 0.0,
+                                     WICBitmapPaletteTypeMedianCut)) ||
+        FAILED(target.CreateBitmapFromWicBitmap(converter.Get(), nullptr, &bitmap))) {
+        return nullptr;
+    }
+    return bitmap;
+}
+
+// A brush painted with the game's cover, scaled to fill the box (the overflow is cut, like
+// background-size: cover) and centred on it. Null when the file is missing or unreadable.
+ComPtr<ID2D1BitmapBrush> coverBrush(ID2D1RenderTarget& target, IWICImagingFactory& wic,
+                                    const std::filesystem::path& file, const D2D1_RECT_F& box) {
+    const ComPtr<IWICBitmapSource> source = readPicture(wic, file);
     UINT width = 0;
     UINT height = 0;
-    if (FAILED(wic.CreateDecoderFromFilename(file.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand,
-                                             &decoder)) ||
-        FAILED(decoder->GetFrame(0, &frame)) || FAILED(frame->GetSize(&width, &height)) || width == 0 || height == 0) {
+    if (!source || FAILED(source->GetSize(&width, &height)) || width == 0 || height == 0) {
         return nullptr;
     }
     // Shrink first with a good filter (Fant): Direct2D alone would only skip pixels.
@@ -118,17 +177,9 @@ ComPtr<ID2D1BitmapBrush> coverBrush(ID2D1RenderTarget& target, IWICImagingFactor
     const float scale = std::max(boxW / static_cast<float>(width), boxH / static_cast<float>(height));
     const auto scaledW = std::max(1U, static_cast<UINT>(static_cast<float>(width) * scale + 0.5F));
     const auto scaledH = std::max(1U, static_cast<UINT>(static_cast<float>(height) * scale + 0.5F));
-    ComPtr<IWICBitmapScaler> scaler;
-    ComPtr<IWICFormatConverter> converter;
-    ComPtr<ID2D1Bitmap> bitmap;
+    const ComPtr<ID2D1Bitmap> bitmap = scaledBitmap(target, wic, *source.Get(), scaledW, scaledH);
     ComPtr<ID2D1BitmapBrush> brush;
-    if (FAILED(wic.CreateBitmapScaler(&scaler)) ||
-        FAILED(scaler->Initialize(frame.Get(), scaledW, scaledH, WICBitmapInterpolationModeFant)) ||
-        FAILED(wic.CreateFormatConverter(&converter)) ||
-        FAILED(converter->Initialize(scaler.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr, 0.0,
-                                     WICBitmapPaletteTypeMedianCut)) ||
-        FAILED(target.CreateBitmapFromWicBitmap(converter.Get(), nullptr, &bitmap)) ||
-        FAILED(target.CreateBitmapBrush(bitmap.Get(), &brush))) {
+    if (!bitmap || FAILED(target.CreateBitmapBrush(bitmap.Get(), &brush))) {
         return nullptr;
     }
     // The brush starts at (0, 0) of the card: move the picture onto the box, centred.
@@ -180,12 +231,26 @@ ComPtr<IWICBitmap> draw(const ShareCard& card, IWICImagingFactory& wic) {
         target->FillRectangle(D2D1::RectF(0, 0, W, H), glow.Get());
     }
 
-    // Logo: the tilted white square and the word.
-    target->SetTransform(D2D1::Matrix3x2F::Skew(-12.0F, 0.0F, D2D1::Point2F(73, 69)));
-    target->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(60, 56, 86, 82), 6, 6), white.Get());
-    target->SetTransform(D2D1::Matrix3x2F::Identity());
-    const auto logo = fonts.format(L"Anybody", DWRITE_FONT_WEIGHT_EXTRA_BOLD, 26, DWRITE_FONT_STRETCH_EXPANDED);
-    text(*target.Get(), "HURBEX", logo.Get(), D2D1::RectF(100, 50, 400, 90), *white.Get());
+    // Logo: the Hurbex wordmark (assets/images/logo.tga, next to the fonts folder), 28 px high;
+    // the word in the logo's font when the picture is missing.
+    {
+        UINT logoW = 0;
+        UINT logoH = 0;
+        const auto source = readPicture(wic, card.fontsFolder.parent_path() / "images" / "logo.tga");
+        ComPtr<ID2D1Bitmap> logo;
+        if (source && SUCCEEDED(source->GetSize(&logoW, &logoH)) && logoH > 0) {
+            const UINT h = 28;
+            const UINT w = std::max(1U, logoW * h / logoH);
+            logo = scaledBitmap(*target.Get(), wic, *source.Get(), w, h);
+            if (logo) {
+                target->DrawBitmap(logo.Get(), D2D1::RectF(60, 56, 60.0F + static_cast<float>(w), 56.0F + h));
+            }
+        }
+        if (!logo) {
+            const auto word = fonts.format(L"Anybody", DWRITE_FONT_WEIGHT_EXTRA_BOLD, 26, DWRITE_FONT_STRETCH_EXPANDED);
+            text(*target.Get(), "HURBEX", word.Get(), D2D1::RectF(60, 50, 400, 90), *white.Get());
+        }
+    }
 
     // Player: initials in a light circle, name, level and title.
     target->FillEllipse(D2D1::Ellipse(D2D1::Point2F(122, 222), 62, 62), white.Get());
@@ -215,7 +280,15 @@ ComPtr<IWICBitmap> draw(const ShareCard& card, IWICImagingFactory& wic) {
     // Most played games: their covers (their colours when there is none), name and playtime under them.
     const auto heading = fonts.format(L"Oxanium", DWRITE_FONT_WEIGHT_BOLD, 15);
     text(*target.Get(), card.gamesTitle, heading.Get(), D2D1::RectF(786, 150, 1160, 176), *muted.Get());
-    const auto gameName = fonts.format(L"Rubik", DWRITE_FONT_WEIGHT_SEMI_BOLD, 17);
+    // Names on two lines at most, cut with "…" (never a half line); the playtime under them.
+    const auto gameName = fonts.format(L"Rubik", DWRITE_FONT_WEIGHT_SEMI_BOLD, 15);
+    if (gameName) {
+        ComPtr<IDWriteInlineObject> ellipsis;
+        if (SUCCEEDED(fonts.factory->CreateEllipsisTrimmingSign(gameName.Get(), &ellipsis))) {
+            const DWRITE_TRIMMING trimming{DWRITE_TRIMMING_GRANULARITY_CHARACTER, 0, 0};
+            gameName->SetTrimming(&trimming, ellipsis.Get());
+        }
+    }
     const auto caption = fonts.format(L"Oxanium", DWRITE_FONT_WEIGHT_NORMAL, 13);
     for (std::size_t i = 0; i < card.games.size() && i < 3; ++i) {
         const auto& g = card.games[i];
@@ -232,8 +305,8 @@ ComPtr<IWICBitmap> draw(const ShareCard& card, IWICImagingFactory& wic) {
             target->FillRoundedRectangle(cover, picture.Get()); // over the gradient (transparent covers)
         }
         target->DrawRoundedRectangle(cover, line.Get(), 1.0F);
-        text(*target.Get(), g.name, gameName.Get(), D2D1::RectF(x, 362, x + 122, 390), *white.Get());
-        text(*target.Get(), g.caption, caption.Get(), D2D1::RectF(x, 392, x + 122, 430), *muted.Get());
+        text(*target.Get(), g.name, gameName.Get(), D2D1::RectF(x, 360, x + 118, 398), *white.Get());
+        text(*target.Get(), g.caption, caption.Get(), D2D1::RectF(x, 402, x + 118, 430), *muted.Get());
     }
 
     // Line and footer.

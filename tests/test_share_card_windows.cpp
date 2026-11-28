@@ -8,6 +8,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <fstream>
+#include <vector>
 
 using namespace hurbex;
 using hurbex::test::TempDir;
@@ -68,4 +69,55 @@ TEST_CASE("Share card: a game's cover file is drawn in its box, the gradient sta
     // Second box (x 918..1036): no readable file, the green gradient of its colours.
     CHECK(channel(977, 270, 0) < 120);
     CHECK(channel(977, 270, 1) > channel(977, 270, 0));
+}
+
+namespace {
+
+// A blue uncompressed 32-bit TGA, rows from the top: the format of Hurbex's own covers, which WIC
+// cannot read (the cover and the logo are read by the share card itself).
+void writeBlueTga(const std::filesystem::path& file, int width, int height) {
+    std::vector<char> bytes(18, 0);
+    bytes[2] = 2;
+    bytes[12] = static_cast<char>(width & 0xFF);
+    bytes[13] = static_cast<char>(width >> 8);
+    bytes[14] = static_cast<char>(height & 0xFF);
+    bytes[15] = static_cast<char>(height >> 8);
+    bytes[16] = 32;
+    bytes[17] = 0x28;
+    for (int i = 0; i < width * height; ++i) {
+        bytes.insert(bytes.end(), {static_cast<char>(230), 40, 30, static_cast<char>(255)}); // blue, green, red, alpha
+    }
+    std::ofstream(file, std::ios::binary).write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+}
+
+} // namespace
+
+TEST_CASE("Share card: Hurbex's TGA covers and logo are drawn") {
+    TempDir dir;
+    std::filesystem::create_directories(dir.path() / "assets" / "fonts");
+    std::filesystem::create_directories(dir.path() / "assets" / "images");
+    writeBlueTga(dir.path() / "cover.tga", 40, 56);
+    writeBlueTga(dir.path() / "assets" / "images" / "logo.tga", 88, 15);
+    ShareCard card;
+    card.initials = "JO";
+    card.name = "Joueur";
+    card.gamesTitle = "LES PLUS JOUÉS";
+    card.games = {{"Red Dead Redemption 2 Ultimate Edition", "85 h", 0x3f8a3a, 0x0d200c, dir.path() / "cover.tga"}};
+    card.fontsFolder = dir.path() / "assets" / "fonts";
+
+    ShareCardRenderer renderer;
+    const auto file = dir.path() / "card.png";
+    REQUIRE(renderer.savePng(card, file));
+
+    WicImageDecoder decoder;
+    const auto image = decoder.decodeCropped(file, ShareCardRenderer::kWidth, ShareCardRenderer::kHeight);
+    REQUIRE(image.has_value());
+    const auto channel = [&](int x, int y, int c) {
+        return image->rgba[(static_cast<std::size_t>(y) * image->width + x) * 4 + static_cast<std::size_t>(c)];
+    };
+    // The first box (x 786..904, y 186..352) shows the blue TGA cover, not the green gradient.
+    CHECK(channel(845, 270, 2) > 200);
+    CHECK(channel(845, 270, 1) < 80);
+    // The logo picture at the top left (60, 56, 28 px high): blue too.
+    CHECK(channel(100, 70, 2) > 200);
 }
