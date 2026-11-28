@@ -85,7 +85,8 @@ Hurbex **1.0**, en bêta ouverte, est prévu pour le **5 décembre 2026**. L'ins
 | Comprendre comment le code est organisé | [Architecture](docs/architecture.fr.md) |
 | Compiler, tester et mesurer Hurbex | [Guide de développement](docs/development.fr.md) |
 | Suivre l'identité visuelle | [Design](docs/design.fr.md) |
-| Savoir ce qui reste sur mon PC et ce qui part en ligne | [Vie privée](docs/privacy.fr.md) |
+| Savoir ce qui reste sur mon PC et ce qui part en ligne | [Politique de confidentialité](docs/privacy.fr.md) |
+| Savoir qui édite Hurbex, sa licence et ses crédits | [Mentions légales](docs/legal.fr.md) |
 | Voir ce qui change à chaque version | [Journal des changements](CHANGELOG.fr.md) |
 
 ## Le compiler soi-même

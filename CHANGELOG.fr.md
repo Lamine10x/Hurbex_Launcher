@@ -33,6 +33,7 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 - Mises à jour : une nouvelle version d'Hurbex est proposée dans l'en-tête et installée seulement si
   le joueur le veut (jamais pendant une partie), après vérification de sa signature ; désactivable
   dans les réglages.
+- Mentions légales et politique de confidentialité, dans Paramètres → À propos et dans la documentation.
 
 ### Corrigé (bêta)
 - Les jeux dont l'exécutable exige les droits administrateur démarrent maintenant (Windows demande

@@ -82,7 +82,8 @@ Hurbex **1.0**, as an open beta, is planned for **5 December 2026**. The install
 | Understand how the code is organised | [Architecture](docs/architecture.md) |
 | Build, test and measure Hurbex | [Development guide](docs/development.md) |
 | Follow the visual identity | [Design](docs/design.md) |
-| Know what stays on my PC and what goes online | [Privacy](docs/privacy.md) |
+| Know what stays on my PC and what goes online | [Privacy policy](docs/privacy.md) |
+| Know who publishes Hurbex, its licence and credits | [Legal notice](docs/legal.md) |
 | See what changed in each version | [Changelog](CHANGELOG.md) |
 
 ## Build it yourself

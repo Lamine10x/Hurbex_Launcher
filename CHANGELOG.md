@@ -30,6 +30,7 @@ What changes in each version of Hurbex, for players. Format inspired by
 - Windows installer, per user, without administrator rights.
 - Updates: a new version of Hurbex is offered in the header and installed only when the player
   says so (never during a game), after checking its signature; can be turned off in the settings.
+- Legal notice and privacy policy, in Settings → About and in the documentation.
 
 ### Fixed (beta)
 - Games whose executable requires administrator rights now start (Windows asks for confirmation).
