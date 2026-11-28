@@ -28,7 +28,7 @@ Hurbex is a free, open source (MIT) game launcher for Windows 10 and 11 that:
 | Local first | Everything works offline; the Internet is only used for covers, prices and friends |
 | Light | Smooth on a modest PC, almost nothing in memory while a game runs |
 | Installed games only | Never the list of owned games |
-| Respect for games and players | No injection into a game, no bypassing of anti-cheat or protection, no link to piracy |
+| Respect for games and players | No injection into a game, no bypassing of anti-cheat or protection |
 | Privacy | No platform password in Hurbex, minimal personal data, GDPR respected (see [privacy.md](privacy.md)) |
 
 ## 2. Goals
@@ -77,7 +77,6 @@ management of the other launchers' memory, and friends built in.
 | Showing owned games that are not installed | Hurbex shows what can be played now |
 | Store achievements | Replaced by Hurbex badges and levels |
 | Injecting into games, bypassing anti-cheat, login or protection | Ban risk, terms of service |
-| Links to or searches on piracy sites | Illegal; would endanger the project |
 | Typing a store password into Hurbex | Logins only happen on the official pages |
 | macOS and Linux | Windows 10 and 11 only |
 

@@ -28,7 +28,7 @@ Hurbex est un launcher de jeux gratuit et open source (MIT) pour Windows 10 et 1
 | Local d'abord | Tout marche hors ligne ; Internet sert seulement aux jaquettes, aux prix et aux amis |
 | Léger | Fluide sur un PC modeste, presque rien en mémoire pendant qu'on joue |
 | Seulement les jeux installés | Jamais la liste des jeux possédés |
-| Respect des jeux et des joueurs | Aucune injection dans un jeu, aucun contournement d'anti-triche ou de protection, aucun lien vers du piratage |
+| Respect des jeux et des joueurs | Aucune injection dans un jeu, aucun contournement d'anti-triche ou de protection |
 | Vie privée | Aucun mot de passe de plateforme dans Hurbex, données personnelles minimales, RGPD respecté (voir [privacy.fr.md](privacy.fr.md)) |
 
 ## 2. Objectifs
@@ -75,12 +75,8 @@ active de la mémoire des autres launchers et les amis intégrés.
 | Exclu | Pourquoi |
 |---|---|
 | Afficher les jeux possédés non installés | Hurbex montre ce qui se joue maintenant |
-| Télécharger ou installer des jeux | Les boutiques le font ; Hurbex les ouvre au bon endroit |
 | Succès des boutiques | Remplacés par les badges et niveaux Hurbex |
 | Injection dans les jeux, contournement d'anti-triche, de connexion ou de protection | Risque de bannissement, conditions d'utilisation |
-| Liens ou recherche vers des sites de piratage | Illégal ; mettrait le projet en danger |
-| Fournir, télécharger ou chercher des ROM, BIOS ou firmwares | Illégal ; seuls les fichiers du joueur sont utilisés |
-| Scraping de sites | Fragile et contraire aux conditions des boutiques ; API officielles à la place |
 | Saisir un mot de passe de boutique dans Hurbex | Les connexions se font seulement sur les pages officielles |
 | macOS et Linux | Windows 10 et 11 seulement |
 

@@ -60,7 +60,7 @@ entre tous. Hurbex les réunit :
 
 - **Jamais** d'injection dans un jeu, jamais de contournement d'anti-triche, de connexion ou de protection.
 - **Jamais** de mot de passe de boutique demandé : les connexions se font seulement sur les pages officielles.
-- **Jamais** les jeux possédés mais non installés, et jamais de lien vers du piratage.
+- **Jamais** les jeux possédés mais non installés.
 - **Ni pistage, ni publicité.** Ce qui part en ligne et pourquoi : [vie privée](docs/privacy.fr.md).
 
 ## Télécharger
