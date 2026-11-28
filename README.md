@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/brand/hurbex-logo.png" alt="Hurbex" width="420">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/hurbex-logo-white.png">
+    <img src="docs/brand/hurbex-logo-black.png" alt="Hurbex" width="380">
+  </picture>
 </p>
 
 <p align="center">
