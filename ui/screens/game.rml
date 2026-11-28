@@ -8,8 +8,11 @@
 <!-- Game page (mockup screen Fiche). Data and actions: GameViewModel (data model "game").
      Esc goes back to the library, Enter plays. -->
 <body data-model="game" data-event-keydown="key_down(ev.key_identifier)">
-    <div id="game-glow" data-style-decorator="glow"></div>
-    <div id="game-glow-shade"></div>
+    <div id="game-glow" data-if="banner == ''" data-style-decorator="glow"></div>
+    <div id="game-glow-shade" data-if="banner == ''"></div>
+    <!-- The game's banner (SteamGridDB, kept on the PC), faded into the black page. -->
+    <div id="game-banner" data-if="banner != ''" data-style-decorator="banner"></div>
+    <div id="game-banner-shade" data-if="banner != ''"></div>
     <span class="back" data-event-click="back()"><span class="icon i-back"></span><span>game.back</span></span>
 
     <div id="page">

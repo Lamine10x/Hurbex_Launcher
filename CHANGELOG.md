@@ -25,6 +25,7 @@ What changes in each version of Hurbex, for players. Format inspired by
 - Start-up screen: the Hurbex logo fades in on black while Hurbex loads, instead of a white window.
 - Launch screen: the game's cover above its name, on a background in the colour of the cover.
 - Profile: the banner of the most played game at the top (SteamGridDB), or the colour of its cover.
+- Game page: the game's banner at the top, or a glow in the colour of its cover.
 - Game descriptions translated automatically between English and French (MyMemory), marked as such.
 - Windows installer, per user, without administrator rights.
 

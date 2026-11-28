@@ -14,6 +14,7 @@
 #include "hurbex/library/LibraryService.h"
 #include "hurbex/sessions/SessionService.h"
 #include "hurbex/ui/Format.h"
+#include "hurbex/ui/GameColor.h"
 #include "hurbex/ui/Navigator.h"
 #include "hurbex/ui/Translator.h"
 
@@ -23,6 +24,8 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <optional>
+#include <string>
 #include <vector>
 
 namespace Rml {
@@ -46,6 +49,10 @@ struct GameActions {
     // Asks for a picture (Windows "Open" window) and makes it the cover. done(picked, ok):
     // picked = false when the player cancelled.
     std::function<void(const GameId&, std::function<void(bool, bool)>)> changeCover;
+    // The game's banner (UTF-8 path, empty = none): the wide picture at the top of the page.
+    std::function<std::string(const GameId&)> banner;
+    // The tint of the game's cover (CoverTint.h): the colour of the glow when there is no banner.
+    std::function<std::optional<Rgb>(const GameId&)> tint;
     // Did the player choose this cover? ("Original cover" is offered only then.)
     std::function<bool(const GameId&)> hasChosenCover;
     // Back to the original cover (the downloaded one, or the colour gradient).
@@ -152,6 +159,7 @@ private:
     bool infoTranslated_ = false; // the description was translated automatically (MyMemory)
     Rml::String executable_; // program launched for this game (shown in Properties)
     Rml::String glow_;      // colour gradient of the glow at the top of the page
+    Rml::String banner_;    // the banner picture at the top of the page (decorator), empty = none
     Rml::String description_;          // IGDB, empty when unknown
     std::vector<PageGenreVM> genres_;  // "PLATFORM", "ADVENTURE"
     std::vector<SessionRowVM> sessionRows_;

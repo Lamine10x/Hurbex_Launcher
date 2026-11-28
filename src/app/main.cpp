@@ -545,6 +545,11 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         });
     };
     gameActions.hasChosenCover = [&covers](const hurbex::GameId& id) { return covers.hasChosenCover(id); };
+    gameActions.banner = [&covers](const hurbex::GameId& id) {
+        const auto file = covers.banner(id);
+        return file ? hurbex::pathToUtf8(*file) : std::string();
+    };
+    gameActions.tint = tintOf;
     gameActions.resetCover = [&covers, &home](const hurbex::GameId& id) {
         covers.resetCover(id);
         home.refresh();

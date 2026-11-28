@@ -13,6 +13,19 @@
     z-index: -1;
     decorator: image(../../assets/images/ambient-vignette.tga fill);
 }
+/* The game's banner across the top (31:10 picture, filled and cropped), darker towards the
+   bottom so the name, the figures and the buttons stay readable. */
+#game-banner {
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 420dp;
+    z-index: -1;
+}
+#game-banner-shade {
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 422dp;
+    z-index: -1;
+    decorator: vertical-gradient(#0000008c #000000);
+}
 #page {
     position: absolute;
     top: 0; bottom: 0; left: 0; right: 0;

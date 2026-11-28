@@ -54,6 +54,7 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("platform", &platform_);
     ctor.Bind("art", &art_);
     ctor.Bind("glow", &glow_);
+    ctor.Bind("banner", &banner_);
     ctor.Bind("has_launcher", &hasLauncher_);
     ctor.Bind("info_english", &infoEnglish_);
     ctor.Bind("info_translated", &infoTranslated_);
@@ -150,7 +151,12 @@ void GameViewModel::refresh() {
     const std::string cover = actions_.cover ? actions_.cover(game_.id) : std::string();
     hasCover_ = actions_.hasChosenCover ? actions_.hasChosenCover(game_.id) : !cover.empty();
     art_ = cardDecorator(game_.id, cover);
-    glow_ = cardDecorator(game_.id, {}); // the glow at the top keeps the game's colours, even with a cover
+    // At the top: the game's banner when it has one; otherwise a glow in the colour of its cover
+    // (or of the game itself when it has no cover).
+    const std::string bannerFile = actions_.banner ? actions_.banner(game_.id) : std::string();
+    banner_ = bannerFile.empty() ? Rml::String() : cardDecorator(game_.id, bannerFile);
+    const GameColors colours = colorsFor(game_.id, actions_.tint ? actions_.tint(game_.id) : std::nullopt);
+    glow_ = std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
     const GameInfo info = actions_.info ? actions_.info(game_.id) : GameInfo{};
     if (game_.platform == PlatformId::Local && !info.name.empty()) {
         name_ = info.name; // a local folder's game: its proper name
