@@ -310,11 +310,16 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     home.setView(&homeView);
 
     // UI sounds (assets/sfx, Kenney CC0). Setting "ui.sounds" (on/off) and "ui.volume" (0-100).
-    hurbex::SoundPlayer sounds(exeDir / "assets" / "sfx");
+    hurbex::SoundPlayer sounds(exeDir / "assets" / "sfx", exeDir / "assets" / "music");
     namespace keys = hurbex::settings;
     const auto settingOf = [&app](std::string_view key) { return app.storage->setting(std::string(key)); };
     sounds.setEnabled(!bench && keys::readSwitch(settingOf(keys::kSounds), true));
     sounds.setVolume(static_cast<float>(keys::readVolume(settingOf(keys::kVolume))) / 100.0F);
+    // Menu background music (assets/music/menu.ogg, streamed, looped). Setting "ui.music". Never in
+    // the benchmark; the track stops while a game runs and comes back after the last one.
+    constexpr const char* kMenuMusic = "menu.ogg";
+    sounds.setMusicEnabled(!bench && keys::readSwitch(settingOf(keys::kMusic), true));
+    sounds.playMusic(kMenuMusic);
     app.launch->setSettings({.closeLauncherAfterGame = keys::readSwitch(settingOf(keys::kCloseLauncher), true)});
     const auto playSound = [&sounds](const char* name) { sounds.play(name); };
     home.setSound(playSound);
@@ -688,6 +693,12 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         sounds.setVolume(static_cast<float>(volume) / 100.0F);
         sounds.play("ui/switch.wav");
     };
+    settingsActions.applyMusic = [&sounds, &sleepPolicy](bool on) {
+        sounds.setMusicEnabled(on);
+        if (on && sleepPolicy.runningGames() == 0) {
+            sounds.playMusic(kMenuMusic);
+        }
+    };
     settingsActions.applySleep = [&sleepPolicy](bool on) { sleepPolicy.setEnabled(on); };
     settingsActions.applyCloseLauncher = [&app](bool on) { app.launch->setSettings({.closeLauncherAfterGame = on}); };
     settingsActions.applyFolders = [&app](const std::vector<std::string>& folders) {
@@ -889,6 +900,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     // Both events are published on the UI thread (play() from a click, the end through UiDispatcher).
     if (!bench) {
         app.bus.subscribe<hurbex::events::PartieCommencee>([&](const hurbex::events::PartieCommencee& e) {
+            sounds.stopMusic(); // no menu music over a game, even when "sleep during a game" is off
             if (sleepPolicy.gameStarted() != hurbex::GameSleepPolicy::Action::Sleep) {
                 return; // a second game at the same time: already asleep
             }
@@ -929,6 +941,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             if (sleepPolicy.gameEnded() == hurbex::GameSleepPolicy::Action::Wake) {
                 windowSleep.wake();
                 sounds.play("launch/wake.ogg");
+            }
+            if (sleepPolicy.runningGames() == 0) {
+                sounds.playMusic(kMenuMusic); // the last game ended: the menu music comes back
             }
             sessionScreen.gameEnded(e.session);
             const auto xp = profilePage.lastSessionXpText();

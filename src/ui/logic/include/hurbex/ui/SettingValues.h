@@ -12,6 +12,7 @@ namespace hurbex::settings {
 inline constexpr std::string_view kAnimations = "ui.animations";      // full / reduced / none
 inline constexpr std::string_view kSounds = "ui.sounds";              // on / off
 inline constexpr std::string_view kVolume = "ui.volume";              // 0-100
+inline constexpr std::string_view kMusic = "ui.music";                // on / off: menu background music
 inline constexpr std::string_view kLanguage = "language";             // fr / en
 inline constexpr std::string_view kCloseLauncher = "launch.close_launcher"; // on / off
 inline constexpr std::string_view kSleep = "game.sleep";              // on / off

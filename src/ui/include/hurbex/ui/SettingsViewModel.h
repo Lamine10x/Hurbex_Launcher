@@ -27,6 +27,7 @@ struct SettingsActions {
     std::function<void(AnimationLevel)> applyAnimations;
     std::function<void(InterfaceSize)> applyInterfaceSize;
     std::function<void(bool on, int volume)> applySounds;
+    std::function<void(bool on)> applyMusic;
     std::function<void(bool on)> applySleep;
     std::function<void(bool on)> applyCloseLauncher;
     std::function<void(const std::vector<std::string>&)> applyFolders; // UTF-8 paths
@@ -91,7 +92,7 @@ private:
 
     Rml::String section_ = "library", animations_ = "full", size_ = "auto", language_ = "fr", newFolder_, platforms_, status_;
     bool launchScreen_ = true;
-    bool sounds_ = true, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
+    bool sounds_ = true, music_ = true, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
          metadataOnline_ = true, languageChanged_ = false;
     int volume_ = 50;
     std::vector<Rml::String> folders_;

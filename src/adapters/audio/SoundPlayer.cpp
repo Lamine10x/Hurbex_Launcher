@@ -30,13 +30,23 @@ struct SoundPlayer::Engine {
     bool ok = false;
     // Sons déjà chargés (décodés en mémoire une fois, rejoués sans relire le disque).
     std::map<std::string, std::unique_ptr<ma_sound>> sounds;
+    // The background track, streamed (MA_SOUND_FLAG_STREAM), null when nothing plays.
+    std::unique_ptr<ma_sound> music;
+    std::string musicName;
 };
 
-SoundPlayer::SoundPlayer(std::filesystem::path sfxDir) : engine_(std::make_unique<Engine>()), dir_(std::move(sfxDir)) {
+namespace {
+constexpr float kMusicGain = 0.35F;         // the music stays well under the interface sounds
+constexpr ma_uint64 kMusicFadeInMs = 2000;  // soft start
+} // namespace
+
+SoundPlayer::SoundPlayer(std::filesystem::path sfxDir, std::filesystem::path musicDir)
+    : engine_(std::make_unique<Engine>()), dir_(std::move(sfxDir)), musicDir_(std::move(musicDir)) {
     engine_->ok = ma_engine_init(nullptr, &engine_->engine) == MA_SUCCESS;
 }
 
 SoundPlayer::~SoundPlayer() {
+    stopMusic(); // before the engine goes away
     for (auto& [name, sound] : engine_->sounds) {
         ma_sound_uninit(sound.get());
     }
@@ -78,6 +88,45 @@ void SoundPlayer::setVolume(float volume) {
 }
 
 bool SoundPlayer::isReady() const { return engine_->ok; }
+
+void SoundPlayer::playMusic(const std::string& name) {
+    if (!engine_->ok || !musicEnabled_ || musicDir_.empty()) {
+        return;
+    }
+    if (engine_->music && engine_->musicName == name) {
+        return; // already playing this track
+    }
+    stopMusic();
+    auto track = std::make_unique<ma_sound>();
+    const std::wstring path = (musicDir_ / name).wstring();
+    if (ma_sound_init_from_file_w(&engine_->engine, path.c_str(), MA_SOUND_FLAG_STREAM, nullptr, nullptr,
+                                  track.get()) != MA_SUCCESS) {
+        return; // no music file (yet): silence, never an error on screen
+    }
+    ma_sound_set_looping(track.get(), MA_TRUE);
+    ma_sound_set_volume(track.get(), kMusicGain);
+    ma_sound_set_fade_in_milliseconds(track.get(), 0.0F, 1.0F, kMusicFadeInMs);
+    ma_sound_start(track.get());
+    engine_->music = std::move(track);
+    engine_->musicName = name;
+}
+
+void SoundPlayer::stopMusic() {
+    if (!engine_->music) {
+        return;
+    }
+    ma_sound_stop(engine_->music.get());
+    ma_sound_uninit(engine_->music.get());
+    engine_->music.reset();
+    engine_->musicName.clear();
+}
+
+void SoundPlayer::setMusicEnabled(bool enabled) {
+    musicEnabled_ = enabled;
+    if (!enabled) {
+        stopMusic();
+    }
+}
 
 } // namespace hurbex
 
