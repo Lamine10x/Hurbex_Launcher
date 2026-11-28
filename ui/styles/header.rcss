@@ -14,18 +14,17 @@ body#header-doc {
     padding: 0 22dp;
 }
 
-/* Logo: a white tilted square that turns a quarter under the mouse, and the word. */
-#header .mark { display: flex; align-items: center; gap: 10dp; margin-right: 18dp; cursor: pointer; }
-#header .mark .square {
-    width: 22dp;
-    height: 22dp;
-    border-radius: 6dp;
-    background-color: #f2f2f2;
-    transform: skewX(-12deg) rotate(0deg);
+/* Logo: the Hurbex wordmark (assets/images/logo.tga, 880 x 151, from docs/brand), which leans
+   forward a little under the mouse. */
+#header .mark { display: flex; align-items: center; margin-right: 18dp; cursor: pointer; }
+#header .mark .word {
+    width: 108dp;
+    height: 19dp;
+    decorator: image(../../assets/images/logo.tga fill);
+    transform: translateX(0dp);
     transition: transform 0.3s back-out;
 }
-#header .mark:hover .square { transform: skewX(-12deg) rotate(90deg); }
-#header .mark .word { font-family: Anybody; font-weight: 800; font-size: 18dp; letter-spacing: 0.7dp; }
+#header .mark:hover .word { transform: translateX(3dp); }
 
 /* Pages: the icon, and its name under it on the current page or under the mouse. */
 #header .nav {
@@ -123,7 +122,7 @@ body#header-doc {
 #header .avatar:hover { transform: scale(1.08); }
 #header .avatar.active { border: 2dp #a3a3a3; }
 
-/* Easter egg: a click on the logo spins the word twice around (and goes home). */
+/* Easter egg: a click on the logo spins it twice around (and goes home). */
 @keyframes wordspin {
     from { transform: rotateX(0deg); }
     to { transform: rotateX(720deg); }

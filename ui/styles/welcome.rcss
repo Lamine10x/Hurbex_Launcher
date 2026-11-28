@@ -31,8 +31,8 @@ body { z-index: 12; }
     margin-top: -170dp;
 }
 /* Logo: the tilted white square and the word, as in the header. */
-.logo { display: flex; align-items: center; gap: 14dp; font-size: 56dp; margin-bottom: 18dp; }
-.logo .square { width: 44dp; height: 44dp; border-radius: 11dp; background-color: #f2f2f2; transform: skewX(-12deg); }
+/* The Hurbex wordmark (assets/images/logo.tga, 880 x 151, from docs/brand). */
+.logo { width: 320dp; height: 55dp; margin-bottom: 26dp; decorator: image(../../assets/images/logo.tga fill); }
 .headline { font-size: 36dp; margin: 8dp 0 18dp 0; }
 .text { margin-bottom: 22dp; font-size: 16dp; line-height: 1.5; }
 .small { font-size: 12dp; margin: 8dp 0 22dp 0; }

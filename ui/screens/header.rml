@@ -10,7 +10,7 @@
      Friends and Wishlist are v1.1. -->
 <body id="header-doc" data-model="nav">
     <div id="header" class="rise">
-        <div class="mark" data-class-spin="spin" data-event-click="logo()" data-event-animationend="logo_done()"><div class="square"></div><span class="word">HURBEX</span></div>
+        <div class="mark" data-class-spin="spin" data-event-click="logo()" data-event-animationend="logo_done()"><div class="word"></div></div>
         <div class="nav" data-class-active="screen == 'home' || screen == 'game'" data-event-click="go('home')">
             <span class="icon alone i-home"></span><span class="small">nav.home</span></div>
         <div class="nav" data-class-active="screen == 'stats'" data-event-click="go('stats')">
