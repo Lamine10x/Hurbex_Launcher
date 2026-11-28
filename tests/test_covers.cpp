@@ -126,3 +126,37 @@ TEST_CASE("Covers: a banner is kept apart from the cover, a new one replaces the
     CHECK_FALSE(covers.importBanner("steam:620", dir.path() / "broken.png")); // unreadable: kept
     CHECK(covers.banner("steam:620") == second);
 }
+
+TEST_CASE("Covers: the downloaded cover and the chosen one are kept apart") {
+    TempDir dir;
+    test::MemoryStorage storage;
+    FakeCoverImages images;
+    CoverService covers(storage, images, dir.path() / "covers");
+
+    REQUIRE(covers.importOnlineCover("steam:620", dir.path() / "grid.png"));
+    const auto online = covers.cover("steam:620");
+    REQUIRE(online.has_value());
+    CHECK(covers.hasOnlineCover("steam:620"));
+    CHECK_FALSE(covers.hasChosenCover("steam:620")); // nothing to undo: no "Original cover"
+
+    REQUIRE(covers.importCover("steam:620", dir.path() / "mine.png"));
+    const auto chosen = covers.cover("steam:620");
+    REQUIRE(chosen.has_value());
+    CHECK(*chosen != *online); // the player's choice is shown
+    CHECK(covers.hasChosenCover("steam:620"));
+    CHECK(std::filesystem::exists(*online)); // the downloaded one is still there
+
+    // A new download never replaces the player's choice on screen.
+    REQUIRE(covers.importOnlineCover("steam:620", dir.path() / "grid2.png"));
+    CHECK(covers.cover("steam:620") == chosen);
+
+    // "Original cover": the player's file goes, the downloaded cover comes back.
+    covers.resetCover("steam:620");
+    CHECK_FALSE(covers.hasChosenCover("steam:620"));
+    CHECK_FALSE(std::filesystem::exists(*chosen));
+    const auto back = covers.cover("steam:620");
+    REQUIRE(back.has_value());
+    CHECK(back->filename().string().starts_with("steam-620-"));
+    CHECK(storage.settings["game.steam:620.cover"].empty());
+    CHECK_FALSE(storage.settings["game.steam:620.cover_online"].empty());
+}

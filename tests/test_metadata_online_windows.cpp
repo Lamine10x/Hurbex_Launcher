@@ -26,9 +26,9 @@ TEST_CASE("Online: a real cover from SteamGridDB becomes a 400 x 560 cover", "[.
     WinHttpNetwork network;
     MetadataService metadata(network, storage,
                              MetadataLinks{config.metadataEndpoint, config.anonKey,
-                                           [&](const GameId& id) { return covers.cover(id).has_value(); },
+                                           [&](const GameId& id) { return covers.hasOnlineCover(id); },
                                            [&](const GameId& id, const std::filesystem::path& p) {
-                                               return covers.importCover(id, p);
+                                               return covers.importOnlineCover(id, p);
                                            }},
                              dir.path() / "downloads");
     Game game;

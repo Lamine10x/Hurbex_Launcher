@@ -42,9 +42,9 @@ struct Run {
           metadata(network, storage,
                    MetadataLinks{.endpoint = std::move(endpoint),
                                  .anonKey = "anon-key",
-                                 .hasCover = [this](const GameId& id) { return covers.cover(id).has_value(); },
+                                 .hasCover = [this](const GameId& id) { return covers.hasOnlineCover(id); },
                                  .saveCover = [this](const GameId& id, const std::filesystem::path& picture) {
-                                     return covers.importCover(id, picture);
+                                     return covers.importOnlineCover(id, picture);
                                  },
                                  .language = "fr"},
                    dataDir / "covers" / "downloads") {}

@@ -34,3 +34,4 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 - Les jeux dont l'exécutable exige les droits administrateur démarrent maintenant (Windows demande
   une confirmation).
 - Une jaquette perdue avec la connexion est redemandée.
+- « Jaquette d'origine » n'efface plus la jaquette téléchargée : elle oublie seulement celle choisie par le joueur.

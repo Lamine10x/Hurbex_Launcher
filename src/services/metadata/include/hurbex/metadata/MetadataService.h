@@ -5,9 +5,10 @@
 //
 // For each game: asked once (the answer is kept in the database as "metadata.v5.<id>", even
 // when nothing was found): description and genres (IGDB), a cover and a banner (SteamGridDB).
-// The cover is downloaded and handed to `saveCover` (CoverService, wired by src/app) only when
-// the game has no cover yet, so a cover chosen by the player always stays; the banner (the wide
-// picture of the profile) likewise with `saveBanner`. Network errors are not kept:
+// The cover is downloaded and handed to `saveCover` (CoverService::importOnlineCover, wired by
+// src/app) only when the game has no online cover yet; a cover chosen by the player is kept
+// apart and always wins on screen. The banner (the wide picture of the profile) likewise with
+// `saveBanner`. Network errors are not kept:
 // the next scan asks again. When the page arrived but the picture did not (the connection
 // dropped, the image server was down), the picture alone is asked again at the next scan.
 // Older answers (versions 4 and 3) stay readable until the game is asked again.
@@ -97,6 +98,9 @@ public:
     [[nodiscard]] static std::string coverRetryKey(const GameId& id) { return "metadata.cover_retry." + id; }
     // The same for the banner.
     [[nodiscard]] static std::string bannerRetryKey(const GameId& id) { return "metadata.banner_retry." + id; }
+    // Set once the online cover of a game was checked: a page kept with a cover address but no
+    // online cover on the PC (lost by an older "original cover", or deleted) gets it again once.
+    [[nodiscard]] static std::string coverCheckedKey(const GameId& id) { return "metadata.cover_checked." + id; }
 
 private:
     enum class Picture { Cover, Banner };

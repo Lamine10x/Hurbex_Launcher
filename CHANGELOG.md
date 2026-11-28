@@ -31,3 +31,4 @@ What changes in each version of Hurbex, for players. Format inspired by
 ### Fixed (beta)
 - Games whose executable requires administrator rights now start (Windows asks for confirmation).
 - A cover lost with the connection is asked for again.
+- "Original cover" no longer removes the downloaded cover: it only forgets the one the player chose.

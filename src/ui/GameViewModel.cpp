@@ -148,7 +148,7 @@ void GameViewModel::refresh() {
     name_ = game_.name;
     platform_ = upperTag(tr_.tr("platform." + std::string(toKey(game_.platform))));
     const std::string cover = actions_.cover ? actions_.cover(game_.id) : std::string();
-    hasCover_ = !cover.empty();
+    hasCover_ = actions_.hasChosenCover ? actions_.hasChosenCover(game_.id) : !cover.empty();
     art_ = cardDecorator(game_.id, cover);
     glow_ = cardDecorator(game_.id, {}); // the glow at the top keeps the game's colours, even with a cover
     const GameInfo info = actions_.info ? actions_.info(game_.id) : GameInfo{};

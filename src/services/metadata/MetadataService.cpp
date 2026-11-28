@@ -161,8 +161,13 @@ void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
     const auto kept = storage_.setting(cacheKey(game.id));
     const auto keptPage = kept ? parseMetadata(*kept) : std::nullopt;
     if (kept.has_value() && !(keptPage && keptPage->translationPending)) {
-        // Already asked. Only a picture that could not be downloaded last time is asked again.
-        const std::string coverRetry = storage_.setting(coverRetryKey(game.id)).value_or("");
+        // Already asked. Only a picture that could not be downloaded last time is asked again,
+        // and, once, a cover the PC lost (kept page with a cover address, no online cover).
+        std::string coverRetry = storage_.setting(coverRetryKey(game.id)).value_or("");
+        if (coverRetry.empty() && keptPage && !storage_.setting(coverCheckedKey(game.id)).has_value()) {
+            coverRetry = keptPage->coverUrl;
+        }
+        storage_.setSetting(coverCheckedKey(game.id), "1");
         const std::string bannerRetry = storage_.setting(bannerRetryKey(game.id)).value_or("");
         const bool banner = wanted(game, Picture::Banner, bannerRetry);
         auto afterCover = [this, game, banner, bannerRetry, done = std::move(done)](bool changed) mutable {
@@ -190,6 +195,7 @@ void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
         }
         const auto meta = parseMetadata(r.body);
         storage_.setSetting(cacheKey(game.id), r.body); // asked: not again, even when nothing was found
+        storage_.setSetting(coverCheckedKey(game.id), "1");
         if (!meta) {
             done(false);
             return;

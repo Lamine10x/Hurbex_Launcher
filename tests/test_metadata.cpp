@@ -288,3 +288,22 @@ TEST_CASE("Metadata: a translation that failed (quota) is asked again at the nex
     s.service.fetch(game, [](bool) {});
     CHECK(s.network.asked.size() == 2); // translated: not asked again
 }
+
+TEST_CASE("Metadata: a cover the PC lost is downloaded again once from the kept page", "[cover]") {
+    Setup s;
+    const auto game = portal();
+    // A page kept by an older version, whose cover was then lost (old "Original cover").
+    s.storage.settings[MetadataService::cacheKey(game.id)] = R"({"cover":"https://cdn2.steamgriddb.com/grid/p2.png"})";
+    s.network.answers["https://cdn2.steamgriddb.com/grid/p2.png"] = {200, "PNGDATA"};
+
+    bool changed = false;
+    s.service.fetch(game, [&](bool ok) { changed = ok; });
+    CHECK(changed);
+    CHECK(s.saved.at(game.id) == "PNGDATA");
+    REQUIRE(s.network.asked.size() == 1); // the picture alone, not the page
+
+    // Once only: lost again, it is not downloaded at every scan.
+    s.covers.clear();
+    s.service.fetch(game, [](bool) {});
+    CHECK(s.network.asked.size() == 1);
+}

@@ -366,9 +366,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         hurbex::MetadataLinks{
             .endpoint = online.metadataEndpoint,
             .anonKey = online.anonKey,
-            .hasCover = [&covers](const hurbex::GameId& id) { return covers.cover(id).has_value(); },
+            .hasCover = [&covers](const hurbex::GameId& id) { return covers.hasOnlineCover(id); },
             .saveCover = [&covers](const hurbex::GameId& id,
-                                   const std::filesystem::path& picture) { return covers.importCover(id, picture); },
+                                   const std::filesystem::path& picture) { return covers.importOnlineCover(id, picture); },
             .hasBanner = [&covers](const hurbex::GameId& id) { return covers.banner(id).has_value(); },
             .saveBanner = [&covers](const hurbex::GameId& id,
                                     const std::filesystem::path& picture) { return covers.importBanner(id, picture); },
@@ -544,6 +544,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                        });
         });
     };
+    gameActions.hasChosenCover = [&covers](const hurbex::GameId& id) { return covers.hasChosenCover(id); };
     gameActions.resetCover = [&covers, &home](const hurbex::GameId& id) {
         covers.resetCover(id);
         home.refresh();
