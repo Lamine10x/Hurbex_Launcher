@@ -160,7 +160,8 @@
     "exe_by_platform": "Started by the platform",
     "exe_changed": "Game program saved.",
     "info_source": "Details: Steam store and IGDB",
-    "info_source_english": "Details in English: no French text found for this game"
+    "info_source_english": "Details in English: no French text found for this game",
+    "info_source_translated": "Description translated automatically (MyMemory)"
   },
   "units": {
     "hour": "h",

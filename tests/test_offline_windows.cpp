@@ -40,12 +40,13 @@ struct Run {
     Run(const std::filesystem::path& dataDir, INetwork& network, std::string endpoint = kEndpoint)
         : storage(dataDir / "hurbex.db"), covers(storage, images, dataDir / "covers"),
           metadata(network, storage,
-                   MetadataLinks{std::move(endpoint), "anon-key",
-                                 [this](const GameId& id) { return covers.cover(id).has_value(); },
-                                 [this](const GameId& id, const std::filesystem::path& picture) {
+                   MetadataLinks{.endpoint = std::move(endpoint),
+                                 .anonKey = "anon-key",
+                                 .hasCover = [this](const GameId& id) { return covers.cover(id).has_value(); },
+                                 .saveCover = [this](const GameId& id, const std::filesystem::path& picture) {
                                      return covers.importCover(id, picture);
                                  },
-                                 "fr"},
+                                 .language = "fr"},
                    dataDir / "covers" / "downloads") {}
 
     SqliteStorage storage;

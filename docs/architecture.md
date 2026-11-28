@@ -85,11 +85,11 @@ touches Windows, the disk, the network or a store plugs into it through an inter
 
 | Folder | Content |
 |---|---|
-| `library/` | `LibraryService` (merges all stores, keeps the player's choices), `LibraryQuery` (sorts, letter jump, search without case or accents), `GameSettings`, `CoverService` (covers chosen or imported by the player) |
+| `library/` | `LibraryService` (merges all stores, keeps the player's choices), `LibraryQuery` (sorts, letter jump, search without case or accents), `GameSettings`, `CoverService` (covers and banners, downloaded or chosen by the player, and the tint of each cover, `CoverTint`) |
 | `launch/` | `LaunchService` (launch, automatic "open the launcher" fallback, never closes a launcher during a game) and `GameProcessTracker` (finds the game started by its store, follows relaunches) |
 | `sessions/` | `SessionService` (each session, total playtime), `PlayStats` (statistics), `Progress` (XP, levels, badges) |
 | `saves/` | `SaveService`: copy, restore with a mandatory safety copy, keep 5/10/20 copies |
-| `metadata/` | `MetadataService`: name, description, genres and cover through the Supabase function, cached locally (works offline once fetched) |
+| `metadata/` | `MetadataService`: name, description, genres, cover and banner through the Supabase function, cached locally (works offline once fetched) |
 | `notifications/` | `NotificationService` |
 | `startup/` | `LauncherStartupService`: store launchers started with Windows, turned off or on only on request |
 | `export/` | `DataExport`: the player's data as JSON and CSV |
@@ -150,7 +150,7 @@ Almost everything lives on the player's PC; the server only keeps what must be s
 | Security | Local file, WAL mode | Row Level Security on every table: a player only reads their own data and what friends share |
 | Offline | Everything works | Social features come back by themselves |
 
-Next to the database, `%LOCALAPPDATA%\Hurbex` holds `covers/` (downloaded and chosen covers) and
+Next to the database, `%LOCALAPPDATA%\Hurbex` holds `covers/` (downloaded and chosen covers and banners) and
 `saves/` (copies of game saves).
 
 **Keys.** The secret API keys (SteamGridDB, IGDB/Twitch, GG.deals) are Supabase secrets, never in
@@ -163,7 +163,7 @@ the repository or the app. The app only ships the public Supabase address and "a
 |---|---|
 | Installed games, folders, executables, updates required | Each store's local files |
 | Name, description, genres | Steam store API (official text, French included, no key); IGDB as a fallback — through the `metadata` function |
-| Covers | SteamGridDB, through the `metadata` function |
+| Covers and banners | SteamGridDB ("grids" and "heroes"), through the `metadata` function |
 | Prices and deals (v1.1) | GG.deals, credited with a link, through the `deals` function |
 | Save locations | The folder set by the player; Ludusavi's community manifest is planned |
 | Account (v1.1) | Supabase Auth: Discord OAuth2, or e-mail and password |

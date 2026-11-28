@@ -51,5 +51,6 @@ décisions s'ajoutent à la fin de leur section.
 | 2026-11-27 | Émulateurs prévus en **v1.2** | Va bien avec la manette et le mode TV |
 | 2026-10-25 | **Sauvegardes cloud** seulement pour les jeux sans cloud de boutique (dossier local, émulateurs…), jamais pour les jeux déjà synchronisés (Steam Cloud…) ; facultatif, demande un compte | Deux clouds sur la même sauvegarde entreraient en conflit |
 | 2026-11-27 | **Traduction des descriptions de jeux** (anglais ↔ français) après la connexion (v1.1), par une fonction serveur, gardée en cache local ; ensuite d'autres langues d'interface | Beaucoup de descriptions n'existent qu'en anglais ; la clé doit rester sur le serveur |
+| 2026-11-27 | Traduction **avancée en v1**, avec **MyMemory** (gratuit, sans clé ni carte ; 50 000 caractères par jour avec un e-mail de contact gardé en secret serveur). Chaque traduction est gardée dans une table partagée (`translations`) : une description n'est traduite qu'une fois pour tout le monde ; mention « traduite automatiquement » dans l'appli | Entièrement gratuit ; la table partagée suffit à tenir le quota du jour. Derrière une seule fonction, pour pouvoir changer de service plus tard (Cloudflare, DeepL) |
 
 Le détail de chaque fonction à venir est dans [roadmap.fr.md](roadmap.fr.md).

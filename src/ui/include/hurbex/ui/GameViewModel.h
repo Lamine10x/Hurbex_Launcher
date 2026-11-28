@@ -147,6 +147,7 @@ private:
     bool customExe_ = false; // the player chose the program
     bool hasLauncher_ = false; // the game's store has a launcher (not a local folder)
     bool infoEnglish_ = false; // the description is IGDB's English one
+    bool infoTranslated_ = false; // the description was translated automatically (MyMemory)
     Rml::String executable_; // program launched for this game (shown in Properties)
     Rml::String glow_;      // colour gradient of the glow at the top of the page
     Rml::String description_;          // IGDB, empty when unknown

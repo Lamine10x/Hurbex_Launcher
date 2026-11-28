@@ -14,7 +14,8 @@ locaux, lancement direct, launchers fermés automatiquement, badge de mise à jo
 propriétés, sessions et récap, FPS et HUD, copies des sauvegardes, recherche, collections,
 statistiques, profil local avec badges et image de partage, export des données, icône de la barre
 des tâches et notifications, statut Discord, paramètres (dont la taille de l'interface), anglais
-et français, sons, installateur Windows, mises à jour d'Hurbex.
+et français, descriptions des jeux traduites automatiquement entre l'anglais et le français
+(MyMemory, gardées pour tous et sur le PC), sons, installateur Windows, mises à jour d'Hurbex.
 
 Avant la sortie : une bêta sur plusieurs PC, les budgets vérifiés sur 3 PC modestes, les
 scénarios de recette de [product.fr.md](product.fr.md#8-recette-v1).
@@ -28,14 +29,7 @@ confidentialité est publiée avant.
 
 ## Après la v1.1, dans cet ordre
 
-### 1. Traduction des descriptions de jeux
-
-Une description reçue en anglais est traduite en français quand Hurbex est en français, et
-l'inverse. Par une fonction serveur Supabase (la clé du service de traduction reste sur le
-serveur), le résultat gardé dans le cache local pour marcher hors ligne. Le service est choisi
-(licence, quota gratuit) avant de coder.
-
-### 2. Émulateurs (v1.2)
+### 1. Émulateurs (v1.2)
 
 Les jeux joués par émulateur (Dolphin, RetroArch, PCSX2, DuckStation, PPSSPP…) apparaissent dans
 la bibliothèque comme les autres.
@@ -54,7 +48,7 @@ la bibliothèque comme les autres.
 
 Dans le code : une nouvelle plateforme, `src/platforms/emulators` (un `IPlatform`).
 
-### 3. D'autres langues d'interface
+### 2. D'autres langues d'interface
 
 De nouveaux fichiers `ui/i18n/<langue>.json` ; les contributions seront les bienvenues après la v1.2.
 

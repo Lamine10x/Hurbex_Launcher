@@ -56,6 +56,7 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("glow", &glow_);
     ctor.Bind("has_launcher", &hasLauncher_);
     ctor.Bind("info_english", &infoEnglish_);
+    ctor.Bind("info_translated", &infoTranslated_);
     if (auto genre = ctor.RegisterStruct<PageGenreVM>()) {
         genre.RegisterMember("text", &PageGenreVM::text);
     }
@@ -156,6 +157,7 @@ void GameViewModel::refresh() {
     }
     hasLauncher_ = game_.platform != PlatformId::Local;
     infoEnglish_ = info.english;
+    infoTranslated_ = info.translated;
     description_ = info.description;
     genres_.clear();
     for (std::size_t i = 0; i < info.genres.size() && i < 3; ++i) {

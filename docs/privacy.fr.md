@@ -31,15 +31,16 @@ retrouve ta bibliothèque.
 ### v1 — infos des jeux et jaquettes (désactivable)
 
 Quand le réglage **« Récupérer jaquettes et infos sur Internet »** est activé, Hurbex demande
-à la fonction serveur du projet, une fois par jeu, son nom, sa description, ses genres et sa
-jaquette. La demande contient :
+à la fonction serveur du projet, une fois par jeu, son nom, sa description, ses genres, sa
+jaquette et sa bannière. La demande contient :
 
 - le nom du jeu, sa boutique et son identifiant dans la boutique (par exemple `steam` et `570`) ;
 - la langue de l'interface (`en` ou `fr`).
 
 Elle ne contient aucun compte, aucun identifiant de toi ou de ton PC, et rien sur ton temps de
-jeu. La fonction serveur interroge la boutique Steam, IGDB et SteamGridDB, puis Hurbex télécharge
-l'image de la jaquette. Les réponses sont gardées sur ton PC : chaque jeu n'est demandé qu'une
+jeu. Quand la description n'est pas dans ta langue, la fonction serveur la fait traduire par
+MyMemory : seule la description publique du jeu est envoyée, jamais rien sur toi. La fonction serveur interroge la boutique Steam, IGDB et SteamGridDB, puis Hurbex télécharge
+les images de la jaquette et de la bannière. Les réponses sont gardées sur ton PC : chaque jeu n'est demandé qu'une
 fois. Réglage désactivé, ou sans connexion, Hurbex ne fait aucune demande.
 
 Comme pour toute requête web, les serveurs concernés (Supabase, l'hébergeur des jaquettes) voient

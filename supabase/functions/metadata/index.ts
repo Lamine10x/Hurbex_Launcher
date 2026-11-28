@@ -1,16 +1,21 @@
-// Edge Function "metadata": the cover (SteamGridDB), the proper name, the description and the
+// Edge Function "metadata": the cover and the banner (SteamGridDB), the proper name, the description and the
 // genres of one game, in the player's language when possible. The API keys STAY HERE, in the
 // function's secrets; Hurbex only knows the public "anon" key of the project.
 //
 // Sources: the Steam store API (official names and descriptions, in French too; no key),
-// IGDB as a fallback (English only), SteamGridDB for the cover.
+// IGDB as a fallback (English only), SteamGridDB for the cover and the banner ("hero").
 //
 // Call from Hurbex: GET /functions/v1/metadata?name=<name>&platform=steam&id=570&lang=fr
-// Answer (JSON): { "name": "...", "cover": "<image url>" | null, "coverSource": ...,
-//                  "description": "...", "descriptionLang": "fr" | "en", "genres": ["..."] }
+// Answer (JSON): { "name": "...", "cover": "<image url>" | null, "coverSource": ..., "banner": "<image url>" | null,
+//                  "description": "...", "descriptionLang": "fr" | "en", "translatedFrom": "en" | "fr" | null,
+//                  "translationPending": false, "genres": ["..."] }
+// A description that is not in the player's language is translated (translate.ts, MyMemory).
 // Secrets (supabase secrets set): STEAMGRIDDB_API_KEY; optional TWITCH_CLIENT_ID and
-// TWITCH_CLIENT_SECRET for IGDB.
+// TWITCH_CLIENT_SECRET for IGDB; MYMEMORY_EMAIL (contact e-mail) for the translations.
 // Docs: https://www.steamgriddb.com/api/v2 · https://api-docs.igdb.com/
+
+import { bestMatch, looksLikeExtra, looksLikePatchNotes, sameGame } from "./match.ts";
+import { looksEnglish, translateCached } from "./translate.ts";
 
 const SGDB = "https://www.steamgriddb.com/api/v2";
 
@@ -18,8 +23,11 @@ type Answer = {
   name: string;
   cover: string | null;
   coverSource: string | null;
+  banner: string | null;
   description: string;
   descriptionLang: string;
+  translatedFrom: string | null;  // "en" or "fr" when the description was translated automatically
+  translationPending: boolean;    // a translation was needed but failed (quota): ask again later
   genres: string[];
 };
 
@@ -40,19 +48,15 @@ async function steamStore(name: string, platform: string, id: string, lang: stri
   const l = STEAM_LANG[lang] ?? "english";
   let appid = platform === "steam" && /^\d+$/.test(id) ? id : "";
   if (!appid) {
-    // Search by name; keep a result only when its name matches the game's name.
+    // Search by name; keep a result only when it is the same game (match.ts): never another game
+    // whose name starts the same, never a bundle or a pack.
     const r = await fetch(
       `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(name)}&l=${l}&cc=FR`,
     );
     if (!r.ok) return null;
     const j = await r.json();
-    const items = Array.isArray(j?.items) ? j.items : [];
-    const wanted = simple(name);
-    const hit = items.find((it: { name: string }) => simple(it.name) === wanted) ??
-      items.find((it: { name: string }) => {
-        const n = simple(it.name);
-        return n.length >= 4 && wanted.length >= 4 && (n.startsWith(wanted) || wanted.startsWith(n));
-      });
+    const items: { name: string; id: number; type?: string }[] = Array.isArray(j?.items) ? j.items : [];
+    const hit = bestMatch(items.filter((it) => !it.type || it.type === "app"), name);
     if (!hit) return null;
     appid = String(hit.id);
   }
@@ -61,9 +65,10 @@ async function steamStore(name: string, platform: string, id: string, lang: stri
   const j = await r.json();
   const data = j?.[appid]?.success ? j[appid].data : null;
   if (!data) return null;
+  const description = plain(data.short_description ?? "");
   return {
     name: data.name ?? "",
-    description: plain(data.short_description ?? ""),
+    description: looksLikePatchNotes(description) ? "" : description, // then IGDB's summary
     genres: Array.isArray(data.genres) ? data.genres.map((g: { description: string }) => g.description) : [],
   };
 }
@@ -79,18 +84,41 @@ async function sgdb(path: string): Promise<any | null> {
 
 // A box cover (600 × 900, still picture, no logo-only or animated grids).
 const GRID = "?dimensions=600x900&types=static&nsfw=false&humor=false";
+// A banner ("hero", 1920 × 620, still picture): the wide picture at the top of the profile.
+const HERO = "?dimensions=1920x620&types=static&nsfw=false&humor=false";
 
-async function steamGridCover(name: string, platform: string, id: string): Promise<string | null> {
-  // Steam games: SteamGridDB knows them by their Steam app id, the surest match.
-  if (platform === "steam" && /^\d+$/.test(id)) {
-    const grids = await sgdb(`/grids/steam/${id}${GRID}`);
-    if (Array.isArray(grids) && grids.length > 0) return grids[0].url;
-  }
-  // Other stores and local folders: search by name, take the best match.
+// How SteamGridDB knows the game: by its Steam app id (the surest match), else by the best
+// match of a name search (other stores and local folders). Null when it does not know it.
+async function steamGridGame(name: string, platform: string, id: string): Promise<string | null> {
+  if (platform === "steam" && /^\d+$/.test(id)) return `steam/${id}`;
   const found = await sgdb(`/search/autocomplete/${encodeURIComponent(name)}`);
   if (!Array.isArray(found) || found.length === 0) return null;
-  const grids = await sgdb(`/grids/game/${found[0].id}${GRID}`);
-  return Array.isArray(grids) && grids.length > 0 ? grids[0].url : null;
+  // The same game when it is in the list; else the first result, unless it is a bundle or a pack.
+  const hit = bestMatch(found, name) ?? (looksLikeExtra(found[0].name ?? "") ? null : found[0]);
+  return hit ? `game/${hit.id}` : null;
+}
+
+// The first picture of this kind ("grids" = covers, "heroes" = banners), or null.
+async function steamGridPicture(kind: "grids" | "heroes", game: string | null, filter: string): Promise<string | null> {
+  if (!game) return null;
+  const pictures = await sgdb(`/${kind}/${game}${filter}`);
+  return Array.isArray(pictures) && pictures.length > 0 ? pictures[0].url : null;
+}
+
+async function steamGridCover(name: string, platform: string, id: string): Promise<{ cover: string | null; banner: string | null }> {
+  let game = await steamGridGame(name, platform, id);
+  let cover = await steamGridPicture("grids", game, GRID);
+  if (!cover && game?.startsWith("steam/")) {
+    // A Steam game without a cover under its app id: try the name search too.
+    const found = await sgdb(`/search/autocomplete/${encodeURIComponent(name)}`);
+    const hit = Array.isArray(found) ? bestMatch(found, name) : null;
+    if (hit) {
+      game = `game/${hit.id}`;
+      cover = await steamGridPicture("grids", game, GRID);
+    }
+  }
+  const banner = await steamGridPicture("heroes", game, HERO);
+  return { cover, banner };
 }
 
 // IGDB (optional): description and genres. Skipped when the Twitch secrets are not set.
@@ -122,9 +150,6 @@ async function igdbQuery(endpoint: string, body: string): Promise<any[]> {
   return Array.isArray(j) ? j : [];
 }
 
-function simple(s: string): string {
-  return s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
-}
 const page = (g: IgdbGame | null) =>
   g ? { name: g.name ?? "", description: g.summary ?? "", genres: (g.genres ?? []).map((x) => x.name) } : NONE;
 
@@ -137,17 +162,28 @@ async function igdb(name: string, platform: string, id: string): Promise<{ name:
       `fields ${fields.split(",").map((f) => "game." + f).join(",")}; where uid = "${id}" & external_game_source = 1; limit 1;`,
     );
     const game = found[0]?.game as IgdbGame | undefined;
-    if (game?.summary) return page(game);
+    if (game?.summary && !looksLikePatchNotes(game.summary)) return page(game);
   }
-  // Otherwise by name: no editions or versions, the exact name first, then the best known game.
-  const games = (await igdbQuery(
+  // Otherwise by name. IGDB lists updates, DLC and bundles as games too ("Genshin Impact:
+  // Masquerade of the Guilty" = the notes of version 4.2): only the same game (match.ts) is kept,
+  // never version notes; the best known one when several remain. Nothing rather than a wrong one.
+  // First by exact name (case and accents aside): a game with dozens of seasons or versions
+  // ("Overwatch 2", "Genshin Impact") fills a whole search page without the base game itself.
+  const quoted = name.replaceAll('"', "");
+  let games = (await igdbQuery(
     "games",
-    `search "${name.replaceAll('"', "")}"; fields ${fields}; where version_parent = null & summary != null; limit 10;`,
+    `fields ${fields}; where name ~ "${quoted}" & version_parent = null & summary != null; limit 10;`,
   )) as IgdbGame[];
-  if (games.length === 0) return NONE;
-  const wanted = simple(name);
-  const exact = games.filter((g) => simple(g.name ?? "") === wanted);
-  const pool = exact.length > 0 ? exact : games;
+  if (!games.some((g) => sameGame(g.name ?? "", name) && !looksLikePatchNotes(g.summary ?? ""))) {
+    games = (await igdbQuery(
+      "games",
+      `search "${quoted}"; fields ${fields}; where version_parent = null & summary != null; limit 50;`,
+    )) as IgdbGame[];
+  }
+  const pool = games.filter((g) =>
+    sameGame(g.name ?? "", name) && !looksLikeExtra(g.name ?? "") && !looksLikePatchNotes(g.summary ?? "")
+  );
+  if (pool.length === 0) return NONE;
   pool.sort((a, b) => (b.total_rating_count ?? 0) - (a.total_rating_count ?? 0));
   return page(pool[0]);
 }
@@ -160,19 +196,39 @@ Deno.serve(async (req) => {
   const id = params.get("id") ?? "";
   const lang = params.get("lang") === "fr" ? "fr" : "en";
 
-  const [cover, store, info] = await Promise.all([
+  const [pictures, store, info] = await Promise.all([
     steamGridCover(name, platform, id),
     steamStore(name, platform, id, lang).catch(() => null),
     igdb(name, platform, id),
   ]);
   // The store's text is in the player's language: it wins; IGDB fills what is missing.
   const useStore = !!store && store.description !== "";
+  let description = useStore ? store!.description : info.description;
+  // The store gives its English text when a game has none in French: checked by its words.
+  let descriptionLang: "en" | "fr" = useStore ? lang : "en";
+  if (descriptionLang === "fr" && looksEnglish(description)) descriptionLang = "en";
+  // Not in the player's language: translated automatically (translate.ts), once for everyone.
+  let translatedFrom: string | null = null;
+  let translationPending = false;
+  if (description !== "" && descriptionLang !== lang) {
+    const translated = await translateCached(description, descriptionLang, lang).catch(() => null);
+    if (translated) {
+      translatedFrom = descriptionLang;
+      description = translated;
+      descriptionLang = lang;
+    } else {
+      translationPending = !!Deno.env.get("MYMEMORY_EMAIL");
+    }
+  }
   const answer: Answer = {
     name: store?.name || info.name || "",
-    cover,
-    coverSource: cover ? "steamgriddb" : null,
-    description: useStore ? store!.description : info.description,
-    descriptionLang: useStore ? lang : "en",
+    cover: pictures.cover,
+    coverSource: pictures.cover ? "steamgriddb" : null,
+    banner: pictures.banner,
+    description,
+    descriptionLang,
+    translatedFrom,
+    translationPending,
     genres: useStore && store!.genres.length > 0 ? store!.genres : info.genres,
   };
   return new Response(JSON.stringify(answer), {

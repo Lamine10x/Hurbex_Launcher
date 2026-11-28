@@ -51,5 +51,6 @@ end of their section.
 | 2026-11-27 | Emulators planned for **v1.2** | Fits with the gamepad and TV mode |
 | 2026-10-25 | **Cloud saves** only for games without a store cloud (local folder, emulators…), never for games already synced (Steam Cloud…); optional, needs an account | Two clouds on the same save would conflict |
 | 2026-11-27 | **Translation of game descriptions** (English ↔ French) after the login (v1.1), through a server function, cached locally; then more interface languages | Many descriptions only exist in English; the key must stay on the server |
+| 2026-11-27 | Translation **moved into v1**, with **MyMemory** (free, no key, no card; 50,000 characters a day with a contact e-mail kept as a server secret). Each translation kept in a shared table (`translations`), so a description is translated once for everyone; marked "translated automatically" in the app | Completely free; the shared table keeps the daily quota enough. Behind one function, so the service can change later (Cloudflare, DeepL) |
 
 The details of each later feature are in [roadmap.md](roadmap.md).

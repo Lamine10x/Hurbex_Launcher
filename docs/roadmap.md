@@ -12,7 +12,8 @@ In development. The library of installed games from 10 stores and local folders,
 launchers closed automatically, update badge, game page and properties, sessions and recap, FPS
 and HUD, save copies, search, collections, statistics, local profile with badges and share card,
 data export, tray icon and notifications, Discord status, settings (including the interface size),
-English and French, sounds, Windows installer, Hurbex updates.
+English and French, game descriptions translated automatically between English and French
+(MyMemory, kept for everyone and on the PC), sounds, Windows installer, Hurbex updates.
 
 Before the release: a beta on several PCs, the budgets checked on 3 modest PCs, the acceptance
 scenarios of [product.md](product.md#8-acceptance-v1).
@@ -25,14 +26,7 @@ link. Everything local keeps working if the server is down. A privacy policy is 
 
 ## After v1.1, in this order
 
-### 1. Translation of game descriptions
-
-A description received in English is translated into French when Hurbex is in French, and the
-other way round. Through a Supabase server function (the translation service's key stays on the
-server), the result kept in the local cache so it works offline. The service is chosen (licence,
-free quota) before coding.
-
-### 2. Emulators (v1.2)
+### 1. Emulators (v1.2)
 
 Games played through an emulator (Dolphin, RetroArch, PCSX2, DuckStation, PPSSPP…) appear in the
 library like any other game.
@@ -51,7 +45,7 @@ library like any other game.
 
 In the code: one new platform, `src/platforms/emulators` (one `IPlatform`).
 
-### 3. More interface languages
+### 2. More interface languages
 
 New files `ui/i18n/<language>.json`; contributions welcome once v1.2 is out.
 

@@ -160,7 +160,8 @@
     "exe_by_platform": "Lancé par la plateforme",
     "exe_changed": "Programme du jeu enregistré.",
     "info_source": "Infos : boutique Steam et IGDB",
-    "info_source_english": "Infos en anglais : pas de texte français trouvé pour ce jeu"
+    "info_source_english": "Infos en anglais : pas de texte français trouvé pour ce jeu",
+    "info_source_translated": "Description traduite automatiquement (MyMemory)"
   },
   "units": {
     "hour": "h",

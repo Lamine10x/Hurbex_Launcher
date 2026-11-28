@@ -29,14 +29,16 @@ your library again.
 ### v1 — game information and covers (can be turned off)
 
 When the setting **"Get covers and information online"** is on, Hurbex asks the project's server
-function, once per game, for its name, description, genres and cover. The request contains:
+function, once per game, for its name, description, genres, cover and banner. The request contains:
 
 - the game's name, its store and its store identifier (for example `steam` and `570`);
 - the interface language (`en` or `fr`).
 
-It contains no account, no identifier of you or of your PC, and nothing about your playtime. The
+It contains no account, no identifier of you or of your PC, and nothing about your playtime.
+When the description is not in your language, the server function has it translated by
+MyMemory: only the game's public description is sent, never anything about you. The
 server function asks the Steam store, IGDB and SteamGridDB, and Hurbex then downloads the cover
-picture. The answers are kept on your PC, so each game is asked only once. With the setting off,
+and banner pictures. The answers are kept on your PC, so each game is asked only once. With the setting off,
 or without an Internet connection, Hurbex makes no request at all.
 
 As with any web request, the servers involved (Supabase, the cover host) see your IP address.

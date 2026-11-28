@@ -48,14 +48,17 @@ public:
     std::optional<DecodedImage> decodeCropped(const std::filesystem::path& file, int width, int height);
 };
 
-// The core port: picture -> 400 × 560 cover (5:7) -> TGA file.
+// The core port: picture -> 400 × 560 cover (5:7), or 1240 × 400 banner (31:10) -> TGA file.
 class WicCoverImages final : public ICoverImages {
 public:
     bool makeCover(const std::filesystem::path& picture, const std::filesystem::path& target) override;
+    bool makeBanner(const std::filesystem::path& picture, const std::filesystem::path& target) override;
 
     static constexpr int kWidth = 400;
     static constexpr int kHeight = 560;
     static constexpr float kCornerRadius = 28.0F; // the cards' 16 dp radius at 250 dp, scaled to 400 px
+    static constexpr int kBannerWidth = 1240;  // wide enough for a full-width band on a big screen
+    static constexpr int kBannerHeight = 400;
 };
 
 } // namespace hurbex

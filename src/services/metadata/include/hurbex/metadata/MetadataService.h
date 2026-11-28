@@ -3,12 +3,16 @@
 // Supabase function "metadata" that KEEPS THE API KEYS (supabase/functions/metadata). Hurbex
 // only sends the public "anon" key of the project.
 //
-// For each game: asked once (the answer is kept in the database as "metadata.v3.<id>", even
-// when nothing was found): description and genres (IGDB), and a cover (SteamGridDB) that is
-// downloaded and handed to `saveCover` (CoverService, wired by src/app) only when the game has
-// no cover yet, so a cover chosen by the player always stays. Network errors are not kept:
+// For each game: asked once (the answer is kept in the database as "metadata.v5.<id>", even
+// when nothing was found): description and genres (IGDB), a cover and a banner (SteamGridDB).
+// The cover is downloaded and handed to `saveCover` (CoverService, wired by src/app) only when
+// the game has no cover yet, so a cover chosen by the player always stays; the banner (the wide
+// picture of the profile) likewise with `saveBanner`. Network errors are not kept:
 // the next scan asks again. When the page arrived but the picture did not (the connection
 // dropped, the image server was down), the picture alone is asked again at the next scan.
+// Older answers (versions 4 and 3) stay readable until the game is asked again.
+// A description not in the player's language is translated by the function (MyMemory); when the
+// translation failed (its daily quota), the page is kept but asked again at the next scan.
 // Everything kept (page in the database, cover file on disk) stays usable offline.
 //
 // Threads: the callbacks of INetwork run on the network thread; so do `saveCover` and `done`.
@@ -17,6 +21,7 @@
 #include "hurbex/core/ports/INetwork.h"
 #include "hurbex/core/ports/IStorage.h"
 
+#include <array>
 #include <filesystem>
 #include <functional>
 #include <optional>
@@ -29,7 +34,10 @@ namespace hurbex {
 struct GameMetadata {
     std::string name;                   // proper name (Steam store or IGDB), empty when unknown
     std::string descriptionLang;        // "fr" or "en"
+    std::string translatedFrom;         // "en" or "fr": translated automatically by the function
+    bool translationPending = false;    // a translation was needed but failed: the page is asked again
     std::string coverUrl;               // empty: no cover found
+    std::string bannerUrl;              // empty: no banner found (or an older function)
     std::string description;            // IGDB, when configured
     std::vector<std::string> genres;
 };
@@ -58,6 +66,8 @@ struct MetadataLinks {
     std::string anonKey;  // public key of the project (may ship in the app)
     std::function<bool(const GameId&)> hasCover;
     std::function<bool(const GameId&, const std::filesystem::path& picture)> saveCover;
+    std::function<bool(const GameId&)> hasBanner;
+    std::function<bool(const GameId&, const std::filesystem::path& picture)> saveBanner;
     std::string language = "en"; // "fr": the Steam store's French texts when they exist
 };
 
@@ -75,14 +85,27 @@ public:
     // database: call it when the screen needs it, not in a loop.
     [[nodiscard]] std::optional<GameMetadata> cached(const GameId& id);
 
-    // Version 3: the answers before it had no proper name nor French text: asked again once.
-    [[nodiscard]] static std::string cacheKey(const GameId& id) { return "metadata.v3." + id; }
+    // Version 5: version 4 could match another game with the same start of name ("Minecraft" ->
+    // "Minecraft Dungeons II"), a bundle, or version notes: asked again once. Version 4 had no
+    // banner before it, version 3 no proper name nor French text. cached() still reads the older
+    // answers meanwhile, newest first.
+    [[nodiscard]] static std::string cacheKey(const GameId& id) { return "metadata.v5." + id; }
+    [[nodiscard]] static std::array<std::string, 2> previousCacheKeys(const GameId& id) {
+        return {"metadata.v4." + id, "metadata.v3." + id};
+    }
     // The address of a cover whose download failed for lack of network (empty: nothing to retry).
     [[nodiscard]] static std::string coverRetryKey(const GameId& id) { return "metadata.cover_retry." + id; }
+    // The same for the banner.
+    [[nodiscard]] static std::string bannerRetryKey(const GameId& id) { return "metadata.banner_retry." + id; }
 
 private:
-    // pageIsNew: what done() says when no picture could be saved (the page itself is new).
-    void download(const Game& game, const std::string& url, bool pageIsNew, std::function<void(bool)> done);
+    enum class Picture { Cover, Banner };
+    // Downloads one picture and hands it to saveCover / saveBanner. then(changed) is called once:
+    // changed = `changedBefore` or the picture was saved.
+    void download(const Game& game, Picture kind, const std::string& url, bool changedBefore,
+                  std::function<void(bool)> then);
+    // Is this picture still wanted (an address, and the game has none yet)?
+    [[nodiscard]] bool wanted(const Game& game, Picture kind, const std::string& url) const;
 
     INetwork& network_;
     IStorage& storage_;

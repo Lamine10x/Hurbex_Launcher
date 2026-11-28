@@ -51,6 +51,9 @@ public:
     void setOnInitials(std::function<void(const Rml::String&)> callback) { onInitials_ = std::move(callback); }
     // The cover file of a game (empty: none), for the showcase cards; same lookup as the home screen.
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
+    // The banner file of a game (UTF-8 path, empty = none): the wide picture at the top of the
+    // profile, for the most played game.
+    void setBannerLookup(std::function<std::string(const GameId&)> lookup) { bannerLookup_ = std::move(lookup); }
     // The tint of a game's cover (CoverTint.h), for the colours of the share card.
     void setTintLookup(std::function<std::optional<Rgb>(const GameId&)> lookup) { tintLookup_ = std::move(lookup); }
     // The cover as a file on disk (empty: none), for the share card picture.
@@ -85,6 +88,8 @@ private:
     std::function<void(const Rml::String&)> onInitials_;
     std::function<std::string(const GameId&)> coverLookup_;
     std::function<std::optional<Rgb>(const GameId&)> tintLookup_;
+    std::function<std::string(const GameId&)> bannerLookup_;
+    Rml::String heroArt_ = "vertical-gradient(#1d2c55 #000000)"; // the band at the top
     std::function<std::filesystem::path(const GameId&)> coverFileLookup_;
     std::function<void(const ShareCard&, std::function<void(bool, bool)>)> shareSave_;
     std::function<bool(const ShareCard&)> shareCopy_;

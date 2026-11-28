@@ -94,6 +94,7 @@ bool ProfileViewModel::bind(Rml::Context& context) {
     ctor.Bind("selected_unlocked", &selectedUnlocked_);
     ctor.Bind("badges", &badges_);
     ctor.Bind("showcase", &showcase_);
+    ctor.Bind("hero", &heroArt_);
     ctor.Bind("activity", &activity_);
     ctor.Bind("share_status", &shareStatus_);
     ctor.BindEventCallback("share_save", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
@@ -194,6 +195,20 @@ void ProfileViewModel::refresh() {
                              std::format("{} {} · {}", formatHours(ranked[i].second), units.hour,
                                          tr_.tr("profile.showcase_" + std::to_string(i))),
                              cardDecorator(ranked[i].first, coverLookup_ ? coverLookup_(ranked[i].first) : std::string())});
+    }
+
+    // The band at the top: the banner of the most played game, else a gradient of its colour
+    // (the colour of its cover when it has one), else the default blue when nothing was played.
+    heroArt_ = "vertical-gradient(#1d2c55 #000000)";
+    if (!ranked.empty()) {
+        const GameId& top = ranked.front().first;
+        const std::string bannerFile = bannerLookup_ ? bannerLookup_(top) : std::string();
+        if (!bannerFile.empty()) {
+            heroArt_ = cardDecorator(top, bannerFile);
+        } else {
+            const auto colours = colorsFor(top, tintLookup_ ? tintLookup_(top) : std::nullopt);
+            heroArt_ = std::format("vertical-gradient({} #000000)", toHex(colours.accent));
+        }
     }
 
     // Share card: the same facts, already translated (the adapter only draws).

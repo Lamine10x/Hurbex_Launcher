@@ -26,6 +26,8 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 - Export des données du joueur en JSON et CSV.
 - Écran de démarrage : le logo Hurbex apparaît en fondu sur fond noir pendant le chargement, au lieu d'une fenêtre blanche.
 - Écran de lancement : la jaquette du jeu au-dessus de son nom, sur un fond de la couleur de la jaquette.
+- Profil : la bannière du jeu le plus joué en haut (SteamGridDB), ou la couleur de sa jaquette.
+- Descriptions des jeux traduites automatiquement entre l'anglais et le français (MyMemory), avec une mention.
 - Installateur Windows, par utilisateur, sans droits administrateur.
 
 ### Corrigé (bêta)

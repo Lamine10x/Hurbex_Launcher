@@ -77,8 +77,9 @@
             <div class="main">
                 <div class="about" data-if="description != ''">
                     <div>{{ description }}</div>
-                    <div class="muted small source" data-if="!info_english">game.info_source</div>
+                    <div class="muted small source" data-if="!info_english && !info_translated">game.info_source</div>
                     <div class="muted small source" data-if="info_english">game.info_source_english</div>
+                    <div class="muted small source" data-if="info_translated">game.info_source_translated</div>
                 </div>
                 <div class="label">game.note_title</div>
                 <textarea class="note" rows="4" data-value="note" data-event-change="note_changed(ev.value)"></textarea>

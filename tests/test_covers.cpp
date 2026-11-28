@@ -24,6 +24,9 @@ public:
         std::ofstream(target, std::ios::binary) << "TGA";
         return true;
     }
+    bool makeBanner(const std::filesystem::path& picture, const std::filesystem::path& target) override {
+        return makeCover(picture, target);
+    }
     int calls = 0;
 };
 
@@ -98,4 +101,28 @@ TEST_CASE("Covers: the player's own picture is never removed, a file deleted by 
 TEST_CASE("Covers: file names keep only letters and digits of the game id") {
     CHECK(CoverService::fileName("steam:620", 42) == "steam-620-42.tga");
     CHECK(CoverService::fileName("local:D:/Jeux/Été/x.exe", 1).find_first_of(":/\\") == std::string::npos);
+}
+
+TEST_CASE("Covers: a banner is kept apart from the cover, a new one replaces the old file") {
+    TempDir dir;
+    test::MemoryStorage storage;
+    FakeCoverImages images;
+    CoverService covers(storage, images, dir.path() / "covers");
+
+    CHECK_FALSE(covers.banner("steam:620").has_value());
+    REQUIRE(covers.importBanner("steam:620", dir.path() / "hero.png"));
+    const auto first = covers.banner("steam:620");
+    REQUIRE(first.has_value());
+    CHECK(first->filename().string().starts_with("banner-"));
+    CHECK_FALSE(covers.cover("steam:620").has_value()); // the banner is not a cover
+    CHECK(storage.settings["game.steam:620.banner"] == pathToUtf8(*first));
+
+    REQUIRE(covers.importBanner("steam:620", dir.path() / "hero2.png"));
+    const auto second = covers.banner("steam:620");
+    REQUIRE(second.has_value());
+    CHECK(*second != *first);
+    CHECK_FALSE(std::filesystem::exists(*first)); // the old banner file is gone
+
+    CHECK_FALSE(covers.importBanner("steam:620", dir.path() / "broken.png")); // unreadable: kept
+    CHECK(covers.banner("steam:620") == second);
 }

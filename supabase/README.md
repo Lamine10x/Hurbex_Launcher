@@ -15,7 +15,7 @@ the player's PC for everything personal, and Supabase (Postgres, free tier, EU r
 |---|---|
 | `config.toml` | Local project configuration (Discord provider for Supabase Auth) |
 | `migrations/` | SQL schema of the online tables, with Row Level Security on every table |
-| `functions/metadata/` | Name, description, genres and cover of a game (Steam store API, IGDB, SteamGridDB) |
+| `functions/metadata/` | Name, description, genres, cover and banner of a game (Steam store API, IGDB, SteamGridDB "grids" and "heroes") |
 | `functions/deals/` | Best legal deal of a game (GG.deals, credited with a link) — v1.1 |
 | `.env.example` | Names of the secrets to set (the real `.env` is never committed) |
 
@@ -38,7 +38,14 @@ supabase functions deploy metadata
    `assets/online.json`. Only these two public values ship in the app; empty values keep Hurbex
    offline.
 3. Hurbex asks the function once per game (setting "Get covers and information online"),
-   downloads the picture and keeps everything in `%LOCALAPPDATA%\Hurbex`.
+   downloads the cover and the banner and keeps everything in `%LOCALAPPDATA%\Hurbex`.
+4. Translations of descriptions (English <-> French): put a contact e-mail in `supabase/.env` as
+   `MYMEMORY_EMAIL=...` (MyMemory, free, no key; the e-mail raises its quota to 50,000 characters
+   a day) and apply the migration `20261127000000_translations.sql` (`supabase db push`): the
+   table `translations` keeps every translation for all players. Without the e-mail, nothing is
+   translated.
+5. After a change of `functions/metadata/` (for example the banner), deploy it again:
+   `supabase functions deploy metadata`. An older function simply answers without a banner.
 
 ## Login with Discord (v1.1)
 

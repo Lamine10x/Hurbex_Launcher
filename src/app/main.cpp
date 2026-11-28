@@ -363,12 +363,16 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     const auto online = hurbex::readOnlineConfig(exeDir / "assets" / "online.json");
     hurbex::MetadataService metadata(
         network, *app.storage,
-        hurbex::MetadataLinks{online.metadataEndpoint, online.anonKey,
-                              [&covers](const hurbex::GameId& id) { return covers.cover(id).has_value(); },
-                              [&covers](const hurbex::GameId& id, const std::filesystem::path& picture) {
-                                  return covers.importCover(id, picture);
-                              },
-                              hurbex::isFrench(translator.tr("app.locale")) ? "fr" : "en"},
+        hurbex::MetadataLinks{
+            .endpoint = online.metadataEndpoint,
+            .anonKey = online.anonKey,
+            .hasCover = [&covers](const hurbex::GameId& id) { return covers.cover(id).has_value(); },
+            .saveCover = [&covers](const hurbex::GameId& id,
+                                   const std::filesystem::path& picture) { return covers.importCover(id, picture); },
+            .hasBanner = [&covers](const hurbex::GameId& id) { return covers.banner(id).has_value(); },
+            .saveBanner = [&covers](const hurbex::GameId& id,
+                                    const std::filesystem::path& picture) { return covers.importBanner(id, picture); },
+            .language = hurbex::isFrench(translator.tr("app.locale")) ? "fr" : "en"},
         hurbex::paths::dataDir() / "covers" / "downloads");
     // What was found online, kept in memory (the database is read once per game); emptied when
     // a new answer arrives.
@@ -383,6 +387,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             info.name = page->name;
             info.description = page->description;
             info.english = playerReadsFrench && page->descriptionLang != "fr" && !page->description.empty();
+            info.translated = !page->translatedFrom.empty() && !page->description.empty();
             info.genres = page->genres;
         }
         infoCache->emplace(id, info);
@@ -596,6 +601,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     profilePage.setOnInitials([&nav](const Rml::String& initials) { nav.setProfileInitials(initials); });
     profilePage.setCoverLookup(coverOf);
     profilePage.setTintLookup(tintOf);
+    profilePage.setBannerLookup([&covers](const hurbex::GameId& id) {
+        const auto file = covers.banner(id);
+        return file ? hurbex::pathToUtf8(*file) : std::string();
+    });
     profilePage.setCoverFileLookup([&covers](const hurbex::GameId& id) {
         return covers.cover(id).value_or(std::filesystem::path());
     });

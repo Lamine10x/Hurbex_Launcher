@@ -38,6 +38,12 @@ public:
     // Returns false when the picture cannot be read: the old cover stays.
     bool importCover(const GameId& id, const std::filesystem::path& picture);
 
+    // The banner of this game (the wide picture of the profile), if one was downloaded.
+    [[nodiscard]] std::optional<std::filesystem::path> banner(const GameId& id);
+    // Makes a banner from `picture` (ICoverImages::makeBanner) and keeps it, setting
+    // "game.<id>.banner". False when the picture cannot be read: the old banner stays.
+    bool importBanner(const GameId& id, const std::filesystem::path& picture);
+
     // The tint of this game's cover, if it has a cover and its tint is known.
     [[nodiscard]] std::optional<Tint> tint(const GameId& id);
 
@@ -61,6 +67,8 @@ private:
     std::mutex mutex_;
     std::map<GameId, std::optional<std::filesystem::path>> cache_; // read once per game
     std::map<GameId, std::optional<Tint>> tints_;                    // read once per game
+    std::map<GameId, std::optional<std::filesystem::path>> banners_; // read once per game
+    [[nodiscard]] std::uint64_t nextNumber();
     std::uint64_t counter_ = 0;
 };
 

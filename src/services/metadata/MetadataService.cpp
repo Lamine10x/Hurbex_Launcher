@@ -64,6 +64,12 @@ std::optional<GameMetadata> parseMetadata(const std::string& json) {
                 m.coverUrl = url;
             }
         }
+        if (const char* banner = yyjson_get_str(yyjson_obj_get(root, "banner"))) {
+            const std::string url = banner;
+            if (url.starts_with("https://")) {
+                m.bannerUrl = url;
+            }
+        }
         if (const char* text = yyjson_get_str(yyjson_obj_get(root, "description"))) {
             m.description = text;
         }
@@ -73,7 +79,11 @@ std::optional<GameMetadata> parseMetadata(const std::string& json) {
         if (const char* lang = yyjson_get_str(yyjson_obj_get(root, "descriptionLang"))) {
             m.descriptionLang = lang;
         }
-        if (m.descriptionLang == "fr" && looksEnglish(m.description)) {
+        if (const char* from = yyjson_get_str(yyjson_obj_get(root, "translatedFrom"))) {
+            m.translatedFrom = from;
+        }
+        m.translationPending = yyjson_get_bool(yyjson_obj_get(root, "translationPending"));
+        if (m.translatedFrom.empty() && m.descriptionLang == "fr" && looksEnglish(m.description)) {
             m.descriptionLang = "en";
         }
         yyjson_val* genres = yyjson_obj_get(root, "genres");
@@ -125,8 +135,22 @@ MetadataService::MetadataService(INetwork& network, IStorage& storage, MetadataL
     : network_(network), storage_(storage), links_(std::move(links)), tempFolder_(std::move(tempFolder)) {}
 
 std::optional<GameMetadata> MetadataService::cached(const GameId& id) {
-    const auto text = storage_.setting(cacheKey(id));
+    auto text = storage_.setting(cacheKey(id));
+    for (const auto& older : previousCacheKeys(id)) {
+        if (!text) {
+            text = storage_.setting(older); // asked before: still shown until asked again
+        }
+    }
     return text ? parseMetadata(*text) : std::nullopt;
+}
+
+bool MetadataService::wanted(const Game& game, Picture kind, const std::string& url) const {
+    if (url.empty()) {
+        return false;
+    }
+    const auto& has = kind == Picture::Cover ? links_.hasCover : links_.hasBanner;
+    const auto& save = kind == Picture::Cover ? links_.saveCover : links_.saveBanner;
+    return save && !(has && has(game.id));
 }
 
 void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
@@ -134,14 +158,25 @@ void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
         done(false);
         return;
     }
-    if (storage_.setting(cacheKey(game.id)).has_value()) {
-        // Already asked. Only a cover that could not be downloaded last time is asked again.
-        const auto retry = storage_.setting(coverRetryKey(game.id));
-        if (retry && !retry->empty() && !(links_.hasCover && links_.hasCover(game.id))) {
-            download(game, *retry, false, std::move(done));
-            return;
+    const auto kept = storage_.setting(cacheKey(game.id));
+    const auto keptPage = kept ? parseMetadata(*kept) : std::nullopt;
+    if (kept.has_value() && !(keptPage && keptPage->translationPending)) {
+        // Already asked. Only a picture that could not be downloaded last time is asked again.
+        const std::string coverRetry = storage_.setting(coverRetryKey(game.id)).value_or("");
+        const std::string bannerRetry = storage_.setting(bannerRetryKey(game.id)).value_or("");
+        const bool banner = wanted(game, Picture::Banner, bannerRetry);
+        auto afterCover = [this, game, banner, bannerRetry, done = std::move(done)](bool changed) mutable {
+            if (banner) {
+                download(game, Picture::Banner, bannerRetry, changed, std::move(done));
+            } else {
+                done(changed);
+            }
+        };
+        if (wanted(game, Picture::Cover, coverRetry)) {
+            download(game, Picture::Cover, coverRetry, false, std::move(afterCover));
+        } else {
+            afterCover(false);
         }
-        done(false);
         return;
     }
     const std::string url = links_.endpoint + "?name=" + urlEncode(game.name) +
@@ -155,44 +190,58 @@ void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
         }
         const auto meta = parseMetadata(r.body);
         storage_.setSetting(cacheKey(game.id), r.body); // asked: not again, even when nothing was found
-        const bool coverWanted = meta && !meta->coverUrl.empty() && !(links_.hasCover && links_.hasCover(game.id));
-        if (!coverWanted) {
-            done(meta.has_value()); // the page (description, genres) is new
+        if (!meta) {
+            done(false);
             return;
         }
-        download(game, meta->coverUrl, true, std::move(done));
+        // The page (description, genres) is new; then the cover, then the banner, one after the other.
+        const std::string bannerUrl = meta->bannerUrl;
+        auto afterCover = [this, game, bannerUrl, done = std::move(done)](bool changed) mutable {
+            if (wanted(game, Picture::Banner, bannerUrl)) {
+                download(game, Picture::Banner, bannerUrl, changed, std::move(done));
+            } else {
+                done(changed);
+            }
+        };
+        if (wanted(game, Picture::Cover, meta->coverUrl)) {
+            download(game, Picture::Cover, meta->coverUrl, true, std::move(afterCover));
+        } else {
+            afterCover(true);
+        }
     });
 }
 
-void MetadataService::download(const Game& game, const std::string& url, bool pageIsNew,
-                               std::function<void(bool)> done) {
-    network_.get(url, {}, [this, game, url, pageIsNew, done = std::move(done)](HttpResponse r) {
-        if (r.status != 200 || r.body.empty() || !links_.saveCover) {
+void MetadataService::download(const Game& game, Picture kind, const std::string& url, bool changedBefore,
+                               std::function<void(bool)> then) {
+    network_.get(url, {}, [this, game, kind, url, changedBefore, then = std::move(then)](HttpResponse r) {
+        const std::string retryKey = kind == Picture::Cover ? coverRetryKey(game.id) : bannerRetryKey(game.id);
+        if (r.status != 200 || r.body.empty()) {
             // No network (status 0) or the image server is down (5xx): asked again next time.
-            // Any other answer (404…): the picture is gone, not asked again.
+            // Any other answer (404...): the picture is gone, not asked again.
             const bool tryAgain = r.status == 0 || r.status >= 500;
-            storage_.setSetting(coverRetryKey(game.id), tryAgain ? url : std::string());
-            done(pageIsNew); // no picture, but the page was kept
+            storage_.setSetting(retryKey, tryAgain ? url : std::string());
+            then(changedBefore); // no picture, but what came before stays
             return;
         }
-        storage_.setSetting(coverRetryKey(game.id), std::string());
+        storage_.setSetting(retryKey, std::string());
         std::error_code ec;
         std::filesystem::create_directories(tempFolder_, ec);
         std::string safe;
         for (const char c : game.id) {
             safe += ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) ? c : '-';
         }
-        const auto file = tempFolder_ / (safe + ".download");
+        const auto file = tempFolder_ / (safe + (kind == Picture::Cover ? ".download" : ".banner.download"));
         {
             std::ofstream out(file, std::ios::binary | std::ios::trunc);
             out.write(r.body.data(), static_cast<std::streamsize>(r.body.size()));
         }
-        // The player may have chosen a cover meanwhile: theirs wins.
-        if (!(links_.hasCover && links_.hasCover(game.id))) {
-            links_.saveCover(game.id, file);
+        // The player may have chosen a picture meanwhile: theirs wins.
+        bool saved = false;
+        if (wanted(game, kind, url)) {
+            saved = kind == Picture::Cover ? links_.saveCover(game.id, file) : links_.saveBanner(game.id, file);
         }
         std::filesystem::remove(file, ec);
-        done(true);
+        then(changedBefore || saved);
     });
 }
 

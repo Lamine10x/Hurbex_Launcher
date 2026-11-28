@@ -10,9 +10,18 @@
 #hero {
     position: absolute;
     top: 0; left: 0; right: 0;
-    height: 300dp;
+    height: 340dp;
     z-index: -1;
-    decorator: vertical-gradient(#1d2c55 #000000);
+    decorator: vertical-gradient(#1d2c55 #000000); /* replaced by the view-model (banner or colour) */
+}
+/* Over the banner: darker towards the bottom, so the name and the figures stay readable and the
+   picture melts into the black page. */
+#hero-shade {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 342dp;
+    z-index: -1;
+    decorator: vertical-gradient(#00000059 #000000);
 }
 #identity { display: flex; align-items: center; margin-bottom: 36dp; }
 .avatar {

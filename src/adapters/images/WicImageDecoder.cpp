@@ -164,4 +164,10 @@ bool WicCoverImages::makeCover(const std::filesystem::path& picture, const std::
     return writeWhole(target, encodeTga(*image));
 }
 
+bool WicCoverImages::makeBanner(const std::filesystem::path& picture, const std::filesystem::path& target) {
+    WicImageDecoder decoder;
+    const auto image = decoder.decodeCropped(picture, kBannerWidth, kBannerHeight);
+    return image && writeWhole(target, encodeTga(*image));
+}
+
 } // namespace hurbex

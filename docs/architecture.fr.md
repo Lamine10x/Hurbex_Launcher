@@ -87,11 +87,11 @@ ce qui touche Windows, le disque, le réseau ou une boutique s'y branche par une
 
 | Dossier | Contenu |
 |---|---|
-| `library/` | `LibraryService` (réunit toutes les boutiques, garde les choix du joueur), `LibraryQuery` (tris, saut par lettre, recherche sans casse ni accents), `GameSettings`, `CoverService` (jaquettes choisies ou importées par le joueur) |
+| `library/` | `LibraryService` (réunit toutes les boutiques, garde les choix du joueur), `LibraryQuery` (tris, saut par lettre, recherche sans casse ni accents), `GameSettings`, `CoverService` (jaquettes et bannières, téléchargées ou choisies par le joueur, et la teinte de chaque jaquette, `CoverTint`) |
 | `launch/` | `LaunchService` (lancement, repli automatique « ouvrir le launcher », ne ferme jamais un launcher pendant un jeu) et `GameProcessTracker` (retrouve le jeu démarré par sa boutique, suit les relances) |
 | `sessions/` | `SessionService` (chaque session, temps total), `PlayStats` (statistiques), `Progress` (XP, niveaux, badges) |
 | `saves/` | `SaveService` : copie, restauration avec copie de sécurité obligatoire, garder 5/10/20 copies |
-| `metadata/` | `MetadataService` : nom, description, genres et jaquette par la fonction Supabase, en cache local (marche hors ligne une fois récupéré) |
+| `metadata/` | `MetadataService` : nom, description, genres, jaquette et bannière par la fonction Supabase, en cache local (marche hors ligne une fois récupéré) |
 | `notifications/` | `NotificationService` |
 | `startup/` | `LauncherStartupService` : launchers lancés avec Windows, désactivés ou réactivés seulement sur demande |
 | `export/` | `DataExport` : les données du joueur en JSON et CSV |
@@ -152,8 +152,8 @@ Presque tout vit sur le PC du joueur ; le serveur ne garde que ce qui doit être
 | Sécurité | Fichier local, mode WAL | Row Level Security sur chaque table : un joueur ne lit que ses données et ce que ses amis partagent |
 | Hors ligne | Tout marche | Le social revient tout seul |
 
-À côté de la base, `%LOCALAPPDATA%\Hurbex` contient `covers/` (jaquettes téléchargées et
-choisies) et `saves/` (copies des sauvegardes des jeux).
+À côté de la base, `%LOCALAPPDATA%\Hurbex` contient `covers/` (jaquettes et bannières
+téléchargées ou choisies) et `saves/` (copies des sauvegardes des jeux).
 
 **Clés.** Les clés d'API secrètes (SteamGridDB, IGDB/Twitch, GG.deals) sont des secrets Supabase,
 jamais dans le dépôt ni dans l'appli. L'appli ne contient que l'adresse publique de Supabase et
@@ -165,7 +165,7 @@ la clé « anon » (`assets/online.json`) ; un fichier vide garde Hurbex entièr
 |---|---|
 | Jeux installés, dossiers, exécutables, mises à jour requises | Les fichiers locaux de chaque boutique |
 | Nom, description, genres | API de la boutique Steam (texte officiel, en français aussi, sans clé) ; IGDB en secours — par la fonction `metadata` |
-| Jaquettes | SteamGridDB, par la fonction `metadata` |
+| Jaquettes et bannières | SteamGridDB (« grids » et « heroes »), par la fonction `metadata` |
 | Prix et promos (v1.1) | GG.deals, cité avec un lien, par la fonction `deals` |
 | Emplacement des sauvegardes | Le dossier indiqué par le joueur ; le manifeste communautaire de Ludusavi est prévu |
 | Compte (v1.1) | Supabase Auth : Discord OAuth2, ou e-mail et mot de passe |

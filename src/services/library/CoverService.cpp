@@ -10,6 +10,7 @@ namespace {
 
 std::string key(const GameId& id) { return "game." + id + ".cover"; }
 std::string tintKey(const GameId& id) { return "game." + id + ".tint"; }
+std::string bannerKey(const GameId& id) { return "game." + id + ".banner"; }
 
 } // namespace
 
@@ -43,20 +44,53 @@ std::optional<std::filesystem::path> CoverService::cover(const GameId& id) {
     return it->second;
 }
 
+std::uint64_t CoverService::nextNumber() {
+    std::scoped_lock lock(mutex_);
+    // Time + counter: a new name every time, even for two imports in the same millisecond.
+    return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                          std::chrono::system_clock::now().time_since_epoch())
+                                          .count()) *
+               10 +
+           (counter_++ % 10);
+}
+
+std::optional<std::filesystem::path> CoverService::banner(const GameId& id) {
+    std::scoped_lock lock(mutex_);
+    auto it = banners_.find(id);
+    if (it == banners_.end()) {
+        const std::string text = storage_.setting(bannerKey(id)).value_or("");
+        it = banners_.emplace(id, text.empty() ? std::nullopt : std::optional(pathFromUtf8(text))).first;
+    }
+    std::error_code ec;
+    if (it->second && !std::filesystem::exists(*it->second, ec)) {
+        return std::nullopt;
+    }
+    return it->second;
+}
+
+bool CoverService::importBanner(const GameId& id, const std::filesystem::path& picture) {
+    std::error_code ec;
+    std::filesystem::create_directories(folder_, ec);
+    const auto target = folder_ / ("banner-" + fileName(id, nextNumber()));
+    if (!images_.makeBanner(picture, target)) {
+        return false;
+    }
+    const auto previous = banner(id);
+    {
+        std::scoped_lock lock(mutex_);
+        storage_.setSetting(bannerKey(id), pathToUtf8(target));
+        banners_[id] = target;
+    }
+    if (previous) {
+        removeOwnFile(*previous);
+    }
+    return true;
+}
+
 bool CoverService::importCover(const GameId& id, const std::filesystem::path& picture) {
     std::error_code ec;
     std::filesystem::create_directories(folder_, ec);
-    std::uint64_t number = 0;
-    {
-        std::scoped_lock lock(mutex_);
-        // Time + counter: a new name every time, even for two imports in the same millisecond.
-        number = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
-                                                std::chrono::system_clock::now().time_since_epoch())
-                                                .count()) *
-                     10 +
-                 (counter_++ % 10);
-    }
-    const auto target = folder_ / fileName(id, number);
+    const auto target = folder_ / fileName(id, nextNumber());
     if (!images_.makeCover(picture, target)) {
         return false;
     }

@@ -36,6 +36,8 @@ struct Setup {
     test::MemoryStorage storage;
     std::set<GameId> covers;              // games that have a cover
     std::map<GameId, std::string> saved;  // picture content given to saveCover
+    std::set<GameId> banners;             // games that have a banner
+    std::map<GameId, std::string> savedBanners;
     MetadataService service{network, storage,
                             MetadataLinks{kEndpoint, "anon-key",
                                           [this](const GameId& id) { return covers.contains(id); },
@@ -43,6 +45,13 @@ struct Setup {
                                               std::ifstream in(picture, std::ios::binary);
                                               saved[id] = std::string(std::istreambuf_iterator<char>(in), {});
                                               covers.insert(id);
+                                              return true;
+                                          },
+                                          [this](const GameId& id) { return banners.contains(id); },
+                                          [this](const GameId& id, const std::filesystem::path& picture) {
+                                              std::ifstream in(picture, std::ios::binary);
+                                              savedBanners[id] = std::string(std::istreambuf_iterator<char>(in), {});
+                                              banners.insert(id);
                                               return true;
                                           }},
                             dir.path() / "tmp"};
@@ -177,4 +186,105 @@ TEST_CASE("Metadata: a picture lost with the connection is asked again alone; a 
     s.network.asked.clear();
     s.service.fetch(other, [](bool) {});
     CHECK(s.network.asked.empty());
+}
+
+
+TEST_CASE("Metadata: the banner is read from the answer, only over https") {
+    const auto page = parseMetadata(R"({"banner":"https://cdn2.steamgriddb.com/hero/p2.png"})");
+    REQUIRE(page.has_value());
+    CHECK(page->bannerUrl == "https://cdn2.steamgriddb.com/hero/p2.png");
+    CHECK(parseMetadata(R"({"banner":"http://example.com/p2.png"})")->bannerUrl.empty());
+    CHECK(parseMetadata(R"({"banner":null})")->bannerUrl.empty()); // an older function: no banner
+}
+
+TEST_CASE("Metadata: the banner comes after the cover, each saved once", "[banner]") {
+    Setup s;
+    const auto game = portal();
+    s.network.answers[askUrl(game)] = {
+        200, R"({"cover":"https://cdn2.steamgriddb.com/grid/p2.png","banner":"https://cdn2.steamgriddb.com/hero/p2.png"})"};
+    s.network.answers["https://cdn2.steamgriddb.com/grid/p2.png"] = {200, "COVER"};
+    s.network.answers["https://cdn2.steamgriddb.com/hero/p2.png"] = {200, "BANNER"};
+
+    bool changed = false;
+    s.service.fetch(game, [&](bool ok) { changed = ok; });
+    CHECK(changed);
+    CHECK(s.saved.at(game.id) == "COVER");
+    CHECK(s.savedBanners.at(game.id) == "BANNER");
+    CHECK(s.network.asked.size() == 3); // the page, the cover, the banner
+
+    // A game that already has a banner: not downloaded again.
+    Setup other;
+    other.banners.insert(game.id);
+    other.network.answers = s.network.answers;
+    other.service.fetch(game, [](bool) {});
+    CHECK(other.savedBanners.empty());
+    CHECK(other.network.asked.size() == 2);
+}
+
+TEST_CASE("Metadata: a banner lost with the connection is asked again alone", "[banner]") {
+    Setup s;
+    const auto game = portal();
+    s.covers.insert(game.id);
+    s.network.answers[askUrl(game)] = {200, R"({"banner":"https://cdn2.steamgriddb.com/hero/p2.png"})"};
+    s.service.fetch(game, [](bool) {}); // the picture has no answer: no network
+    CHECK(s.savedBanners.empty());
+    CHECK(s.storage.settings.at(MetadataService::bannerRetryKey(game.id)) == "https://cdn2.steamgriddb.com/hero/p2.png");
+
+    s.network.asked.clear();
+    s.network.answers["https://cdn2.steamgriddb.com/hero/p2.png"] = {200, "BANNER"};
+    bool changed = false;
+    s.service.fetch(game, [&](bool ok) { changed = ok; });
+    CHECK(changed);
+    CHECK(s.savedBanners.at(game.id) == "BANNER");
+    REQUIRE(s.network.asked.size() == 1); // the picture alone, not the page
+    CHECK(s.storage.settings.at(MetadataService::bannerRetryKey(game.id)).empty());
+}
+
+TEST_CASE("Metadata: a page asked by an older version stays readable and is asked once more") {
+    Setup s;
+    const auto game = portal();
+    s.covers.insert(game.id);
+    s.storage.settings[MetadataService::previousCacheKeys(game.id)[1]] = R"({"description":"Old"})";
+    s.storage.settings[MetadataService::previousCacheKeys(game.id)[0]] = R"({"description":"Puzzles"})";
+    const auto old = s.service.cached(game.id);
+    REQUIRE(old.has_value());
+    CHECK(old->description == "Puzzles"); // shown meanwhile, offline too
+
+    s.network.answers[askUrl(game)] = {200, R"({"description":"Puzzles","banner":"https://cdn2.steamgriddb.com/hero/p2.png"})"};
+    s.network.answers["https://cdn2.steamgriddb.com/hero/p2.png"] = {200, "BANNER"};
+    s.service.fetch(game, [](bool) {});
+    CHECK(s.savedBanners.at(game.id) == "BANNER");
+    CHECK(s.storage.settings.contains(MetadataService::cacheKey(game.id)));
+}
+
+TEST_CASE("Metadata: a description translated by the function is marked, not taken for English") {
+    const auto page = parseMetadata(
+        R"({"description":"Un jeu de puzzles.","descriptionLang":"fr","translatedFrom":"en","translationPending":false})");
+    REQUIRE(page.has_value());
+    CHECK(page->translatedFrom == "en");
+    CHECK(page->descriptionLang == "fr");
+    CHECK_FALSE(page->translationPending);
+    // An older function says nothing about translations.
+    const auto old = parseMetadata(R"({"description":"Puzzles"})");
+    CHECK(old->translatedFrom.empty());
+    CHECK_FALSE(old->translationPending);
+}
+
+TEST_CASE("Metadata: a translation that failed (quota) is asked again at the next scan") {
+    Setup s;
+    const auto game = portal();
+    s.covers.insert(game.id);
+    s.network.answers[askUrl(game)] = {200, R"({"description":"Puzzles","descriptionLang":"en","translationPending":true})"};
+    s.service.fetch(game, [](bool) {});
+    REQUIRE(s.service.cached(game.id).has_value());
+    CHECK(s.service.cached(game.id)->description == "Puzzles"); // the original is shown meanwhile
+
+    s.network.answers[askUrl(game)] = {
+        200, R"({"description":"Des puzzles","descriptionLang":"fr","translatedFrom":"en","translationPending":false})"};
+    s.service.fetch(game, [](bool) {});
+    CHECK(s.network.asked.size() == 2); // asked again
+    CHECK(s.service.cached(game.id)->description == "Des puzzles");
+
+    s.service.fetch(game, [](bool) {});
+    CHECK(s.network.asked.size() == 2); // translated: not asked again
 }

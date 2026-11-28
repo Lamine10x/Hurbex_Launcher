@@ -15,6 +15,10 @@ public:
     // cover, scales it down and writes it to `target`. Returns false when the picture cannot be
     // read or the file cannot be written. Slow (disk): never call it on the UI thread.
     virtual bool makeCover(const std::filesystem::path& picture, const std::filesystem::path& target) = 0;
+
+    // The same for a banner, the wide picture at the top of the profile: its middle is kept with
+    // the 31:10 shape of a SteamGridDB "hero" (1920 x 620), scaled down, square corners.
+    virtual bool makeBanner(const std::filesystem::path& picture, const std::filesystem::path& target) = 0;
 };
 
 } // namespace hurbex

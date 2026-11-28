@@ -8,7 +8,9 @@
 <!-- Local profile (mockup screen Profil). Data: ProfileViewModel (data model "profile").
      Linked accounts and "available for coop" need an account: v1.1. -->
 <body data-model="profile">
-    <div id="hero"></div>
+    <!-- The band at the top: the most played game's banner (or a gradient of its colour). -->
+    <div id="hero" data-style-decorator="hero"></div>
+    <div id="hero-shade"></div>
     <span class="back" data-event-click="back()"><span class="icon i-back"></span><span>nav.home</span></span>
     <div id="page">
         <div id="identity">
