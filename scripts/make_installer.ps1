@@ -21,7 +21,15 @@ $iscc = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw "Inno Setup not found: install it from https://jrsoftware.org/isinfo.php" }
 
-# 3. The release build, then the installer.
+# 3. Files not committed would go into the installer too (work in progress, a debug switch…).
+#    The installers given to players are made by .github/workflows/release.yml, from the tag only.
+$changes = git -C $root status --porcelain --untracked-files=no -- src ui assets installer CMakeLists.txt vcpkg.json
+if ($changes) {
+    Write-Warning "Changes not committed will be in this installer (fine for a local test, never for a release):"
+    $changes | ForEach-Object { Write-Warning "  $_" }
+}
+
+# 4. The release build, then the installer.
 Push-Location $root
 try {
     cmake --preset release

@@ -115,13 +115,14 @@ bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int modifie
             return false;
         }
     }
+#ifndef NDEBUG
+    // Development keys only: never in the version given to players.
     if (key == Rml::Input::KI_F8) { // F8 : recharger les styles pendant le développement
         for (int i = 0; i < context->GetNumDocuments(); ++i) {
             context->GetDocument(i)->ReloadStyleSheet();
         }
         return false;
     }
-#ifndef NDEBUG
     if (key == Rml::Input::KI_F7 && g_shortcuts.launch != nullptr) {
         // F7 (debug): pretend the running games ended (demo games never end on their own).
         for (const auto& id : g_shortcuts.launch->runningGames()) {
