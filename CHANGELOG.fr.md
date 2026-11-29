@@ -6,7 +6,7 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com) ; les versions suivent le
 [versionnage sémantique](https://semver.org/lang/fr/).
 
-## Pas encore publié — vers la v1.0 (objectif : 5 décembre 2026)
+## 1.0.0 — 2026-12-05
 
 ### Ajouté
 - Bibliothèque des jeux installés de Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox,
@@ -40,3 +40,4 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
   une confirmation).
 - Une jaquette perdue avec la connexion est redemandée.
 - « Jaquette d'origine » n'efface plus la jaquette téléchargée : elle oublie seulement celle choisie par le joueur.
+- Un fichier son manquant ne peut plus faire lire à Hurbex de la mémoire déjà libérée (miniaudio, trouvé par AddressSanitizer).

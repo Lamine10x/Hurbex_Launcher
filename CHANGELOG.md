@@ -5,7 +5,7 @@
 What changes in each version of Hurbex, for players. Format inspired by
 [Keep a Changelog](https://keepachangelog.com); versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased — towards v1.0 (target: 5 December 2026)
+## 1.0.0 — 2026-12-05
 
 ### Added
 - Library of installed games from Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox,
@@ -36,3 +36,4 @@ What changes in each version of Hurbex, for players. Format inspired by
 - Games whose executable requires administrator rights now start (Windows asks for confirmation).
 - A cover lost with the connection is asked for again.
 - "Original cover" no longer removes the downloaded cover: it only forgets the one the player chose.
+- A missing sound file can no longer make Hurbex read freed memory (miniaudio, found by AddressSanitizer).
