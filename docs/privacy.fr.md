@@ -2,7 +2,7 @@
 
 # Politique de confidentialité
 
-*Dernière mise à jour : 30 novembre 2026 — Hurbex v1.0.*
+*Dernière mise à jour : 29 novembre 2026 — Hurbex v1.0.*
 
 Hurbex est local d'abord : ta bibliothèque, ton temps de jeu et tes sauvegardes restent sur ton
 PC. Cette politique dit ce qui reste sur le PC, ce qui part en ligne, pourquoi, et quels sont tes

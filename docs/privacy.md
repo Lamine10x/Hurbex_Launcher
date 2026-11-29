@@ -2,7 +2,7 @@
 
 # Privacy policy
 
-*Last updated: 30 November 2026 — Hurbex v1.0.*
+*Last updated: 29 November 2026 — Hurbex v1.0.*
 
 Hurbex is local first: your library, your playtime and your saves stay on your PC. This policy
 says what stays on the PC, what goes online, why, and what your rights are. The same text is in
