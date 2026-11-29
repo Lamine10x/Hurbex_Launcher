@@ -63,6 +63,9 @@ public:
 
     bool bind(Rml::Context& context);
     void refresh(); // when the screen is shown
+    // A scan of the library ended: the games counted in each local folder and the hidden games
+    // are counted again (the screen may be open while the scan runs).
+    void libraryChanged();
     // Opens the screen on this section ("library", "keys"…), e.g. "All shortcuts" of the home screen.
     void showSection(const Rml::String& name);
     // The version of this Hurbex ("1.0.0"), shown under the update switch.

@@ -256,6 +256,15 @@ void SettingsViewModel::onNewFolder(Rml::DataModelHandle, Rml::Event&, const Rml
     newFolder_ = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
 }
 
+void SettingsViewModel::libraryChanged() {
+    updateFolderRows();
+    hiddenCount_ = actions_.hiddenGames ? actions_.hiddenGames() : 0;
+    if (model_) {
+        model_.DirtyVariable("folders");
+        model_.DirtyVariable("hidden_count");
+    }
+}
+
 void SettingsViewModel::updateFolderRows() {
     folderRows_.clear();
     for (const auto& f : folders_) {

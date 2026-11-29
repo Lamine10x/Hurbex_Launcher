@@ -907,11 +907,21 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         screens.show(hurbex::Screen::Home);
     }
 
+    // After every scan, whoever asked for it: the covers of new games, and the counts of the
+    // Settings screen (it may be open while its "Scan" button works).
+    app.afterEveryScan = [fetchCovers, &settingsPage] {
+        fetchCovers();
+        settingsPage.libraryChanged();
+    };
+
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
     if (keys::readSwitch(settingOf(keys::kScanOnStart), true)) {
         app.refreshLibraryInBackground([&home] { home.refresh(); });
     }
-    app.watchLocalFolders([&home] { home.refresh(); });
+    app.watchLocalFolders([&home, &settingsPage] {
+        home.refresh();
+        settingsPage.libraryChanged();
+    });
 
     // Render on demand (FrameScheduler.h): no frame is drawn while nothing moves.
     hurbex::FrameScheduler frames;

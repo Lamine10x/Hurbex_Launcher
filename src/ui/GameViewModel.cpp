@@ -397,9 +397,13 @@ void GameViewModel::onSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::V
     saveProperties();
     confirmRestore_ = -1;
     model_.DirtyVariable("confirm_restore");
-    // Said at once: a whole drive or Documents is never copied nor replaced.
+    // Said at once: a whole drive or Documents is never copied nor replaced. A good folder
+    // typed after it takes the warning away (it would still read as refused).
     if (!saveFolder_.empty() && !saveFolderAllowed()) {
         setStatus("game.saves_folder_refused");
+    } else if (status_ == tr_.tr("game.saves_folder_refused")) {
+        status_.clear();
+        model_.DirtyVariable("status");
     }
 }
 
