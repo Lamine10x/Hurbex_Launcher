@@ -5,11 +5,18 @@
 namespace hurbex::vdf {
 namespace {
 
+// Steam's files have 3 or 4 levels. A deeper text is broken (or made to crash Hurbex: each
+// level is one more call, and thousands of them overflow the stack): rejected.
+constexpr int kMaxDepth = 32;
+
 class Parser {
 public:
     explicit Parser(std::string_view text) : s_(text) {}
 
-    bool parseBlock(Node& node, bool topLevel) {
+    bool parseBlock(Node& node, bool topLevel, int depth = 0) {
+        if (depth > kMaxDepth) {
+            return false;
+        }
         while (true) {
             skipSpaceAndComments();
             if (pos_ >= s_.size()) {
@@ -29,7 +36,7 @@ public:
             skipSpaceAndComments();
             if (pos_ < s_.size() && s_[pos_] == '{') {
                 ++pos_;
-                if (!parseBlock(node.children[*key], false)) {
+                if (!parseBlock(node.children[*key], false, depth + 1)) {
                     return false;
                 }
             } else {
