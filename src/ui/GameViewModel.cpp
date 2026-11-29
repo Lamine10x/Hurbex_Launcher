@@ -90,6 +90,7 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("sessions", &sessionRows_);
     ctor.Bind("collections", &collections_);
     ctor.Bind("saves", &saves_);
+    ctor.Bind("confirm_restore", &confirmRestore_);
     ctor.BindEventCallback("back", &GameViewModel::onBack, this);
     ctor.BindEventCallback("play", &GameViewModel::onPlay, this);
     ctor.BindEventCallback("play_launcher", &GameViewModel::onPlayLauncher, this);
@@ -128,6 +129,7 @@ void GameViewModel::open(const GameId& id) {
     }
     tab_ = "overview";
     status_.clear();
+    confirmRestore_ = -1;
     refresh();
 }
 
@@ -342,6 +344,8 @@ void GameViewModel::onFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::Var
 
 void GameViewModel::onTab(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
     tab_ = argText(args);
+    confirmRestore_ = -1; // a "Restore" clicked once, then another tab: asked again
+    model_.DirtyVariable("confirm_restore");
     hurbex::play(sound_, "ui/tap.wav");
     model_.DirtyVariable("tab");
 }
@@ -391,6 +395,16 @@ void GameViewModel::onArguments(Rml::DataModelHandle, Rml::Event&, const Rml::Va
 void GameViewModel::onSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
     saveFolder_ = argText(args);
     saveProperties();
+    confirmRestore_ = -1;
+    model_.DirtyVariable("confirm_restore");
+    // Said at once: a whole drive or Documents is never copied nor replaced.
+    if (!saveFolder_.empty() && !saveFolderAllowed()) {
+        setStatus("game.saves_folder_refused");
+    }
+}
+
+bool GameViewModel::saveFolderAllowed() const {
+    return !actions_.saveFolderAllowed || actions_.saveFolderAllowed(properties_.saveFolder, game_.installDir);
 }
 
 void GameViewModel::onAdmin(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
@@ -412,6 +426,12 @@ void GameViewModel::onBackup(Rml::DataModelHandle, Rml::Event&, const Rml::Varia
         setStatus("game.saves_no_folder");
         return;
     }
+    if (!saveFolderAllowed()) {
+        setStatus("game.saves_folder_refused");
+        return;
+    }
+    confirmRestore_ = -1;
+    model_.DirtyVariable("confirm_restore");
     setStatus("game.saves_working");
     const GameId id = game_.id;
     actions_.backup(id, properties_.saveFolder, [this, id](bool ok) {
@@ -432,6 +452,24 @@ void GameViewModel::onRestore(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
         setStatus("game.saves_no_folder");
         return;
     }
+    if (!saveFolderAllowed()) {
+        setStatus("game.saves_folder_refused");
+        return;
+    }
+    if (launch_.isRunning(game_.id)) {
+        setStatus("game.saves_in_game"); // the game would write over the restored files
+        return;
+    }
+    // First click: say what will be replaced; the second click on the same copy restores it.
+    if (confirmRestore_ != i) {
+        confirmRestore_ = i;
+        model_.DirtyVariable("confirm_restore");
+        status_ = tr_.tr("game.saves_confirm") + " " + saveFolder_;
+        model_.DirtyVariable("status");
+        return;
+    }
+    confirmRestore_ = -1;
+    model_.DirtyVariable("confirm_restore");
     setStatus("game.saves_working");
     const GameId id = game_.id;
     // SaveService makes a safety copy of the current saves first (never overwritten without one).

@@ -27,6 +27,7 @@ App::App(UiDispatcher& d, bool demo) : dispatcher(d) {
     launch = std::make_unique<LaunchService>(platforms, system, bus);
     sessions = std::make_unique<SessionService>(*storage, bus);
     saves = std::make_unique<SaveService>(*storage, bus, data / "saves");
+    saves->setProtectedFolders(paths::protectedFolders()); // never a whole Documents as a saves folder
 
     // Quand un jeu lancé directement démarre, on surveille sa fin.
     bus.subscribe<events::PartieCommencee>([this](const events::PartieCommencee& e) {

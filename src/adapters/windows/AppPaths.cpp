@@ -47,6 +47,31 @@ std::vector<std::filesystem::path> fixedDrives() {
     return drives;
 }
 
+std::vector<std::filesystem::path> protectedFolders() {
+    // KF_FLAG_DEFAULT (no KF_FLAG_CREATE): never create a folder only to protect it.
+    const auto known = [](REFKNOWNFOLDERID id) {
+        PWSTR raw = nullptr;
+        std::filesystem::path out;
+        if (SUCCEEDED(SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, nullptr, &raw))) {
+            out = raw;
+        }
+        CoTaskMemFree(raw);
+        return out;
+    };
+    std::vector<std::filesystem::path> folders;
+    for (const KNOWNFOLDERID& id : {FOLDERID_Profile, FOLDERID_UserProfiles, FOLDERID_Public, FOLDERID_Documents,
+                                    FOLDERID_Desktop, FOLDERID_Downloads, FOLDERID_Pictures, FOLDERID_Videos,
+                                    FOLDERID_Music, FOLDERID_SavedGames, FOLDERID_LocalAppData,
+                                    FOLDERID_RoamingAppData, FOLDERID_LocalAppDataLow, FOLDERID_ProgramData,
+                                    FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86, FOLDERID_Windows,
+                                    FOLDERID_UserProgramFiles}) {
+        if (auto folder = known(id); !folder.empty()) {
+            folders.push_back(std::move(folder));
+        }
+    }
+    return folders;
+}
+
 std::filesystem::path executableDir() {
     std::wstring buffer(MAX_PATH, L'\0');
     DWORD n = 0;

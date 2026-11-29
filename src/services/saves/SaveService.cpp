@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <chrono>
 #include <ctime>
+#include <cwctype>
 #include <format>
+#include <string>
 #include <system_error>
 #include <vector>
 
@@ -49,14 +51,66 @@ std::uint64_t folderSize(const fs::path& dir) {
     return total;
 }
 
+// One spelling per folder: "C:\Games\X\\" and "c:/games/x" are the same folder on Windows.
+std::wstring comparable(const fs::path& folder) {
+    std::wstring text = folder.lexically_normal().generic_wstring();
+    std::ranges::transform(text, text.begin(), [](wchar_t c) { return static_cast<wchar_t>(std::towlower(c)); });
+    while (text.size() > 1 && text.back() == L'/' && !(text.size() == 3 && text[1] == L':')) {
+        text.pop_back(); // "c:/games/" -> "c:/games", but "c:/" stays a drive
+    }
+    return text;
+}
+
+// Is `inner` the folder `outer` itself, or somewhere inside it?
+bool sameOrInside(const std::wstring& inner, const std::wstring& outer) {
+    if (outer.empty() || !inner.starts_with(outer)) {
+        return false;
+    }
+    return inner.size() == outer.size() || outer.back() == L'/' || inner[outer.size()] == L'/';
+}
+
 } // namespace
+
+SaveFolderProblem checkSaveFolder(const fs::path& folder, const std::vector<fs::path>& protectedFolders) {
+    if (folder.empty()) {
+        return SaveFolderProblem::Empty;
+    }
+    if (!folder.is_absolute()) {
+        return SaveFolderProblem::NotAbsolute;
+    }
+    if (!folder.lexically_normal().has_relative_path()) {
+        return SaveFolderProblem::TooBroad; // "C:\\", "\\server\share": a whole drive
+    }
+    const auto self = comparable(folder);
+    for (const auto& kept : protectedFolders) {
+        if (!kept.empty() && sameOrInside(comparable(kept), self)) {
+            return SaveFolderProblem::TooBroad; // Documents itself, or C:\Users that contains it
+        }
+    }
+    return SaveFolderProblem::None;
+}
 
 SaveService::SaveService(IStorage& storage, EventBus& bus, fs::path backupRoot)
     : storage_(storage), bus_(bus), root_(std::move(backupRoot)) {}
 
+SaveFolderProblem SaveService::check(const fs::path& saveDir, const fs::path& gameFolder) const {
+    auto kept = protected_;
+    kept.push_back(gameFolder); // the game's folder itself: a restore would replace the game
+    const auto problem = checkSaveFolder(saveDir, kept);
+    if (problem != SaveFolderProblem::None) {
+        return problem;
+    }
+    // Inside Hurbex's own copies: a restore would mix the copies up.
+    if (!root_.empty() && (sameOrInside(comparable(saveDir), comparable(root_)) ||
+                           sameOrInside(comparable(root_), comparable(saveDir)))) {
+        return SaveFolderProblem::TooBroad;
+    }
+    return SaveFolderProblem::None;
+}
+
 std::optional<SaveCopy> SaveService::backup(const GameId& game, const fs::path& saveDir, bool automatic) {
     std::error_code ec;
-    if (!fs::is_directory(saveDir, ec)) {
+    if (check(saveDir) != SaveFolderProblem::None || !fs::is_directory(saveDir, ec)) {
         return std::nullopt;
     }
     const auto now = std::chrono::system_clock::now();
@@ -82,9 +136,9 @@ std::optional<SaveCopy> SaveService::backup(const GameId& game, const fs::path& 
     return copy;
 }
 
-bool SaveService::restore(const SaveCopy& copy, const fs::path& saveDir) {
+bool SaveService::restore(const SaveCopy& copy, const fs::path& saveDir, const fs::path& gameFolder) {
     std::error_code ec;
-    if (!fs::is_directory(copy.location, ec)) {
+    if (check(saveDir, gameFolder) != SaveFolderProblem::None || !fs::is_directory(copy.location, ec)) {
         return false;
     }
     // 1. Copie de sécurité de l'état actuel (obligatoire).
@@ -93,11 +147,39 @@ bool SaveService::restore(const SaveCopy& copy, const fs::path& saveDir) {
             return false; // pas de copie de sécurité = pas de restauration
         }
     }
-    // 2. Remplacement par la copie choisie.
-    fs::remove_all(saveDir, ec);
+    // 2. The current saves are moved aside in one step: nothing is deleted yet. Windows refuses
+    //    it while a file inside is open (the game is running): then nothing changed at all.
+    fs::path aside;
+    if (fs::exists(saveDir, ec)) {
+        aside = saveDir;
+        aside += L".hurbex-old";
+        for (int n = 2; fs::exists(aside, ec); ++n) {
+            aside = saveDir;
+            aside += std::format(L".hurbex-old-{}", n);
+        }
+        fs::rename(saveDir, aside, ec);
+        if (ec) {
+            return false;
+        }
+    }
+    // 3. The chosen copy goes in. On failure: the half-made folder (Hurbex's own) goes, the old saves come back.
     fs::create_directories(saveDir, ec);
-    fs::copy(copy.location, saveDir, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
-    return !ec;
+    if (!ec) {
+        fs::copy(copy.location, saveDir, fs::copy_options::recursive, ec);
+    }
+    if (ec) {
+        std::error_code ignored;
+        fs::remove_all(saveDir, ignored);
+        if (!aside.empty()) {
+            fs::rename(aside, saveDir, ignored);
+        }
+        return false;
+    }
+    // 4. Only now the old saves are deleted: they are in the safety copy of step 1.
+    if (!aside.empty()) {
+        fs::remove_all(aside, ec);
+    }
+    return true;
 }
 
 void SaveService::prune(const GameId& game) {

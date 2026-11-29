@@ -507,9 +507,15 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     };
     gameActions.restore = [&app, &background](const hurbex::SaveCopy& copy, const std::filesystem::path& folder,
                                               std::function<void(bool)> done) {
+        // The game's own folder is never a saves folder (a restore would replace the game).
+        const auto game = app.library->find(copy.game);
+        const auto gameFolder = game ? game->installDir : std::filesystem::path();
         auto ok = std::make_shared<bool>(false);
-        background.run([&app, copy, folder, ok] { *ok = app.saves->restore(copy, folder); },
+        background.run([&app, copy, folder, gameFolder, ok] { *ok = app.saves->restore(copy, folder, gameFolder); },
                        [ok, done] { done(*ok); });
+    };
+    gameActions.saveFolderAllowed = [&app](const std::filesystem::path& folder, const std::filesystem::path& gameFolder) {
+        return app.saves->check(folder, gameFolder) == hurbex::SaveFolderProblem::None;
     };
     gameActions.pathExists = [&background](const std::filesystem::path& path, std::function<void(bool)> done) {
         auto exists = std::make_shared<bool>(true);

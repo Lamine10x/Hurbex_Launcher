@@ -142,6 +142,8 @@ textarea.note:focus, input.text:focus { border-color: #a3a3a3; }
 .table .c2 { width: 160dp; font-family: Oxanium; }
 .table .c3 { width: 140dp; font-family: Oxanium; }
 .button.small { padding: 4dp 12dp; font-size: 12dp; }
+/* "Restore" clicked once: the second click replaces the saves (GameViewModel::onRestore). */
+.button.confirm { color: #ffb4a8; border-color: #ffb4a8; }
 .actions-row { margin-bottom: 18dp; }
 .actions-row .small { margin-left: 12dp; }
 
