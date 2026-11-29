@@ -38,6 +38,14 @@ struct SoundPlayer::Engine {
 namespace {
 constexpr float kMusicGain = 0.35F;         // the music stays well under the interface sounds
 constexpr ma_uint64 kMusicFadeInMs = 2000;  // soft start
+
+// miniaudio 0.11.25 reads memory it has just freed when a file cannot be opened (found by
+// AddressSanitizer, miniaudio.h: ma_resource_manager_data_buffer_init_ex, "done:" block). So a
+// missing file never reaches miniaudio: we check it first.
+bool fileExists(const std::filesystem::path& path) {
+    std::error_code error;
+    return std::filesystem::is_regular_file(path, error);
+}
 } // namespace
 
 SoundPlayer::SoundPlayer(std::filesystem::path sfxDir, std::filesystem::path musicDir)
@@ -61,6 +69,9 @@ bool SoundPlayer::load(const std::string& name) {
     }
     if (engine_->sounds.contains(name)) {
         return true;
+    }
+    if (!fileExists(dir_ / name)) {
+        return false; // son manquant : on ne bloque jamais l'interface pour ça
     }
     auto sound = std::make_unique<ma_sound>();
     const std::wstring path = (dir_ / name).wstring();
@@ -97,6 +108,9 @@ void SoundPlayer::playMusic(const std::string& name) {
         return; // already playing this track
     }
     stopMusic();
+    if (!fileExists(musicDir_ / name)) {
+        return; // no music file (yet): silence, never an error on screen
+    }
     auto track = std::make_unique<ma_sound>();
     const std::wstring path = (musicDir_ / name).wstring();
     if (ma_sound_init_from_file_w(&engine_->engine, path.c_str(), MA_SOUND_FLAG_STREAM, nullptr, nullptr,
