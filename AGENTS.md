@@ -11,7 +11,7 @@ and keeps the other launchers closed when they are not needed.
 Read before a big change: [docs/product.md](docs/product.md) (what it does, requirement IDs such as
 F-LA-01), [docs/architecture.md](docs/architecture.md) (how the code is organised),
 [docs/decisions.md](docs/decisions.md) (why), [docs/roadmap.md](docs/roadmap.md) (what comes when).
-Features planned for later (emulators, cloud saves, more languages) are described in
+Features planned for later (emulators, launcher manager, acquisition engine, Linux and macOS, cloud saves, more languages) are described in
 the roadmap: keep the architecture ready for them, but do not build them before their version.
 
 ## Stack (do not change without asking)
@@ -36,6 +36,7 @@ Measured with the benchmark (bench/README.md).
 ## Architecture
 - Layers: src/core (domain, ports, event bus) <- src/services <- src/ui; src/platforms and src/adapters implement the core ports; src/app wires everything
 - core includes nothing from Windows, RmlUi, SQLite or Supabase; every module is its own CMake target (cmake/HurbexModule.cmake)
+- No Windows code outside src/adapters and src/platforms: services and ui/logic include no Windows header either (prepares the Linux and macOS port, v2.0)
 - Each module exposes its headers in `<module>/include/hurbex/...`: a module only sees the headers of the modules it depends on
 - One platform = one folder src/platforms/<name> implementing IPlatform, registered in src/app/Composition.cpp
 - Modules talk through events (core/Events.h, core/EventBus.h), not direct calls

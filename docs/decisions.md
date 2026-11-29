@@ -25,6 +25,8 @@ end of their section.
 | 2026-11-28 | **"Join" moves to v1.2**, with three levels: join the session (Steam's official links, when joinable), launch to join (most games: finish from the game's own friends list), nothing for solo games; games classified solo / multiplayer / co-op from Steam categories and IGDB game modes. v1.1 keeps accounts, friends, presence, chat and invitations | A launcher cannot join a session for every game: only the game or its store can. The button must promise only what will happen |
 | 2026-11-10 | Discord friends imported only if Discord grants Social SDK access (`relationships.read`); otherwise suggestions from shared Discord servers (`guilds`), add by name and invitation link | Discord restricts the friends list |
 | 2026-11-27 | **Two ways to log in**, both through Supabase Auth: Discord (the simplest, recommended) or an **e-mail and a password**. Basic protection first (e-mail confirmation, 8 characters minimum, Supabase's rate limits); stronger security later | Not every player uses Discord. Supabase Auth keeps only a hash of the password, Hurbex never stores it |
+| 2026-11-29 | **v1.1 syncs nothing personal**: only the profile, the "Playing" presence and what the player chooses to share go online; the library and the sessions stay on the PC (F-PL-08) | Local first; no sync means no conflict between local and online data |
+| 2026-11-29 | **Beta follow-up (v1.0.x)**: local log, "Report a problem" as a pre-filled GitHub issue the player reads first, crash reports sent only with consent (F-RA-01 to 04) | Beta testers need a simple way to report; no data leaves the PC without their agreement |
 
 ## Technical
 
@@ -44,6 +46,8 @@ end of their section.
 | 2026-11-27 | **Interface size** setting: Auto (follows the window, up to 125 %), Normal, Large (115 %), Larger (130 %), on top of Windows' scale, reduced when the screens would not fit | Testers found the text too small on some big screens |
 | 2026-11-27 | A game whose executable requires administrator rights is started elevated (Windows confirmation) instead of failing | Some local games refused to start |
 | 2026-11-28 | **Updates of Hurbex made in-house** instead of WinSparkle: the latest GitHub release, an installer signed with ECDSA P-256 (key kept as a GitHub secret, signature checked with Windows' CNG), offered in the header and installed only when the player says so and no game runs | No new library or DLL: Windows already has HTTPS and signature checking. The installer is not code-signed yet, so this signature is what proves it comes from the project |
+| 2026-11-29 | **No Windows code outside the adapters and platforms**, from now on: `core`, `services` and `ui/logic` include no Windows header | Prepares the Linux and macOS port (v2.0): replacing adapters, not rewriting Hurbex |
+| 2026-11-29 | Downloads (v1.5) over **WinHTTP**, not libcurl; libtorrent-rasterbar (BitTorrent) and libarchive (archives), both BSD, to be confirmed after measuring their size | No duplicate HTTP library; the installer must stay under 25 MB |
 
 ## Later features
 
@@ -54,5 +58,8 @@ end of their section.
 | 2026-10-25 | **Cloud saves** only for games without a store cloud (local folder, emulators…), never for games already synced (Steam Cloud…); optional, needs an account | Two clouds on the same save would conflict |
 | 2026-11-27 | **Translation of game descriptions** (English ↔ French) after the login (v1.1), through a server function, cached locally; then more interface languages | Many descriptions only exist in English; the key must stay on the server |
 | 2026-11-27 | Translation **moved into v1**, with **MyMemory** (free, no key, no card; 50,000 characters a day with a contact e-mail kept as a server secret). Each translation kept in a shared table (`translations`), so a description is translated once for everyone; marked "translated automatically" in the app | Completely free; the shared table keeps the daily quota enough. Behind one function, so the service can change later (Cloudflare, DeepL) |
+| 2026-11-29 | **Order after v1.2**: v1.3 consolidation (March 2027), v1.4 launcher manager (April), v1.5 acquisition engine (May → July), v2.0 Linux and macOS (August → October), v2.x community ecosystem; about one step a month, a version ships only when its checklist is green | One visible step at a time; quality before the calendar |
+| 2026-11-29 | **Acquisition engine (v1.5)** on Hydra's model, simpler and more automatic: games listed in a Catalogue, direct download links added by the community or fetched from built-in sources by a server API, community sources as JSON manifests; Hurbex hosts no game file. Sources are untrusted until validated, no script runs automatically, every installation is confirmed, links can be reported and removed | Getting a game becomes as simple as launching it |
+| 2026-11-29 | **Hurbex on Linux and macOS in v2.0**; Windows keeps Win32 + Direct3D 11, the other systems use SDL3; no FPS where it cannot be measured without injection | More players, the same account and friends everywhere; the Windows budgets stay measured |
 
 The details of each later feature are in [roadmap.md](roadmap.md).

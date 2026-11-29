@@ -67,8 +67,11 @@ active de la mémoire des autres launchers et les amis intégrés.
 - **v1.1 (vers fin janvier 2027)** — connexion avec Discord ou avec un e-mail et un mot de passe, profil en ligne, amis (dont amis
   Discord et Steam), chat, invitations, parties prévues, comptes de boutique liés, wishlist avec
   la meilleure offre légale, vue Étagère.
-- **Plus tard** — voir [roadmap.fr.md](roadmap.fr.md) : émulateurs (v1.2), traduction des
-  descriptions de jeux, d'autres langues, sauvegardes cloud, manette et mode TV.
+- **v1.0.x (décembre 2026)** — suivi de la bêta : journal local, « Signaler un problème »,
+  rapports de plantage avec accord, guide du joueur (section 6.13).
+- **Plus tard** — voir [roadmap.fr.md](roadmap.fr.md) : rejoindre un ami et émulateurs (v1.2),
+  consolidation (v1.3), gestionnaire de launchers (v1.4), moteur d'acquisition (v1.5), Linux et
+  macOS (v2.0), écosystème communautaire et sauvegardes cloud (v2.x).
 
 ### Jamais (des choix, pas des oublis)
 
@@ -78,7 +81,7 @@ active de la mémoire des autres launchers et les amis intégrés.
 | Succès des boutiques | Remplacés par les badges et niveaux Hurbex |
 | Injection dans les jeux, contournement d'anti-triche, de connexion ou de protection | Risque de bannissement, conditions d'utilisation |
 | Saisir un mot de passe de boutique dans Hurbex | Les connexions se font seulement sur les pages officielles |
-| macOS et Linux | Windows 10 et 11 seulement |
+| macOS et Linux (avant la v2.0) | Windows 10 et 11 seulement jusqu'au portage prévu en v2.0 ([roadmap.fr.md](roadmap.fr.md)) |
 
 ## 5. La boucle principale
 
@@ -99,6 +102,8 @@ La colonne Version dit quand une exigence arrive.
 | F-PL-04 | Jaquette générée quand aucune info n'existe en ligne | v1 |
 | F-PL-05 | Connexion avec Discord (page OAuth2 officielle dans le navigateur ; Hurbex ne voit jamais le mot de passe Discord). Le compte est créé avec le pseudo et l'avatar Discord (modifiables), puis un @username unique (3 à 20 caractères, a-z 0-9 _ .) et une bio de 140 caractères | v1.1 |
 | F-PL-06 | Compte e-mail et mot de passe : inscription avec un e-mail et un mot de passe (8 caractères minimum), confirmation de l'e-mail, « Mot de passe oublié » par un lien envoyé par e-mail, puis le même @username et la même bio qu'en F-PL-05. Le mot de passe ne part que vers Supabase Auth (HTTPS), qui n'en garde qu'une empreinte ; Hurbex ne le garde jamais. Les amis Discord demandent une connexion Discord | v1.1 |
+| F-PL-07 | La session de connexion est gardée de façon sûre sur le PC (jeton chiffré par Windows, DPAPI), renouvelée toute seule ; « Se déconnecter » l'efface | v1.1 |
+| F-PL-08 | Ce qui va en ligne : seulement le profil, la présence « Joue à » et ce que le joueur choisit de partager (badges, wishlist, temps de jeu). La bibliothèque et les sessions restent sur le PC : pas de synchronisation, donc pas de conflit à gérer | v1.1 |
 
 ### 6.2 Bibliothèque (accueil)
 | ID | Exigence | Version |
@@ -177,6 +182,8 @@ La colonne Version dit quand une exigence arrive.
 | F-AM-06 | Rejoindre un ami en jeu, autant que le jeu et sa boutique le permettent (section 6.8.1) | v1.2 |
 | F-AM-07 | Chaque jeu sait comment il se joue : solo seulement, multijoueur (en ligne, local) et/ou coopération, d'après les catégories de la boutique Steam et les modes de jeu d'IGDB ; affiché sur la fiche du jeu | v1.2 |
 | F-AM-08 | Un jeu uniquement solo ne propose jamais Rejoindre ni Inviter : les amis voient seulement « Joue à X » | v1.2 |
+| F-AM-09 | Retirer un ami (il n'est pas prévenu) | v1.1 |
+| F-AM-10 | Bloquer un joueur : il ne peut plus me trouver, m'écrire ni m'inviter | v1.1 |
 
 #### 6.8.1 Ce que veut dire « Rejoindre »
 
@@ -235,8 +242,16 @@ jamais une promesse que le jeu ne peut pas tenir.
 | F-CD-05 | Easter eggs : code Konami (mode arcade), logo cliqué 5 fois | v1 |
 
 Rejoindre (F-AM-06 à 08, section 6.8.1) arrive en v1.2. Les exigences des émulateurs (F-EM-01 à 09)
-et des sauvegardes cloud (F-SC-01 à 05) sont dans
+et des sauvegardes cloud (F-SC-01 à 05), ainsi que celles des v1.4, v1.5 et v2.0, sont dans
 [roadmap.fr.md](roadmap.fr.md).
+
+### 6.13 Rapports et aide
+| ID | Exigence | Version |
+|---|---|---|
+| F-RA-01 | Journal local (`%LOCALAPPDATA%\Hurbex\logs`, quelques fichiers tournants, aucune donnée personnelle) | v1.0.x |
+| F-RA-02 | « Signaler un problème » (Paramètres et menu de la barre des tâches) : ouvre une issue GitHub pré-remplie (version, Windows, GPU, fin du journal) que le joueur relit avant d'envoyer | v1.0.x |
+| F-RA-03 | Rapport de plantage (minidump + journal) préparé au démarrage suivant, envoyé **seulement si le joueur accepte** (NF-VP-02) | v1.0.x |
+| F-RA-04 | Guide du joueur : premiers pas, FAQ (jeu non trouvé, launcher resté ouvert, antivirus), sur le site et dans le dépôt | v1.0.x |
 
 ## 7. Exigences non fonctionnelles
 
@@ -282,7 +297,7 @@ La v1 est acceptée quand tous ces scénarios passent sur 3 PC modestes, de bout
 - Activer « réduire les animations » dans Windows : Hurbex le respecte
 - Tout faire au clavier, de l'accueil au lancement d'un jeu
 
-**La v1.1 ajoute :** se connecter avec Discord, créer un compte et se connecter avec un e-mail et un mot de passe (et le réinitialiser), retrouver ses amis Discord, ajouter un ami, le
+**La v1.1 ajoute :** se connecter avec Discord, créer un compte et se connecter avec un e-mail et un mot de passe (et le réinitialiser), retrouver ses amis Discord, ajouter un ami, retirer et bloquer un joueur, le
 voir jouer, lancer le même jeu depuis son invitation, prévoir une partie et recevoir le rappel, ajouter un jeu
 à la wishlist et voir sa meilleure offre légale, supprimer son compte.
 
