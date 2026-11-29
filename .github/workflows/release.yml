@@ -21,16 +21,18 @@ jobs:
     env:
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0 (pinned: a moved tag cannot change the build)
 
       - name: The tag matches the version of CMakeLists.txt
         shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }} # through the environment: never pasted into the script
         run: |
           $cmake = Get-Content CMakeLists.txt -Raw
           if ($cmake -notmatch 'project\(Hurbex VERSION (\d+\.\d+\.\d+)') { throw "Version not found in CMakeLists.txt" }
           $version = $Matches[1]
-          if ("v$version" -ne "${{ github.ref_name }}") {
-            throw "The tag ${{ github.ref_name }} does not match the version $version of CMakeLists.txt"
+          if ("v$version" -ne $env:TAG) {
+            throw "The tag $env:TAG does not match the version $version of CMakeLists.txt"
           }
           "VERSION=$version" >> $env:GITHUB_ENV
 
@@ -56,12 +58,17 @@ jobs:
           fi
 
       - name: vcpkg
+        # The commit of "builtin-baseline" in vcpkg.json: the same libraries and tool on every run.
+        shell: pwsh
         run: |
+          $baseline = (Get-Content vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
           git clone https://github.com/microsoft/vcpkg.git vcpkg
+          git -C vcpkg checkout --quiet $baseline
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg baseline $baseline not found" }
           ./vcpkg/bootstrap-vcpkg.bat -disableMetrics
 
       - name: MSVC
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
 
       - name: Show compiler errors at the top of the run
         run: echo "::add-matcher::.github/msvc-matcher.json"
@@ -73,7 +80,7 @@ jobs:
           ctest --preset debug
 
       - name: Inno Setup
-        run: choco install innosetup --no-progress -y
+        run: choco install innosetup --version 6.7.1 --no-progress -y # pinned, like the actions above
 
       - name: Release build and installer
         shell: pwsh
@@ -104,8 +111,9 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
-          gh release create "${{ github.ref_name }}" \
+          gh release create "$TAG" \
             "build/installer/Hurbex-${VERSION}-setup.exe" \
             "build/installer/Hurbex-${VERSION}-setup.exe.sig" \
             --title "Hurbex ${VERSION}" --notes-file notes.md
