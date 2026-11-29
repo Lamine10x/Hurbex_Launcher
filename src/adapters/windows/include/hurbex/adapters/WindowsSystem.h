@@ -11,6 +11,10 @@ namespace hurbex {
 std::wstring toWide(std::string_view utf8);
 std::string toUtf8(std::wstring_view wide);
 
+// Was this file downloaded from the Internet ("Mark of the Web", Zone.Identifier with ZoneId 3 or 4)?
+// Such a program is started like a double click in the Explorer: Windows warns the player first.
+[[nodiscard]] bool hasMarkOfTheWeb(const std::filesystem::path& file);
+
 class WindowsSystem final : public ISystem {
 public:
     bool openUri(const std::string& uri) override;

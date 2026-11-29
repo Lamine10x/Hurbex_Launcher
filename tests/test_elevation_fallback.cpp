@@ -4,7 +4,10 @@
 #include "hurbex/adapters/ElevationFallback.h"
 #include "hurbex/adapters/WindowsSystem.h"
 
+#include "TempDir.h"
+
 #include <catch2/catch_test_macros.hpp>
+#include <fstream>
 
 using namespace hurbex;
 
@@ -61,4 +64,22 @@ TEST_CASE("Elevation: any other error (missing file, bad format) is a failure, n
 TEST_CASE("Elevation: the real WindowsSystem fails quietly on a missing .exe (no administrator prompt)") {
     WindowsSystem system;
     CHECK_FALSE(system.startProcess("C:/hurbex-test/does-not-exist.exe", "", "", false).has_value());
+}
+
+TEST_CASE("Mark of the Web: a program downloaded from the Internet is recognised") {
+    const test::TempDir dir;
+    dir.write("downloaded.exe", "MZ");
+    dir.write("local.exe", "MZ");
+    dir.write("intranet.exe", "MZ");
+    const auto mark = [&dir](const char* file, const char* zone) {
+        // What a browser writes: a hidden NTFS stream next to the file's content.
+        std::ofstream(dir.path().wstring() + L"\\" + std::filesystem::path(file).wstring() + L":Zone.Identifier")
+            << "[ZoneTransfer]\r\nZoneId=" << zone << "\r\nHostUrl=https://example.com/\r\n";
+    };
+    mark("downloaded.exe", "3");
+    mark("intranet.exe", "1");
+    CHECK(hasMarkOfTheWeb(dir.path() / "downloaded.exe"));
+    CHECK_FALSE(hasMarkOfTheWeb(dir.path() / "local.exe"));
+    CHECK_FALSE(hasMarkOfTheWeb(dir.path() / "intranet.exe"));
+    CHECK_FALSE(hasMarkOfTheWeb(dir.path() / "missing.exe"));
 }

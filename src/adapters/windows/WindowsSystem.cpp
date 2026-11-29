@@ -9,6 +9,9 @@
 #include <wincrypt.h>
 #include <wintrust.h>
 
+#include <charconv>
+#include <fstream>
+#include <string>
 #include <vector>
 
 namespace hurbex {
@@ -108,7 +111,44 @@ std::optional<std::uint32_t> startElevated(const std::filesystem::path& exe, con
     return pid;
 }
 
+// Starts the program the way a double click in the Explorer does (ShellExecuteEx "open"): for a
+// file downloaded from the Internet, Windows shows its own security warning (and SmartScreen)
+// first, and asks for administrator rights when the program needs them. Empty when the player
+// says no or the start fails.
+std::optional<std::uint32_t> startLikeExplorer(const std::filesystem::path& exe, const std::wstring& args,
+                                               const std::wstring& dir) {
+    SHELLEXECUTEINFOW info{};
+    info.cbSize = sizeof(info);
+    info.fMask = SEE_MASK_NOCLOSEPROCESS;
+    info.lpFile = exe.c_str();
+    info.lpParameters = args.empty() ? nullptr : args.c_str();
+    info.lpDirectory = dir.empty() ? nullptr : dir.c_str();
+    info.nShow = SW_SHOWNORMAL;
+    if (!ShellExecuteExW(&info) || info.hProcess == nullptr) {
+        return std::nullopt;
+    }
+    const DWORD pid = GetProcessId(info.hProcess);
+    CloseHandle(info.hProcess);
+    return pid;
+}
+
 } // namespace
+
+bool hasMarkOfTheWeb(const std::filesystem::path& file) {
+    // The browsers write it in a hidden part of the file (an NTFS stream): "file.exe:Zone.Identifier",
+    // a small text with "ZoneId=3" (Internet) or 4 (restricted sites).
+    std::ifstream in(file.wstring() + L":Zone.Identifier");
+    std::string line;
+    while (std::getline(in, line)) {
+        if (line.starts_with("ZoneId=")) {
+            int zone = 0;
+            const auto* start = line.data() + 7;
+            std::from_chars(start, line.data() + line.size(), zone);
+            return zone >= 3;
+        }
+    }
+    return false;
+}
 
 bool WindowsSystem::openFolder(const std::filesystem::path& folder) {
     // The Explorer itself, with the folder in quotes: works without COM and with any path.
@@ -145,6 +185,11 @@ std::optional<std::uint32_t> WindowsSystem::startProcess(const std::filesystem::
     const std::wstring dir = workingDir.wstring();
     if (elevated) {
         return startElevated(exe, args, dir);
+    }
+    // Downloaded from the Internet: never started silently (CreateProcess would skip the warning
+    // that a double click shows). Windows asks the player first.
+    if (hasMarkOfTheWeb(exe)) {
+        return startLikeExplorer(exe, args, dir);
     }
 
     // A game that requires administrator rights in its own .exe is started again as
