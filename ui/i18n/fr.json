@@ -3,6 +3,10 @@
     "title": "Hurbex",
     "locale": "fr"
   },
+  "startup": {
+    "library_broken": "Hurbex ne peut pas ouvrir le fichier de sa bibliothèque. Un autre programme l’utilise peut-être (réponds alors Non, ferme ce programme et relance Hurbex), ou il est abîmé, ou il a été créé par une version plus récente de Hurbex.\n\nOui : mettre ce fichier de côté (renommé « .broken ») et repartir d’une bibliothèque vide.\nNon : fermer Hurbex.",
+    "library_failed": "Hurbex ne peut toujours pas ouvrir sa bibliothèque. Vérifie que le disque n’est pas plein, puis relance Hurbex."
+  },
   "nav": {
     "home": "Accueil",
     "friends": "Amis",

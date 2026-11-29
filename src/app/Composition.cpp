@@ -19,8 +19,7 @@ namespace hurbex {
 
 App::App(UiDispatcher& d, bool demo) : dispatcher(d) {
     const auto data = paths::dataDir();
-    // Le mode démo a sa propre base : la vraie bibliothèque (hurbex.db) n'est jamais touchée.
-    storage = std::make_unique<SqliteStorage>(data / (demo ? "demo.db" : "hurbex.db"));
+    storage = std::make_unique<SqliteStorage>(databaseFile(demo));
     registerPlatforms(demo);
 
     library = std::make_unique<LibraryService>(platforms, *storage, bus);
@@ -58,6 +57,11 @@ App::App(UiDispatcher& d, bool demo) : dispatcher(d) {
     // Notifications: quiet during the very first scan (empty library: every game would be "new").
     notifications = std::make_unique<NotificationService>(*storage, bus);
     notifications->setQuietFirstScan(storage->loadGames().empty());
+}
+
+std::filesystem::path App::databaseFile(bool demo) {
+    // Le mode démo a sa propre base : la vraie bibliothèque (hurbex.db) n'est jamais touchée.
+    return paths::dataDir() / (demo ? "demo.db" : "hurbex.db");
 }
 
 App::~App() {
@@ -115,7 +119,9 @@ void App::watchLocalFolders(std::function<void()> onDone) {
     }
     // Called on the watcher's thread, once per burst of changes: rescan there (not on the UI thread).
     folderWatcher.watch(local_->folders(), [this, done = std::move(onDone)] {
-        library->refresh();
+        if (!refreshLibrary()) {
+            return;
+        }
         notifications->setQuietFirstScan(false); // from now on, a new game is news
         dispatcher.post(done);
     });
@@ -174,12 +180,21 @@ void App::watchTracked(const GameId& id, std::uint32_t pid) {
     }
 }
 
+bool App::refreshLibrary() {
+    try {
+        library->refresh();
+        return true;
+    } catch (...) {
+        return false; // a database error during the scan: the known games stay, Hurbex goes on
+    }
+}
+
 void App::refreshLibraryInBackground(std::function<void()> onDone) {
     if (beforeEveryScan) {
         beforeEveryScan(); // e.g. "Scanning your games…" on the home screen
     }
     worker_ = std::jthread([this, done = std::move(onDone)] {
-        library->refresh();
+        refreshLibrary();
         dispatcher.post([this, done] {
             if (done) {
                 done();

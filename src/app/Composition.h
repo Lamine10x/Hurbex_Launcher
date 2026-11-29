@@ -28,7 +28,10 @@ namespace hurbex {
 
 struct App {
     // demo = true (hurbex.exe --demo) : base séparée demo.db et seulement les jeux fictifs.
+    // Throws when the library file cannot be opened (SqliteStorage): main.cpp asks the player.
     App(UiDispatcher& dispatcher, bool demo);
+    // The library file: hurbex.db, or demo.db for the demo.
+    [[nodiscard]] static std::filesystem::path databaseFile(bool demo);
     ~App();
     App(const App&) = delete;
     App& operator=(const App&) = delete;
@@ -64,6 +67,7 @@ struct App {
 
 private:
     void registerPlatforms(bool demo);
+    bool refreshLibrary(); // library->refresh() on a worker thread; false after a database error
     class LocalPlatform* local_ = nullptr; // owned by `platforms`; null in demo mode
     std::function<void()> afterLocalScan_; // UI refresh after a local folders rescan
 

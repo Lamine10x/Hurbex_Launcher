@@ -208,6 +208,55 @@ std::uint64_t folderSize(const std::filesystem::path& folder) {
     return total;
 }
 
+// Moves the library file aside, with its "-wal" and "-shm" companions:
+// hurbex.db -> hurbex.db.broken-20261129-153000. Nothing is deleted.
+bool moveLibraryAside(const std::filesystem::path& database) {
+    SYSTEMTIME now{};
+    GetLocalTime(&now); // not std::format on a clock: see the note in SaveService.cpp
+    const std::wstring stamp = std::format(L".broken-{:04}{:02}{:02}-{:02}{:02}{:02}", now.wYear, now.wMonth, now.wDay,
+                                           now.wHour, now.wMinute, now.wSecond);
+    bool moved = true;
+    for (const wchar_t* suffix : {L"", L"-wal", L"-shm"}) {
+        auto file = database;
+        file += suffix;
+        std::error_code ec;
+        if (!std::filesystem::exists(file, ec)) {
+            continue;
+        }
+        auto target = database;
+        target += stamp + suffix;
+        std::filesystem::rename(file, target, ec);
+        moved = moved && !ec;
+    }
+    return moved;
+}
+
+// The modules, with the library file. When SQLite cannot open it (in use by another program,
+// damaged, or made by a newer Hurbex), the player is asked instead of a crash at every start:
+// keep the file aside and start with an empty library, or close Hurbex. Empty = close.
+std::unique_ptr<hurbex::App> openApp(hurbex::UiDispatcher& dispatcher, bool demo, const std::filesystem::path& exeDir) {
+    try {
+        return std::make_unique<hurbex::App>(dispatcher, demo);
+    } catch (const std::exception&) {
+    }
+    hurbex::Translator tr; // the language setting is in the file that cannot be read: Windows' language
+    tr.load(exeDir / "ui" / "i18n" / (defaultLanguage() + ".json"));
+    const auto wide = [&tr](const char* key) { return hurbex::pathFromUtf8(tr.tr(key)).wstring(); };
+    const auto database = hurbex::App::databaseFile(demo);
+    const std::wstring question = wide("startup.library_broken") + std::wstring(2, L'\n') + database.wstring();
+    if (MessageBoxW(nullptr, question.c_str(), wide("app.title").c_str(), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES) {
+        return nullptr;
+    }
+    if (moveLibraryAside(database)) {
+        try {
+            return std::make_unique<hurbex::App>(dispatcher, demo);
+        } catch (const std::exception&) {
+        }
+    }
+    MessageBoxW(nullptr, wide("startup.library_failed").c_str(), wide("app.title").c_str(), MB_OK | MB_ICONERROR);
+    return nullptr;
+}
+
 } // namespace
 
 int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
@@ -222,7 +271,11 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     const bool bench = hasArgument(arguments, "--bench");
     const auto exeDir = hurbex::paths::executableDir();
     hurbex::UiDispatcher dispatcher;
-    hurbex::App app(dispatcher, bench || hasArgument(arguments, "--demo"));
+    const auto appHolder = openApp(dispatcher, bench || hasArgument(arguments, "--demo"), exeDir);
+    if (!appHolder) {
+        return 1;
+    }
+    hurbex::App& app = *appHolder;
 
     hurbex::Translator translator;
     const std::string lang = app.storage->setting("language").value_or(defaultLanguage());

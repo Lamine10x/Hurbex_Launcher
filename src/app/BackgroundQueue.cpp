@@ -16,7 +16,12 @@ BackgroundQueue::BackgroundQueue(UiDispatcher& dispatcher) : dispatcher_(dispatc
                 job = std::move(jobs_.front());
                 jobs_.pop_front();
             }
-            job.first();
+            try {
+                job.first();
+            } catch (...) {
+                // A disk or database error (SqliteStorage throws): this job fails, Hurbex goes on.
+                // Its `done` still runs: it reports the failure ("It failed: nothing was overwritten").
+            }
             if (job.second) {
                 dispatcher_.post(std::move(job.second));
             }

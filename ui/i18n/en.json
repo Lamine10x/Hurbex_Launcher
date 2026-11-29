@@ -3,6 +3,10 @@
     "title": "Hurbex",
     "locale": "en"
   },
+  "startup": {
+    "library_broken": "Hurbex cannot open its library file. Another program may be using it (then answer No, close that program and start Hurbex again), or it is damaged, or it was made by a newer version of Hurbex.\n\nYes: keep this file aside (renamed “.broken”) and start with an empty library.\nNo: close Hurbex.",
+    "library_failed": "Hurbex still cannot open its library. Check that the disk is not full, then start Hurbex again."
+  },
   "nav": {
     "home": "Home",
     "friends": "Friends",

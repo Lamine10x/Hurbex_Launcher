@@ -83,7 +83,12 @@ void WinHttpNetwork::run(std::stop_token stop) {
         }
         HttpResponse response = send(request);
         if (request.onDone && !stop.stop_requested()) {
-            request.onDone(std::move(response));
+            try {
+                request.onDone(std::move(response));
+            } catch (...) {
+                // The answer could not be kept (a database error): this request is lost, the
+                // network thread goes on (an exception here would close Hurbex).
+            }
         }
     }
 }
