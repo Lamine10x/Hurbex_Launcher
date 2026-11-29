@@ -43,6 +43,11 @@ public:
         return 4242;
     }
     [[nodiscard]] bool isProcessRunning(const std::string& exe) const override { return running.contains(exe); }
+    std::map<std::filesystem::path, std::string> signers; // file -> publisher of its signature; absent = unsigned
+    [[nodiscard]] std::optional<std::string> signerOf(const std::filesystem::path& file) const override {
+        const auto it = signers.find(file);
+        return it == signers.end() ? std::nullopt : std::optional<std::string>(it->second);
+    }
     [[nodiscard]] std::vector<ProcessInfo> runningProcesses() const override { return processes; }
     bool requestClose(const std::string& exe) override {
         closeRequests.push_back(exe);

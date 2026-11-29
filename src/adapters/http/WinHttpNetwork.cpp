@@ -109,14 +109,18 @@ HttpResponse WinHttpNetwork::send(const Request& request) const {
     const std::wstring host(parts.lpszHostName, parts.dwHostNameLength);
     const std::wstring path = std::wstring(parts.lpszUrlPath, parts.dwUrlPathLength) +
                               std::wstring(parts.lpszExtraInfo, parts.dwExtraInfoLength);
-    const bool secure = parts.nScheme == INTERNET_SCHEME_HTTPS;
+    // HTTPS only, whoever asks: an http:// address would travel in clear and could be changed
+    // on the way (a cover, an update). WinHTTP never follows a redirection from https to http.
+    if (parts.nScheme != INTERNET_SCHEME_HTTPS) {
+        return {};
+    }
 
     const Handle connection(WinHttpConnect(static_cast<HINTERNET>(session_), host.c_str(), parts.nPort, 0));
     if (!connection) {
         return {};
     }
     const Handle req(WinHttpOpenRequest(connection.get(), request.verb.c_str(), path.c_str(), nullptr, WINHTTP_NO_REFERER,
-                                        WINHTTP_DEFAULT_ACCEPT_TYPES, secure ? WINHTTP_FLAG_SECURE : 0));
+                                        WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE));
     if (!req) {
         return {};
     }

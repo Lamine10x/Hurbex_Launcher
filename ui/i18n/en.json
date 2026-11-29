@@ -104,7 +104,8 @@
   "error": {
     "platform_missing": "Platform not found",
     "executable_missing": "Executable not found",
-    "launch_failed": "The game could not start"
+    "launch_failed": "The game could not start",
+    "not_signed": "This store program is not signed by its publisher: Hurbex did not start it"
   },
   "status": {
     "online": "ONLINE",

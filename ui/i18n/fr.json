@@ -104,7 +104,8 @@
   "error": {
     "platform_missing": "Plateforme introuvable",
     "executable_missing": "Exécutable introuvable",
-    "launch_failed": "Le jeu n'a pas pu démarrer"
+    "launch_failed": "Le jeu n'a pas pu démarrer",
+    "not_signed": "Ce programme de la boutique n'est pas signé par son éditeur : Hurbex ne l'a pas lancé"
   },
   "status": {
     "online": "EN LIGNE",

@@ -30,8 +30,16 @@ public:
     // "rc_default" in RiotClientInstalls.json.
     [[nodiscard]] static std::optional<std::string> clientPath(std::string_view json);
 
+    // A Riot product id: "valorant", "league_of_legends" (lowercase letters, digits, "_").
+    [[nodiscard]] static bool isProductId(std::string_view product);
+
 private:
+    // rc_default, only when it is named RiotClientServices.exe.
     [[nodiscard]] std::optional<std::filesystem::path> clientExe() const;
+    // C:\ProgramData lets every account of the PC create files: another account could write a
+    // RiotClientInstalls.json pointing to its own program. Only a program signed by Riot Games
+    // is started (checked by Windows at each launch).
+    [[nodiscard]] bool isTrustedClient(const std::filesystem::path& exe) const;
     std::filesystem::path riotData_;
 };
 

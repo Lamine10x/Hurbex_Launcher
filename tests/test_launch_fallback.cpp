@@ -67,6 +67,7 @@ TEST_CASE("Fallback: every store has an 'open the launcher' command") {
     sys.registry[std::string(kUninstallKey) + "\\Battle.net|DisplayName"] = "Battle.net";
     sys.registry[std::string(kUninstallKey) + "\\Battle.net|InstallLocation"] = dir.path().string();
     dir.write("riot/RiotClientInstalls.json", R"({"rc_default":"C:/Riot Games/Riot Client/RiotClientServices.exe"})");
+    sys.signers["C:/Riot Games/Riot Client/RiotClientServices.exe"] = "Riot Games, Inc.";
 
     std::vector<std::unique_ptr<IPlatform>> stores;
     stores.push_back(std::make_unique<SteamPlatform>(sys));

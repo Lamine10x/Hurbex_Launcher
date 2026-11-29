@@ -40,6 +40,10 @@ public:
 
     [[nodiscard]] virtual bool isProcessRunning(const std::string& exeName) const = 0;
 
+    // Publisher of the valid Authenticode signature of this file ("Riot Games, Inc."), checked by
+    // Windows. Empty when the file is not signed, was changed after signing, or is not trusted.
+    [[nodiscard]] virtual std::optional<std::string> signerOf(const std::filesystem::path& file) const = 0;
+
     // Every process Hurbex is allowed to look at (read only: name, path, start time).
     [[nodiscard]] virtual std::vector<ProcessInfo> runningProcesses() const = 0;
 

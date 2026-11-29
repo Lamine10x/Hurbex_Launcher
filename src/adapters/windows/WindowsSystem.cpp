@@ -4,7 +4,10 @@
 
 #include <windows.h>
 #include <shellapi.h>
+#include <softpub.h>
 #include <tlhelp32.h>
+#include <wincrypt.h>
+#include <wintrust.h>
 
 #include <vector>
 
@@ -167,6 +170,44 @@ std::optional<std::uint32_t> WindowsSystem::startProcess(const std::filesystem::
 }
 
 bool WindowsSystem::isProcessRunning(const std::string& exeName) const { return !processIds(toWide(exeName)).empty(); }
+
+std::optional<std::string> WindowsSystem::signerOf(const std::filesystem::path& file) const {
+    // WinVerifyTrust: the check of the Explorer's "Digital signatures" tab. No window, no network
+    // (revocation is not asked: a launch never waits for the Internet).
+    const std::wstring path = file.wstring();
+    WINTRUST_FILE_INFO fileInfo{};
+    fileInfo.cbStruct = sizeof(fileInfo);
+    fileInfo.pcwszFilePath = path.c_str();
+    WINTRUST_DATA data{};
+    data.cbStruct = sizeof(data);
+    data.dwUIChoice = WTD_UI_NONE;
+    data.fdwRevocationChecks = WTD_REVOKE_NONE;
+    data.dwUnionChoice = WTD_CHOICE_FILE;
+    data.pFile = &fileInfo;
+    data.dwStateAction = WTD_STATEACTION_VERIFY;
+    data.dwProvFlags = WTD_CACHE_ONLY_URL_RETRIEVAL;
+    GUID action = WINTRUST_ACTION_GENERIC_VERIFY_V2;
+    const LONG status = WinVerifyTrust(static_cast<HWND>(INVALID_HANDLE_VALUE), &action, &data);
+    std::optional<std::string> signer;
+    if (status == ERROR_SUCCESS) {
+        // The certificate of the signer: the first one of the chain of the first signature.
+        CRYPT_PROVIDER_DATA* provider = WTHelperProvDataFromStateData(data.hWVTStateData);
+        CRYPT_PROVIDER_SGNR* sgnr = provider != nullptr ? WTHelperGetProvSignerFromChain(provider, 0, FALSE, 0) : nullptr;
+        CRYPT_PROVIDER_CERT* cert = sgnr != nullptr ? WTHelperGetProvCertFromChain(sgnr, 0) : nullptr;
+        if (cert != nullptr && cert->pCert != nullptr) {
+            std::wstring name(256, L'\0');
+            const DWORD n = CertGetNameStringW(cert->pCert, CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, nullptr, name.data(),
+                                               static_cast<DWORD>(name.size()));
+            if (n > 1) {
+                name.resize(n - 1); // n counts the final zero
+                signer = toUtf8(name);
+            }
+        }
+    }
+    data.dwStateAction = WTD_STATEACTION_CLOSE; // frees what WinVerifyTrust kept
+    WinVerifyTrust(static_cast<HWND>(INVALID_HANDLE_VALUE), &action, &data);
+    return signer;
+}
 
 std::vector<ProcessInfo> WindowsSystem::runningProcesses() const {
     std::vector<ProcessInfo> processes;

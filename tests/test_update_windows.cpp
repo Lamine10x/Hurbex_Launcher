@@ -1,11 +1,14 @@
 // Test of the real signature check (src/adapters/windows/EcdsaSignatureCheck.cpp, Windows CNG)
 // with a signature made by OpenSSL, as .github/workflows/release.yml makes it. The key here is a
 // TEST key made for this file only: it is not the key of Hurbex's updates.
+#include "TempDir.h"
 #include "hurbex/adapters/EcdsaSignatureCheck.h"
+#include "hurbex/adapters/WindowsSystem.h"
 #include "hurbex/update/UpdateService.h"
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <filesystem>
 #include <string>
 
 using namespace hurbex;
@@ -41,4 +44,19 @@ TEST_CASE("Update signature: an OpenSSL signature is accepted by Windows, a chan
     other[10] = static_cast<char>(other[10] ^ 0x01);
     CHECK_FALSE(check.verify("Hurbex installer test", other)); // signature changed
     CHECK_FALSE(EcdsaSignatureCheck("bad key").verify("Hurbex installer test", *raw));
+}
+
+TEST_CASE("Signatures: the publisher of a signed program, nothing for an unsigned file") {
+    const WindowsSystem system;
+    // Installed with Visual Studio, on the development PC and on the GitHub machines.
+    const std::filesystem::path vswhere = "C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe";
+    if (std::filesystem::exists(vswhere)) {
+        const auto signer = system.signerOf(vswhere);
+        REQUIRE(signer);
+        CHECK(signer->starts_with("Microsoft"));
+    }
+    const test::TempDir dir;
+    dir.write("fake/RiotClientServices.exe", "MZ not really a program");
+    CHECK_FALSE(system.signerOf(dir.path() / "fake/RiotClientServices.exe"));
+    CHECK_FALSE(system.signerOf(dir.path() / "missing.exe"));
 }
