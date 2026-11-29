@@ -2,7 +2,7 @@
 
 # Politique de confidentialité
 
-*Dernière mise à jour : 28 novembre 2026 — Hurbex v1.0.*
+*Dernière mise à jour : 30 novembre 2026 — Hurbex v1.0.*
 
 Hurbex est local d'abord : ta bibliothèque, ton temps de jeu et tes sauvegardes restent sur ton
 PC. Cette politique dit ce qui reste sur le PC, ce qui part en ligne, pourquoi, et quels sont tes
@@ -77,6 +77,11 @@ réglage.
 Comme pour toute requête web, les serveurs que contacte ton PC (Supabase, GitHub, les hébergeurs
 d'images) voient ton adresse IP. Ils peuvent la garder un court moment dans leurs journaux
 techniques, selon leurs propres règles ; le projet ne s'en sert pas et ne la relie à rien.
+
+La fonction serveur du projet compte combien de nouvelles fiches de jeux une même adresse demande
+en une heure, pour que personne ne puisse épuiser ses quotas. Elle ne garde qu'une empreinte de
+l'adresse (SHA-256, d'où l'on ne peut pas retrouver l'adresse), effacée au bout d'un jour, et ne la
+relie à rien d'autre.
 
 ## 4. Plus tard : compte et amis (v1.1, facultatif)
 

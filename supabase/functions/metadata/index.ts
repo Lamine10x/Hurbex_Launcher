@@ -14,7 +14,9 @@
 // TWITCH_CLIENT_SECRET for IGDB; MYMEMORY_EMAIL (contact e-mail) for the translations.
 // Docs: https://www.steamgriddb.com/api/v2 · https://api-docs.igdb.com/
 
+import { allowNewAnswer, cachedAnswer, keepAnswer, sha256Hex } from "./db.ts";
 import { bestMatch, looksLikeExtra, looksLikePatchNotes, sameGame } from "./match.ts";
+import { cacheText, callerAddress, igdbText, type MetadataRequest, readRequest } from "./request.ts";
 import { looksEnglish, translateCached } from "./translate.ts";
 
 const SGDB = "https://www.steamgriddb.com/api/v2";
@@ -169,7 +171,7 @@ async function igdb(name: string, platform: string, id: string): Promise<{ name:
   // never version notes; the best known one when several remain. Nothing rather than a wrong one.
   // First by exact name (case and accents aside): a game with dozens of seasons or versions
   // ("Overwatch 2", "Genshin Impact") fills a whole search page without the base game itself.
-  const quoted = name.replaceAll('"', "");
+  const quoted = igdbText(name);
   let games = (await igdbQuery(
     "games",
     `fields ${fields}; where name ~ "${quoted}" & version_parent = null & summary != null; limit 10;`,
@@ -188,18 +190,13 @@ async function igdb(name: string, platform: string, id: string): Promise<{ name:
   return page(pool[0]);
 }
 
-Deno.serve(async (req) => {
-  const params = new URL(req.url).searchParams;
-  const name = (params.get("name") ?? "").trim();
-  if (!name || name.length > 200) return new Response("missing name", { status: 400 });
-  const platform = params.get("platform") ?? "";
-  const id = params.get("id") ?? "";
-  const lang = params.get("lang") === "fr" ? "fr" : "en";
-
+// The answer for one game, from the three sources. One source that fails (network, quota, a
+// changed API) only leaves its part empty: never an error for the whole answer.
+async function build({ name, platform, id, lang }: MetadataRequest): Promise<Answer> {
   const [pictures, store, info] = await Promise.all([
-    steamGridCover(name, platform, id),
+    steamGridCover(name, platform, id).catch(() => ({ cover: null, banner: null })),
     steamStore(name, platform, id, lang).catch(() => null),
-    igdb(name, platform, id),
+    igdb(name, platform, id).catch(() => NONE),
   ]);
   // The store's text is in the player's language: it wins; IGDB fills what is missing.
   const useStore = !!store && store.description !== "";
@@ -231,7 +228,28 @@ Deno.serve(async (req) => {
     translationPending,
     genres: useStore && store!.genres.length > 0 ? store!.genres : info.genres,
   };
-  return new Response(JSON.stringify(answer), {
+  return answer;
+}
+
+const json = (answer: unknown) =>
+  new Response(JSON.stringify(answer), {
     headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" },
   });
+
+Deno.serve(async (req) => {
+  const request = readRequest(new URL(req.url).searchParams);
+  if (typeof request === "string") return new Response(request, { status: 400 });
+  // Asked before by any player: the kept answer, without asking the sources again (db.ts).
+  const key = await sha256Hex(cacheText(request));
+  const kept = await cachedAnswer(key).catch(() => null);
+  if (kept) return json(kept);
+  // A new answer costs searches with the API keys: at most 1000 an hour for one caller.
+  if (!(await allowNewAnswer(await sha256Hex(callerAddress(req.headers))).catch(() => true))) {
+    return new Response("too many requests", { status: 429, headers: { "Retry-After": "3600" } });
+  }
+  const answer = await build(request);
+  if (!answer.translationPending) {
+    await keepAnswer(key, answer).catch(() => {}); // a pending translation is asked again later
+  }
+  return json(answer);
 });

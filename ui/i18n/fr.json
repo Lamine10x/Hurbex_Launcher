@@ -551,7 +551,7 @@
   },
   "privacy": {
     "title": "Politique de confidentialité",
-    "updated": "Dernière mise à jour : 28 novembre 2026 (Hurbex 1.0)",
+    "updated": "Dernière mise à jour : 30 novembre 2026 (Hurbex 1.0)",
     "who_h": "Qui est responsable",
     "who_p": "Hurbex est édité par edyxem, développeur indépendant. Contact pour toute question sur tes données : contact.hurbex@protonmail.com",
     "none_p": "Hurbex n'a ni publicité, ni pistage, ni statistiques d'utilisation, ni cookies. Le projet ne vend et ne partage aucune donnée.",
@@ -567,7 +567,7 @@
     "update_p": "Quand « Rechercher les mises à jour » est activé (il l'est par défaut), Hurbex demande à GitHub, une fois au démarrage, quelle est la dernière version d'Hurbex. La demande ne contient rien sur toi, tes jeux ou ton PC. Une nouvelle version est seulement affichée dans l'en-tête : elle n'est téléchargée que si tu cliques sur Installer, sa signature est vérifiée, et elle ne s'installe jamais pendant une partie.",
     "update_why": "Pourquoi : te proposer les corrections et les nouveautés. Pour l'arrêter : désactive le réglage.",
     "ip_h": "Ton adresse IP",
-    "ip_p": "Comme pour toute requête web, les serveurs que contacte ton PC (Supabase, GitHub, les hébergeurs d'images) voient ton adresse IP et peuvent la garder un court moment dans leurs journaux techniques, selon leurs propres règles. Le projet ne s'en sert pas et ne la relie à rien.",
+    "ip_p": "Comme pour toute requête web, les serveurs que contacte ton PC (Supabase, GitHub, les hébergeurs d'images) voient ton adresse IP et peuvent la garder un court moment dans leurs journaux techniques, selon leurs propres règles. Le projet ne s'en sert pas et ne la relie à rien. Pour protéger ses quotas, la fonction serveur du projet compte seulement les nouvelles fiches de jeux qu'une même adresse demande en une heure, avec une empreinte de l'adresse (impossible à relire) effacée au bout d'un jour.",
     "later_h": "Plus tard : compte et amis (facultatif)",
     "later_p": "Les comptes et les amis arrivent en version 1.1, seulement si tu te connectes. Cette politique sera mise à jour avant, et Hurbex te le dira.",
     "never_h": "Ce qu'Hurbex ne fait jamais",

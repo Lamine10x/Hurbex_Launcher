@@ -11,7 +11,8 @@
 //
 // To use another service later, only translateText() changes.
 
-type Lang = "en" | "fr";
+import { service, sha256Hex } from "./db.ts";
+import type { Lang } from "./request.ts";
 
 const MYMEMORY = "https://api.mymemory.translated.net/get";
 const MAX_BYTES = 450; // MyMemory accepts 500 bytes per request: a margin for the encoding
@@ -78,35 +79,17 @@ async function translateText(text: string, from: Lang, to: Lang): Promise<string
   return done.join(" ");
 }
 
-async function hash(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-// The kept translations (public.translations), through the database's REST interface.
-// Supabase gives the function its secret key: the new kind (SUPABASE_SECRET_KEYS, a JSON
-// dictionary, sent as "apikey" only) or the older service role key (a JWT, also sent as Bearer).
+// The kept translations (public.translations), through the database's REST interface (db.ts).
 function table(): { url: string; headers: Record<string, string> } | null {
-  const base = Deno.env.get("SUPABASE_URL");
-  if (!base) return null;
-  const url = `${base}/rest/v1/translations`;
-  try {
-    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
-    const key = Object.values(keys).find((v) => typeof v === "string") as string | undefined;
-    if (key) return { url, headers: { apikey: key, "Content-Type": "application/json" } };
-  } catch {
-    // not set or not JSON: the older key below
-  }
-  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!legacy) return null;
-  return { url, headers: { apikey: legacy, Authorization: `Bearer ${legacy}`, "Content-Type": "application/json" } };
+  const db = service();
+  return db ? { url: `${db.base}/rest/v1/translations`, headers: db.headers } : null;
 }
 
 // The description in `to`, from the shared table or translated now (then kept). Null when it
 // cannot be translated now: Hurbex shows the original and asks again another day.
 export async function translateCached(text: string, from: Lang, to: Lang): Promise<string | null> {
   if (!text || from === to) return null;
-  const key = await hash(`${from}|${to}|${text}`);
+  const key = await sha256Hex(`${from}|${to}|${text}`);
   const db = table();
   if (db) {
     const r = await fetch(`${db.url}?key=eq.${key}&select=translated`, { headers: db.headers });

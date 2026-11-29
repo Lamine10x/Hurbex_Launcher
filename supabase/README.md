@@ -46,6 +46,10 @@ supabase functions deploy metadata
    translated.
 5. After a change of `functions/metadata/` (for example the banner), deploy it again:
    `supabase functions deploy metadata`. An older function simply answers without a banner.
+6. Shared cache and limit (migration `20261130000000_metadata_cache.sql`, `supabase db push`):
+   every answer is kept 30 days for all players, and one caller gets at most 1000 new answers an
+   hour (HTTP 429 beyond: Hurbex asks again at the next scan). Without the migration the
+   function still works, without cache nor limit.
 
 ## Login with Discord (v1.1)
 

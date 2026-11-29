@@ -2,7 +2,7 @@
 
 # Privacy policy
 
-*Last updated: 28 November 2026 — Hurbex v1.0.*
+*Last updated: 30 November 2026 — Hurbex v1.0.*
 
 Hurbex is local first: your library, your playtime and your saves stay on your PC. This policy
 says what stays on the PC, what goes online, why, and what your rights are. The same text is in
@@ -74,6 +74,10 @@ then installs it. Never during a game.
 As with any web request, the servers your PC contacts (Supabase, GitHub, the picture hosts) see
 your IP address. They may keep it for a short time in their technical logs, under their own
 rules; the project does not use it and links it to nothing.
+
+The project's server function counts how many new game pages one address asks for in an hour, so
+that nobody can use up its quotas. It keeps only a fingerprint of the address (SHA-256, from which
+the address cannot be read back), deleted after one day, and links it to nothing else.
 
 ## 4. Later: account and friends (v1.1, optional)
 
