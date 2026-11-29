@@ -46,6 +46,9 @@ public:
     [[nodiscard]] std::vector<GameId> runningGames() const;
 
 private:
+    // The process id of this very program (full path) when it runs now, started by anyone.
+    [[nodiscard]] std::optional<std::uint32_t> runningCopy(const std::filesystem::path& exe) const;
+
     struct Running {
         Game game;
         Clock::time_point start;

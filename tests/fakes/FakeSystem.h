@@ -26,14 +26,14 @@ public:
         return true;
     }
     std::vector<std::filesystem::path> openedFolders;
-    std::vector<std::string> broughtToFront;
+    std::vector<std::uint32_t> broughtToFront;
     bool openFolder(const std::filesystem::path& folder) override {
         openedFolders.push_back(folder);
         return true;
     }
-    bool bringToFront(const std::string& exe) override {
-        broughtToFront.push_back(exe);
-        return running.contains(exe);
+    bool bringToFront(std::uint32_t pid) override {
+        broughtToFront.push_back(pid);
+        return true;
     }
     std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe, const std::string& arguments,
                                               const std::filesystem::path& folder, bool) override {

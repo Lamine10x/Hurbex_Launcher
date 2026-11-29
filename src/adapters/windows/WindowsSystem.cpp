@@ -158,11 +158,8 @@ bool WindowsSystem::openFolder(const std::filesystem::path& folder) {
     return result > 32;
 }
 
-bool WindowsSystem::bringToFront(const std::string& exeName) {
-    FindContext ctx{processIds(toWide(exeName)), nullptr};
-    if (ctx.pids.empty()) {
-        return false;
-    }
+bool WindowsSystem::bringToFront(std::uint32_t pid) {
+    FindContext ctx{{pid}, nullptr};
     EnumWindows(&findWindowOf, reinterpret_cast<LPARAM>(&ctx));
     if (ctx.found == nullptr) {
         return false;
