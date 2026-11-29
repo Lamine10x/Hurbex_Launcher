@@ -9,10 +9,13 @@
 #include "Composition.h"
 #include "FrameScheduler.h"
 #include "UiDispatcher.h"
+#include "UpdateKey.h"
 #include "WindowSleep.h"
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/FilePicker.h"
 #include "hurbex/adapters/WinHttpNetwork.h"
+#include "hurbex/adapters/EcdsaSignatureCheck.h"
+#include "hurbex/update/UpdateService.h"
 #include "hurbex/metadata/MetadataService.h"
 #include "hurbex/adapters/ShareCardRenderer.h"
 #include "hurbex/adapters/WicImageDecoder.h"
@@ -855,6 +858,52 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     Rml::Element* frameCounter = doc->GetElementById("frame-counter");
     const std::string framesLabel = translator.tr("debug.frames");
     bool running = true;
+
+    // Updates of Hurbex (UpdateService.h): GitHub is asked once at start; a new version is offered
+    // in the header and installed only when the player says so and no game runs. The installer
+    // must carry the project's signature (UpdateKey.h). Not in the benchmark, demo or showcase.
+    const hurbex::EcdsaSignatureCheck updateSignatures(
+        std::string(reinterpret_cast<const char*>(hurbex::kUpdatePublicKey), sizeof(hurbex::kUpdatePublicKey)));
+    hurbex::UpdateService updates(network, *app.storage, updateSignatures,
+                                  hurbex::parseVersion(HURBEX_VERSION).value_or(hurbex::Version{}),
+                                  "https://api.github.com/repos/edyxem/Hurbex_Launcher/releases/latest",
+                                  hurbex::paths::dataDir() / "updates");
+    settingsPage.setVersion(HURBEX_VERSION);
+    auto offeredUpdate = std::make_shared<std::optional<hurbex::Release>>();
+    nav.setUpdateActions(
+        [&app, &nav, &updates, &dispatcher, &running, offeredUpdate] {
+            if (!offeredUpdate->has_value()) {
+                return;
+            }
+            if (!app.launch->runningGames().empty()) {
+                nav.setUpdateState("in_game"); // never while a game runs: "Try again" after it
+                return;
+            }
+            nav.setUpdateState("downloading");
+            updates.download(**offeredUpdate, [&app, &nav, &dispatcher, &running](std::optional<std::filesystem::path> installer) {
+                dispatcher.post([&app, &nav, &running, installer] {
+                    // /SILENT: no questions, only a progress window; the installer opens the new
+                    // version when it is done (installer/hurbex.iss). Hurbex closes to be replaced.
+                    if (installer &&
+                        app.system.startProcess(*installer, "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS", installer->parent_path(), false)) {
+                        running = false;
+                    } else {
+                        nav.setUpdateState("failed");
+                    }
+                });
+            });
+        },
+        [] {}); // "Later": hidden until the next start
+    if (!bench && !hasArgument(arguments, "--demo") && !hasArgument(arguments, "--showcase")) {
+        updates.check([&dispatcher, &nav, offeredUpdate](std::optional<hurbex::Release> release) {
+            dispatcher.post([&nav, offeredUpdate, release] { // network thread -> UI thread
+                *offeredUpdate = release;
+                if (release) {
+                    nav.showUpdate(hurbex::toString(release->version));
+                }
+            });
+        });
+    }
 
     // Sleep during a game (GameSleep.h): minimised and memory freed, back when the game ends.
     hurbex::WindowSleep windowSleep(frames.window());

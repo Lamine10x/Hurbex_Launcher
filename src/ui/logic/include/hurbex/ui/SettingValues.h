@@ -22,6 +22,7 @@ inline constexpr std::string_view kLaunchScreen = "launch.screen";    // on / of
 inline constexpr std::string_view kSavesAuto = "saves.auto";          // on / off
 inline constexpr std::string_view kScanOnStart = "library.scan_on_start"; // on / off
 inline constexpr std::string_view kMetadataOnline = "metadata.online";  // on / off
+inline constexpr std::string_view kUpdateCheck = "update.check";       // on / off: new versions of Hurbex
 inline constexpr std::string_view kWelcomeDone = "welcome.done";      // on once the welcome screen was passed
 
 // "on"/"off" (also "1"/"0", "true"/"false"); anything else or nothing: `fallback`.

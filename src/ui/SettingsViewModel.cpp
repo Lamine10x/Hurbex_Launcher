@@ -50,6 +50,8 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.Bind("saves_auto", &savesAuto_);
     ctor.Bind("scan_on_start", &scanOnStart_);
     ctor.Bind("metadata_online", &metadataOnline_);
+    ctor.Bind("update_check", &updateCheck_);
+    ctor.Bind("app_version", &version_);
     if (auto row = ctor.RegisterStruct<FolderRowVM>()) {
         row.RegisterMember("path", &FolderRowVM::path);
         row.RegisterMember("games", &FolderRowVM::games);
@@ -107,6 +109,7 @@ void SettingsViewModel::refresh() {
     savesAuto_ = readSwitch(storage_.setting(key(kSavesAuto)), true);
     scanOnStart_ = readSwitch(storage_.setting(key(kScanOnStart)), true);
     metadataOnline_ = readSwitch(storage_.setting(key(kMetadataOnline)), true);
+    updateCheck_ = readSwitch(storage_.setting(key(kUpdateCheck)), true);
 
     folders_.clear();
     const std::string text = storage_.setting(kFoldersKey).value_or("");
@@ -220,6 +223,8 @@ void SettingsViewModel::onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::V
         flip(scanOnStart_, kScanOnStart);
     } else if (name == "metadata_online") {
         flip(metadataOnline_, kMetadataOnline);
+    } else if (name == "update_check") {
+        flip(updateCheck_, kUpdateCheck); // read by UpdateService at the next start
     } else {
         return;
     }

@@ -70,3 +70,5 @@ Name: "{autodesktop}\Hurbex"; Filename: "{app}\hurbex.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\hurbex.exe"; Description: "{cm:LaunchProgram,Hurbex}"; Flags: nowait postinstall skipifsilent
+; An update started by Hurbex runs silent (/SILENT): open the new version when it is installed.
+Filename: "{app}\hurbex.exe"; Flags: nowait; Check: WizardSilent

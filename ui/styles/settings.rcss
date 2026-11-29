@@ -101,3 +101,14 @@ input[type="range"] sliderarrowdec, input[type="range"] sliderarrowinc { width: 
 .add input.text { flex: 1; width: 220dp; }
 .box .count { margin: 0 10dp 0 0; }
 .box .button.small { margin-left: 6dp; }
+
+/* About and the reading pages (legal notice, privacy policy). */
+.about-name { font-family: Oxanium; font-size: 18dp; font-weight: 600; margin-bottom: 4dp; }
+.box.link { cursor: pointer; }
+.box.link:hover { background-color: #161616; }
+.box.link .icon { margin-right: 12dp; }
+.doc { max-width: 820dp; padding-bottom: 40dp; }
+.doc .doc-back { display: inline-block; margin-bottom: 16dp; }
+.doc .doc-title { font-family: Oxanium; font-size: 22dp; font-weight: 600; margin-bottom: 4dp; }
+.doc .h { margin: 22dp 0 8dp 0; font-weight: 600; color: #f2f2f2; }
+.doc .p { margin-bottom: 10dp; color: #b5b5b5; line-height: 22dp; }
