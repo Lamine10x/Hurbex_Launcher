@@ -337,6 +337,37 @@
 .cv[pos="-3"] { transform: translateX(-440dp) translateY(0dp) translateZ(-220dp) rotateY(55deg) rotateZ(0deg) scale(1); z-index: 47; }
 .cv[pos="-4"] { transform: translateX(-540dp) translateY(0dp) translateZ(-280dp) rotateY(55deg) rotateZ(0deg) scale(1); z-index: 46; }
 
+/* A translucent glass plate appears behind the selected carousel card. */
+.cv .glass-backdrop {
+    position: absolute;
+    top: -14dp; right: -14dp; bottom: -14dp; left: -14dp;
+    border-radius: 24dp;
+    border: 1dp #ffffff2b;
+    background-color: #ffffff08;
+    decorator: linear-gradient(145deg, #ffffff1f 0%, #ffffff04 42%, #ffffff04 72%, #ffffff12 100%);
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.94);
+    transition: opacity 0.3s cubic-out, transform 0.35s back-out;
+}
+.cv .glass-backdrop-shine {
+    position: absolute;
+    top: 1dp; right: 1dp; bottom: 1dp; left: 1dp;
+    border-radius: 23dp;
+    border: 1dp #ffffff0c;
+    pointer-events: none;
+}
+.cv[pos="0"] .glass-backdrop {
+    opacity: 1;
+    transform: scale(1);
+}
+.cv[pos="0"] .glass-backdrop-shine {
+    decorator: linear-gradient(135deg, #ffffff22 0%, #ffffff00 46%, #ffffff00 76%, #ffffff0a 100%);
+}
+body.anim-reduced .cv .glass-backdrop {
+    transition: opacity 0.14s cubic-out, transform 0.14s cubic-out;
+}
+
 .cv .in {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;

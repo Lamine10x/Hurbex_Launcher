@@ -140,6 +140,7 @@
                      data-class-draggable="can_drag" data-class-drop="drop_target == i"
                      data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
                      data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
+                    <div class="glass-backdrop"><div class="glass-backdrop-shine"></div></div>
                     <div class="shadow"></div>
                     <div class="reflect" data-style-decorator="game.reflection"><span class="t">{{ game.name }}</span></div>
                     <div class="in" data-style-decorator="game.art">
