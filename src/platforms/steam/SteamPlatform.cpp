@@ -36,6 +36,12 @@ std::uint64_t number(const std::optional<std::string>& text) {
 const std::set<std::string> kNotGames = {"228980" /* Steamworks Common Redistributables */};
 
 std::optional<std::string> readFile(const fs::path& path) {
+    // Steam's files are a few kilobytes: a far bigger one is not Steam's (never read into memory).
+    constexpr std::uintmax_t kMaxSize = 4U * 1024U * 1024U;
+    std::error_code ec;
+    if (const auto size = fs::file_size(path, ec); ec || size > kMaxSize) {
+        return std::nullopt;
+    }
     std::ifstream in(path, std::ios::binary);
     if (!in) {
         return std::nullopt;

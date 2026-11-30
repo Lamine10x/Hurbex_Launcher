@@ -13,6 +13,7 @@ Chaque document existe en anglais (`nom.md`) et en français (`nom.fr.md`).
 | Compiler, lancer, tester, mesurer ; ajouter une boutique, un écran, un texte | [development.fr.md](development.fr.md) |
 | Suivre l'identité visuelle et les règles d'interaction | [design.fr.md](design.fr.md) |
 | Savoir ce qui reste sur mon PC et ce qui part en ligne | [privacy.fr.md](privacy.fr.md) |
+| Savoir qui édite Hurbex, sa licence et ses crédits | [legal.fr.md](legal.fr.md) |
 | Contribuer | [CONTRIBUTING.fr.md](../CONTRIBUTING.fr.md) |
 | Signaler un problème de sécurité | [SECURITY.fr.md](../SECURITY.fr.md) |
 

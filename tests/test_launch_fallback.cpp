@@ -67,6 +67,7 @@ TEST_CASE("Fallback: every store has an 'open the launcher' command") {
     sys.registry[std::string(kUninstallKey) + "\\Battle.net|DisplayName"] = "Battle.net";
     sys.registry[std::string(kUninstallKey) + "\\Battle.net|InstallLocation"] = dir.path().string();
     dir.write("riot/RiotClientInstalls.json", R"({"rc_default":"C:/Riot Games/Riot Client/RiotClientServices.exe"})");
+    sys.signers["C:/Riot Games/Riot Client/RiotClientServices.exe"] = "Riot Games, Inc.";
 
     std::vector<std::unique_ptr<IPlatform>> stores;
     stores.push_back(std::make_unique<SteamPlatform>(sys));
@@ -123,16 +124,39 @@ TEST_CASE("Launch: a game already running is not started again, its window is sh
     auto game = test::FakePlatform::game(PlatformId::Local, "x", "Ruins");
     game.executable = "D:/Jeux/Ruins/Ruins.exe";
     sys.running.insert("Ruins.exe"); // started by the player outside Hurbex
+    sys.processes.push_back({.pid = 77, .exe = "d:\\jeux\\ruins\\RUINS.exe", .started = {}}); // case, slashes
     const auto result = launch.play(game);
     CHECK(result.ok);
     CHECK(result.alreadyRunning);
     CHECK(local->launches == 0);
     REQUIRE(sys.broughtToFront.size() == 1);
-    CHECK(sys.broughtToFront[0] == "Ruins.exe");
+    CHECK(sys.broughtToFront[0] == 77);
 
     sys.running.clear();
+    sys.processes.clear();
     REQUIRE(launch.play(game).ok); // started by Hurbex now
     CHECK(local->launches == 1);
     CHECK(launch.play(game).alreadyRunning); // a second click: shown, not started again
     CHECK(local->launches == 1);
+}
+
+TEST_CASE("Launch: another game with the same program name does not block this one") {
+    PlatformRegistry reg;
+    auto p = std::make_unique<test::FakePlatform>(PlatformId::Local);
+    auto* local = p.get();
+    reg.add(std::move(p));
+    test::FakeSystem sys;
+    EventBus bus;
+    LaunchService launch(reg, sys, bus);
+
+    auto game = test::FakePlatform::game(PlatformId::Local, "b", "Second RPG");
+    game.executable = "D:/Jeux/Second RPG/Game.exe";
+    // Another RPG Maker game runs: its program is also called Game.exe, in another folder.
+    sys.running.insert("Game.exe");
+    sys.processes.push_back({.pid = 12, .exe = "D:/Jeux/First RPG/Game.exe", .started = {}});
+    const auto result = launch.play(game);
+    CHECK(result.ok);
+    CHECK_FALSE(result.alreadyRunning);
+    CHECK(local->launches == 1);
+    CHECK(sys.broughtToFront.empty());
 }

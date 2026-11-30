@@ -17,15 +17,20 @@ jobs:
     env:
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0 (pinned: a moved tag cannot change the build)
 
       - name: vcpkg
+        # The commit of "builtin-baseline" in vcpkg.json: the same libraries and tool on every run.
+        shell: pwsh
         run: |
+          $baseline = (Get-Content vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
           git clone https://github.com/microsoft/vcpkg.git vcpkg
+          git -C vcpkg checkout --quiet $baseline
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg baseline $baseline not found" }
           ./vcpkg/bootstrap-vcpkg.bat -disableMetrics
 
       - name: MSVC
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
 
       - name: Show compiler errors at the top of the run
         run: echo "::add-matcher::.github/msvc-matcher.json"

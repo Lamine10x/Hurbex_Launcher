@@ -5,8 +5,11 @@ function(hurbex_set_warnings target)
         if(HURBEX_ASAN)
             target_compile_options(${target} PRIVATE /fsanitize=address)
             # The vcpkg libraries are built without ASan: the container annotations of the
-            # standard library must be off everywhere, or ASan reports false errors.
-            target_compile_definitions(${target} PRIVATE _DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION)
+            # standard library must be off everywhere, or ASan reports false errors. Newer MSVC
+            # versions also annotate std::optional (link error "mismatch detected for
+            # 'annotate_optional'"): _DISABLE_STL_ANNOTATION turns them all off, present and future.
+            target_compile_definitions(${target} PRIVATE _DISABLE_STL_ANNOTATION _DISABLE_VECTOR_ANNOTATION
+                                                         _DISABLE_STRING_ANNOTATION)
         endif()
     else()
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)

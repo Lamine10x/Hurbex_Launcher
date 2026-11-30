@@ -159,7 +159,7 @@
             <div class="table" data-if="saves.size > 0">
                 <div class="row" data-for="c, i : saves">
                     <span class="c1">{{ c.date }}</span><span class="c2">{{ c.size }}</span><span class="c3 muted">{{ c.kind }}</span>
-                    <span class="button ghost small" data-event-click="restore(i)"><span class="icon i-restore"></span>game.saves_restore</span>
+                    <span class="button ghost small" data-class-confirm="confirm_restore == i" data-event-click="restore(i)"><span class="icon i-restore"></span><span data-if="confirm_restore != i">game.saves_restore</span><span data-if="confirm_restore == i">game.saves_restore_confirm</span></span>
                 </div>
             </div>
         </div>

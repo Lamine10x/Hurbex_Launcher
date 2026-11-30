@@ -5,12 +5,37 @@
 #include "hurbex/core/Events.h"
 
 #include <algorithm>
+#include <cctype>
 #include <utility>
 
 namespace hurbex {
 
 LaunchService::LaunchService(PlatformRegistry& platforms, ISystem& system, EventBus& bus, Now now)
     : platforms_(platforms), system_(system), bus_(bus), now_(std::move(now)) {}
+
+namespace {
+
+// Windows paths ignore case and accept both slashes: compared in one form.
+std::string comparable(const std::filesystem::path& path) {
+    auto text = pathToUtf8(path.lexically_normal().generic_u8string());
+    std::ranges::transform(text, text.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return text;
+}
+
+} // namespace
+
+std::optional<std::uint32_t> LaunchService::runningCopy(const std::filesystem::path& exe) const {
+    if (exe.empty() || !system_.isProcessRunning(pathToUtf8(exe.filename()))) {
+        return std::nullopt; // the quick check first: listing every process with its path is slower
+    }
+    const auto wanted = comparable(exe);
+    for (const auto& process : system_.runningProcesses()) {
+        if (comparable(process.exe) == wanted) {
+            return process.pid;
+        }
+    }
+    return std::nullopt;
+}
 
 LaunchResult LaunchService::play(const Game& detected, const LaunchOptions& options) {
     Game game = detected;
@@ -23,12 +48,12 @@ LaunchResult LaunchService::play(const Game& detected, const LaunchOptions& opti
     }
 
     // Already running (started by Hurbex, or by the player outside Hurbex): never a second copy,
-    // its window comes to the front instead.
-    const std::string exeName = pathToUtf8(game.executable.filename());
-    const bool runningNow = isRunning(game.id) || (!exeName.empty() && system_.isProcessRunning(exeName));
-    if (runningNow) {
-        if (!exeName.empty()) {
-            system_.bringToFront(exeName);
+    // its window comes to the front instead. Found by its full path: many games share a name
+    // ("Game.exe" of every RPG Maker game, "Launcher.exe"…), which must not block each other.
+    const auto copy = runningCopy(game.executable);
+    if (isRunning(game.id) || copy) {
+        if (copy) {
+            system_.bringToFront(*copy);
         }
         return {.ok = true, .processId = std::nullopt, .error = {}, .openedLauncher = false, .alreadyRunning = true};
     }

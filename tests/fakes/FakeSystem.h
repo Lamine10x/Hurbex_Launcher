@@ -29,14 +29,14 @@ public:
         return true;
     }
     std::vector<std::filesystem::path> openedFolders;
-    std::vector<std::string> broughtToFront;
+    std::vector<std::uint32_t> broughtToFront;
     bool openFolder(const std::filesystem::path& folder) override {
         openedFolders.push_back(folder);
         return true;
     }
-    bool bringToFront(const std::string& exe) override {
-        broughtToFront.push_back(exe);
-        return running.contains(exe);
+    bool bringToFront(std::uint32_t pid) override {
+        broughtToFront.push_back(pid);
+        return true;
     }
     std::optional<std::uint32_t> startProcess(const std::filesystem::path& exe, const std::string& arguments,
                                               const std::filesystem::path& folder, bool) override {
@@ -46,6 +46,11 @@ public:
         return 4242;
     }
     [[nodiscard]] bool isProcessRunning(const std::string& exe) const override { return running.contains(exe); }
+    std::map<std::filesystem::path, std::string> signers; // file -> publisher of its signature; absent = unsigned
+    [[nodiscard]] std::optional<std::string> signerOf(const std::filesystem::path& file) const override {
+        const auto it = signers.find(file);
+        return it == signers.end() ? std::nullopt : std::optional<std::string>(it->second);
+    }
     [[nodiscard]] std::vector<ProcessInfo> runningProcesses() const override { return processes; }
     bool requestClose(const std::string& exe) override {
         closeRequests.push_back(exe);

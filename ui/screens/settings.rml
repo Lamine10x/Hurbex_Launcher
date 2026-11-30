@@ -22,6 +22,9 @@
                 <span class="icon i-settings"></span>settings.section_startup</div>
             <div class="item" data-class-active="section == 'keys'" data-event-click="set_section('keys')">
                 <span class="icon i-wrench"></span>settings.section_keys</div>
+            <div class="item" data-class-active="section == 'about' || section == 'legal' || section == 'privacy'"
+                 data-event-click="set_section('about')">
+                <span class="icon i-circle"></span>settings.section_about</div>
         </div>
 
         <div id="content">
@@ -66,6 +69,11 @@
                 <div class="switch-row" data-event-click="toggle('metadata_online')">
                     <div class="grow"><div>settings.metadata_online</div><div class="muted small">settings.metadata_online_help</div></div>
                     <span class="switch" data-class-on="metadata_online"><span class="knob"></span></span>
+                </div>
+                <div class="switch-row" data-event-click="toggle('update_check')">
+                    <div class="grow"><div>settings.update_check</div>
+                        <div class="muted small">settings.update_check_help</div></div>
+                    <span class="switch" data-class-on="update_check"><span class="knob"></span></span>
                 </div>
                 <div class="switch-row locked">
                     <div class="grow"><div>settings.export_title</div><div class="muted small">settings.export_help</div></div>
@@ -165,6 +173,86 @@
                     <div class="row"><span class="key">settings.k_home_end</span><span>settings.k_home_end_text</span></div>
                     <div class="row"><span class="key">settings.k_esc</span><span>settings.k_esc_text</span></div>
                 </div>
+            </div>
+
+            <!-- About: version, publisher, and the legal notice and privacy policy (docs/legal.md,
+                 docs/privacy.md), read inside Hurbex. -->
+            <div class="cascade" data-if="section == 'about'">
+                <div class="box">
+                    <div class="about-name">Hurbex {{ app_version }}</div>
+                    <div class="muted small">settings.about_tagline</div>
+                    <div class="muted small">settings.about_publisher</div>
+                </div>
+                <div class="label">settings.about_documents</div>
+                <div class="box row link" data-event-click="set_section('legal')">
+                    <span class="icon i-note"></span>
+                    <div class="grow"><div>settings.about_legal</div><div class="muted small">settings.about_legal_help</div></div>
+                    <span class="icon i-chevron-right"></span>
+                </div>
+                <div class="box row link" data-event-click="set_section('privacy')">
+                    <span class="icon i-locked"></span>
+                    <div class="grow"><div>settings.about_privacy</div><div class="muted small">settings.about_privacy_help</div></div>
+                    <span class="icon i-chevron-right"></span>
+                </div>
+                <div class="muted small spaced">settings.about_contact</div>
+            </div>
+
+            <div class="cascade doc" data-if="section == 'legal'">
+                <span class="button ghost doc-back" data-event-click="set_section('about')"><span class="icon i-back"></span><span>settings.about_back</span></span>
+                <div class="doc-title">legal.title</div>
+                <div class="muted small">legal.updated</div>
+                <div class="h">legal.publisher_h</div>
+                <div class="p">legal.publisher_p</div>
+                <div class="p">legal.contact_p</div>
+                <div class="h">legal.free_h</div>
+                <div class="p">legal.free_p</div>
+                <div class="p">legal.warranty_p</div>
+                <div class="h">legal.hosting_h</div>
+                <div class="p">legal.hosting_github</div>
+                <div class="p">legal.hosting_supabase</div>
+                <div class="h">legal.data_h</div>
+                <div class="p">legal.data_p</div>
+                <div class="p">legal.marks_p</div>
+                <div class="h">legal.credits_h</div>
+                <div class="p">legal.credit_rmlui</div>
+                <div class="p">legal.credit_freetype</div>
+                <div class="p">legal.credit_libs</div>
+                <div class="p">legal.credit_fonts</div>
+                <div class="p">legal.credit_sounds</div>
+                <div class="p">legal.credit_music</div>
+                <div class="h">legal.law_h</div>
+                <div class="p">legal.law_p</div>
+            </div>
+
+            <div class="cascade doc" data-if="section == 'privacy'">
+                <span class="button ghost doc-back" data-event-click="set_section('about')"><span class="icon i-back"></span><span>settings.about_back</span></span>
+                <div class="doc-title">privacy.title</div>
+                <div class="muted small">privacy.updated</div>
+                <div class="h">privacy.who_h</div>
+                <div class="p">privacy.who_p</div>
+                <div class="p">privacy.none_p</div>
+                <div class="h">privacy.local_h</div>
+                <div class="p">privacy.local_p</div>
+                <div class="p">privacy.stores_p</div>
+                <div class="p">privacy.export_p</div>
+                <div class="h">privacy.meta_h</div>
+                <div class="p">privacy.meta_p</div>
+                <div class="p">privacy.meta_p2</div>
+                <div class="p">privacy.meta_why</div>
+                <div class="h">privacy.update_h</div>
+                <div class="p">privacy.update_p</div>
+                <div class="p">privacy.update_why</div>
+                <div class="h">privacy.ip_h</div>
+                <div class="p">privacy.ip_p</div>
+                <div class="h">privacy.later_h</div>
+                <div class="p">privacy.later_p</div>
+                <div class="h">privacy.never_h</div>
+                <div class="p">privacy.never_p</div>
+                <div class="h">privacy.rights_h</div>
+                <div class="p">privacy.rights_p</div>
+                <div class="p">privacy.law_p</div>
+                <div class="h">privacy.changes_h</div>
+                <div class="p">privacy.changes_p</div>
             </div>
         </div>
     </div>

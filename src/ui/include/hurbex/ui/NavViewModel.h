@@ -32,6 +32,15 @@ public:
     void setSystemStatus(const Rml::String& time, const Rml::String& date, const Rml::String& battery,
                          bool batteryAvailable, bool charging);
 
+    // Update of Hurbex (UpdateService, wired by src/app): a pill in the header.
+    // States: "" (nothing), "available", "downloading", "failed", "in_game" (finish the game first).
+    void setUpdateActions(std::function<void()> install, std::function<void()> later) {
+        installUpdate_ = std::move(install);
+        laterUpdate_ = std::move(later);
+    }
+    void showUpdate(const Rml::String& version); // "available", with this version
+    void setUpdateState(const Rml::String& state);
+
 private:
     void onGo(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onSearch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
@@ -53,6 +62,9 @@ private:
     bool spin_ = false; // the logo word is spinning (easter egg)
     std::function<void()> openPalette_;
     std::function<void()> toggleNotifications_;
+    Rml::String updateState_, updateVersion_;
+    std::function<void()> installUpdate_;
+    std::function<void()> laterUpdate_;
 };
 
 } // namespace hurbex

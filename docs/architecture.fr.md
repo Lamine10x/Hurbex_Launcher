@@ -81,7 +81,7 @@ ce qui touche Windows, le disque, le réseau ou une boutique s'y branche par une
 | `Events.h`, `EventBus.h` | Tous les événements entre modules ; publication / abonnement sûrs entre fils |
 | `PlatformRegistry.h` | Le registre des boutiques |
 | `Utf8Path.h` | Chemins avec accents lus dans le registre ou le JSON |
-| `ports/` | Les interfaces que le monde extérieur implémente : `IPlatform`, `IStorage`, `ISystem` (dont l'état facultatif de la batterie), `INetwork`, `IFolderWatcher`, `IStartupEntries`, `ICoverImages`, `IShareCard`, `IFilePicker` |
+| `ports/` | Les interfaces que le monde extérieur implémente : `IPlatform`, `IStorage`, `ISystem` (dont l'état facultatif de la batterie), `INetwork`, `IFolderWatcher`, `IStartupEntries`, `ICoverImages`, `IShareCard`, `IFilePicker`, `ISignatureCheck` |
 
 ### `src/services` — la logique
 
@@ -96,6 +96,7 @@ ce qui touche Windows, le disque, le réseau ou une boutique s'y branche par une
 | `notifications/` | `NotificationService` |
 | `startup/` | `LauncherStartupService` : launchers lancés avec Windows, désactivés ou réactivés seulement sur demande |
 | `export/` | `DataExport` : les données du joueur en JSON et CSV |
+| `update/` | `UpdateService` : demande à GitHub la dernière version, compare les versions, télécharge l'installateur et vérifie sa signature avant de le lancer |
 | `social/` | `SocialService` (v1.1, module optionnel) |
 
 ### `src/platforms` — une boutique par dossier
@@ -123,7 +124,7 @@ Toutes ne détectent que les jeux **installés**, à partir des fichiers locaux 
 | Dossier | Contenu |
 |---|---|
 | `sqlite/` | `SqliteStorage` (`IStorage`) : schéma versionné avec migrations, mode WAL |
-| `windows/` | `WindowsSystem` (`ISystem` : processus, registre, liens, état de la batterie, lancement en administrateur quand Windows l'exige), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats` |
+| `windows/` | `WindowsSystem` (`ISystem` : processus, registre, liens, état de la batterie, lancement en administrateur quand Windows l'exige), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats`, `EcdsaSignatureCheck` (`ISignatureCheck` : signatures des mises à jour, ECDSA P-256 avec CNG) |
 | `http/` | `WinHttpNetwork` (`INetwork`) : HTTPS sur un fil dédié, avec le TLS de Windows |
 | `rss/` | `XmlRssParser` (`INewsFeedParser`) : parsing RSS/Atom borné avec XmlLite ; les descriptions et le corps des articles sont ignorés |
 | `images/` | `WicImageDecoder` et `WicCoverImages` (jaquettes et fonds d'écran 1920 × 1080, WIC), `ShareCardRenderer` (image de partage, Direct2D + DirectWrite) |
@@ -197,8 +198,8 @@ Bibliothèques C++, installées par vcpkg à la première compilation (versions 
 | stb | Chargement d'images du backend RmlUi ; décodage Vorbis | Domaine public / MIT |
 | Catch2 | Tests | BSL-1.0 |
 
-Fournis par Windows (rien à livrer) : Win32, Direct3D 11 / DXGI, WinHTTP, XmlLite, WIC,
-Direct2D et DirectWrite, ETW. Prévus : PresentMon (FPS, MIT), WinSparkle (mises à jour d'Hurbex, MIT).
+Fournis par Windows (rien à livrer) : Win32, Direct3D 11 / DXGI, WinHTTP, XmlLite, WIC, Direct2D
+et DirectWrite, CNG (signatures des mises à jour), ETW. Prévu : PresentMon (FPS, MIT).
 
 Autres fichiers livrés : polices Anybody, Rubik et Oxanium (SIL OFL 1.1, `assets/fonts`), sons
 (CC0 et MIT, listés dans `assets/sfx/LICENCES.md`), icônes et images dessinées pour Hurbex (MIT).

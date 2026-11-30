@@ -29,6 +29,17 @@
                 <span class="icon alone i-bolt" data-if="charging"></span><span>{{ battery }}</span>
             </div>
         </div>
+        <!-- A new version of Hurbex (UpdateService): offered, never installed without the player. -->
+        <div class="update pop" data-if="update_state != ''">
+            <span class="dot"></span>
+            <span data-if="update_state == 'available'"><span>nav.update_available</span> {{ update_version }}</span>
+            <span data-if="update_state == 'downloading'">nav.update_downloading</span>
+            <span data-if="update_state == 'failed'">nav.update_failed</span>
+            <span data-if="update_state == 'in_game'">nav.update_in_game</span>
+            <span class="action" data-if="update_state == 'available'" data-event-click="update_install()">nav.update_install</span>
+            <span class="action" data-if="update_state == 'failed' || update_state == 'in_game'" data-event-click="update_install()">nav.update_retry</span>
+            <span class="later" data-if="update_state != 'downloading'" data-event-click="update_later()">nav.update_later</span>
+        </div>
         <div class="command" data-event-click="search()">
             <span class="icon i-bolt"></span><span>nav.search_short</span><span class="key">nav.search_key</span>
         </div>

@@ -51,6 +51,8 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.Bind("scan_on_start", &scanOnStart_);
     ctor.Bind("metadata_online", &metadataOnline_);
     ctor.Bind("wallpaper_selected", &wallpaperSelected_);
+    ctor.Bind("update_check", &updateCheck_);
+    ctor.Bind("app_version", &version_);
     if (auto row = ctor.RegisterStruct<FolderRowVM>()) {
         row.RegisterMember("path", &FolderRowVM::path);
         row.RegisterMember("games", &FolderRowVM::games);
@@ -101,7 +103,7 @@ void SettingsViewModel::refresh() {
     animations_ = toString(parseAnimationLevel(storage_.setting(key(kAnimations)).value_or("full")));
     size_ = toString(parseInterfaceSize(storage_.setting(key(kInterfaceSizeSettingKey)).value_or("")));
     sounds_ = readSwitch(storage_.setting(key(kSounds)), true);
-    music_ = readSwitch(storage_.setting(key(kMusic)), true);
+    music_ = readSwitch(storage_.setting(key(kMusic)), kMusicOnByDefault);
     volume_ = readVolume(storage_.setting(key(kVolume)));
     language_ = readLanguage(storage_.setting(key(kLanguage)), tr_.tr("app.locale"));
     sleep_ = readSwitch(storage_.setting(key(kSleep)), true);
@@ -111,6 +113,7 @@ void SettingsViewModel::refresh() {
     scanOnStart_ = readSwitch(storage_.setting(key(kScanOnStart)), true);
     metadataOnline_ = readSwitch(storage_.setting(key(kMetadataOnline)), true);
     wallpaperSelected_ = validWallpaperId(storage_.setting(key(kHomeWallpaper)).value_or(""));
+    updateCheck_ = readSwitch(storage_.setting(key(kUpdateCheck)), true);
 
     folders_.clear();
     const std::string text = storage_.setting(kFoldersKey).value_or("");
@@ -224,6 +227,8 @@ void SettingsViewModel::onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::V
         flip(scanOnStart_, kScanOnStart);
     } else if (name == "metadata_online") {
         flip(metadataOnline_, kMetadataOnline);
+    } else if (name == "update_check") {
+        flip(updateCheck_, kUpdateCheck); // read by UpdateService at the next start
     } else {
         return;
     }
@@ -253,6 +258,15 @@ void SettingsViewModel::onLanguage(Rml::DataModelHandle, Rml::Event&, const Rml:
 
 void SettingsViewModel::onNewFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
     newFolder_ = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+}
+
+void SettingsViewModel::libraryChanged() {
+    updateFolderRows();
+    hiddenCount_ = actions_.hiddenGames ? actions_.hiddenGames() : 0;
+    if (model_) {
+        model_.DirtyVariable("folders");
+        model_.DirtyVariable("hidden_count");
+    }
 }
 
 void SettingsViewModel::updateFolderRows() {

@@ -28,7 +28,7 @@ Hurbex is a free, open source (MIT) game launcher for Windows 10 and 11 that:
 | Local first | Everything works offline; the Home newspaper reads its local cache, and news feeds are refreshed only when Alerts or the featured page is opened |
 | Light | Smooth on a modest PC, almost nothing in memory while a game runs |
 | Installed games only | Never the list of owned games |
-| Respect for games and players | No injection into a game, no bypassing of anti-cheat or protection, no link to piracy |
+| Respect for games and players | No injection into a game, no bypassing of anti-cheat or protection |
 | Privacy | No platform password in Hurbex, minimal personal data, GDPR respected (see [privacy.md](privacy.md)) |
 
 ## 2. Goals
@@ -59,7 +59,7 @@ management of the other launchers' memory, and friends built in.
 
 ## 4. Scope
 
-- **v1 (target: 20 December 2026)** — everything that works without a server: installed games of
+- **v1 (target: 5 December 2026)** — everything that works without a server: installed games of
   10 stores + a local folder, direct launch, launchers closed automatically, update badge, game
   page and properties, sessions and recap, FPS and HUD, saves, search, collections, statistics,
   local profile with badges, tray icon and notifications, Discord status, Store links, local
@@ -70,22 +70,21 @@ management of the other launchers' memory, and friends built in.
 - **v1.1 (about end of January 2027)** — login with Discord or with an e-mail and a password, online profile, friends (including Discord
   and Steam friends), chat, invitations, planned games, linked store accounts, wishlist with the
   best legal deal, Shelf view.
-- **Later** — see [roadmap.md](roadmap.md): emulators (v1.2), translation of game descriptions,
-  more languages, cloud saves and TV mode.
+- **v1.0.x (December 2026)** — beta follow-up: local log, "Report a problem", crash reports
+  with consent, player guide (section 6.13).
+- **Later** — see [roadmap.md](roadmap.md): join a friend and emulators (v1.2), consolidation
+  (v1.3), launcher manager (v1.4), acquisition engine (v1.5), Linux and macOS (v2.0), community
+  ecosystem and cloud saves (v2.x).
 
 ### Never (deliberate choices, not omissions)
 
 | Excluded | Why |
 |---|---|
 | Showing owned games that are not installed | Hurbex shows what can be played now |
-| Downloading or installing games | The stores do it; Hurbex opens them at the right place |
 | Store achievements | Replaced by Hurbex badges and levels |
 | Injecting into games, bypassing anti-cheat, login or protection | Ban risk, terms of service |
-| Links to or searches on piracy sites | Illegal; would endanger the project |
-| Providing, downloading or searching for ROMs, BIOS or firmware | Illegal; only the player's own files are used |
-| Scraping websites | Fragile and against the stores' terms; official APIs instead |
 | Typing a store password into Hurbex | Logins only happen on the official pages |
-| macOS and Linux | Windows 10 and 11 only |
+| macOS and Linux (before v2.0) | Windows 10 and 11 only until the port planned for v2.0 ([roadmap.md](roadmap.md)) |
 
 ## 5. The core loop
 
@@ -106,6 +105,8 @@ The Version column says when a requirement arrives.
 | F-PL-04 | Generated cover when no information exists online | v1 |
 | F-PL-05 | Discord login (official OAuth2 page in the browser; Hurbex never sees the Discord password). The account is created with the Discord name and avatar (editable), then a unique @username (3–20 characters, a-z 0-9 _ .) and a 140-character bio | v1.1 |
 | F-PL-06 | E-mail and password account: sign up with an e-mail and a password (8 characters minimum), e-mail confirmation, "Forgot password" through a link sent by e-mail, then the same @username and bio as F-PL-05. The password only goes to Supabase Auth (HTTPS), which keeps a hash of it; Hurbex never stores it. Discord friends need a Discord login | v1.1 |
+| F-PL-07 | The login session is kept safely on the PC (token encrypted by Windows, DPAPI), renewed by itself; "Sign out" erases it | v1.1 |
+| F-PL-08 | What goes online: only the profile, the "Playing" presence and what the player chooses to share (badges, wishlist, playtime). The library and the sessions stay on the PC: no sync, so no conflict to handle | v1.1 |
 
 ### 6.2 Library (home screen)
 | ID | Requirement | Version |
@@ -180,12 +181,34 @@ The Version column says when a requirement arrives.
 ### 6.8 Friends (v1.1)
 | ID | Requirement | Version |
 |---|---|---|
-| F-AM-01 | Hub: friend requests, "Playing now" (game, since when, "Invites you", Join, Message, Profile), all friends, planned games, friends' activity | v1.1 |
+| F-AM-01 | Hub: friend requests, "Playing now" (game, since when, "Invites you", Message, Profile; Join in v1.2), all friends, planned games, friends' activity | v1.1 |
 | F-AM-02 | Add a friend by name; accept or decline a request | v1.1 |
 | F-AM-03 | Discord friends imported automatically if Discord grants Social SDK access (`relationships.read`); otherwise suggestions of Hurbex players who share a Discord server (`guilds`). Steam friends through the linked Steam account. "Add" if they use Hurbex, otherwise "Invite to Hurbex" | v1.1 |
-| F-AM-04 | Friend panel, Profile tab: Join, store names, installed games in common with Invite, plan a game (reminder 15 min before for both), compared playtime | v1.1 |
-| F-AM-05 | Friend panel, Messages tab: chat and invitations (Join, Later); the chat only opens on request | v1.1 |
-| F-AM-06 | Join: launches the right game directly when it is installed | v1.1 |
+| F-AM-04 | Friend panel, Profile tab: store names, installed games in common with Invite, plan a game (reminder 15 min before for both), compared playtime (Join in v1.2) | v1.1 |
+| F-AM-05 | Friend panel, Messages tab: chat and invitations (Launch the game, Later); the chat only opens on request | v1.1 |
+| F-AM-06 | Join a friend in game, as far as the game and its store allow it (section 6.8.1) | v1.2 |
+| F-AM-07 | Each game knows how it is played: solo only, multiplayer (online, local) and/or co-op, from the Steam store's categories and IGDB's game modes; shown on the game page | v1.2 |
+| F-AM-08 | A solo-only game never offers Join or Invite: friends only see "Playing X" | v1.2 |
+| F-AM-09 | Remove a friend (they are not told) | v1.1 |
+| F-AM-10 | Block a player: they can no longer find me, write to me or invite me | v1.1 |
+
+#### 6.8.1 What "Join" means
+
+Joining a friend means getting into **the same game session** as them. Hurbex cannot do it by
+itself for every game: a game lets players join only through its own friends list, its store's
+overlay or its servers. Hurbex therefore offers the most it can, through **official ways only**
+(never injection, never an unofficial API), in this order:
+
+| Level | When | What "Join" does |
+|---|---|---|
+| 1. Join the session | Steam game, the friend is in a joinable lobby or on a server, their Steam profile is public (Steam Web API presence) | Opens Steam's official join link (`steam://joinlobby/<app>/<lobby>/<friend>` or the game server address): the player lands in the friend's session |
+| 2. Launch to join | Multiplayer game installed, no joinable session visible (Battle.net, Riot, Epic, EA, Ubisoft, local folders, most games) | Launches the game and says how to finish: "Join them from the game's friends list". The friend is told the player is coming |
+| 3. Get the game | The game is not installed | No Join: "Open in the store" (the store's own page), never a download from Hurbex |
+| — | Solo-only game | No Join and no Invite: the friend's activity only |
+
+The button says what will really happen ("Join the session", "Launch to join"): never a promise
+the game cannot keep.
+
 
 ### 6.9 Notifications and tray
 | ID | Requirement | Version |
@@ -225,8 +248,17 @@ The Version column says when a requirement arrives.
 | F-CD-04 | Game closed right away: relaunch with DirectX 11, as administrator, see the properties. A game whose executable requires administrator rights is started elevated (Windows confirmation) | v1 |
 | F-CD-05 | Easter eggs: Konami code (arcade mode), logo clicked 5 times | v1 |
 
-The requirements for emulators (F-EM-01 to 09) and cloud saves (F-SC-01 to 05) are in
+Join (F-AM-06 to 08, section 6.8.1) comes in v1.2. The requirements for emulators (F-EM-01 to 09)
+and cloud saves (F-SC-01 to 05), and those of v1.4, v1.5 and v2.0, are in
 [roadmap.md](roadmap.md).
+
+### 6.13 Reports and help
+| ID | Requirement | Version |
+|---|---|---|
+| F-RA-01 | Local log (`%LOCALAPPDATA%\Hurbex\logs`, a few rotating files, no personal data) | v1.0.x |
+| F-RA-02 | "Report a problem" (Settings and tray menu): opens a pre-filled GitHub issue (version, Windows, GPU, end of the log) that the player reads before sending | v1.0.x |
+| F-RA-03 | Crash report (minidump + log) prepared at the next start, sent **only if the player agrees** (NF-VP-02) | v1.0.x |
+| F-RA-04 | Player guide: first steps, FAQ (game not found, launcher left open, antivirus), on the website and in the repository | v1.0.x |
 
 ## 7. Non-functional requirements
 
@@ -277,8 +309,8 @@ The v1 is accepted when all these scenarios pass on 3 modest PCs, end to end, wi
 - Turn on "reduce animations" in Windows: Hurbex follows it
 - Do everything with the keyboard, from the home screen to launching a game
 
-**v1.1 adds:** sign in with Discord, sign up and sign in with an e-mail and a password (and reset it), find Discord friends, add a friend, see them playing, join
-them on the right game, plan a game and get the reminder, add a game to the wishlist and see its
+**v1.1 adds:** sign in with Discord, sign up and sign in with an e-mail and a password (and reset it), find Discord friends, add a friend, remove and block a player, see them playing, launch
+the same game from their invitation, plan a game and get the reminder, add a game to the wishlist and see its
 best legal deal, delete the account.
 
 ## 9. Glossary

@@ -2,7 +2,9 @@
 
 #include "hurbex/core/Utf8Path.h"
 
+#include <algorithm>
 #include <array>
+#include <cctype>
 #include <fstream>
 #include <sstream>
 #include <system_error>
@@ -39,6 +41,14 @@ std::string displayName(std::string_view product) {
 }
 
 constexpr std::string_view kPatchline = ".live";
+constexpr std::string_view kClientExe = "RiotClientServices.exe";
+constexpr std::string_view kPublisher = "Riot Games"; // "Riot Games, Inc." in the signature
+
+bool equalsIgnoringCase(std::string_view a, std::string_view b) {
+    return a.size() == b.size() && std::ranges::equal(a, b, [](char x, char y) {
+               return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+           });
+}
 
 } // namespace
 
@@ -79,7 +89,23 @@ std::optional<fs::path> RiotPlatform::clientExe() const {
     if (!path) {
         return std::nullopt;
     }
-    return pathFromUtf8(*path);
+    // Only the Riot Client itself (the file is in C:\ProgramData: see isTrustedClient).
+    auto exe = pathFromUtf8(*path);
+    if (!equalsIgnoringCase(pathToUtf8(exe.filename()), kClientExe)) {
+        return std::nullopt;
+    }
+    return exe;
+}
+
+bool RiotPlatform::isTrustedClient(const fs::path& exe) const {
+    const auto signer = system_.signerOf(exe);
+    return signer && signer->starts_with(kPublisher);
+}
+
+bool RiotPlatform::isProductId(std::string_view product) {
+    return !product.empty() && product.size() <= 64 && std::ranges::all_of(product, [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+    });
 }
 
 bool RiotPlatform::isInstalled() const { return clientExe().has_value(); }
@@ -93,6 +119,9 @@ std::vector<Game> RiotPlatform::detect() const {
             continue; // other patchlines (PBE) and the Riot Client itself are not games
         }
         const std::string product = folder.substr(0, folder.size() - kPatchline.size());
+        if (!isProductId(product)) {
+            continue; // "valorant", "league_of_legends": never text that would end up in the command line
+        }
         const auto path =
             installPath(readFile(entry.path() / (folder + ".product_settings.yaml")));
         if (!path || !fs::is_directory(pathFromUtf8(*path), ec)) {
@@ -113,6 +142,9 @@ LaunchResult RiotPlatform::launch(const Game& game, const LaunchOptions& options
     const auto exe = clientExe();
     if (!exe) {
         return {.ok = false, .processId = std::nullopt, .error = "error.platform_missing"};
+    }
+    if (!isTrustedClient(*exe) || (!options.openPlatformLauncher && !isProductId(game.platformGameId))) {
+        return {.ok = false, .processId = std::nullopt, .error = "error.not_signed"};
     }
     const std::string arguments = options.openPlatformLauncher
                                       ? std::string()

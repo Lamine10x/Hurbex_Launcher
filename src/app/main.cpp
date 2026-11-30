@@ -11,11 +11,14 @@
 #include "Composition.h"
 #include "FrameScheduler.h"
 #include "UiDispatcher.h"
+#include "UpdateKey.h"
 #include "WindowSleep.h"
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/FilePicker.h"
 #include "hurbex/adapters/WinHttpNetwork.h"
 #include "hurbex/adapters/XmlRssParser.h"
+#include "hurbex/adapters/EcdsaSignatureCheck.h"
+#include "hurbex/update/UpdateService.h"
 #include "hurbex/metadata/MetadataService.h"
 #include "hurbex/news/NewsService.h"
 #include "hurbex/adapters/ShareCardRenderer.h"
@@ -122,13 +125,14 @@ bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int modifie
             return false;
         }
     }
+#ifndef NDEBUG
+    // Development keys only: never in the version given to players.
     if (key == Rml::Input::KI_F8) { // F8 : recharger les styles pendant le développement
         for (int i = 0; i < context->GetNumDocuments(); ++i) {
             context->GetDocument(i)->ReloadStyleSheet();
         }
         return false;
     }
-#ifndef NDEBUG
     if (key == Rml::Input::KI_F7 && g_shortcuts.launch != nullptr) {
         // F7 (debug): pretend the running games ended (demo games never end on their own).
         for (const auto& id : g_shortcuts.launch->runningGames()) {
@@ -215,6 +219,55 @@ std::uint64_t folderSize(const std::filesystem::path& folder) {
     return total;
 }
 
+// Moves the library file aside, with its "-wal" and "-shm" companions:
+// hurbex.db -> hurbex.db.broken-20261129-153000. Nothing is deleted.
+bool moveLibraryAside(const std::filesystem::path& database) {
+    SYSTEMTIME now{};
+    GetLocalTime(&now); // not std::format on a clock: see the note in SaveService.cpp
+    const std::wstring stamp = std::format(L".broken-{:04}{:02}{:02}-{:02}{:02}{:02}", now.wYear, now.wMonth, now.wDay,
+                                           now.wHour, now.wMinute, now.wSecond);
+    bool moved = true;
+    for (const wchar_t* suffix : {L"", L"-wal", L"-shm"}) {
+        auto file = database;
+        file += suffix;
+        std::error_code ec;
+        if (!std::filesystem::exists(file, ec)) {
+            continue;
+        }
+        auto target = database;
+        target += stamp + suffix;
+        std::filesystem::rename(file, target, ec);
+        moved = moved && !ec;
+    }
+    return moved;
+}
+
+// The modules, with the library file. When SQLite cannot open it (in use by another program,
+// damaged, or made by a newer Hurbex), the player is asked instead of a crash at every start:
+// keep the file aside and start with an empty library, or close Hurbex. Empty = close.
+std::unique_ptr<hurbex::App> openApp(hurbex::UiDispatcher& dispatcher, bool demo, const std::filesystem::path& exeDir) {
+    try {
+        return std::make_unique<hurbex::App>(dispatcher, demo);
+    } catch (const std::exception&) {
+    }
+    hurbex::Translator tr; // the language setting is in the file that cannot be read: Windows' language
+    tr.load(exeDir / "ui" / "i18n" / (defaultLanguage() + ".json"));
+    const auto wide = [&tr](const char* key) { return hurbex::pathFromUtf8(tr.tr(key)).wstring(); };
+    const auto database = hurbex::App::databaseFile(demo);
+    const std::wstring question = wide("startup.library_broken") + std::wstring(2, L'\n') + database.wstring();
+    if (MessageBoxW(nullptr, question.c_str(), wide("app.title").c_str(), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES) {
+        return nullptr;
+    }
+    if (moveLibraryAside(database)) {
+        try {
+            return std::make_unique<hurbex::App>(dispatcher, demo);
+        } catch (const std::exception&) {
+        }
+    }
+    MessageBoxW(nullptr, wide("startup.library_failed").c_str(), wide("app.title").c_str(), MB_OK | MB_ICONERROR);
+    return nullptr;
+}
+
 } // namespace
 
 int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
@@ -230,7 +283,11 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     const bool demo = hasArgument(arguments, "--demo");
     const auto exeDir = hurbex::paths::executableDir();
     hurbex::UiDispatcher dispatcher;
-    hurbex::App app(dispatcher, bench || demo);
+    const auto appHolder = openApp(dispatcher, bench || demo, exeDir);
+    if (!appHolder) {
+        return 1;
+    }
+    hurbex::App& app = *appHolder;
 
     hurbex::Translator translator;
     const std::string lang = app.storage->setting("language").value_or(defaultLanguage());
@@ -347,7 +404,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     // Menu background music (assets/music/menu.ogg, streamed, looped). Setting "ui.music". Never in
     // the benchmark; the track stops while a game runs and comes back after the last one.
     constexpr const char* kMenuMusic = "menu.ogg";
-    sounds.setMusicEnabled(!bench && keys::readSwitch(settingOf(keys::kMusic), true));
+    sounds.setMusicEnabled(!bench && keys::readSwitch(settingOf(keys::kMusic), keys::kMusicOnByDefault));
     sounds.playMusic(kMenuMusic);
     app.launch->setSettings({.closeLauncherAfterGame = keys::readSwitch(settingOf(keys::kCloseLauncher), true)});
     const auto playSound = [&sounds](const char* name) { sounds.play(name); };
@@ -698,9 +755,15 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     };
     gameActions.restore = [&app, &background](const hurbex::SaveCopy& copy, const std::filesystem::path& folder,
                                               std::function<void(bool)> done) {
+        // The game's own folder is never a saves folder (a restore would replace the game).
+        const auto game = app.library->find(copy.game);
+        const auto gameFolder = game ? game->installDir : std::filesystem::path();
         auto ok = std::make_shared<bool>(false);
-        background.run([&app, copy, folder, ok] { *ok = app.saves->restore(copy, folder); },
+        background.run([&app, copy, folder, gameFolder, ok] { *ok = app.saves->restore(copy, folder, gameFolder); },
                        [ok, done] { done(*ok); });
+    };
+    gameActions.saveFolderAllowed = [&app](const std::filesystem::path& folder, const std::filesystem::path& gameFolder) {
+        return app.saves->check(folder, gameFolder) == hurbex::SaveFolderProblem::None;
     };
     gameActions.pathExists = [&background](const std::filesystem::path& path, std::function<void(bool)> done) {
         auto exists = std::make_shared<bool>(true);
@@ -1163,18 +1226,73 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         commands.profile = [goTo] { goTo(hurbex::Screen::Profile); };
         gamepadNavigation.setCommands(std::move(commands));
     }
+    // After every scan, whoever asked for it: the covers of new games, and the counts of the
+    // Settings screen (it may be open while its "Scan" button works).
+    app.afterEveryScan = [fetchCovers, &settingsPage] {
+        fetchCovers();
+        settingsPage.libraryChanged();
+    };
 
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
     if (keys::readSwitch(settingOf(keys::kScanOnStart), true)) {
         app.refreshLibraryInBackground([&home] { home.refresh(); });
     }
-    app.watchLocalFolders([&home] { home.refresh(); });
+    app.watchLocalFolders([&home, &settingsPage] {
+        home.refresh();
+        settingsPage.libraryChanged();
+    });
 
     // Render on demand (FrameScheduler.h): no frame is drawn while nothing moves.
     hurbex::FrameScheduler frames;
     Rml::Element* frameCounter = doc->GetElementById("frame-counter");
     const std::string framesLabel = translator.tr("debug.frames");
     bool running = true;
+
+    // Updates of Hurbex (UpdateService.h): GitHub is asked once at start; a new version is offered
+    // in the header and installed only when the player says so and no game runs. The installer
+    // must carry the project's signature (UpdateKey.h). Not in the benchmark, demo or showcase.
+    const hurbex::EcdsaSignatureCheck updateSignatures(
+        std::string(reinterpret_cast<const char*>(hurbex::kUpdatePublicKey), sizeof(hurbex::kUpdatePublicKey)));
+    hurbex::UpdateService updates(network, *app.storage, updateSignatures,
+                                  hurbex::parseVersion(HURBEX_VERSION).value_or(hurbex::Version{}),
+                                  "https://api.github.com/repos/edyxem/Hurbex_Launcher/releases/latest",
+                                  hurbex::paths::dataDir() / "updates");
+    settingsPage.setVersion(HURBEX_VERSION);
+    auto offeredUpdate = std::make_shared<std::optional<hurbex::Release>>();
+    nav.setUpdateActions(
+        [&app, &nav, &updates, &dispatcher, &running, offeredUpdate] {
+            if (!offeredUpdate->has_value()) {
+                return;
+            }
+            if (!app.launch->runningGames().empty()) {
+                nav.setUpdateState("in_game"); // never while a game runs: "Try again" after it
+                return;
+            }
+            nav.setUpdateState("downloading");
+            updates.download(**offeredUpdate, [&app, &nav, &dispatcher, &running](std::optional<std::filesystem::path> installer) {
+                dispatcher.post([&app, &nav, &running, installer] {
+                    // /SILENT: no questions, only a progress window; the installer opens the new
+                    // version when it is done (installer/hurbex.iss). Hurbex closes to be replaced.
+                    if (installer &&
+                        app.system.startProcess(*installer, "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS", installer->parent_path(), false)) {
+                        running = false;
+                    } else {
+                        nav.setUpdateState("failed");
+                    }
+                });
+            });
+        },
+        [] {}); // "Later": hidden until the next start
+    if (!bench && !hasArgument(arguments, "--demo") && !hasArgument(arguments, "--showcase")) {
+        updates.check([&dispatcher, &nav, offeredUpdate](std::optional<hurbex::Release> release) {
+            dispatcher.post([&nav, offeredUpdate, release] { // network thread -> UI thread
+                *offeredUpdate = release;
+                if (release) {
+                    nav.showUpdate(hurbex::toString(release->version));
+                }
+            });
+        });
+    }
 
     // Sleep during a game (GameSleep.h): minimised and memory freed, back when the game ends.
     hurbex::WindowSleep windowSleep(frames.window());

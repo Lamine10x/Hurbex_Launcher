@@ -124,6 +124,9 @@ SqliteStorage::SqliteStorage(const std::filesystem::path& file) {
         throw std::runtime_error("Impossible d'ouvrir la base locale");
     }
     db_.reset(raw);
+    // Another program holding the file for a moment (DB Browser for SQLite, a backup tool):
+    // wait up to 3 s instead of failing at once with "database is locked".
+    sqlite3_busy_timeout(db_.get(), 3000);
     exec("PRAGMA journal_mode=WAL;");
     exec("PRAGMA synchronous=NORMAL;");
     exec("PRAGMA foreign_keys=ON;");

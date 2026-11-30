@@ -4,8 +4,14 @@
 
 #include <windows.h>
 #include <shellapi.h>
+#include <softpub.h>
 #include <tlhelp32.h>
+#include <wincrypt.h>
+#include <wintrust.h>
 
+#include <charconv>
+#include <fstream>
+#include <string>
 #include <vector>
 
 namespace hurbex {
@@ -105,7 +111,44 @@ std::optional<std::uint32_t> startElevated(const std::filesystem::path& exe, con
     return pid;
 }
 
+// Starts the program the way a double click in the Explorer does (ShellExecuteEx "open"): for a
+// file downloaded from the Internet, Windows shows its own security warning (and SmartScreen)
+// first, and asks for administrator rights when the program needs them. Empty when the player
+// says no or the start fails.
+std::optional<std::uint32_t> startLikeExplorer(const std::filesystem::path& exe, const std::wstring& args,
+                                               const std::wstring& dir) {
+    SHELLEXECUTEINFOW info{};
+    info.cbSize = sizeof(info);
+    info.fMask = SEE_MASK_NOCLOSEPROCESS;
+    info.lpFile = exe.c_str();
+    info.lpParameters = args.empty() ? nullptr : args.c_str();
+    info.lpDirectory = dir.empty() ? nullptr : dir.c_str();
+    info.nShow = SW_SHOWNORMAL;
+    if (!ShellExecuteExW(&info) || info.hProcess == nullptr) {
+        return std::nullopt;
+    }
+    const DWORD pid = GetProcessId(info.hProcess);
+    CloseHandle(info.hProcess);
+    return pid;
+}
+
 } // namespace
+
+bool hasMarkOfTheWeb(const std::filesystem::path& file) {
+    // The browsers write it in a hidden part of the file (an NTFS stream): "file.exe:Zone.Identifier",
+    // a small text with "ZoneId=3" (Internet) or 4 (restricted sites).
+    std::ifstream in(file.wstring() + L":Zone.Identifier");
+    std::string line;
+    while (std::getline(in, line)) {
+        if (line.starts_with("ZoneId=")) {
+            int zone = 0;
+            const auto* start = line.data() + 7;
+            std::from_chars(start, line.data() + line.size(), zone);
+            return zone >= 3;
+        }
+    }
+    return false;
+}
 
 std::optional<BatteryStatus> WindowsSystem::batteryStatus() const {
     SYSTEM_POWER_STATUS status{};
@@ -124,11 +167,8 @@ bool WindowsSystem::openFolder(const std::filesystem::path& folder) {
     return result > 32;
 }
 
-bool WindowsSystem::bringToFront(const std::string& exeName) {
-    FindContext ctx{processIds(toWide(exeName)), nullptr};
-    if (ctx.pids.empty()) {
-        return false;
-    }
+bool WindowsSystem::bringToFront(std::uint32_t pid) {
+    FindContext ctx{{pid}, nullptr};
     EnumWindows(&findWindowOf, reinterpret_cast<LPARAM>(&ctx));
     if (ctx.found == nullptr) {
         return false;
@@ -151,6 +191,11 @@ std::optional<std::uint32_t> WindowsSystem::startProcess(const std::filesystem::
     const std::wstring dir = workingDir.wstring();
     if (elevated) {
         return startElevated(exe, args, dir);
+    }
+    // Downloaded from the Internet: never started silently (CreateProcess would skip the warning
+    // that a double click shows). Windows asks the player first.
+    if (hasMarkOfTheWeb(exe)) {
+        return startLikeExplorer(exe, args, dir);
     }
 
     // A game that requires administrator rights in its own .exe is started again as
@@ -176,6 +221,44 @@ std::optional<std::uint32_t> WindowsSystem::startProcess(const std::filesystem::
 }
 
 bool WindowsSystem::isProcessRunning(const std::string& exeName) const { return !processIds(toWide(exeName)).empty(); }
+
+std::optional<std::string> WindowsSystem::signerOf(const std::filesystem::path& file) const {
+    // WinVerifyTrust: the check of the Explorer's "Digital signatures" tab. No window, no network
+    // (revocation is not asked: a launch never waits for the Internet).
+    const std::wstring path = file.wstring();
+    WINTRUST_FILE_INFO fileInfo{};
+    fileInfo.cbStruct = sizeof(fileInfo);
+    fileInfo.pcwszFilePath = path.c_str();
+    WINTRUST_DATA data{};
+    data.cbStruct = sizeof(data);
+    data.dwUIChoice = WTD_UI_NONE;
+    data.fdwRevocationChecks = WTD_REVOKE_NONE;
+    data.dwUnionChoice = WTD_CHOICE_FILE;
+    data.pFile = &fileInfo;
+    data.dwStateAction = WTD_STATEACTION_VERIFY;
+    data.dwProvFlags = WTD_CACHE_ONLY_URL_RETRIEVAL;
+    GUID action = WINTRUST_ACTION_GENERIC_VERIFY_V2;
+    const LONG status = WinVerifyTrust(static_cast<HWND>(INVALID_HANDLE_VALUE), &action, &data);
+    std::optional<std::string> signer;
+    if (status == ERROR_SUCCESS) {
+        // The certificate of the signer: the first one of the chain of the first signature.
+        CRYPT_PROVIDER_DATA* provider = WTHelperProvDataFromStateData(data.hWVTStateData);
+        CRYPT_PROVIDER_SGNR* sgnr = provider != nullptr ? WTHelperGetProvSignerFromChain(provider, 0, FALSE, 0) : nullptr;
+        CRYPT_PROVIDER_CERT* cert = sgnr != nullptr ? WTHelperGetProvCertFromChain(sgnr, 0) : nullptr;
+        if (cert != nullptr && cert->pCert != nullptr) {
+            std::wstring name(256, L'\0');
+            const DWORD n = CertGetNameStringW(cert->pCert, CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, nullptr, name.data(),
+                                               static_cast<DWORD>(name.size()));
+            if (n > 1) {
+                name.resize(n - 1); // n counts the final zero
+                signer = toUtf8(name);
+            }
+        }
+    }
+    data.dwStateAction = WTD_STATEACTION_CLOSE; // frees what WinVerifyTrust kept
+    WinVerifyTrust(static_cast<HWND>(INVALID_HANDLE_VALUE), &action, &data);
+    return signer;
+}
 
 std::vector<ProcessInfo> WindowsSystem::runningProcesses() const {
     std::vector<ProcessInfo> processes;

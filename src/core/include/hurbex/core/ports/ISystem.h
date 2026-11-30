@@ -35,8 +35,8 @@ public:
     virtual bool openUri(const std::string& uri) = 0;
     // Shows this folder in the Windows Explorer.
     virtual bool openFolder(const std::filesystem::path& folder) = 0;
-    // Brings the main window of a running program to the front ("Wonderlands.exe").
-    virtual bool bringToFront(const std::string& exeName) = 0;
+    // Brings the main window of this running process to the front.
+    virtual bool bringToFront(std::uint32_t pid) = 0;
 
     // Démarre un exécutable ; renvoie l'identifiant du processus. A program that requires
     // administrator rights in its own .exe is started elevated even when elevated is false.
@@ -46,6 +46,10 @@ public:
                                                       bool elevated) = 0;
 
     [[nodiscard]] virtual bool isProcessRunning(const std::string& exeName) const = 0;
+
+    // Publisher of the valid Authenticode signature of this file ("Riot Games, Inc."), checked by
+    // Windows. Empty when the file is not signed, was changed after signing, or is not trusted.
+    [[nodiscard]] virtual std::optional<std::string> signerOf(const std::filesystem::path& file) const = 0;
 
     // Every process Hurbex is allowed to look at (read only: name, path, start time).
     [[nodiscard]] virtual std::vector<ProcessInfo> runningProcesses() const = 0;

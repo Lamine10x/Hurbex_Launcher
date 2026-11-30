@@ -3,6 +3,10 @@
     "title": "Hurbex",
     "locale": "en"
   },
+  "startup": {
+    "library_broken": "Hurbex cannot open its library file. Another program may be using it (then answer No, close that program and start Hurbex again), or it is damaged, or it was made by a newer version of Hurbex.\n\nYes: keep this file aside (renamed “.broken”) and start with an empty library.\nNo: close Hurbex.",
+    "library_failed": "Hurbex still cannot open its library. Check that the disk is not full, then start Hurbex again."
+  },
   "nav": {
     "home": "Home",
     "friends": "Friends",
@@ -16,7 +20,14 @@
     "search_key": "CTRL K",
     "notifications": "Notifications",
     "profile_initials": "ME",
-    "profile": "Profile"
+    "profile": "Profile",
+    "update_available": "New version",
+    "update_install": "Install",
+    "update_later": "Later",
+    "update_downloading": "Downloading the update…",
+    "update_failed": "The update failed",
+    "update_retry": "Try again",
+    "update_in_game": "Finish your game first"
   },
   "controller": {
     "ds4windows_missing": "A PlayStation controller is connected. Start DS4Windows to use it in Hurbex.",
@@ -102,7 +113,8 @@
   "error": {
     "platform_missing": "Platform not found",
     "executable_missing": "Executable not found",
-    "launch_failed": "The game could not start"
+    "launch_failed": "The game could not start",
+    "not_signed": "This store program is not signed by its publisher: Hurbex did not start it"
   },
   "status": {
     "online": "ONLINE",
@@ -248,6 +260,10 @@
     "saves_done": "Copy done.",
     "saves_restored": "Save restored.",
     "saves_failed": "It failed: nothing was overwritten.",
+    "saves_restore_confirm": "Replace my saves?",
+    "saves_confirm": "Click again to replace the saves (a safety copy is made first) in:",
+    "saves_folder_refused": "This folder cannot be a saves folder: choose the game’s own saves folder (for example Documents\\My Games\\<game>), not a whole drive, a Windows folder or the game’s folder.",
+    "saves_in_game": "Close the game first: it would write over the restored saves.",
     "change_cover": "Change the cover",
     "reset_cover": "Original cover",
     "cover_changed": "Cover changed.",
@@ -491,7 +507,7 @@
     "sounds": "Interface sounds",
     "sounds_help": "Clicks, carousel, launch, notifications.",
     "music": "Menu music",
-    "music_help": "A soft background ambience, stopped while a game runs.",
+    "music_help": "A soft background ambience, stopped while a game runs. Off at first.",
     "language": "LANGUAGE",
     "lang_fr": "Français",
     "lang_en": "English",
@@ -536,7 +552,19 @@
     "export_done": "Export saved:",
     "export_failed": "The export cannot be written there.",
     "launch_screen": "Launching screen",
-    "launch_screen_help": "The game’s name and \"Where I was\" while the game starts. It goes away as soon as the game is on screen."
+    "launch_screen_help": "The game’s name and \"Where I was\" while the game starts. It goes away as soon as the game is on screen.",
+    "update_check": "Check for updates",
+    "update_check_help": "Once at start, on GitHub. Nothing is installed without you.",
+    "section_about": "About",
+    "about_tagline": "Free and open source game launcher for Windows 10 and 11.",
+    "about_publisher": "Made by edyxem, under the MIT licence.",
+    "about_documents": "Documents",
+    "about_legal": "Legal notice",
+    "about_legal_help": "Publisher, licence, hosting, trademarks, credits",
+    "about_privacy": "Privacy policy",
+    "about_privacy_help": "What stays on your PC, what goes online, your rights",
+    "about_contact": "Contact: contact.hurbex@protonmail.com",
+    "about_back": "About"
   },
   "welcome": {
     "headline": "Your game library, on your PC, and nothing else.",
@@ -608,5 +636,59 @@
     "programs": "Programs",
     "export": "Hurbex export (JSON)",
     "png": "PNG picture"
+  },
+  "legal": {
+    "title": "Legal notice",
+    "updated": "Last updated: 28 November 2026 (Hurbex 1.0)",
+    "publisher_h": "Publisher",
+    "publisher_p": "Hurbex is published by edyxem, an independent developer based in Côte d'Ivoire. It is a personal, free and non-commercial project.",
+    "contact_p": "Contact: contact.hurbex@protonmail.com",
+    "free_h": "Free software",
+    "free_p": "Hurbex is free software under the MIT licence: you may use, copy, change and redistribute it, keeping the licence notice. Its source code is public on GitHub (edyxem/Hurbex_Launcher).",
+    "warranty_p": "Hurbex is provided \"as is\", without warranty of any kind. It keeps a safety copy before any save restore, but the publisher cannot be held liable for a loss of data, a game that does not start or a problem caused by a store.",
+    "hosting_h": "Hosting",
+    "hosting_github": "Source code, installer and updates: GitHub, Inc. (github.com).",
+    "hosting_supabase": "Server function (game information, covers, translations): Supabase, Inc. (supabase.com), servers in the European Union.",
+    "data_h": "Game data and trademarks",
+    "data_p": "Game information and pictures come, through their official APIs, from the Steam store, IGDB and SteamGridDB; translations of descriptions come from MyMemory. They belong to their authors and to these services.",
+    "marks_p": "Hurbex is not affiliated with any of the stores it supports, nor with any game publisher. Their names, logos and pictures belong to their owners and are used only to recognise the games and the stores.",
+    "credits_h": "Credits and third-party licences",
+    "credit_rmlui": "RmlUi interface engine and its Win32 / DirectX 11 backend: MIT.",
+    "credit_freetype": "FreeType (font rendering): FreeType License.",
+    "credit_libs": "SQLite: public domain. yyjson: MIT. miniaudio: public domain / MIT-0. stb: public domain / MIT.",
+    "credit_fonts": "Fonts Anybody, Rubik and Oxanium: SIL Open Font License 1.1.",
+    "credit_sounds": "Interface sounds: Kenney and Lokif (CC0), and Hurbex (MIT).",
+    "credit_music": "Menu music \"Horizon Menu\" by Touré Lamine: MIT, with the project.",
+    "law_h": "Applicable law",
+    "law_p": "This notice is governed by the law of Côte d'Ivoire. For any question, first write to the contact address."
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "updated": "Last updated: 29 November 2026 (Hurbex 1.0)",
+    "who_h": "Who is responsible",
+    "who_p": "Hurbex is published by edyxem, an independent developer. Contact for any question about your data: contact.hurbex@protonmail.com",
+    "none_p": "Hurbex has no advertising, no tracking, no usage statistics and no cookies. The project sells and shares no data.",
+    "local_h": "On your PC only",
+    "local_p": "Your library, favorites, collections, playtime, sessions, notes, badges, settings, covers and save copies are in the Hurbex folder of your local AppData folder. They never leave the PC, and nobody but you, not even the publisher, has access to them.",
+    "stores_p": "To detect your games, Hurbex reads the local files and registry entries of your stores. It never changes them, except the Windows start-up entries of a launcher, and only when you ask.",
+    "export_p": "You can export all your data as JSON and CSV (Settings, Library), and delete it by deleting this folder. Uninstalling Hurbex keeps it, so that a reinstall finds your library again.",
+    "meta_h": "Game information and covers (can be turned off)",
+    "meta_p": "When \"Get covers and information online\" is on, Hurbex asks the project's server function (Supabase, in the European Union), once per game, for its name, description, genres, cover and banner. The request contains only the game's name, its store, its store identifier and the interface language: no account, no identifier of you or of your PC, nothing about your playtime.",
+    "meta_p2": "The server function asks the Steam store, IGDB and SteamGridDB, and has descriptions translated by MyMemory. These services receive the server's request, not yours: they never see your IP address. Hurbex then downloads the pictures from their hosts, and keeps the answers on your PC.",
+    "meta_why": "Why: to show your library with its pictures and descriptions, the service you ask for with this setting. To stop it: turn the setting off.",
+    "update_h": "Hurbex updates (can be turned off)",
+    "update_p": "When \"Check for updates\" is on (it is by default), Hurbex asks GitHub once at start which version of Hurbex is the latest. The request contains nothing about you, your games or your PC. A new version is only shown in the header: it is downloaded only when you click Install, its signature is checked, and it is never installed during a game.",
+    "update_why": "Why: to offer you fixes and new features. To stop it: turn the setting off.",
+    "ip_h": "Your IP address",
+    "ip_p": "As with any web request, the servers your PC contacts (Supabase, GitHub, the picture hosts) see your IP address and may keep it for a short time in their technical logs, under their own rules. The project does not use it and links it to nothing. To protect its quotas, the project's server function only counts the new game pages one address asks for in an hour, with a fingerprint of the address (it cannot be read back) deleted after one day.",
+    "later_h": "Later: account and friends (optional)",
+    "later_p": "Accounts and friends come in version 1.1, only if you sign in. This policy will be updated before, and Hurbex will tell you.",
+    "never_h": "What Hurbex never does",
+    "never_p": "Ask for or store a store password. Read or send the list of games you own but have not installed. Inject anything into a game, or bypass anti-cheat, login or protection. Sell or share your data, or use it for advertising.",
+    "rights_h": "Your rights",
+    "rights_p": "You have the right to know which data concerns you, to receive it, to correct it, to delete it and to object to its processing. For the data on your PC, you do it yourself. For anything else, write to contact.hurbex@protonmail.com; you get an answer within one month.",
+    "law_p": "Hurbex is published from Côte d'Ivoire: the Ivorian law no. 2013-450 on the protection of personal data applies, and you can turn to the ARTCI. If you live in the European Union, the GDPR also protects you, and you can turn to the authority of your country (in France, the CNIL).",
+    "changes_h": "Changes",
+    "changes_p": "If this policy changes, its date changes and the changelog says so. Any change that would send new data online stays off until you agree to it."
   }
 }

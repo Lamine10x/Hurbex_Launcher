@@ -83,25 +83,27 @@
 #columns .right { flex: 1; }
 #columns .label { margin-bottom: 14dp; }
 #showcase { display: flex; }
+/* A showcase card has the exact 5:7 shape of the covers (400 x 560 files): the picture is shown
+   whole, not cropped again. No border: the cover file has its own rounded corners (28 px out of
+   400 = 17 dp at 240 dp), and the overlays below use the same radius, so no light edge shows. */
 #showcase .card {
     position: relative;
     width: 240dp;
-    height: 320dp;
+    height: 336dp;
     margin-right: 16dp;
-    border-radius: 16dp;
-    border: 1dp #ffffff26;
+    border-radius: 17dp;
 }
 /* Dark at the bottom, so that the name stays readable on a light cover. */
 #showcase .shade {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
-    border-radius: 15dp;
+    border-radius: 17dp;
     decorator: vertical-gradient(#00000000 #000000c0);
 }
 #showcase .gloss {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
-    border-radius: 15dp;
+    border-radius: 17dp;
     decorator: linear-gradient(115deg, #ffffff00 38%, #ffffff33 46%, #ffffff0a 52%, #ffffff00 57%);
 }
 #showcase .card-name {

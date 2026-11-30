@@ -156,3 +156,13 @@ TEST_CASE("Settings values: switches, volume, language") {
     CHECK_FALSE(validWallpaperId("../outside"));
     CHECK_FALSE(validWallpaperId("1234567890123456789012345"));
 }
+
+#include "hurbex/ui/SettingValues.h"
+
+TEST_CASE("Menu music: off until the player turns it on") {
+    using namespace settings;
+    CHECK_FALSE(kMusicOnByDefault);
+    CHECK_FALSE(readSwitch(std::nullopt, kMusicOnByDefault)); // never set: no music
+    CHECK(readSwitch(std::string("on"), kMusicOnByDefault));  // turned on in Settings
+    CHECK_FALSE(readSwitch(std::string("off"), kMusicOnByDefault));
+}

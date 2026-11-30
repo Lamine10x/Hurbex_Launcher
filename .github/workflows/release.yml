@@ -1,0 +1,119 @@
+# Publishes a version of Hurbex when a tag such as v1.0.0 is pushed:
+#   1. checks that the tag matches project(Hurbex VERSION ...) in CMakeLists.txt;
+#   2. builds and runs the tests (debug preset), then builds the release and the installer;
+#   3. signs the installer with the update key (ECDSA P-256 over SHA-256, secret HURBEX_UPDATE_KEY):
+#      Hurbex checks this signature with its public key (src/app/UpdateKey.h) before installing;
+#   4. creates the GitHub release with Hurbex-<version>-setup.exe, its .sig and the notes of that
+#      version taken from CHANGELOG.md.
+# How to publish: docs/development.md, "Publishing a version".
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write # create the release and upload its files
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0 (pinned: a moved tag cannot change the build)
+
+      - name: The tag matches the version of CMakeLists.txt
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }} # through the environment: never pasted into the script
+        run: |
+          $cmake = Get-Content CMakeLists.txt -Raw
+          if ($cmake -notmatch 'project\(Hurbex VERSION (\d+\.\d+\.\d+)') { throw "Version not found in CMakeLists.txt" }
+          $version = $Matches[1]
+          if ("v$version" -ne $env:TAG) {
+            throw "The tag $env:TAG does not match the version $version of CMakeLists.txt"
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: The signing key is set and matches the app
+        shell: bash
+        env:
+          HURBEX_UPDATE_KEY: ${{ secrets.HURBEX_UPDATE_KEY }}
+        run: |
+          if [ -z "$HURBEX_UPDATE_KEY" ]; then
+            echo "::error::The secret HURBEX_UPDATE_KEY is missing (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          # The secret must be the private half of the public key that Hurbex ships
+          # (src/app/UpdateKey.h): otherwise installed copies would refuse this update.
+          key="$RUNNER_TEMP/update-key.pem"
+          printf '%s\n' "$HURBEX_UPDATE_KEY" > "$key"
+          secret=$(openssl ec -in "$key" -pubout -outform DER 2>/dev/null | tail -c 65 | od -An -tx1 -v | tr -d ' \n')
+          rm -f "$key"
+          shipped=$(sed -n '/kUpdatePublicKey/,/};/p' src/app/UpdateKey.h | grep -o '0x[0-9a-fA-F]\{2\}' | sed 's/0x//' | tr -d '\n' | tr 'A-F' 'a-f')
+          if [ -z "$secret" ] || [ "$secret" != "$shipped" ]; then
+            echo "::error::The secret HURBEX_UPDATE_KEY does not match the public key in src/app/UpdateKey.h."
+            exit 1
+          fi
+
+      - name: vcpkg
+        # The commit of "builtin-baseline" in vcpkg.json: the same libraries and tool on every run.
+        shell: pwsh
+        run: |
+          $baseline = (Get-Content vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          git clone https://github.com/microsoft/vcpkg.git vcpkg
+          git -C vcpkg checkout --quiet $baseline
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg baseline $baseline not found" }
+          ./vcpkg/bootstrap-vcpkg.bat -disableMetrics
+
+      - name: MSVC
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+
+      - name: Show compiler errors at the top of the run
+        run: echo "::add-matcher::.github/msvc-matcher.json"
+
+      - name: Tests
+        run: |
+          cmake --preset debug
+          cmake --build --preset debug
+          ctest --preset debug
+
+      - name: Inno Setup
+        run: choco install innosetup --version 6.7.1 --no-progress -y # pinned, like the actions above
+
+      - name: Release build and installer
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File scripts/make_installer.ps1
+
+      - name: Sign the installer
+        shell: bash
+        env:
+          HURBEX_UPDATE_KEY: ${{ secrets.HURBEX_UPDATE_KEY }}
+        run: |
+          setup="build/installer/Hurbex-${VERSION}-setup.exe"
+          key="$RUNNER_TEMP/update-key.pem"
+          printf '%s\n' "$HURBEX_UPDATE_KEY" > "$key"
+          openssl dgst -sha256 -sign "$key" -out "$setup.sig" "$setup"
+          openssl ec -in "$key" -pubout -out "$RUNNER_TEMP/update-public.pem" 2>/dev/null
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/update-public.pem" -signature "$setup.sig" "$setup"
+          rm -f "$key"
+
+      - name: Notes of this version
+        shell: pwsh
+        run: |
+          $log = Get-Content CHANGELOG.md -Raw
+          $pattern = "(?ms)^## \[?$([regex]::Escape($env:VERSION))\]?[^\n]*\n(.*?)(?=^## |\z)"
+          $notes = if ($log -match $pattern) { $Matches[1].Trim() } else { "See CHANGELOG.md." }
+          Set-Content -Path notes.md -Value $notes -Encoding utf8
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            "build/installer/Hurbex-${VERSION}-setup.exe" \
+            "build/installer/Hurbex-${VERSION}-setup.exe.sig" \
+            --title "Hurbex ${VERSION}" --notes-file notes.md

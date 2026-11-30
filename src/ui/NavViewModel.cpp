@@ -37,6 +37,19 @@ bool NavViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("search", &NavViewModel::onSearch, this);
     ctor.BindEventCallback("notifications", &NavViewModel::onNotifications, this);
     ctor.BindEventCallback("dismiss_controller_notice", &NavViewModel::onDismissControllerNotice, this);
+    ctor.Bind("update_state", &updateState_);
+    ctor.Bind("update_version", &updateVersion_);
+    ctor.BindEventCallback("update_install", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (installUpdate_) {
+            installUpdate_();
+        }
+    });
+    ctor.BindEventCallback("update_later", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        setUpdateState("");
+        if (laterUpdate_) {
+            laterUpdate_();
+        }
+    });
     model_ = ctor.GetModelHandle();
     navigator_.onScreenChanged([this](Screen s) {
         screen_ = Rml::String(screenKey(s));
@@ -74,6 +87,21 @@ void NavViewModel::setUnreadCount(int count) {
     unread_ = count;
     if (model_) {
         model_.DirtyVariable("unread");
+    }
+}
+
+void NavViewModel::showUpdate(const Rml::String& version) {
+    updateVersion_ = version;
+    if (model_) {
+        model_.DirtyVariable("update_version");
+    }
+    setUpdateState("available");
+}
+
+void NavViewModel::setUpdateState(const Rml::String& state) {
+    updateState_ = state;
+    if (model_) {
+        model_.DirtyVariable("update_state");
     }
 }
 

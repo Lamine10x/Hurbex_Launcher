@@ -3,6 +3,10 @@
     "title": "Hurbex",
     "locale": "fr"
   },
+  "startup": {
+    "library_broken": "Hurbex ne peut pas ouvrir le fichier de sa bibliothèque. Un autre programme l’utilise peut-être (réponds alors Non, ferme ce programme et relance Hurbex), ou il est abîmé, ou il a été créé par une version plus récente de Hurbex.\n\nOui : mettre ce fichier de côté (renommé « .broken ») et repartir d’une bibliothèque vide.\nNon : fermer Hurbex.",
+    "library_failed": "Hurbex ne peut toujours pas ouvrir sa bibliothèque. Vérifie que le disque n’est pas plein, puis relance Hurbex."
+  },
   "nav": {
     "home": "Accueil",
     "friends": "Amis",
@@ -16,7 +20,14 @@
     "search_key": "CTRL K",
     "notifications": "Notifications",
     "profile_initials": "MOI",
-    "profile": "Profil"
+    "profile": "Profil",
+    "update_available": "Nouvelle version",
+    "update_install": "Installer",
+    "update_later": "Plus tard",
+    "update_downloading": "Téléchargement de la mise à jour…",
+    "update_failed": "La mise à jour a échoué",
+    "update_retry": "Réessayer",
+    "update_in_game": "Termine d'abord ta partie"
   },
   "controller": {
     "ds4windows_missing": "Une manette PlayStation est connectée. Démarre DS4Windows pour l’utiliser dans Hurbex.",
@@ -102,7 +113,8 @@
   "error": {
     "platform_missing": "Plateforme introuvable",
     "executable_missing": "Exécutable introuvable",
-    "launch_failed": "Le jeu n'a pas pu démarrer"
+    "launch_failed": "Le jeu n'a pas pu démarrer",
+    "not_signed": "Ce programme de la boutique n'est pas signé par son éditeur : Hurbex ne l'a pas lancé"
   },
   "status": {
     "online": "EN LIGNE",
@@ -248,6 +260,10 @@
     "saves_done": "Copie terminée.",
     "saves_restored": "Sauvegarde restaurée.",
     "saves_failed": "L'opération a échoué : rien n'a été écrasé.",
+    "saves_restore_confirm": "Remplacer mes sauvegardes ?",
+    "saves_confirm": "Clique encore pour remplacer les sauvegardes (une copie de sécurité est faite avant) dans :",
+    "saves_folder_refused": "Ce dossier ne peut pas être un dossier de sauvegardes : choisis le dossier de sauvegardes du jeu (par exemple Documents\\My Games\\<jeu>), pas un disque entier, un dossier de Windows ou le dossier du jeu.",
+    "saves_in_game": "Ferme d’abord le jeu : il écrirait par-dessus les sauvegardes restaurées.",
     "change_cover": "Changer la jaquette",
     "reset_cover": "Jaquette d'origine",
     "cover_changed": "Jaquette changée.",
@@ -491,7 +507,7 @@
     "sounds": "Sons de l'interface",
     "sounds_help": "Clics, carrousel, lancement, notifications.",
     "music": "Musique du menu",
-    "music_help": "Une ambiance douce en fond, coupée pendant un jeu.",
+    "music_help": "Une ambiance douce en fond, coupée pendant un jeu. Désactivée au départ.",
     "language": "LANGUE",
     "lang_fr": "Français",
     "lang_en": "English",
@@ -536,7 +552,19 @@
     "export_done": "Export enregistré :",
     "export_failed": "Impossible d’écrire l’export à cet endroit.",
     "launch_screen": "Écran de lancement",
-    "launch_screen_help": "Le nom du jeu et « Où j’en étais » pendant que le jeu démarre. Il s’efface dès que le jeu est à l’écran."
+    "launch_screen_help": "Le nom du jeu et « Où j’en étais » pendant que le jeu démarre. Il s’efface dès que le jeu est à l’écran.",
+    "update_check": "Rechercher les mises à jour",
+    "update_check_help": "Une fois au démarrage, sur GitHub. Rien ne s'installe sans toi.",
+    "section_about": "À propos",
+    "about_tagline": "Launcher de jeux gratuit et open source pour Windows 10 et 11.",
+    "about_publisher": "Fait par edyxem, sous licence MIT.",
+    "about_documents": "Documents",
+    "about_legal": "Mentions légales",
+    "about_legal_help": "Éditeur, licence, hébergement, marques, crédits",
+    "about_privacy": "Politique de confidentialité",
+    "about_privacy_help": "Ce qui reste sur ton PC, ce qui part en ligne, tes droits",
+    "about_contact": "Contact : contact.hurbex@protonmail.com",
+    "about_back": "À propos"
   },
   "welcome": {
     "headline": "Ta bibliothèque de jeux, en local, et rien d'autre.",
@@ -608,5 +636,59 @@
     "programs": "Programmes",
     "export": "Export Hurbex (JSON)",
     "png": "Image PNG"
+  },
+  "legal": {
+    "title": "Mentions légales",
+    "updated": "Dernière mise à jour : 28 novembre 2026 (Hurbex 1.0)",
+    "publisher_h": "Éditeur",
+    "publisher_p": "Hurbex est édité par edyxem, développeur indépendant, établi en Côte d'Ivoire. C'est un projet personnel, gratuit et sans but commercial.",
+    "contact_p": "Contact : contact.hurbex@protonmail.com",
+    "free_h": "Logiciel libre",
+    "free_p": "Hurbex est un logiciel libre sous licence MIT : tu peux l'utiliser, le copier, le modifier et le redistribuer, en gardant la mention de la licence. Son code source est public sur GitHub (edyxem/Hurbex_Launcher).",
+    "warranty_p": "Hurbex est fourni « tel quel », sans garantie d'aucune sorte. Il garde une copie de sécurité avant toute restauration de sauvegarde, mais l'éditeur ne peut pas être tenu responsable d'une perte de données, d'un jeu qui ne démarre pas ou d'un problème causé par une boutique.",
+    "hosting_h": "Hébergement",
+    "hosting_github": "Code source, installateur et mises à jour : GitHub, Inc. (github.com).",
+    "hosting_supabase": "Fonction serveur (infos des jeux, jaquettes, traductions) : Supabase, Inc. (supabase.com), serveurs dans l'Union européenne.",
+    "data_h": "Données des jeux et marques",
+    "data_p": "Les infos et les images des jeux viennent, par leurs API officielles, de la boutique Steam, d'IGDB et de SteamGridDB ; les traductions des descriptions, de MyMemory. Elles appartiennent à leurs auteurs et à ces services.",
+    "marks_p": "Hurbex n'est affilié à aucune des boutiques qu'il prend en charge, ni à aucun éditeur de jeux. Leurs noms, logos et images appartiennent à leurs propriétaires et ne servent qu'à reconnaître les jeux et les boutiques.",
+    "credits_h": "Crédits et licences tierces",
+    "credit_rmlui": "Moteur d'interface RmlUi et son backend Win32 / DirectX 11 : MIT.",
+    "credit_freetype": "FreeType (rendu des polices) : FreeType License.",
+    "credit_libs": "SQLite : domaine public. yyjson : MIT. miniaudio : domaine public / MIT-0. stb : domaine public / MIT.",
+    "credit_fonts": "Polices Anybody, Rubik et Oxanium : SIL Open Font License 1.1.",
+    "credit_sounds": "Sons d'interface : Kenney et Lokif (CC0), et Hurbex (MIT).",
+    "credit_music": "Musique du menu « Horizon Menu » de Touré Lamine : MIT, avec le projet.",
+    "law_h": "Droit applicable",
+    "law_p": "Ces mentions sont soumises au droit ivoirien. Pour toute question, écris d'abord à l'adresse de contact."
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "updated": "Dernière mise à jour : 29 novembre 2026 (Hurbex 1.0)",
+    "who_h": "Qui est responsable",
+    "who_p": "Hurbex est édité par edyxem, développeur indépendant. Contact pour toute question sur tes données : contact.hurbex@protonmail.com",
+    "none_p": "Hurbex n'a ni publicité, ni pistage, ni statistiques d'utilisation, ni cookies. Le projet ne vend et ne partage aucune donnée.",
+    "local_h": "Seulement sur ton PC",
+    "local_p": "Ta bibliothèque, tes favoris, collections, temps de jeu, sessions, notes, badges, réglages, jaquettes et copies de sauvegarde sont dans le dossier Hurbex de ton dossier AppData (Local). Ils ne quittent jamais le PC, et personne d'autre que toi, pas même l'éditeur, n'y a accès.",
+    "stores_p": "Pour détecter tes jeux, Hurbex lit les fichiers locaux et les entrées du registre de tes boutiques. Il ne les modifie jamais, sauf les entrées de démarrage Windows d'un launcher, et seulement quand tu le demandes.",
+    "export_p": "Tu peux exporter toutes tes données en JSON et CSV (Paramètres, Bibliothèque), et les effacer en supprimant ce dossier. La désinstallation le garde, pour qu'une réinstallation retrouve ta bibliothèque.",
+    "meta_h": "Infos des jeux et jaquettes (désactivable)",
+    "meta_p": "Quand « Récupérer jaquettes et infos sur Internet » est activé, Hurbex demande à la fonction serveur du projet (Supabase, dans l'Union européenne), une fois par jeu, son nom, sa description, ses genres, sa jaquette et sa bannière. La demande contient seulement le nom du jeu, sa boutique, son identifiant dans la boutique et la langue de l'interface : aucun compte, aucun identifiant de toi ou de ton PC, rien sur ton temps de jeu.",
+    "meta_p2": "La fonction serveur interroge la boutique Steam, IGDB et SteamGridDB, et fait traduire les descriptions par MyMemory. Ces services reçoivent la demande du serveur, pas la tienne : ils ne voient jamais ton adresse IP. Hurbex télécharge ensuite les images depuis leurs hébergeurs, et garde les réponses sur ton PC.",
+    "meta_why": "Pourquoi : afficher ta bibliothèque avec ses images et ses descriptions, le service que tu demandes avec ce réglage. Pour l'arrêter : désactive le réglage.",
+    "update_h": "Mises à jour d'Hurbex (désactivable)",
+    "update_p": "Quand « Rechercher les mises à jour » est activé (il l'est par défaut), Hurbex demande à GitHub, une fois au démarrage, quelle est la dernière version d'Hurbex. La demande ne contient rien sur toi, tes jeux ou ton PC. Une nouvelle version est seulement affichée dans l'en-tête : elle n'est téléchargée que si tu cliques sur Installer, sa signature est vérifiée, et elle ne s'installe jamais pendant une partie.",
+    "update_why": "Pourquoi : te proposer les corrections et les nouveautés. Pour l'arrêter : désactive le réglage.",
+    "ip_h": "Ton adresse IP",
+    "ip_p": "Comme pour toute requête web, les serveurs que contacte ton PC (Supabase, GitHub, les hébergeurs d'images) voient ton adresse IP et peuvent la garder un court moment dans leurs journaux techniques, selon leurs propres règles. Le projet ne s'en sert pas et ne la relie à rien. Pour protéger ses quotas, la fonction serveur du projet compte seulement les nouvelles fiches de jeux qu'une même adresse demande en une heure, avec une empreinte de l'adresse (impossible à relire) effacée au bout d'un jour.",
+    "later_h": "Plus tard : compte et amis (facultatif)",
+    "later_p": "Les comptes et les amis arrivent en version 1.1, seulement si tu te connectes. Cette politique sera mise à jour avant, et Hurbex te le dira.",
+    "never_h": "Ce qu'Hurbex ne fait jamais",
+    "never_p": "Demander ou garder un mot de passe de boutique. Lire ou envoyer la liste des jeux que tu possèdes sans les avoir installés. Injecter quoi que ce soit dans un jeu, ou contourner un anti-triche, une connexion ou une protection. Vendre ou partager tes données, ou s'en servir pour de la publicité.",
+    "rights_h": "Tes droits",
+    "rights_p": "Tu as le droit de savoir quelles données te concernent, de les recevoir, de les corriger, de les effacer et de t'opposer à leur traitement. Pour les données de ton PC, tu le fais toi-même. Pour le reste, écris à contact.hurbex@protonmail.com ; une réponse est donnée sous un mois.",
+    "law_p": "Hurbex est édité depuis la Côte d'Ivoire : la loi ivoirienne n° 2013-450 relative à la protection des données à caractère personnel s'applique, et tu peux saisir l'ARTCI. Si tu vis dans l'Union européenne, le RGPD te protège aussi, et tu peux saisir l'autorité de ton pays (en France, la CNIL).",
+    "changes_h": "Changements",
+    "changes_p": "Si cette politique change, sa date change et le journal des changements le dit. Tout changement qui enverrait de nouvelles données en ligne reste désactivé tant que tu ne l'as pas accepté."
   }
 }

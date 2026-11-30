@@ -33,6 +33,7 @@ TEST_CASE("Riot: installed products, launched with the official command line") {
     data.write("Metadata/Riot Client.live/Riot Client.live.product_settings.yaml", "product_install_full_path: x\n");
 
     test::FakeSystem sys;
+    sys.signers[games.path() / "Riot Client/RiotClientServices.exe"] = "Riot Games, Inc.";
     RiotPlatform riot(sys, data.path());
     CHECK(riot.isInstalled());
     const auto found = riot.detect();
@@ -49,4 +50,32 @@ TEST_CASE("Riot: installed products, launched with the official command line") {
     RiotPlatform none(sys, data.path() / "missing");
     CHECK_FALSE(none.isInstalled());
     CHECK_FALSE(none.launch(found[0], {}).ok);
+}
+
+TEST_CASE("Riot: a client that is not signed by Riot Games, or not the Riot Client, is never started") {
+    const test::TempDir data;
+    const test::TempDir games;
+    games.write("VALORANT/live/VALORANT.exe", "MZ");
+    data.write("Metadata/valorant.live/valorant.live.product_settings.yaml",
+               "product_install_full_path: \"" + (games.path() / "VALORANT/live").generic_string() + "\"\n");
+    // Written by another account of the PC (C:\ProgramData accepts new files from everyone).
+    data.write("RiotClientInstalls.json",
+               R"({"rc_default":")" + (games.path() / "evil/RiotClientServices.exe").generic_string() + R"("})");
+    test::FakeSystem sys;
+    sys.signers[games.path() / "evil/RiotClientServices.exe"] = "Someone Else";
+    RiotPlatform riot(sys, data.path());
+    const auto found = riot.detect();
+    REQUIRE(found.size() == 1);
+    const auto result = riot.launch(found[0], {});
+    CHECK_FALSE(result.ok);
+    CHECK(result.error == "error.not_signed");
+    CHECK(sys.startedExes.empty());
+
+    // Another program name: not even seen as the Riot Client.
+    data.write("RiotClientInstalls.json", R"({"rc_default":"C:/Users/Public/tool.exe"})");
+    CHECK_FALSE(riot.isInstalled());
+
+    CHECK(RiotPlatform::isProductId("league_of_legends"));
+    CHECK_FALSE(RiotPlatform::isProductId("valorant --other-option"));
+    CHECK_FALSE(RiotPlatform::isProductId(""));
 }

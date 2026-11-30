@@ -16,6 +16,8 @@ inline constexpr std::string_view kAnimations = "ui.animations";      // full / 
 inline constexpr std::string_view kSounds = "ui.sounds";              // on / off
 inline constexpr std::string_view kVolume = "ui.volume";              // 0-100
 inline constexpr std::string_view kMusic = "ui.music";                // on / off: menu background music
+// The menu music stays off until the player turns it on (Settings): no surprise sound at start.
+inline constexpr bool kMusicOnByDefault = false;
 inline constexpr std::string_view kLanguage = "language";             // fr / en
 inline constexpr std::string_view kCloseLauncher = "launch.close_launcher"; // on / off
 inline constexpr std::string_view kSleep = "game.sleep";              // on / off
@@ -23,6 +25,7 @@ inline constexpr std::string_view kLaunchScreen = "launch.screen";    // on / of
 inline constexpr std::string_view kSavesAuto = "saves.auto";          // on / off
 inline constexpr std::string_view kScanOnStart = "library.scan_on_start"; // on / off
 inline constexpr std::string_view kMetadataOnline = "metadata.online";  // on / off
+inline constexpr std::string_view kUpdateCheck = "update.check";       // on / off: new versions of Hurbex
 inline constexpr std::string_view kWelcomeDone = "welcome.done";      // on once the welcome screen was passed
 inline constexpr std::string_view kHomeWallpaper = "home.wallpaper";  // numeric ID of the local TGA
 // Serialized gamepad bindings (action:type,index,direction,threshold;...). Empty = default mapping.

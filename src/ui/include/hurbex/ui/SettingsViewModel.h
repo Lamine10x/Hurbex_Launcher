@@ -69,8 +69,13 @@ public:
 
     bool bind(Rml::Context& context);
     void refresh(); // when the screen is shown
+    // A scan of the library ended: the games counted in each local folder and the hidden games
+    // are counted again (the screen may be open while the scan runs).
+    void libraryChanged();
     // Opens the screen on this section ("library", "keys"…), e.g. "All shortcuts" of the home screen.
     void showSection(const Rml::String& name);
+    // The version of this Hurbex ("1.0.0"), shown under the update switch.
+    void setVersion(const Rml::String& version) { version_ = version; }
 
 private:
     void onSection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
@@ -100,8 +105,9 @@ private:
 
     Rml::String section_ = "library", animations_ = "full", size_ = "auto", language_ = "fr", newFolder_, platforms_, status_;
     bool launchScreen_ = true;
-    bool sounds_ = true, music_ = true, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
-         metadataOnline_ = true, languageChanged_ = false, wallpaperSelected_ = false;
+    bool sounds_ = true, music_ = false, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
+         metadataOnline_ = true, updateCheck_ = true, languageChanged_ = false, wallpaperSelected_ = false;
+    Rml::String version_;
     int volume_ = 50;
     std::vector<Rml::String> folders_;
     std::vector<FolderRowVM> folderRows_; // the same folders, for the screen

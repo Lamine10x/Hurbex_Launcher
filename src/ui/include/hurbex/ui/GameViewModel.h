@@ -40,6 +40,9 @@ struct GameActions {
     std::function<void(const std::filesystem::path&, std::function<void(std::uint64_t)>)> folderSize;
     std::function<void(const GameId&, const std::filesystem::path&, std::function<void(bool)>)> backup;
     std::function<void(const SaveCopy&, const std::filesystem::path&, std::function<void(bool)>)> restore;
+    // May this folder be the game's saves folder? No for a drive, Documents, the game's own folder…
+    // (SaveService::check); `gameFolder` is the game's install folder.
+    std::function<bool(const std::filesystem::path& folder, const std::filesystem::path& gameFolder)> saveFolderAllowed;
     // Does this file or folder exist? (executable not found card)
     std::function<void(const std::filesystem::path&, std::function<void(bool)>)> pathExists;
     // Scans the platforms again; the callback comes when the library is up to date.
@@ -128,6 +131,7 @@ private:
 
     void play(bool viaLauncher);
     void saveProperties();
+    [[nodiscard]] bool saveFolderAllowed() const;
     void setStatus(const std::string& key);
     [[nodiscard]] Units units() const;
 
@@ -153,6 +157,7 @@ private:
     int sessionCount_ = 0;
     bool favorite_ = false, hidden_ = false, admin_ = false, needsUpdate_ = false, hasExecutable_ = false, missing_ = false;
     bool hasCover_ = false; // the player chose a cover picture
+    int confirmRestore_ = -1; // the copy whose "Restore" was clicked once: a second click restores it
     bool customExe_ = false; // the player chose the program
     bool hasLauncher_ = false; // the game's store has a launcher (not a local folder)
     bool infoEnglish_ = false; // the description is IGDB's English one
