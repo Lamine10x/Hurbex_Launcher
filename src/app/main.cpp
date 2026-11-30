@@ -5,6 +5,7 @@
 
 #include "BackgroundQueue.h"
 #include "GamepadInput.h"
+#include "GamepadWaker.h"
 #include "Splash.h"
 #include "Bench.h"
 #include "Composition.h"
@@ -1119,6 +1120,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         }
         nav.setControllerNotice(text);
     }, keys::readGamepadBindings(settingOf(keys::kGamepadBindings))); // saved mapping, else the default one
+    hurbex::app::GamepadWaker gamepadWaker([&dispatcher] { dispatcher.wake(); }); // see GamepadWaker.h
     hurbex::GamepadNavigation gamepadNavigation;
     {
         // Shows a screen from the gamepad: closes the palette first; nothing during the welcome screen.
@@ -1299,7 +1301,8 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         running = Backend::ProcessEvents(context, &onKeyDown, true);
         const bool uiWork = dispatcher.drain(); // may set running = false (end of the benchmark)
         bool controllerWork = false;
-        if (!windowSleep.minimised() && !sleepPolicy.sleeping()) {
+        // The controller drives Hurbex only while its window is in front (not a game played over it).
+        if (!windowSleep.minimised() && !sleepPolicy.sleeping() && hurbex::app::ownsForegroundWindow()) {
             const hurbex::GamepadButtons buttons = gamepadInput.poll();
             controllerWork = gamepadNavigation.update(
                 *context, buttons, std::chrono::steady_clock::now(), headerDoc,
