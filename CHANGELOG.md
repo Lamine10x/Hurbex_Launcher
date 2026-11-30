@@ -20,8 +20,9 @@ What changes in each version of Hurbex, for players. Format inspired by
 - Copies of game saves after each session, restore with a safety copy.
 - Covers and game information from official APIs, kept on the PC for offline use.
 - Settings, including the interface size for big screens and one animations setting.
-- XInput gamepad navigation across all screens (D-pad/left stick, A to confirm, B to go back).
-  Xbox and compatible XInput controllers work over USB or Bluetooth; DS4Windows starts only when
+- XInput gamepad navigation across all screens, every button has a role: D-pad/left stick to move,
+  A confirm, B back, X game menu, Y search, LB/RB previous/next tab, LT/RT page up/down, right
+  stick scroll, Start settings, View notifications, L3 home, R3 profile. Xbox and compatible XInput controllers work over USB or Bluetooth; DS4Windows starts only when
   a Sony controller is detected and an installed executable is found. Text entry still requires
   a physical keyboard.
 - English and French, interface sounds, tray icon.

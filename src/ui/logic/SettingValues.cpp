@@ -1,6 +1,7 @@
 #include "hurbex/ui/SettingValues.h"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cctype>
 
@@ -11,16 +12,19 @@ using namespace hurbex::core;
 
 namespace {
 
+// Saved name of each action, in GamepadAction order (one entry per action before Count).
+constexpr std::array<std::string_view, static_cast<std::size_t>(GamepadAction::Count)> kActionTokens{
+    "up", "down", "left", "right", "confirm", "back", "menu", "share", "options",
+    "prev_screen", "next_screen", "page_up", "page_down", "scroll_up", "scroll_down",
+    "search", "home", "profile",
+};
+
 [[nodiscard]] std::optional<GamepadAction> parseAction(std::string_view token) {
-    if (token == "up") return GamepadAction::Up;
-    if (token == "down") return GamepadAction::Down;
-    if (token == "left") return GamepadAction::Left;
-    if (token == "right") return GamepadAction::Right;
-    if (token == "confirm") return GamepadAction::Confirm;
-    if (token == "back") return GamepadAction::Back;
-    if (token == "menu") return GamepadAction::Menu;
-    if (token == "share") return GamepadAction::Share;
-    if (token == "options") return GamepadAction::Options;
+    for (std::size_t i = 0; i < kActionTokens.size(); ++i) {
+        if (kActionTokens[i] == token) {
+            return static_cast<GamepadAction>(i);
+        }
+    }
     return std::nullopt;
 }
 
@@ -33,18 +37,8 @@ namespace {
 }
 
 [[nodiscard]] std::string actionToken(GamepadAction action) {
-    switch (action) {
-    case GamepadAction::Up: return "up";
-    case GamepadAction::Down: return "down";
-    case GamepadAction::Left: return "left";
-    case GamepadAction::Right: return "right";
-    case GamepadAction::Confirm: return "confirm";
-    case GamepadAction::Back: return "back";
-    case GamepadAction::Menu: return "menu";
-    case GamepadAction::Share: return "share";
-    case GamepadAction::Options: return "options";
-    default: return "up";
-    }
+    const auto index = static_cast<std::size_t>(action);
+    return std::string(index < kActionTokens.size() ? kActionTokens[index] : kActionTokens[0]);
 }
 
 [[nodiscard]] std::string typeToken(GamepadInputCode::Type type) {

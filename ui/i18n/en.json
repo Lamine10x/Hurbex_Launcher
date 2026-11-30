@@ -22,7 +22,8 @@
     "ds4windows_missing": "A PlayStation controller is connected. Start DS4Windows to use it in Hurbex.",
     "ds4windows_launch_failed": "Hurbex could not start DS4Windows. Start it manually and try again.",
     "device_detection_failed": "Controller detection failed. Start DS4Windows manually if using a PlayStation controller.",
-    "xinput_detected": "Gamepad detected (XInput). Use D-pad/stick to navigate, A to confirm, B to go back."
+    "xinput_detected": "Gamepad detected. D-pad/stick: move · A: confirm · B: back · X: game menu · Y: search · LB/RB: tabs · LT/RT or right stick: scroll · Start: settings · View: notifications · L3: home · R3: profile",
+    "raw_buttons": "Buttons pressed: {buttons} (note these indexes to configure your controller bindings)"
   },
   "home": {
     "play": "Play",

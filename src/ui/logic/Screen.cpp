@@ -38,4 +38,19 @@ Screen parentScreen(Screen screen) {
     }
 }
 
+Screen adjacentTab(Screen current, int step) {
+    const auto positionOf = [](Screen screen) -> std::optional<int> {
+        for (std::size_t i = 0; i < kHeaderTabs.size(); ++i) {
+            if (kHeaderTabs[i] == screen) {
+                return static_cast<int>(i);
+            }
+        }
+        return std::nullopt;
+    };
+    const int count = static_cast<int>(kHeaderTabs.size());
+    const int from = positionOf(current).value_or(positionOf(parentScreen(current)).value_or(0));
+    const int to = ((from + step) % count + count) % count;
+    return kHeaderTabs[static_cast<std::size_t>(to)];
+}
+
 } // namespace hurbex

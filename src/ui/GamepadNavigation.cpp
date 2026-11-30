@@ -2,8 +2,11 @@
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/ElementDocument.h>
 
+#include <algorithm>
+#include <utility>
 #include <vector>
 
 namespace hurbex {
@@ -12,6 +15,44 @@ namespace {
 using Clock = std::chrono::steady_clock;
 constexpr auto kInitialRepeatDelay = std::chrono::milliseconds(320);
 constexpr auto kRepeatInterval = std::chrono::milliseconds(125);
+constexpr auto kPageRepeatInterval = std::chrono::milliseconds(250);
+constexpr float kScrollSpeed = 1400.0f;                       // pixels per second, right stick held
+constexpr std::chrono::duration<float> kMaxScrollStep{0.05f}; // a late frame does not jump the page
+constexpr float kPageFraction = 0.85f;                        // a page keeps a little of the previous one
+
+bool canScroll(Rml::Element& element) {
+    const auto overflow = element.GetComputedValues().overflow_y();
+    return (overflow == Rml::Style::Overflow::Auto || overflow == Rml::Style::Overflow::Scroll) &&
+           element.GetScrollHeight() > element.GetClientHeight() + 1.0f && element.IsVisible(true);
+}
+
+// The biggest scrollable element of a document (the screen's main list or page).
+Rml::Element* largestScrollable(Rml::Element& root, Rml::Element* best = nullptr) {
+    if (!root.IsVisible(true)) {
+        return best;
+    }
+    if (canScroll(root) && (best == nullptr || root.GetClientHeight() * root.GetClientWidth() >
+                                                   best->GetClientHeight() * best->GetClientWidth())) {
+        best = &root;
+    }
+    for (int i = 0; i < root.GetNumChildren(); ++i) {
+        if (Rml::Element* child = root.GetChild(i)) {
+            best = largestScrollable(*child, best);
+        }
+    }
+    return best;
+}
+
+// What the right stick and the triggers scroll: the scrollable box around the focus, else the
+// biggest one of the screen.
+Rml::Element* scrollTarget(Rml::Element* focused, Rml::ElementDocument* currentScreen) {
+    for (Rml::Element* element = focused; element != nullptr; element = element->GetParentNode()) {
+        if (canScroll(*element)) {
+            return element;
+        }
+    }
+    return currentScreen != nullptr ? largestScrollable(*currentScreen) : nullptr;
+}
 
 bool isTextControl(const Rml::Element& element) {
     const Rml::String& tag = element.GetTagName();
@@ -124,7 +165,7 @@ bool GamepadNavigation::update(Rml::Context& context, const GamepadButtons& butt
                                Rml::ElementDocument* header, Rml::ElementDocument* currentScreen,
                                const std::function<void()>& back) {
     bool changed = false;
-    if (buttons.back && !previousBack_) {
+    if (buttons.back && !previous_.back) {
         Rml::Element* focused = context.GetFocusElement();
         if (focused != nullptr && isTextControl(*focused)) {
             focused->Blur();
@@ -149,15 +190,78 @@ bool GamepadNavigation::update(Rml::Context& context, const GamepadButtons& butt
             heldDirection_.reset();
         }
 
-        if (buttons.confirm && !previousConfirm_) {
+        if (buttons.confirm && !previous_.confirm) {
             activate(context, header, currentScreen);
             changed = true;
         }
+        changed = scroll(context, buttons, now, currentScreen) || changed;
+        changed = runCommands(buttons) || changed; // last: a command may change the screen
     }
 
-    previousConfirm_ = buttons.confirm;
-    previousBack_ = buttons.back;
+    previous_ = buttons;
     return changed;
+}
+
+bool GamepadNavigation::runCommands(const GamepadButtons& buttons) {
+    // One action per press (on the press, not while held).
+    const std::pair<bool GamepadButtons::*, std::function<void()> GamepadCommands::*> oneShots[] = {
+        {&GamepadButtons::menu, &GamepadCommands::menu},
+        {&GamepadButtons::share, &GamepadCommands::notifications},
+        {&GamepadButtons::options, &GamepadCommands::settings},
+        {&GamepadButtons::search, &GamepadCommands::search},
+        {&GamepadButtons::prevScreen, &GamepadCommands::prevScreen},
+        {&GamepadButtons::nextScreen, &GamepadCommands::nextScreen},
+        {&GamepadButtons::home, &GamepadCommands::home},
+        {&GamepadButtons::profile, &GamepadCommands::profile},
+    };
+    for (const auto& [button, command] : oneShots) {
+        if (buttons.*button && !(previous_.*button) && commands_.*command) {
+            (commands_.*command)();
+            return true; // one command per update: the next may target a screen that no longer exists
+        }
+    }
+    return false;
+}
+
+bool GamepadNavigation::scroll(Rml::Context& context, const GamepadButtons& buttons, Clock::time_point now,
+                               Rml::ElementDocument* currentScreen) {
+    // Right stick: smooth scroll, speed in pixels per second (time based: the loop does not tick at a fixed rate).
+    // LT / RT: one page per press, repeated while held.
+    const int stick = (buttons.scrollDown ? 1 : 0) - (buttons.scrollUp ? 1 : 0);
+    const int page = (buttons.pageDown ? 1 : 0) - (buttons.pageUp ? 1 : 0);
+    if (stick == 0) {
+        lastScroll_.reset();
+    }
+    if (page == 0) {
+        heldPage_.reset();
+    }
+    if (stick == 0 && page == 0) {
+        return false;
+    }
+
+    Rml::Element* target = scrollTarget(context.GetFocusElement(), currentScreen);
+    if (target == nullptr) {
+        return false;
+    }
+
+    float delta = 0.0f;
+    if (stick != 0) {
+        const auto elapsed = lastScroll_.has_value() ? now - *lastScroll_ : std::chrono::milliseconds(16);
+        const float seconds =
+            std::min(std::chrono::duration<float>(elapsed).count(), kMaxScrollStep.count());
+        delta += static_cast<float>(stick) * kScrollSpeed * seconds;
+        lastScroll_ = now;
+    }
+    if (page != 0 && (heldPage_ != page || now >= nextPageRepeat_)) {
+        nextPageRepeat_ = now + (heldPage_ != page ? kInitialRepeatDelay : kPageRepeatInterval);
+        heldPage_ = page;
+        delta += static_cast<float>(page) * target->GetClientHeight() * kPageFraction;
+    }
+    if (delta == 0.0f) {
+        return stick != 0; // keep the frames coming while the stick is held
+    }
+    target->SetScrollTop(target->GetScrollTop() + delta);
+    return true;
 }
 
 void GamepadNavigation::moveFocus(Rml::Context& context, FocusDirection direction, Rml::ElementDocument* header,

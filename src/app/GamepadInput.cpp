@@ -5,9 +5,11 @@
 #include <Windows.h>
 #include <Xinput.h>
 
+#include <array>
 #include <cstdlib>
 #include <filesystem>
 #include <memory>
+#include <string>
 #include <system_error>
 #include <utility>
 #include <vector>
@@ -17,6 +19,36 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 constexpr auto kDeviceScanInterval = std::chrono::seconds(1);
+[[maybe_unused]] constexpr auto kButtonDiagnosticInterval = std::chrono::seconds(2);
+
+// Binding index -> XInput mask. Index 8 (Guide) is not exposed by the public XInput API.
+// Single source of truth: used to read the bindings and to show the indexes in the diagnostic.
+struct XInputButton {
+    std::uint16_t index;
+    WORD mask;
+    const char* name;
+};
+constexpr std::array<XInputButton, 10> kXInputButtons{{
+    {0, XINPUT_GAMEPAD_A, "A"},
+    {1, XINPUT_GAMEPAD_B, "B"},
+    {2, XINPUT_GAMEPAD_X, "X"},
+    {3, XINPUT_GAMEPAD_Y, "Y"},
+    {4, XINPUT_GAMEPAD_LEFT_SHOULDER, "LB"},
+    {5, XINPUT_GAMEPAD_RIGHT_SHOULDER, "RB"},
+    {6, XINPUT_GAMEPAD_BACK, "Back"},
+    {7, XINPUT_GAMEPAD_START, "Start"},
+    {9, XINPUT_GAMEPAD_LEFT_THUMB, "L3"},
+    {10, XINPUT_GAMEPAD_RIGHT_THUMB, "R3"},
+}};
+
+std::optional<WORD> xinputButtonMask(std::uint16_t index) {
+    for (const auto& button : kXInputButtons) {
+        if (button.index == index) {
+            return button.mask;
+        }
+    }
+    return std::nullopt;
+}
 
 std::optional<std::filesystem::path> environmentPath(const wchar_t* name) {
     wchar_t* value = nullptr;
@@ -96,6 +128,8 @@ GamepadInput::GamepadInput(ISystem& system, Notice notice,
 GamepadButtons GamepadInput::poll() {
     checkPlayStationController();
 
+    const auto now = Clock::now();
+
     GamepadButtons result{};
 
     for (DWORD userIndex = 0; userIndex < XUSER_MAX_COUNT; ++userIndex) {
@@ -105,22 +139,6 @@ GamepadButtons GamepadInput::poll() {
         }
 
         const WORD buttons = state.Gamepad.wButtons;
-
-        const auto xinputButtonMask = [](std::uint16_t index) -> std::optional<WORD> {
-            switch (index) {
-                case 0: return XINPUT_GAMEPAD_A;
-                case 1: return XINPUT_GAMEPAD_B;
-                case 2: return XINPUT_GAMEPAD_X;
-                case 3: return XINPUT_GAMEPAD_Y;
-                case 4: return XINPUT_GAMEPAD_LEFT_SHOULDER;
-                case 5: return XINPUT_GAMEPAD_RIGHT_SHOULDER;
-                case 6: return XINPUT_GAMEPAD_BACK;
-                case 7: return XINPUT_GAMEPAD_START;
-                case 9: return XINPUT_GAMEPAD_LEFT_THUMB;
-                case 10: return XINPUT_GAMEPAD_RIGHT_THUMB;
-                default: return std::nullopt;
-            }
-        };
 
         const auto xinputDpadMask = [](std::uint16_t index) -> std::optional<WORD> {
             switch (index) {
@@ -182,20 +200,55 @@ GamepadButtons GamepadInput::poll() {
                 case hurbex::core::GamepadAction::Menu: result.menu = true; break;
                 case hurbex::core::GamepadAction::Share: result.share = true; break;
                 case hurbex::core::GamepadAction::Options: result.options = true; break;
-                default: break;
+                case hurbex::core::GamepadAction::PrevScreen: result.prevScreen = true; break;
+                case hurbex::core::GamepadAction::NextScreen: result.nextScreen = true; break;
+                case hurbex::core::GamepadAction::PageUp: result.pageUp = true; break;
+                case hurbex::core::GamepadAction::PageDown: result.pageDown = true; break;
+                case hurbex::core::GamepadAction::ScrollUp: result.scrollUp = true; break;
+                case hurbex::core::GamepadAction::ScrollDown: result.scrollDown = true; break;
+                case hurbex::core::GamepadAction::Search: result.search = true; break;
+                case hurbex::core::GamepadAction::Home: result.home = true; break;
+                case hurbex::core::GamepadAction::Profile: result.profile = true; break;
+                case hurbex::core::GamepadAction::Count: break;
             }
         }
 
-        if (result.up || result.down || result.left || result.right || result.confirm ||
-            result.back || result.menu || result.share || result.options) {
+        if (result.any()) {
             if (!xinputDeviceReported_ && notice_) {
-                notice_("controller.xinput_detected");
+                notice_("controller.xinput_detected", {});
                 xinputDeviceReported_ = true;
             }
             return result;
         }
+
+        reportUnboundButtons(buttons, now);
     }
     return {};
+}
+
+// Debug builds only: physical buttons are pressed but no binding matches them.
+// Shows their binding indexes (same numbering as GamepadBinding) to help configure the bindings.
+void GamepadInput::reportUnboundButtons([[maybe_unused]] unsigned short buttons,
+                                        [[maybe_unused]] Clock::time_point now) {
+#ifndef NDEBUG
+    if (buttons == 0 || now < nextButtonDiagnostic_ || !notice_) {
+        return;
+    }
+    std::string pressed;
+    for (const auto& button : kXInputButtons) {
+        if ((buttons & button.mask) != 0) {
+            if (!pressed.empty()) {
+                pressed += ", ";
+            }
+            pressed += std::to_string(button.index) + " (" + button.name + ")";
+        }
+    }
+    if (pressed.empty()) {
+        return; // only D-pad bits: nothing useful to show
+    }
+    notice_("controller.raw_buttons", pressed);
+    nextButtonDiagnostic_ = now + kButtonDiagnosticInterval;
+#endif
 }
 
 void GamepadInput::setBindings(std::vector<hurbex::core::GamepadBinding> bindings) {
@@ -212,7 +265,7 @@ void GamepadInput::checkPlayStationController() {
     const std::optional<bool> detected = hasSonyGamepad();
     if (!detected.has_value()) {
         if (!deviceScanFailureReported_ && notice_) {
-            notice_("controller.device_detection_failed");
+            notice_("controller.device_detection_failed", {});
         }
         deviceScanFailureReported_ = true;
         return;
@@ -234,13 +287,13 @@ void GamepadInput::checkPlayStationController() {
     const auto executable = findDs4Windows();
     if (!executable.has_value()) {
         if (notice_) {
-            notice_("controller.ds4windows_missing");
+            notice_("controller.ds4windows_missing", {});
         }
         return;
     }
 
     if (!system_.startProcess(*executable, "", executable->parent_path(), false).has_value() && notice_) {
-        notice_("controller.ds4windows_launch_failed");
+        notice_("controller.ds4windows_launch_failed", {});
     }
 }
 

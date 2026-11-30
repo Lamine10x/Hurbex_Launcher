@@ -1111,10 +1111,56 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         screens.show(hurbex::Screen::Home);
     }
 
-    hurbex::app::GamepadInput gamepadInput(app.system, [&nav, &translator](std::string_view key) {
-        nav.setControllerNotice(translator.tr(std::string(key)));
-    }, hurbex::core::defaultGamepadBindings());
+    hurbex::app::GamepadInput gamepadInput(app.system, [&nav, &translator](std::string_view key, std::string_view detail) {
+        std::string text = translator.tr(std::string(key));
+        constexpr std::string_view mark = "{buttons}";
+        if (const auto at = text.find(mark); at != std::string::npos) {
+            text.replace(at, mark.size(), detail);
+        }
+        nav.setControllerNotice(text);
+    }, keys::readGamepadBindings(settingOf(keys::kGamepadBindings))); // saved mapping, else the default one
     hurbex::GamepadNavigation gamepadNavigation;
+    {
+        // Shows a screen from the gamepad: closes the palette first; nothing during the welcome screen.
+        const auto goTo = [&screens, &palette](hurbex::Screen target) {
+            if (screens.current() == hurbex::Screen::Welcome) {
+                return;
+            }
+            if (palette.isOpen()) {
+                palette.close();
+            }
+            screens.show(target);
+        };
+        hurbex::GamepadCommands commands;
+        commands.menu = [context] { // same as the keyboard's menu key (the Home screen opens the game menu)
+            context->ProcessKeyDown(Rml::Input::KI_APPS, 0);
+            context->ProcessKeyUp(Rml::Input::KI_APPS, 0);
+        };
+        commands.notifications = [&screens, &notesPanel] {
+            if (screens.current() != hurbex::Screen::Welcome) {
+                notesPanel.toggle();
+            }
+        };
+        commands.settings = [&screens, goTo] {
+            const hurbex::Screen current = screens.current();
+            goTo(current == hurbex::Screen::Settings ? hurbex::parentScreen(current) : hurbex::Screen::Settings);
+        };
+        commands.search = [&screens, &palette] {
+            if (screens.current() == hurbex::Screen::Welcome) {
+                return;
+            }
+            if (palette.isOpen()) {
+                palette.close();
+            } else {
+                palette.open();
+            }
+        };
+        commands.prevScreen = [&screens, goTo] { goTo(hurbex::adjacentTab(screens.current(), -1)); };
+        commands.nextScreen = [&screens, goTo] { goTo(hurbex::adjacentTab(screens.current(), +1)); };
+        commands.home = [goTo] { goTo(hurbex::Screen::Home); };
+        commands.profile = [goTo] { goTo(hurbex::Screen::Profile); };
+        gamepadNavigation.setCommands(std::move(commands));
+    }
 
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
     if (keys::readSwitch(settingOf(keys::kScanOnStart), true)) {

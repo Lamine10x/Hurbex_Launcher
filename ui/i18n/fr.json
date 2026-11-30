@@ -22,7 +22,8 @@
     "ds4windows_missing": "Une manette PlayStation est connectée. Démarre DS4Windows pour l’utiliser dans Hurbex.",
     "ds4windows_launch_failed": "Hurbex n’a pas pu démarrer DS4Windows. Démarre-le manuellement puis réessaie.",
     "device_detection_failed": "La détection de manette a échoué. Démarre DS4Windows manuellement pour utiliser une manette PlayStation.",
-    "xinput_detected": "Manette détectée (XInput). Utilise la croix/le stick pour naviguer, A pour valider, B pour revenir."
+    "xinput_detected": "Manette détectée. Croix/stick : se déplacer · A : valider · B : retour · X : menu du jeu · Y : recherche · LB/RB : onglets · LT/RT ou stick droit : défiler · Start : paramètres · View : notifications · L3 : accueil · R3 : profil",
+    "raw_buttons": "Boutons pressés : {buttons} (note ces index pour configurer les touches de ta manette)"
   },
   "home": {
     "play": "Jouer",

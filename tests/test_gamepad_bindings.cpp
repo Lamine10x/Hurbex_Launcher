@@ -67,6 +67,44 @@ TEST_CASE("gamepad bindings: write then read round-trip") {
     REQUIRE(roundTrip == original);
 }
 
+TEST_CASE("gamepad bindings: every action survives a write then read") {
+    std::vector<GamepadBinding> all;
+    for (int i = 0; i < static_cast<int>(GamepadAction::Count); ++i) {
+        all.push_back({static_cast<GamepadAction>(i), {GamepadInputCode::Type::Button, static_cast<std::uint16_t>(i), 1, 0}});
+    }
+    REQUIRE(readGamepadBindings(writeGamepadBindings(all)) == all);
+}
+
+TEST_CASE("gamepad bindings: the default mapping gives a role to every Xbox button and the left stick") {
+    const auto bindings = defaultGamepadBindings();
+    const auto has = [&](GamepadAction action, GamepadInputCode::Type type, std::uint16_t index, int direction) {
+        for (const auto& b : bindings) {
+            if (b.action == action && b.code.type == type && b.code.index == index &&
+                (type != GamepadInputCode::Type::Axis || b.code.direction == direction)) {
+                return true;
+            }
+        }
+        return false;
+    };
+    using T = GamepadInputCode::Type;
+    for (const int button : {0, 1, 2, 3, 4, 5, 6, 7, 9, 10}) {
+        bool bound = false;
+        for (const auto& b : bindings) {
+            bound = bound || (b.code.type == T::Button && b.code.index == button);
+        }
+        INFO("button " << button);
+        REQUIRE(bound);
+    }
+    REQUIRE(has(GamepadAction::Up, T::Axis, 1, 1));
+    REQUIRE(has(GamepadAction::Down, T::Axis, 1, -1));
+    REQUIRE(has(GamepadAction::Left, T::Axis, 0, -1));
+    REQUIRE(has(GamepadAction::Right, T::Axis, 0, 1));
+    REQUIRE(has(GamepadAction::Menu, T::Button, 2, 1));   // X
+    REQUIRE(has(GamepadAction::Search, T::Button, 3, 1)); // Y
+    REQUIRE(has(GamepadAction::PageUp, T::Axis, 4, 1));   // LT
+    REQUIRE(has(GamepadAction::PageDown, T::Axis, 5, 1)); // RT
+}
+
 TEST_CASE("gamepad bindings: write custom mapping round-trip") {
     std::vector<GamepadBinding> custom{
         {GamepadAction::Up, {GamepadInputCode::Type::Axis, 1, -1, 6000}},
