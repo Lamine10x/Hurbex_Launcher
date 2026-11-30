@@ -117,6 +117,93 @@ bool isImageType(std::string_view value) {
     return value.starts_with("image/");
 }
 
+bool isHtmlSpace(char value) {
+    return value == ' ' || value == '\t' || value == '\r' || value == '\n' || value == '\f';
+}
+
+char asciiLower(char value) {
+    return value >= 'A' && value <= 'Z' ? static_cast<char>(value + ('a' - 'A')) : value;
+}
+
+bool equalsAsciiInsensitive(std::string_view left, std::string_view right) {
+    if (left.size() != right.size()) {
+        return false;
+    }
+    for (std::size_t i = 0; i < left.size(); ++i) {
+        if (asciiLower(left[i]) != asciiLower(right[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+std::optional<std::string> firstImageSource(std::string_view markup) {
+    std::size_t tagStart = 0;
+    while ((tagStart = markup.find('<', tagStart)) != std::string_view::npos) {
+        const std::size_t nameStart = tagStart + 1;
+        if (nameStart + 3 > markup.size() ||
+            !equalsAsciiInsensitive(markup.substr(nameStart, 3), "img") ||
+            (nameStart + 3 < markup.size() && !isHtmlSpace(markup[nameStart + 3]) &&
+             markup[nameStart + 3] != '/' && markup[nameStart + 3] != '>')) {
+            ++tagStart;
+            continue;
+        }
+
+        const std::size_t tagEnd = markup.find('>', nameStart + 3);
+        if (tagEnd == std::string_view::npos) {
+            return std::nullopt;
+        }
+        std::size_t cursor = nameStart + 3;
+        while (cursor < tagEnd) {
+            while (cursor < tagEnd && (isHtmlSpace(markup[cursor]) || markup[cursor] == '/')) {
+                ++cursor;
+            }
+            const std::size_t attributeStart = cursor;
+            while (cursor < tagEnd && !isHtmlSpace(markup[cursor]) && markup[cursor] != '=' &&
+                   markup[cursor] != '/' && markup[cursor] != '>') {
+                ++cursor;
+            }
+            if (cursor == attributeStart) {
+                ++cursor;
+                continue;
+            }
+            const std::string_view attribute = markup.substr(attributeStart, cursor - attributeStart);
+            while (cursor < tagEnd && isHtmlSpace(markup[cursor])) {
+                ++cursor;
+            }
+            if (cursor == tagEnd || markup[cursor] != '=') {
+                continue;
+            }
+            ++cursor;
+            while (cursor < tagEnd && isHtmlSpace(markup[cursor])) {
+                ++cursor;
+            }
+            if (cursor == tagEnd) {
+                break;
+            }
+            const char quote = markup[cursor] == '"' || markup[cursor] == '\'' ? markup[cursor++] : '\0';
+            const std::size_t valueStart = cursor;
+            if (quote != '\0') {
+                while (cursor < tagEnd && markup[cursor] != quote) {
+                    ++cursor;
+                }
+            } else {
+                while (cursor < tagEnd && !isHtmlSpace(markup[cursor])) {
+                    ++cursor;
+                }
+            }
+            if (equalsAsciiInsensitive(attribute, "src") && cursor > valueStart) {
+                return std::string(markup.substr(valueStart, cursor - valueStart));
+            }
+            if (quote != '\0' && cursor < tagEnd) {
+                ++cursor;
+            }
+        }
+        tagStart = tagEnd + 1;
+    }
+    return std::nullopt;
+}
+
 } // namespace
 
 std::optional<std::vector<NewsFeedEntry>> XmlRssParser::parse(const std::string& xml) const {
@@ -201,6 +288,14 @@ std::optional<std::vector<NewsFeedEntry>> XmlRssParser::parse(const std::string&
                     if (const auto url = attributeValue(currentReader, L"url")) {
                         current.imageUrl = *url;
                     }
+                }
+            } else if (name == L"description" && current.imageUrl.empty()) {
+                const auto text = elementText(currentReader, depth);
+                if (!text) {
+                    return std::nullopt;
+                }
+                if (const auto image = firstImageSource(*text)) {
+                    current.imageUrl = *image;
                 }
             } else if (current.published.empty() &&
                        (name == L"pubDate" || name == L"published" || name == L"updated")) {

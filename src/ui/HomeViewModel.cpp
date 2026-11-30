@@ -656,7 +656,11 @@ void HomeViewModel::onReadNews(Rml::DataModelHandle, Rml::Event& event, const Rm
 void HomeViewModel::onOpenNewsPage(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&) {
     event.StopPropagation();
     if (navigator_ != nullptr) {
-        navigator_->show(Screen::ActuGeek);
+        if (view_ != nullptr) {
+            view_->afterNextUpdate([navigator = navigator_] { navigator->show(Screen::ActuGeek); });
+        } else {
+            navigator_->show(Screen::ActuGeek);
+        }
     }
 }
 

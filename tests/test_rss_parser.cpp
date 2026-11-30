@@ -4,7 +4,7 @@
 
 using namespace hurbex;
 
-TEST_CASE("RSS parser reads titles, links and dates but ignores descriptions") {
+TEST_CASE("RSS parser reads titles, links and dates while ignoring plain descriptions") {
     XmlRssParser parser;
     const std::string xml = R"(<?xml version="1.0"?>
         <rss version="2.0"><channel>
@@ -22,6 +22,7 @@ TEST_CASE("RSS parser reads titles, links and dates but ignores descriptions") {
     CHECK(items->front().title == "Game & expansion");
     CHECK(items->front().url == "https://www.gamespot.com/articles/example/");
     CHECK(items->front().published == "Tue, 03 Jan 2023 12:00:00 +0000");
+    CHECK(items->front().imageUrl.empty());
 }
 
 TEST_CASE("Atom parser reads link attributes and updated date") {
@@ -59,6 +60,23 @@ TEST_CASE("RSS parser reads feed-provided thumbnail URLs") {
     REQUIRE(items.has_value());
     REQUIRE(items->size() == 1);
     CHECK(items->front().imageUrl == "https://images.example/thumb.jpg");
+}
+
+TEST_CASE("RSS parser extracts an image embedded in the feed description") {
+    XmlRssParser parser;
+    const std::string xml = R"(<?xml version="1.0"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Comic story</title>
+            <link>https://publisher.example/story</link>
+            <description><![CDATA[<figure><img alt="Story art" src="https://images.example/story.jpg?w=1056" /></figure>Summary.]]></description>
+          </item>
+        </channel></rss>)";
+
+    const auto items = parser.parse(xml);
+    REQUIRE(items.has_value());
+    REQUIRE(items->size() == 1);
+    CHECK(items->front().imageUrl == "https://images.example/story.jpg?w=1056");
 }
 
 TEST_CASE("RSS parser rejects malformed, DTD-based and oversized documents") {
