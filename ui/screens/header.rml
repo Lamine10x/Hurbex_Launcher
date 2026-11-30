@@ -15,6 +15,8 @@
             <span class="icon alone i-home"></span><span class="small">nav.home</span></div>
         <div class="nav" data-class-active="screen == 'stats'" data-event-click="go('stats')">
             <span class="icon alone i-stats"></span><span class="small">nav.stats</span></div>
+        <div class="nav" data-class-active="screen == 'actu-geek'" data-event-click="go('actu-geek')">
+            <span class="icon alone i-monitor"></span><span class="small">nav.actugeek</span></div>
         <div class="nav" data-class-active="screen == 'store'" data-event-click="go('store')">
             <span class="icon alone i-globe"></span><span class="small">nav.store</span></div>
         <div class="spacer"></div>

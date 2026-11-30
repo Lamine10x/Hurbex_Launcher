@@ -8,6 +8,7 @@ std::string_view screenKey(Screen screen) {
     case Screen::Game: return "game";
     case Screen::Stats: return "stats";
     case Screen::Store: return "store";
+    case Screen::ActuGeek: return "actu-geek";
     case Screen::Profile: return "profile";
     case Screen::Settings: return "settings";
     case Screen::Platforms: return "platforms";
@@ -25,7 +26,10 @@ std::optional<Screen> screenFromKey(std::string_view key) {
     return std::nullopt;
 }
 
-bool showsHeader(Screen screen) { return screen == Screen::Home || screen == Screen::Stats || screen == Screen::Store; }
+bool showsHeader(Screen screen) {
+    return screen == Screen::Home || screen == Screen::Stats || screen == Screen::Store ||
+           screen == Screen::ActuGeek;
+}
 
 Screen parentScreen(Screen screen) {
     switch (screen) {

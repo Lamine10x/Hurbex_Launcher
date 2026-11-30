@@ -15,7 +15,10 @@ propriétés, sessions et récap, FPS et HUD, copies des sauvegardes, recherche,
 statistiques, profil local avec badges et image de partage, export des données, icône de la barre
 des tâches et notifications, statut Discord, liens officiels et personnalisés de la Boutique,
 date/heure locale et batterie si disponible, paramètres (dont la taille de l'interface et un fond
-d'écran fixe local pour l'Accueil), anglais et français, descriptions des jeux traduites automatiquement
+d'écran fixe local pour l'Accueil), panneau Actualités en cache et page Actu Geek avec des widgets
+Hardware, Jeux vidéo, Comics, Anime/Manga, Films et Tech activables individuellement,
+alimentés par des flux RSS/Atom de médias,
+anglais et français, descriptions des jeux traduites automatiquement
 entre l'anglais et le français
 (MyMemory, gardées pour tous et sur le PC), sons, installateur Windows, mises à jour d'Hurbex.
 

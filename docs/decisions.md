@@ -27,6 +27,8 @@ end of their section.
 | 2026-11-30 | **Store links only**: built-in official stores plus custom HTTPS links saved locally; open in the system browser, never embed pages or install games | The stores remain responsible for their websites, logins and installations; Hurbex stays light |
 | 2026-11-30 | Show local time/date and battery percentage/charging state when Windows reports a battery | Useful at a glance, without polling continuously or showing a meaningless battery on desktops |
 | 2026-11-30 | **Static Home wallpapers first**: convert a chosen local image to 1920 × 1080; defer video backgrounds until their idle CPU, GPU and memory costs can be evaluated | Personalisation without compromising render-on-demand or adding a video dependency |
+| 2026-11-30 | **Expandable Home news panel**: fetch public publisher RSS/Atom feeds only when opened; show titles, source and date, open the original article in the browser, and cache locally | Useful news without scraping, republishing article text, or covering the game carousel by default |
+| 2026-11-30 | **Actu Geek dashboard**: a dedicated navigation screen with individually enabled Hardware, Gaming, Comics, Anime/Manga, Films and Tech widgets; remember choices locally and use public RSS/Atom headlines | Each player can focus on the subjects they want, without copying article text or adding another service dependency |
 
 ## Technical
 

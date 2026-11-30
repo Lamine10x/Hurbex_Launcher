@@ -13,7 +13,9 @@
 #include "hurbex/adapters/AppPaths.h"
 #include "hurbex/adapters/FilePicker.h"
 #include "hurbex/adapters/WinHttpNetwork.h"
+#include "hurbex/adapters/XmlRssParser.h"
 #include "hurbex/metadata/MetadataService.h"
+#include "hurbex/news/NewsService.h"
 #include "hurbex/adapters/ShareCardRenderer.h"
 #include "hurbex/adapters/WicImageDecoder.h"
 #include "hurbex/adapters/SoundPlayer.h"
@@ -30,6 +32,7 @@
 #include "hurbex/ui/GameSleep.h"
 #include "hurbex/ui/GameViewModel.h"
 #include "hurbex/ui/HomeViewModel.h"
+#include "hurbex/ui/ActuGeekViewModel.h"
 #include "hurbex/ui/InterfaceSize.h"
 #include "hurbex/ui/NavViewModel.h"
 #include "hurbex/ui/NotificationsViewModel.h"
@@ -63,9 +66,11 @@
 #include <filesystem>
 #include <chrono>
 #include <format>
+#include <fstream>
 #include <memory>
 #include <optional>
 #include <string_view>
+#include <unordered_set>
 
 namespace {
 
@@ -219,9 +224,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     const std::string_view arguments = commandLine != nullptr ? commandLine : "";
     // --bench always uses the demo games (it never touches the real library).
     const bool bench = hasArgument(arguments, "--bench");
+    const bool demo = hasArgument(arguments, "--demo");
     const auto exeDir = hurbex::paths::executableDir();
     hurbex::UiDispatcher dispatcher;
-    hurbex::App app(dispatcher, bench || hasArgument(arguments, "--demo"));
+    hurbex::App app(dispatcher, bench || demo);
 
     hurbex::Translator translator;
     const std::string lang = app.storage->setting("language").value_or(defaultLanguage());
@@ -379,8 +385,22 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     storePage.refresh();
     screens.add(hurbex::Screen::Store, context->LoadDocument(screenFile("store.rml")));
 
-    // Game page. Disk work (folder size, save copies) runs on the background queue.
+    hurbex::XmlRssParser newsParser;
+    std::unique_ptr<hurbex::NewsService> news;
     hurbex::BackgroundQueue background(dispatcher);
+    std::optional<hurbex::ActuGeekViewModel> actuGeekPage;
+    hurbex::WinHttpNetwork network;
+    news = std::make_unique<hurbex::NewsService>(network, newsParser, *app.storage);
+    actuGeekPage.emplace(*app.storage, *news, translator);
+    actuGeekPage->bind(*context);
+    screens.add(hurbex::Screen::ActuGeek, context->LoadDocument(screenFile("actu-geek.rml")));
+    screens.onScreenChanged([&actuGeekPage](hurbex::Screen s) {
+        if (s == hurbex::Screen::ActuGeek && actuGeekPage) {
+            actuGeekPage->onScreenOpened();
+        }
+    });
+
+    // Game page. Disk work (folder size, save copies) runs on the background queue.
     hurbex::GameSettings gameSettings(*app.storage);
     home.setNavigator(&screens);
     home.setGameSettings(&gameSettings);
@@ -410,7 +430,131 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     // Covers from SteamGridDB, through the Supabase function that keeps the API key
     // (assets/online.json; empty = offline). Only for games without a cover, asked once each,
     // when "Get covers and information online" is on. The network has its own thread.
-    hurbex::WinHttpNetwork network;
+    if (!demo && !bench) {
+        const auto imageDirectory = hurbex::paths::dataDir() / "news" / "images";
+        const auto imagePathFor = [imageDirectory](const std::string& url) {
+            std::uint64_t hash = 14695981039346656037ULL;
+            for (const char character : url) {
+                hash ^= static_cast<unsigned char>(character);
+                hash *= 1099511628211ULL;
+            }
+            return imageDirectory / std::format("{:016x}.tga", hash);
+        };
+        const auto pendingImages = std::make_shared<std::unordered_set<std::string>>();
+        const auto downloadNewsImage = [&network, &background, &dispatcher, &home, &actuGeekPage, imagePathFor,
+                                        pendingImages](const std::string& url) {
+            if (!hurbex::NewsService::isSafeNewsLink(url) || !pendingImages->insert(url).second) {
+                return;
+            }
+            const auto target = imagePathFor(url);
+            network.get(url, {}, [&background, &dispatcher, &home, &actuGeekPage, pendingImages, url, target](
+                                     hurbex::HttpResponse response) {
+                if (response.status != 200 || response.body.empty() || response.body.size() > 5U * 1024U * 1024U) {
+                    dispatcher.post([pendingImages, url] { pendingImages->erase(url); });
+                    return;
+                }
+                auto body = std::make_shared<std::string>(std::move(response.body));
+                auto saved = std::make_shared<bool>(false);
+                auto source = target;
+                source += L".download";
+                background.run(
+                    [body, source, target, saved] {
+                        std::error_code ec;
+                        std::filesystem::create_directories(target.parent_path(), ec);
+                        if (ec) {
+                            return;
+                        }
+                        {
+                            std::ofstream output(source, std::ios::binary | std::ios::trunc);
+                            output.write(body->data(), static_cast<std::streamsize>(body->size()));
+                            output.close();
+                            if (!output) {
+                                std::filesystem::remove(source, ec);
+                                return;
+                            }
+                        }
+                        hurbex::WicImageDecoder decoder;
+                        const auto image = decoder.decodeCropped(source, 320, 180);
+                        if (image) {
+                            const auto bytes = hurbex::encodeTga(*image);
+                            auto temporary = target;
+                            temporary += L".tmp";
+                            {
+                                std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
+                                output.write(reinterpret_cast<const char*>(bytes.data()),
+                                             static_cast<std::streamsize>(bytes.size()));
+                                output.close();
+                                if (output) {
+                                    ec.clear();
+                                    std::filesystem::rename(temporary, target, ec);
+                                    *saved = !ec;
+                                }
+                            }
+                            if (!*saved) {
+                                std::filesystem::remove(temporary, ec);
+                            }
+                        }
+                        std::filesystem::remove(source, ec);
+                    },
+                    [&home, &actuGeekPage, pendingImages, url, target, saved] {
+                        pendingImages->erase(url);
+                        if (*saved) {
+                            const auto path = hurbex::pathToUtf8(target);
+                            home.setNewsImage(url, path);
+                            actuGeekPage->setNewsImage(url, path);
+                        }
+                    });
+            });
+        };
+        const auto showNewsItems = [&background, &home, &actuGeekPage, imagePathFor,
+                                    downloadNewsImage](std::vector<hurbex::NewsItem> items, bool loading, bool failed) {
+            auto sharedItems = std::make_shared<std::vector<hurbex::NewsItem>>(std::move(items));
+            background.run(
+                [sharedItems, imagePathFor] {
+                    for (auto& item : *sharedItems) {
+                        if (item.imageUrl.empty()) {
+                            continue;
+                        }
+                        std::error_code ec;
+                        const auto path = imagePathFor(item.imageUrl);
+                        if (std::filesystem::is_regular_file(path, ec) && !ec) {
+                            item.imagePath = hurbex::pathToUtf8(path);
+                        }
+                    }
+                },
+                [&home, &actuGeekPage, sharedItems, loading, failed, downloadNewsImage] {
+                    home.setNewsItems(*sharedItems, loading, failed);
+                    actuGeekPage->setNewsItems(*sharedItems, loading, failed);
+                    constexpr std::size_t kMaxThumbnailRequests = 64;
+                    std::size_t requests = 0;
+                    for (const auto& item : *sharedItems) {
+                        if (item.imagePath.empty() && !item.imageUrl.empty() && requests < kMaxThumbnailRequests) {
+                            downloadNewsImage(item.imageUrl);
+                            ++requests;
+                        }
+                    }
+                });
+        };
+        const auto finishNews = [showNewsItems](hurbex::NewsRefreshResult result) {
+            showNewsItems(std::move(result.items), false, !result.updated);
+        };
+        auto loadNews = [&background, newsService = news.get(), showNewsItems] {
+            auto items = std::make_shared<std::vector<hurbex::NewsItem>>();
+            background.run(
+                [newsService, items] { *items = newsService->cached(); },
+                [items, showNewsItems] { showNewsItems(std::move(*items), false, false); });
+        };
+        auto refreshNews = [newsService = news.get(), finishNews] { newsService->refresh(finishNews); };
+        auto openNews = [&app](const std::string& url) {
+            return hurbex::NewsService::isSafeNewsLink(url) && app.system.openUri(url);
+        };
+        auto articleAction = [newsService = news.get()](const std::string& url, hurbex::NewsArticleAction action) {
+            return newsService->setArticleAction(url, action);
+        };
+        home.setNewsActions(loadNews, refreshNews, openNews, std::move(articleAction));
+        actuGeekPage->setNewsActions(loadNews, refreshNews, std::move(openNews));
+        loadNews();
+    }
     const auto online = hurbex::readOnlineConfig(exeDir / "assets" / "online.json");
     hurbex::MetadataService metadata(
         network, *app.storage,

@@ -92,6 +92,7 @@ TEST_CASE("Screens: names round-trip, Back goes to the right parent") {
     CHECK_FALSE(showsHeader(Screen::Settings));
     CHECK(showsHeader(Screen::Home));
     CHECK(showsHeader(Screen::Stats));
+    CHECK(showsHeader(Screen::ActuGeek));
     CHECK_FALSE(showsHeader(Screen::Game));
     CHECK_FALSE(showsHeader(Screen::Settings));
     CHECK_FALSE(showsHeader(Screen::Welcome));

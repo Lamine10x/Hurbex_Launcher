@@ -25,7 +25,7 @@ Hurbex est un launcher de jeux gratuit et open source (MIT) pour Windows 10 et 1
 
 | Principe | Ce que ça veut dire |
 |---|---|
-| Local d'abord | Tout marche hors ligne ; Internet sert seulement aux jaquettes, aux prix et aux amis |
+| Local d'abord | Tout marche hors ligne ; la rubrique À la une lit son cache local, et les flux ne sont actualisés qu'à l'ouverture d'Alertes ou de la page À la une |
 | Léger | Fluide sur un PC modeste, presque rien en mémoire pendant qu'on joue |
 | Seulement les jeux installés | Jamais la liste des jeux possédés |
 | Respect des jeux et des joueurs | Aucune injection dans un jeu, aucun contournement d'anti-triche ou de protection, aucun lien vers du piratage |
@@ -64,7 +64,9 @@ active de la mémoire des autres launchers et les amis intégrés.
   mise à jour, fiche et propriétés, sessions et récap, FPS et HUD, sauvegardes, recherche,
   collections, statistiques, profil local avec badges, icône de la barre des tâches et
   notifications, statut Discord, liens de boutiques, date/heure locale et batterie si disponible,
-  paramètres, anglais et français, sons, mises à jour d'Hurbex.
+  panneau d'actualités sur l'Accueil et page Actu Geek dédiée avec des widgets activables par
+  thème (Hardware, Jeux vidéo, Comics, Anime/Manga, Films et Tech), alimentés par des flux
+  RSS/Atom de médias, paramètres, anglais et français, sons, mises à jour d'Hurbex.
 - **v1.1 (vers fin janvier 2027)** — connexion avec Discord ou avec un e-mail et un mot de passe, profil en ligne, amis (dont amis
   Discord et Steam), chat, invitations, parties prévues, comptes de boutique liés, wishlist avec
   la meilleure offre légale, vue Étagère.
@@ -122,6 +124,8 @@ La colonne Version dit quand une exigence arrive.
 | F-BI-12 | Barre de raccourcis : Jouer, clic droit, recherche, lien vers tous les raccourcis | v1 |
 | F-BI-13 | Colonne des amis connectés | v1.1 |
 | F-BI-14 | L'en-tête affiche la date et l'heure locales, ainsi que le pourcentage et l'état de charge de la batterie si disponibles | v1 |
+| F-BI-15 | Le bouton « Alertes » de l'Accueil ouvre un panneau filtré par catégorie ; une rubrique « À la une » sous les jeux affiche jusqu'à sept articles récents issus de flux RSS/Atom, leurs miniatures fournies par les flux et les actions Enregistrer, Pas intéressé et Lire. Les articles s'ouvrent dans le navigateur système et le cache fonctionne hors ligne | v1 |
+| F-BI-16 | La page « À la une » propose des widgets personnalisables Jeux vidéo, Hardware, Comics, Anime/Manga, Films, Tech, Culture geek et Benchmarks Gaming ; ajout de flux RSS/Atom et de favoris de sites par catégorie. Trois chaînes YouTube de benchmarks sont recommandées par défaut. Préférences et actions conservées localement ; aucun scraping | v1 |
 
 ### 6.3 Recherche
 | ID | Exigence | Version |
@@ -260,6 +264,9 @@ La v1 est acceptée quand tous ces scénarios passent sur 3 PC modestes, de bout
 - Restaurer une ancienne sauvegarde : le jeu la charge, et la sauvegarde précédente existe toujours en copie
 - Un jeu Steam qui demande une mise à jour affiche le badge, et « Mettre à jour » ouvre Steam au bon endroit
 - La Boutique ouvre les sites officiels et les liens HTTPS enregistrés dans le navigateur ; les liens non HTTPS sont refusés
+- Le bouton « Alertes » affiche des articles RSS/Atom filtrés ; jusqu'à sept articles récents par catégorie apparaissent dans la rubrique « À la une » sous les jeux, avec miniatures en cache et actions Enregistrer, Pas intéressé et Lire fonctionnelles
+- La page « À la une » mémorise les widgets, flux RSS/Atom personnalisés, favoris de sites et actions sur les articles ; les favoris s'ouvrent dans le navigateur système et aucune page n'est extraite
+- Benchmarks Gaming propose les trois chaînes YouTube recommandées et accepte d'autres flux ou liens de sites catégorisés
 - L'en-tête affiche la date et l'heure locales et, si elle existe, la batterie et son état de charge
 - Retrouver un jeu parmi 100 avec / ou Ctrl K et le lancer en moins de 3 secondes
 - Masquer un jeu, annuler, le masquer à nouveau, le retrouver dans « Masqués »
