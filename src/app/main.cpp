@@ -1113,7 +1113,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
 
     hurbex::app::GamepadInput gamepadInput(app.system, [&nav, &translator](std::string_view key) {
         nav.setControllerNotice(translator.tr(std::string(key)));
-    });
+    }, hurbex::core::defaultGamepadBindings());
     hurbex::GamepadNavigation gamepadNavigation;
 
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.

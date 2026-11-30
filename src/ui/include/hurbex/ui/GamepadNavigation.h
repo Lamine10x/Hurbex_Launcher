@@ -20,6 +20,9 @@ struct GamepadButtons {
     bool right = false;
     bool confirm = false;
     bool back = false;
+    bool menu = false;
+    bool share = false;
+    bool options = false;
 };
 
 class GamepadNavigation final {

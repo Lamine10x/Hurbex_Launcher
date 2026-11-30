@@ -40,6 +40,7 @@ add_executable(hurbex_tests
     test_motion.cpp
     test_home_sheet.cpp
     test_gamepad_focus.cpp
+    test_gamepad_bindings.cpp
     test_store_links.cpp
     test_covers.cpp
     test_cover_tint.cpp
