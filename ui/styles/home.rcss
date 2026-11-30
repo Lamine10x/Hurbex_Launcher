@@ -9,6 +9,12 @@
     z-index: -1;
     background-color: #000;
 }
+#wallpaper {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    opacity: 0.42;
+    decorator: none;
+}
 /* Pre-drawn vignette image, stretched (scripts/make_ui_images.py): a full-screen radial-gradient
    halved the frame rate on a modest graphics chip (bench/README.md). */
 #ambient-shade {

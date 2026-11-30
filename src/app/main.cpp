@@ -315,6 +315,24 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::SoundPlayer sounds(exeDir / "assets" / "sfx", exeDir / "assets" / "music");
     namespace keys = hurbex::settings;
     const auto settingOf = [&app](std::string_view key) { return app.storage->setting(std::string(key)); };
+    const auto wallpaperDir = hurbex::paths::dataDir() / "wallpapers";
+    const auto wallpaperFile = [&wallpaperDir](std::string_view id) {
+        return hurbex::settings::validWallpaperId(id)
+                   ? wallpaperDir / ("home-" + std::string(id) + ".tga")
+                   : std::filesystem::path{};
+    };
+    const std::string savedWallpaper = settingOf(keys::kHomeWallpaper).value_or("");
+    const auto savedWallpaperFile = wallpaperFile(savedWallpaper);
+    if (!savedWallpaperFile.empty()) {
+        std::error_code ec;
+        if (std::filesystem::is_regular_file(savedWallpaperFile, ec)) {
+            homeView.setWallpaper(hurbex::pathToUtf8(savedWallpaperFile));
+        } else if (!ec) {
+            app.storage->setSetting(std::string(keys::kHomeWallpaper), "");
+        }
+    } else if (!savedWallpaper.empty()) {
+        app.storage->setSetting(std::string(keys::kHomeWallpaper), "");
+    }
     sounds.setEnabled(!bench && keys::readSwitch(settingOf(keys::kSounds), true));
     sounds.setVolume(static_cast<float>(keys::readVolume(settingOf(keys::kVolume))) / 100.0F);
     // Menu background music (assets/music/menu.ogg, streamed, looped). Setting "ui.music". Never in
@@ -737,6 +755,80 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         app.setLocalFolders(paths);
     };
     settingsActions.rescan = [&app, &home] { app.refreshLibraryInBackground([&home] { home.refresh(); }); };
+    settingsActions.chooseHomeWallpaper = [&background, &dispatcher, makePicker, wallpaperFile](
+                                              std::function<void(bool, bool, std::string)> done) {
+        dispatcher.post([&background, makePicker, wallpaperFile, done] {
+            const auto picture = makePicker().pickFile(hurbex::FileKind::Picture, {});
+            if (!picture) {
+                done(false, false, {});
+                return;
+            }
+
+            static std::atomic_uint64_t sequence{0};
+            const auto timestamp =
+                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::system_clock::now().time_since_epoch())
+                    .count();
+            const std::string id = std::to_string(timestamp) +
+                                   std::to_string(sequence.fetch_add(1, std::memory_order_relaxed));
+            const auto target = wallpaperFile(id);
+            if (target.empty()) {
+                done(true, false, {});
+                return;
+            }
+
+            auto ok = std::make_shared<bool>(false);
+            background.run(
+                [picture, target, ok] {
+                    std::error_code ec;
+                    std::filesystem::create_directories(target.parent_path(), ec);
+                    if (!ec) {
+                        hurbex::WicImageDecoder decoder;
+                        *ok = decoder.makeWallpaper(*picture, target);
+                    }
+                },
+                [ok, id, done] { done(true, *ok, id); });
+        });
+    };
+    settingsActions.applyHomeWallpaper = [&homeView, &background, wallpaperFile](
+                                             const std::string& id, const std::string& previous,
+                                             std::function<void(bool)> done) {
+        const auto current = wallpaperFile(id);
+        if (current.empty()) {
+            done(false);
+            return;
+        }
+        homeView.setWallpaper(hurbex::pathToUtf8(current));
+        const auto old = wallpaperFile(previous);
+        if (old.empty() || old == current) {
+            done(true);
+            return;
+        }
+        auto ok = std::make_shared<bool>(false);
+        background.run(
+            [old, ok] {
+                std::error_code ec;
+                std::filesystem::remove(old, ec);
+                *ok = !ec;
+            },
+            [ok, done] { done(*ok); });
+    };
+    settingsActions.resetHomeWallpaper = [&homeView, &background, wallpaperFile](
+                                             const std::string& previous, std::function<void(bool)> done) {
+        homeView.setWallpaper({});
+        const auto old = wallpaperFile(previous);
+        if (old.empty()) {
+            done(true);
+            return;
+        }
+        auto ok = std::make_shared<bool>(false);
+        background.run(
+            [old, ok] {
+                std::error_code ec;
+                std::filesystem::remove(old, ec);
+                *ok = !ec;
+            },
+            [ok, done] { done(*ok); });
+    };
     settingsActions.detectPlatforms = [&app, &background](std::function<void(std::vector<std::string>, int)> done) {
         auto names = std::make_shared<std::vector<std::string>>();
         background.run([&app, names] { *names = app.installedPlatforms(); },

@@ -12,8 +12,8 @@ In development. The library of installed games from 10 stores and local folders,
 launchers closed automatically, update badge, game page and properties, sessions and recap, FPS
 and HUD, save copies, search, collections, statistics, local profile with badges and share card,
 data export, tray icon and notifications, Discord status, official and custom Store links, local
-time/date and available battery status, settings (including the interface size), English and French,
-game descriptions translated automatically between English and French
+time/date and available battery status, settings (including interface size and a static local Home
+wallpaper), English and French, game descriptions translated automatically between English and French
 (MyMemory, kept for everyone and on the PC), sounds, Windows installer, Hurbex updates.
 
 Before the release: a beta on several PCs, the budgets checked on 3 modest PCs, the acceptance

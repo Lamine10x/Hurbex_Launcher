@@ -21,10 +21,12 @@ inline constexpr std::string_view kSavesAuto = "saves.auto";          // on / of
 inline constexpr std::string_view kScanOnStart = "library.scan_on_start"; // on / off
 inline constexpr std::string_view kMetadataOnline = "metadata.online";  // on / off
 inline constexpr std::string_view kWelcomeDone = "welcome.done";      // on once the welcome screen was passed
+inline constexpr std::string_view kHomeWallpaper = "home.wallpaper";  // numeric ID of the local TGA
 
 // "on"/"off" (also "1"/"0", "true"/"false"); anything else or nothing: `fallback`.
 [[nodiscard]] bool readSwitch(const std::optional<std::string>& value, bool fallback);
 [[nodiscard]] std::string writeSwitch(bool on);
+[[nodiscard]] bool validWallpaperId(std::string_view id);
 // Volume 0-100; bad text: 50. Clamped.
 [[nodiscard]] int readVolume(const std::optional<std::string>& value);
 // "fr" or "en" only; anything else: `fallback`.

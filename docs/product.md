@@ -204,7 +204,7 @@ The Version column says when a requirement arrives.
 | ID | Requirement | Version |
 |---|---|---|
 | F-PA-01 | Library: view, stores, folders, save copies, hidden games, scan at start-up, online information | v1 |
-| F-PA-02 | Look: interface size (Auto, Normal, Large, Larger); one animations setting (Full, Reduced, None), chosen automatically on a modest PC; ambient background and its strength; interface sounds | v1 |
+| F-PA-02 | Look: interface size (Auto, Normal, Large, Larger); one animations setting (Full, Reduced, None), chosen automatically on a modest PC; ambient background and its strength; optional static Home wallpaper stored locally; interface sounds | v1 |
 | F-PA-03 | Game: when a game starts (Sleep or Quit), default HUD and its position, recap, launchers only when needed, close them after the game, close button, start offline, start with Windows | v1 |
 | F-PA-04 | Friends and privacy: who can invite me, show what I play, share badges, Discord status, wishlist visibility | v1 (social v1.1) |
 | F-PA-05 | Keyboard shortcuts listed | v1 |

@@ -205,7 +205,7 @@ La colonne Version dit quand une exigence arrive.
 | ID | Exigence | Version |
 |---|---|---|
 | F-PA-01 | Bibliothèque : vue, boutiques, dossiers, copie des sauvegardes, jeux masqués, analyse au démarrage, infos en ligne | v1 |
-| F-PA-02 | Apparence : taille de l'interface (Auto, Normale, Grande, Très grande) ; un seul réglage d'animations (Complètes, Réduites, Aucune), choisi seul sur PC modeste ; fond d'ambiance et sa force ; sons d'interface | v1 |
+| F-PA-02 | Apparence : taille de l'interface (Auto, Normale, Grande, Très grande) ; un seul réglage d'animations (Complètes, Réduites, Aucune), choisi seul sur PC modeste ; fond d'ambiance et sa force ; image fixe facultative pour l'Accueil, gardée localement ; sons d'interface | v1 |
 | F-PA-03 | Jeu : quand un jeu se lance (En veille ou Fermer), HUD par défaut et sa position, récap, launchers seulement si besoin, les fermer après la partie, bouton fermer, démarrer hors ligne, lancer avec Windows | v1 |
 | F-PA-04 | Amis et confidentialité : qui peut m'inviter, montrer à quoi je joue, partager mes badges, statut Discord, wishlist visible | v1 (social en v1.1) |
 | F-PA-05 | Raccourcis clavier listés | v1 |

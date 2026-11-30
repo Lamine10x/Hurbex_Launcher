@@ -26,6 +26,7 @@ end of their section.
 | 2026-11-27 | **Two ways to log in**, both through Supabase Auth: Discord (the simplest, recommended) or an **e-mail and a password**. Basic protection first (e-mail confirmation, 8 characters minimum, Supabase's rate limits); stronger security later | Not every player uses Discord. Supabase Auth keeps only a hash of the password, Hurbex never stores it |
 | 2026-11-30 | **Store links only**: built-in official stores plus custom HTTPS links saved locally; open in the system browser, never embed pages or install games | The stores remain responsible for their websites, logins and installations; Hurbex stays light |
 | 2026-11-30 | Show local time/date and battery percentage/charging state when Windows reports a battery | Useful at a glance, without polling continuously or showing a meaningless battery on desktops |
+| 2026-11-30 | **Static Home wallpapers first**: convert a chosen local image to 1920 × 1080; defer video backgrounds until their idle CPU, GPU and memory costs can be evaluated | Personalisation without compromising render-on-demand or adding a video dependency |
 
 ## Technical
 

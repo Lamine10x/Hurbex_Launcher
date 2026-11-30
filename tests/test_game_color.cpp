@@ -150,4 +150,8 @@ TEST_CASE("Settings values: switches, volume, language") {
     CHECK(readLanguage(std::string("en"), "fr") == "en");
     CHECK(readLanguage(std::string("de"), "fr") == "fr");
     CHECK(readLanguage(std::nullopt, "en") == "en");
+    CHECK(validWallpaperId("1732912345678901"));
+    CHECK_FALSE(validWallpaperId(""));
+    CHECK_FALSE(validWallpaperId("../outside"));
+    CHECK_FALSE(validWallpaperId("1234567890123456789012345"));
 }

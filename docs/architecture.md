@@ -122,7 +122,7 @@ All detect **installed** games only, from the store's own local files.
 | `sqlite/` | `SqliteStorage` (`IStorage`): versioned schema with migrations, WAL mode |
 | `windows/` | `WindowsSystem` (`ISystem`: processes, registry, URIs, battery status, start as administrator when Windows requires it), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats` |
 | `http/` | `WinHttpNetwork` (`INetwork`): HTTPS on a dedicated thread, with Windows' own TLS |
-| `images/` | `WicImageDecoder` and `WicCoverImages` (covers, WIC), `ShareCardRenderer` (share card, Direct2D + DirectWrite) |
+| `images/` | `WicImageDecoder` and `WicCoverImages` (covers and 1920 × 1080 wallpapers, WIC), `ShareCardRenderer` (share card, Direct2D + DirectWrite) |
 | `audio/` | `SoundPlayer` (miniaudio, preloaded sounds) |
 | `presentmon/`, `discord/` | `FpsMonitor` (FPS without injection) and `DiscordPresence` (Discord status): planned, skeletons today |
 
@@ -150,8 +150,8 @@ Almost everything lives on the player's PC; the server only keeps what must be s
 | Security | Local file, WAL mode | Row Level Security on every table: a player only reads their own data and what friends share |
 | Offline | Everything works | Social features come back by themselves |
 
-Next to the database, `%LOCALAPPDATA%\Hurbex` holds `covers/` (downloaded and chosen covers and banners) and
-`saves/` (copies of game saves).
+Next to the database, `%LOCALAPPDATA%\Hurbex` holds `covers/` (downloaded and chosen covers and banners),
+`wallpapers/` (the converted Home background image), and `saves/` (copies of game saves).
 
 **Keys.** The secret API keys (SteamGridDB, IGDB/Twitch, GG.deals) are Supabase secrets, never in
 the repository or the app. The app only ships the public Supabase address and "anon" key
@@ -200,6 +200,8 @@ A new library is only added after explaining why, its licence and its size.
   or data changed.
 - **Pre-drawn effects**: the ambient background is the cover shrunk then enlarged (a free blur);
   the glass of the cards is one pre-drawn picture instead of gradients on every card; no MSAA.
+- **Static Home wallpaper**: an image is converted once to 1920 × 1080 and shown beneath the
+  existing vignette. No video decoder or continuous background animation is used.
 - **Sleep during a game**: the window is hidden, rendering stops, the memory is given back to
   Windows; everything comes back from the disk cache after the game.
 - **Interface size**: dp units, multiplied by Windows' scale and by the player's interface size

@@ -26,6 +26,7 @@ décisions s'ajoutent à la fin de leur section.
 | 2026-11-27 | **Deux façons de se connecter**, toutes deux par Supabase Auth : Discord (la plus simple, recommandée) ou un **e-mail et un mot de passe**. Protection de base d'abord (confirmation de l'e-mail, 8 caractères minimum, limites de tentatives de Supabase) ; sécurité renforcée plus tard | Tous les joueurs n'utilisent pas Discord. Supabase Auth ne garde qu'une empreinte du mot de passe, Hurbex ne le garde jamais |
 | 2026-11-30 | **Liens de boutiques seulement** : boutiques officielles intégrées et liens HTTPS personnalisés gardés localement ; ouverture dans le navigateur, sans intégrer les pages ni installer les jeux | Les boutiques gardent la responsabilité de leurs sites, connexions et installations ; Hurbex reste léger |
 | 2026-11-30 | Afficher la date/heure locale et le pourcentage/l'état de charge si Windows signale une batterie | Information utile d'un coup d'œil, sans interrogation permanente ni batterie inutile sur un PC fixe |
+| 2026-11-30 | **Fonds fixes d'abord** : convertir l'image locale choisie en 1920 × 1080 ; reporter les vidéos jusqu'à l'évaluation de leur coût au repos en CPU, GPU et mémoire | Personnaliser sans compromettre le rendu à la demande ni ajouter de dépendance vidéo |
 
 ## Technique
 

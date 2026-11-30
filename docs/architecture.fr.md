@@ -124,7 +124,7 @@ Toutes ne détectent que les jeux **installés**, à partir des fichiers locaux 
 | `sqlite/` | `SqliteStorage` (`IStorage`) : schéma versionné avec migrations, mode WAL |
 | `windows/` | `WindowsSystem` (`ISystem` : processus, registre, liens, état de la batterie, lancement en administrateur quand Windows l'exige), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats` |
 | `http/` | `WinHttpNetwork` (`INetwork`) : HTTPS sur un fil dédié, avec le TLS de Windows |
-| `images/` | `WicImageDecoder` et `WicCoverImages` (jaquettes, WIC), `ShareCardRenderer` (image de partage, Direct2D + DirectWrite) |
+| `images/` | `WicImageDecoder` et `WicCoverImages` (jaquettes et fonds d'écran 1920 × 1080, WIC), `ShareCardRenderer` (image de partage, Direct2D + DirectWrite) |
 | `audio/` | `SoundPlayer` (miniaudio, sons préchargés) |
 | `presentmon/`, `discord/` | `FpsMonitor` (FPS sans injection) et `DiscordPresence` (statut Discord) : prévus, squelettes pour l'instant |
 
@@ -152,8 +152,9 @@ Presque tout vit sur le PC du joueur ; le serveur ne garde que ce qui doit être
 | Sécurité | Fichier local, mode WAL | Row Level Security sur chaque table : un joueur ne lit que ses données et ce que ses amis partagent |
 | Hors ligne | Tout marche | Le social revient tout seul |
 
-À côté de la base, `%LOCALAPPDATA%\Hurbex` contient `covers/` (jaquettes et bannières
-téléchargées ou choisies) et `saves/` (copies des sauvegardes des jeux).
+À côté de la base, `%LOCALAPPDATA%\Hurbex` contient `covers/` (jaquettes et bannières téléchargées
+ou choisies), `wallpapers/` (l'image convertie du fond de l'Accueil) et `saves/` (copies des
+sauvegardes des jeux).
 
 **Clés.** Les clés d'API secrètes (SteamGridDB, IGDB/Twitch, GG.deals) sont des secrets Supabase,
 jamais dans le dépôt ni dans l'appli. L'appli ne contient que l'adresse publique de Supabase et
@@ -204,6 +205,8 @@ Une nouvelle bibliothèque n'est ajoutée qu'après avoir expliqué pourquoi, sa
 - **Effets pré-dessinés** : le fond d'ambiance est la jaquette réduite puis agrandie (un flou
   gratuit) ; le verre des cartes est une image pré-dessinée au lieu de dégradés sur chaque carte ;
   pas de MSAA.
+- **Fond fixe de l'Accueil** : une image est convertie une fois en 1920 × 1080 et affichée sous
+  le voile existant. Aucun décodeur vidéo ni animation continue en arrière-plan.
 - **Veille pendant un jeu** : la fenêtre est cachée, le rendu s'arrête, la mémoire est rendue à
   Windows ; tout revient du cache disque après la partie.
 - **Taille de l'interface** : unités dp, multipliées par l'échelle de Windows et par le réglage
