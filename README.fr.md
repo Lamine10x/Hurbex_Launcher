@@ -65,8 +65,8 @@ entre tous. Hurbex les réunit :
 
 ## Télécharger
 
-Hurbex **1.0**, en bêta ouverte, est prévu pour le **5 décembre 2026**. L'installateur sera sur la
-[page des versions](https://github.com/edyxem/Hurbex_Launcher/releases/latest).
+**[Télécharger Hurbex 1.0 pour Windows](https://github.com/Lamine10x/Hurbex_Launcher/releases/latest)**
+— bêta ouverte : sur la page des versions, prends `Hurbex-1.0.0-setup.exe` et lance-le.
 
 - Windows 10 ou 11, 64 bits ; une puce graphique Direct3D 11 (tout PC de moins de dix ans).
 - S'installe pour ton compte Windows seulement, **sans droits administrateur**. La désinstallation
