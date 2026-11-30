@@ -13,7 +13,8 @@ En cours de développement. La bibliothèque des jeux installés de 10 boutiques
 locaux, lancement direct, launchers fermés automatiquement, badge de mise à jour, fiche et
 propriétés, sessions et récap, FPS et HUD, copies des sauvegardes, recherche, collections,
 statistiques, profil local avec badges et image de partage, export des données, icône de la barre
-des tâches et notifications, statut Discord, paramètres (dont la taille de l'interface), anglais
+des tâches et notifications, statut Discord, liens officiels et personnalisés de la Boutique,
+date/heure locale et batterie si disponible, paramètres (dont la taille de l'interface), anglais
 et français, descriptions des jeux traduites automatiquement entre l'anglais et le français
 (MyMemory, gardées pour tous et sur le PC), sons, installateur Windows, mises à jour d'Hurbex.
 

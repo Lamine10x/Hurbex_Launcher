@@ -81,7 +81,7 @@ ce qui touche Windows, le disque, le réseau ou une boutique s'y branche par une
 | `Events.h`, `EventBus.h` | Tous les événements entre modules ; publication / abonnement sûrs entre fils |
 | `PlatformRegistry.h` | Le registre des boutiques |
 | `Utf8Path.h` | Chemins avec accents lus dans le registre ou le JSON |
-| `ports/` | Les interfaces que le monde extérieur implémente : `IPlatform`, `IStorage`, `ISystem`, `INetwork`, `IFolderWatcher`, `IStartupEntries`, `ICoverImages`, `IShareCard`, `IFilePicker` |
+| `ports/` | Les interfaces que le monde extérieur implémente : `IPlatform`, `IStorage`, `ISystem` (dont l'état facultatif de la batterie), `INetwork`, `IFolderWatcher`, `IStartupEntries`, `ICoverImages`, `IShareCard`, `IFilePicker` |
 
 ### `src/services` — la logique
 
@@ -122,7 +122,7 @@ Toutes ne détectent que les jeux **installés**, à partir des fichiers locaux 
 | Dossier | Contenu |
 |---|---|
 | `sqlite/` | `SqliteStorage` (`IStorage`) : schéma versionné avec migrations, mode WAL |
-| `windows/` | `WindowsSystem` (`ISystem` : processus, registre, liens, lancement en administrateur quand Windows l'exige), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats` |
+| `windows/` | `WindowsSystem` (`ISystem` : processus, registre, liens, état de la batterie, lancement en administrateur quand Windows l'exige), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats` |
 | `http/` | `WinHttpNetwork` (`INetwork`) : HTTPS sur un fil dédié, avec le TLS de Windows |
 | `images/` | `WicImageDecoder` et `WicCoverImages` (jaquettes, WIC), `ShareCardRenderer` (image de partage, Direct2D + DirectWrite) |
 | `audio/` | `SoundPlayer` (miniaudio, sons préchargés) |
@@ -132,7 +132,7 @@ Toutes ne détectent que les jeux **installés**, à partir des fichiers locaux 
 
 | Chemin | Contenu |
 |---|---|
-| `src/ui/*ViewModel` | Un modèle de vue par écran : Home, Game, Session, Stats, Profile, Settings, Platforms, Welcome, Notifications, Palette (recherche), Nav (en-tête) |
+| `src/ui/*ViewModel` | Un modèle de vue par écran : Home, Game, Session, Stats, Store, Profile, Settings, Platforms, Welcome, Notifications, Palette (recherche), Nav (en-tête et état du système) |
 | `src/ui/Translator`, `TranslatingSystemInterface` | Chargent `ui/i18n/<langue>.json` et traduisent tous les textes des écrans |
 | `src/ui/logic/` | Règles pures, testées : couleurs, niveau d'animation, taille de l'interface, filtres, déplacement des cartes, menus, cas difficiles… |
 | `src/app/main.cpp` | Ouvre la fenêtre, charge les polices et les traductions, fait tourner la boucle de rendu à la demande |

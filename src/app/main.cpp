@@ -40,6 +40,7 @@
 #include "hurbex/ui/ScreenHost.h"
 #include "hurbex/ui/SettingValues.h"
 #include "hurbex/ui/SettingsViewModel.h"
+#include "hurbex/ui/StoreViewModel.h"
 #include "hurbex/ui/WelcomeViewModel.h"
 #include "hurbex/ui/PlatformsViewModel.h"
 #include "hurbex/startup/LauncherStartupService.h"
@@ -98,7 +99,7 @@ bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int modifie
         }
         return false;
     }
-    // Esc on Statistics, Profile and Settings: back to the previous screen, like the game page
+    // Esc on Statistics, Store, Profile and Settings: back to the previous screen, like the game page
     // (which handles its keys itself). Not while the palette is open (Esc closes it) or while
     // the player types in a text box (Esc belongs to the box).
     if (key == Rml::Input::KI_ESCAPE && g_shortcuts.navigator != nullptr &&
@@ -106,7 +107,8 @@ bool onKeyDown(Rml::Context* context, Rml::Input::KeyIdentifier key, int modifie
         const hurbex::Screen screen = g_shortcuts.navigator->current();
         const Rml::Element* focus = context->GetFocusElement();
         const bool typing = focus != nullptr && (focus->GetTagName() == "input" || focus->GetTagName() == "textarea");
-        if (!typing && (screen == hurbex::Screen::Stats || screen == hurbex::Screen::Profile ||
+        if (!typing && (screen == hurbex::Screen::Stats || screen == hurbex::Screen::Store ||
+                        screen == hurbex::Screen::Profile ||
                         screen == hurbex::Screen::Settings)) {
             g_shortcuts.navigator->show(hurbex::parentScreen(screen));
             return false;
@@ -329,9 +331,35 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     screens.setMotion(&motion);
     hurbex::NavViewModel nav(screens, translator);
     nav.bind(*context);
+    const auto updateSystemStatus = [&nav, &app, &translator] {
+        const auto now = std::chrono::system_clock::now();
+        const auto formatted = hurbex::formatDateTime(now, translator.tr("app.locale"));
+        const auto battery = app.system.batteryStatus();
+        std::string batteryText;
+        if (battery) {
+            batteryText = translator.tr("status.battery") + " " + std::to_string(battery->percent) +
+                          (hurbex::isFrench(translator.tr("app.locale")) ? " %" : "%");
+        }
+        nav.setSystemStatus(formatted.substr(11), formatted.substr(0, 10), batteryText, battery.has_value(),
+                            battery.has_value() && battery->charging);
+    };
+    updateSystemStatus();
+    auto lastStatusMinute = std::chrono::floor<std::chrono::minutes>(std::chrono::system_clock::now());
     screens.setHeader(context->LoadDocument(screenFile("header.rml")));
     screens.add(hurbex::Screen::Home, doc);
     screens.onScreenChanged([&sounds](hurbex::Screen) { sounds.play("ui/enter.wav"); });
+
+    hurbex::StoreActions storeActions;
+    storeActions.rescan = [&app, &home](std::function<void()> done) {
+        app.refreshLibraryInBackground([&home, done] {
+            home.refresh();
+            done();
+        });
+    };
+    hurbex::StoreViewModel storePage(*app.storage, app.system, translator, std::move(storeActions));
+    storePage.bind(*context);
+    storePage.refresh();
+    screens.add(hurbex::Screen::Store, context->LoadDocument(screenFile("store.rml")));
 
     // Game page. Disk work (folder size, save copies) runs on the background queue.
     hurbex::BackgroundQueue background(dispatcher);
@@ -980,7 +1008,13 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         // power_save = true : la boucle dort tant qu'il ne se passe rien (0 % CPU).
         running = Backend::ProcessEvents(context, &onKeyDown, true);
         const bool uiWork = dispatcher.drain(); // may set running = false (end of the benchmark)
-        if (!frames.needsFrame(uiWork, *context)) {
+        const auto currentMinute = std::chrono::floor<std::chrono::minutes>(std::chrono::system_clock::now());
+        const bool statusChanged = currentMinute != lastStatusMinute;
+        if (statusChanged) {
+            lastStatusMinute = currentMinute;
+            updateSystemStatus();
+        }
+        if (!frames.needsFrame(uiWork || (statusChanged && hurbex::showsHeader(screens.current())), *context)) {
             continue; // woke up for nothing (backend timer): nothing to draw
         }
         if (windowSleep.minimised()) {

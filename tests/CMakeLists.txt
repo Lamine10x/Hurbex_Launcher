@@ -39,6 +39,7 @@ add_executable(hurbex_tests
     test_menu_placement.cpp
     test_motion.cpp
     test_home_sheet.cpp
+    test_store_links.cpp
     test_covers.cpp
     test_cover_tint.cpp
     test_cover_images_windows.cpp

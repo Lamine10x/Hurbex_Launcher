@@ -79,7 +79,7 @@ touches Windows, the disk, the network or a store plugs into it through an inter
 | `Events.h`, `EventBus.h` | Every event between modules; thread-safe publish / subscribe |
 | `PlatformRegistry.h` | The registry of the stores |
 | `Utf8Path.h` | Paths with accents read from the registry or JSON |
-| `ports/` | The interfaces the outside world implements: `IPlatform`, `IStorage`, `ISystem`, `INetwork`, `IFolderWatcher`, `IStartupEntries`, `ICoverImages`, `IShareCard`, `IFilePicker` |
+| `ports/` | The interfaces the outside world implements: `IPlatform`, `IStorage`, `ISystem` (including optional battery status), `INetwork`, `IFolderWatcher`, `IStartupEntries`, `ICoverImages`, `IShareCard`, `IFilePicker` |
 
 ### `src/services` — the logic
 
@@ -120,7 +120,7 @@ All detect **installed** games only, from the store's own local files.
 | Folder | Content |
 |---|---|
 | `sqlite/` | `SqliteStorage` (`IStorage`): versioned schema with migrations, WAL mode |
-| `windows/` | `WindowsSystem` (`ISystem`: processes, registry, URIs, start as administrator when Windows requires it), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats` |
+| `windows/` | `WindowsSystem` (`ISystem`: processes, registry, URIs, battery status, start as administrator when Windows requires it), `AppPaths`, `SingleInstance`, `ProcessWatcher`, `FolderWatcher`, `StartupEntries`, `TrayIcon`, `FilePicker`, `ProcessStats` |
 | `http/` | `WinHttpNetwork` (`INetwork`): HTTPS on a dedicated thread, with Windows' own TLS |
 | `images/` | `WicImageDecoder` and `WicCoverImages` (covers, WIC), `ShareCardRenderer` (share card, Direct2D + DirectWrite) |
 | `audio/` | `SoundPlayer` (miniaudio, preloaded sounds) |
@@ -130,7 +130,7 @@ All detect **installed** games only, from the store's own local files.
 
 | Path | Content |
 |---|---|
-| `src/ui/*ViewModel` | One view-model per screen: Home, Game, Session, Stats, Profile, Settings, Platforms, Welcome, Notifications, Palette (search), Nav (header) |
+| `src/ui/*ViewModel` | One view-model per screen: Home, Game, Session, Stats, Store, Profile, Settings, Platforms, Welcome, Notifications, Palette (search), Nav (header and system status) |
 | `src/ui/Translator`, `TranslatingSystemInterface` | Load `ui/i18n/<language>.json` and translate every text of the screens |
 | `src/ui/logic/` | Pure rules, unit-tested: colours, animation level, interface size, filters, card drag, menus, difficult cases… |
 | `src/app/main.cpp` | Opens the window, loads fonts and translations, runs the render-on-demand loop |

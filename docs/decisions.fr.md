@@ -24,6 +24,8 @@ décisions s'ajoutent à la fin de leur section.
 | 2026-11-10 | **Connexion avec Discord uniquement** (OAuth2 via Supabase Auth, dans le navigateur), à la place des codes par e-mail. *Élargie le 2026-11-27, voir plus bas* | Les joueurs l'ont déjà, les amis viennent avec, aucun mot de passe à gérer |
 | 2026-11-10 | Amis Discord importés seulement si Discord accorde l'accès Social SDK (`relationships.read`) ; sinon suggestions par serveurs Discord communs (`guilds`), ajout par pseudo et lien d'invitation | Discord limite l'accès à la liste d'amis |
 | 2026-11-27 | **Deux façons de se connecter**, toutes deux par Supabase Auth : Discord (la plus simple, recommandée) ou un **e-mail et un mot de passe**. Protection de base d'abord (confirmation de l'e-mail, 8 caractères minimum, limites de tentatives de Supabase) ; sécurité renforcée plus tard | Tous les joueurs n'utilisent pas Discord. Supabase Auth ne garde qu'une empreinte du mot de passe, Hurbex ne le garde jamais |
+| 2026-11-30 | **Liens de boutiques seulement** : boutiques officielles intégrées et liens HTTPS personnalisés gardés localement ; ouverture dans le navigateur, sans intégrer les pages ni installer les jeux | Les boutiques gardent la responsabilité de leurs sites, connexions et installations ; Hurbex reste léger |
+| 2026-11-30 | Afficher la date/heure locale et le pourcentage/l'état de charge si Windows signale une batterie | Information utile d'un coup d'œil, sans interrogation permanente ni batterie inutile sur un PC fixe |
 
 ## Technique
 

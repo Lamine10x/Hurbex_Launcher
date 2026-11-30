@@ -63,7 +63,8 @@ active de la mémoire des autres launchers et les amis intégrés.
   10 boutiques + un dossier local, lancement direct, launchers fermés automatiquement, badge de
   mise à jour, fiche et propriétés, sessions et récap, FPS et HUD, sauvegardes, recherche,
   collections, statistiques, profil local avec badges, icône de la barre des tâches et
-  notifications, statut Discord, paramètres, anglais et français, sons, mises à jour d'Hurbex.
+  notifications, statut Discord, liens de boutiques, date/heure locale et batterie si disponible,
+  paramètres, anglais et français, sons, mises à jour d'Hurbex.
 - **v1.1 (vers fin janvier 2027)** — connexion avec Discord ou avec un e-mail et un mot de passe, profil en ligne, amis (dont amis
   Discord et Steam), chat, invitations, parties prévues, comptes de boutique liés, wishlist avec
   la meilleure offre légale, vue Étagère.
@@ -120,6 +121,7 @@ La colonne Version dit quand une exigence arrive.
 | F-BI-11 | Fond d'ambiance aux couleurs de la jaquette | v1 |
 | F-BI-12 | Barre de raccourcis : Jouer, clic droit, recherche, lien vers tous les raccourcis | v1 |
 | F-BI-13 | Colonne des amis connectés | v1.1 |
+| F-BI-14 | L'en-tête affiche la date et l'heure locales, ainsi que le pourcentage et l'état de charge de la batterie si disponibles | v1 |
 
 ### 6.3 Recherche
 | ID | Exigence | Version |
@@ -139,6 +141,7 @@ La colonne Version dit quand une exigence arrive.
 | F-LA-07 | Badge « MISE À JOUR » pour les boutiques qui l'indiquent ; Jouer devient « Mettre à jour » et ouvre la boutique sur la bonne page | v1 |
 | F-LA-08 | Page Plateformes : par boutique, jeux installés, dossier, inclure ou non, « Analyser à nouveau » | v1 |
 | F-LA-09 | Liaison facultative des comptes (Steam, Battle.net, Epic) ou pseudo saisi à la main, pour le jeu en ligne | v1.1 |
+| F-LA-10 | La Boutique liste des sites officiels et des liens HTTPS personnalisés gardés localement ; ils s'ouvrent dans le navigateur, et les boutiques installent les jeux | v1 |
 
 ### 6.5 Session de jeu
 | ID | Exigence | Version |
@@ -256,6 +259,8 @@ La v1 est acceptée quand tous ces scénarios passent sur 3 PC modestes, de bout
 - Jouer 30 minutes : Hurbex reste à 25 Mo ou moins, le récap affiche la bonne durée, les FPS, la sauvegarde copiée et la mémoire libérée
 - Restaurer une ancienne sauvegarde : le jeu la charge, et la sauvegarde précédente existe toujours en copie
 - Un jeu Steam qui demande une mise à jour affiche le badge, et « Mettre à jour » ouvre Steam au bon endroit
+- La Boutique ouvre les sites officiels et les liens HTTPS enregistrés dans le navigateur ; les liens non HTTPS sont refusés
+- L'en-tête affiche la date et l'heure locales et, si elle existe, la batterie et son état de charge
 - Retrouver un jeu parmi 100 avec / ou Ctrl K et le lancer en moins de 3 secondes
 - Masquer un jeu, annuler, le masquer à nouveau, le retrouver dans « Masqués »
 - Fermer la fenêtre : Hurbex passe dans la barre des tâches ; relancer un jeu récent depuis son menu

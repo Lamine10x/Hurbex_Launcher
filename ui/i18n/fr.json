@@ -7,6 +7,7 @@
     "home": "Accueil",
     "friends": "Amis",
     "stats": "Statistiques",
+    "store": "Boutique",
     "wishlist": "Wishlist",
     "settings": "Paramètres",
     "search": "Rechercher… ( / )",
@@ -97,7 +98,35 @@
   },
   "status": {
     "online": "EN LIGNE",
-    "offline": "HORS LIGNE"
+    "offline": "HORS LIGNE",
+    "battery": "Batterie"
+  },
+  "store": {
+    "title": "Boutiques de jeux",
+    "intro": "Parcours les boutiques officielles et installe tes jeux sur leurs sites. Hurbex les ouvre dans ton navigateur.",
+    "scan": "Analyser la bibliothèque",
+    "official_title": "Boutiques officielles",
+    "custom_title": "Tes sites Web",
+    "custom_help": "Ajoute un site HTTPS de confiance. Il s’ouvrira dans ton navigateur par défaut.",
+    "custom_empty": "Aucun site personnalisé pour l’instant.",
+    "name_placeholder": "Nom du site",
+    "url_placeholder": "https://exemple.com",
+    "open": "Ouvrir",
+    "remove": "Retirer",
+    "add": "Ajouter un site",
+    "policy": "Hurbex ne télécharge ni n’installe de jeux et ne gère aucun mot de passe de boutique.",
+    "invalid_name": "Saisis un nom de site de 80 caractères maximum.",
+    "invalid_url": "Saisis une adresse HTTPS valide.",
+    "duplicate_url": "Ce site figure déjà dans ta liste.",
+    "load_failed": "Les liens enregistrés n’ont pas pu être lus; ils n’ont pas été modifiés.",
+    "save_failed": "Le site personnalisé n’a pas pu être enregistré.",
+    "open_failed": "Le site Web n’a pas pu être ouvert.",
+    "opening": "Ouverture du site dans ton navigateur…",
+    "saved": "Site enregistré.",
+    "remove_failed": "Le site Web n’a pas pu être retiré.",
+    "scanning": "Analyse des jeux installés…",
+    "scan_done": "Analyse de la bibliothèque terminée.",
+    "scan_failed": "L’analyse de la bibliothèque n’a pas pu démarrer."
   },
   "debug": {
     "frames": "Images dessinées"

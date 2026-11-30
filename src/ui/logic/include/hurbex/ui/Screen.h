@@ -8,10 +8,10 @@
 
 namespace hurbex {
 
-enum class Screen { Home, Game, Stats, Profile, Settings, Platforms, Welcome };
+enum class Screen { Home, Game, Stats, Store, Profile, Settings, Platforms, Welcome };
 
-inline constexpr std::array kAllScreens = {Screen::Home,     Screen::Game,      Screen::Stats,  Screen::Profile,
-                                           Screen::Settings, Screen::Platforms, Screen::Welcome};
+inline constexpr std::array kAllScreens = {Screen::Home, Screen::Game, Screen::Stats, Screen::Store,
+                                           Screen::Profile, Screen::Settings, Screen::Platforms, Screen::Welcome};
 
 [[nodiscard]] std::string_view screenKey(Screen screen);
 [[nodiscard]] std::optional<Screen> screenFromKey(std::string_view key);
@@ -19,8 +19,8 @@ inline constexpr std::array kAllScreens = {Screen::Home,     Screen::Game,      
 // The screen the "Back" action and Esc go to (the game page goes back home, etc.).
 [[nodiscard]] Screen parentScreen(Screen screen);
 
-// Does this screen show the header (logo, tabs, search)? Only the two tab screens, Home and
-// Stats, as in the mockup; the other pages are full screen with a "Back" pill at the top left.
+// Does this screen show the header (logo, tabs, search)? Home, Stats and Store use the header;
+// the other pages are full screen with a "Back" pill at the top left.
 [[nodiscard]] bool showsHeader(Screen screen);
 
 } // namespace hurbex

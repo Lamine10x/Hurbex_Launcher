@@ -62,8 +62,8 @@ management of the other launchers' memory, and friends built in.
 - **v1 (target: 20 December 2026)** — everything that works without a server: installed games of
   10 stores + a local folder, direct launch, launchers closed automatically, update badge, game
   page and properties, sessions and recap, FPS and HUD, saves, search, collections, statistics,
-  local profile with badges, tray icon and notifications, Discord status, settings, English and
-  French, sounds, Hurbex updates.
+  local profile with badges, tray icon and notifications, Discord status, Store links, local
+  time/date and available battery status, settings, English and French, sounds, Hurbex updates.
 - **v1.1 (about end of January 2027)** — login with Discord or with an e-mail and a password, online profile, friends (including Discord
   and Steam friends), chat, invitations, planned games, linked store accounts, wishlist with the
   best legal deal, Shelf view.
@@ -120,6 +120,7 @@ The Version column says when a requirement arrives.
 | F-BI-11 | Ambient background in the colours of the cover | v1 |
 | F-BI-12 | Shortcut bar: Play, right click, search, link to all shortcuts | v1 |
 | F-BI-13 | Column of online friends | v1.1 |
+| F-BI-14 | The header shows local time and date, plus battery percentage and charging state when available | v1 |
 
 ### 6.3 Search
 | ID | Requirement | Version |
@@ -139,6 +140,7 @@ The Version column says when a requirement arrives.
 | F-LA-07 | "UPDATE" badge for the stores that report it; Play becomes "Update" and opens the store at the right page | v1 |
 | F-LA-08 | Platforms page: per store, installed games, folder, include or not, "Scan again" | v1 |
 | F-LA-09 | Optional link of store accounts (Steam, Battle.net, Epic) or a name typed by hand, for online play | v1.1 |
+| F-LA-10 | Store screen lists official stores and locally saved custom HTTPS links; sites open in the system browser, and games are installed by their stores | v1 |
 
 ### 6.5 Game session
 | ID | Requirement | Version |
@@ -256,6 +258,8 @@ The v1 is accepted when all these scenarios pass on 3 modest PCs, end to end, wi
 - Play 30 minutes: Hurbex stays at 25 MB or less, the recap shows the right duration, the FPS, the save copied and the memory saved
 - Restore an old save: the game loads it, and the previous save still exists as a copy
 - A Steam game that needs an update shows the badge, and "Update" opens Steam at the right place
+- The Store screen opens official and saved custom HTTPS links in the system browser; non-HTTPS links are rejected
+- The header shows the local time/date and, when available, the current battery percentage and charging state
 - Find a game among 100 with / or Ctrl K and launch it in under 3 seconds
 - Hide a game, undo, hide it again, find it in "Hidden"
 - Close the window: Hurbex goes to the tray; relaunch a recent game from its menu

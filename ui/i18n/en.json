@@ -7,6 +7,7 @@
     "home": "Home",
     "friends": "Friends",
     "stats": "Stats",
+    "store": "Store",
     "wishlist": "Wishlist",
     "settings": "Settings",
     "search": "Search… ( / )",
@@ -97,7 +98,35 @@
   },
   "status": {
     "online": "ONLINE",
-    "offline": "OFFLINE"
+    "offline": "OFFLINE",
+    "battery": "Battery"
+  },
+  "store": {
+    "title": "Game stores",
+    "intro": "Browse official stores and install games there. Hurbex opens websites in your browser.",
+    "scan": "Scan library",
+    "official_title": "Official game stores",
+    "custom_title": "Your websites",
+    "custom_help": "Add a trusted HTTPS website. It will open in your default browser.",
+    "custom_empty": "No custom websites yet.",
+    "name_placeholder": "Site name",
+    "url_placeholder": "https://example.com",
+    "open": "Open",
+    "remove": "Remove",
+    "add": "Add site",
+    "policy": "Hurbex does not download or install games or handle store passwords.",
+    "invalid_name": "Enter a site name of 80 characters or fewer.",
+    "invalid_url": "Enter a valid HTTPS address.",
+    "duplicate_url": "This website is already in your list.",
+    "load_failed": "Saved website links could not be read; they were left unchanged.",
+    "save_failed": "The custom website could not be saved.",
+    "open_failed": "The website could not be opened.",
+    "opening": "Opening website in your browser…",
+    "saved": "Website saved.",
+    "remove_failed": "The website could not be removed.",
+    "scanning": "Scanning installed games…",
+    "scan_done": "Library scan complete.",
+    "scan_failed": "The library scan could not be started."
   },
   "debug": {
     "frames": "Frames drawn"

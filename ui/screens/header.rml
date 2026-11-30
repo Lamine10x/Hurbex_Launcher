@@ -15,7 +15,18 @@
             <span class="icon alone i-home"></span><span class="small">nav.home</span></div>
         <div class="nav" data-class-active="screen == 'stats'" data-event-click="go('stats')">
             <span class="icon alone i-stats"></span><span class="small">nav.stats</span></div>
+        <div class="nav" data-class-active="screen == 'store'" data-event-click="go('store')">
+            <span class="icon alone i-globe"></span><span class="small">nav.store</span></div>
         <div class="spacer"></div>
+        <div class="device-status">
+            <div class="clock">
+                <span class="icon alone i-clock"></span>
+                <div><div class="time">{{ time }}</div><div class="date">{{ date }}</div></div>
+            </div>
+            <div class="battery" data-if="battery_available">
+                <span class="icon alone i-bolt" data-if="charging"></span><span>{{ battery }}</span>
+            </div>
+        </div>
         <div class="command" data-event-click="search()">
             <span class="icon i-bolt"></span><span>nav.search_short</span><span class="key">nav.search_key</span>
         </div>

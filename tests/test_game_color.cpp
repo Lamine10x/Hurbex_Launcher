@@ -88,6 +88,8 @@ TEST_CASE("Screens: names round-trip, Back goes to the right parent") {
     CHECK_FALSE(screenFromKey("friends")); // v1.1, not a screen of this version
     CHECK(parentScreen(Screen::Game) == Screen::Home);
     CHECK(parentScreen(Screen::Platforms) == Screen::Settings);
+    CHECK(showsHeader(Screen::Store));
+    CHECK_FALSE(showsHeader(Screen::Settings));
     CHECK(showsHeader(Screen::Home));
     CHECK(showsHeader(Screen::Stats));
     CHECK_FALSE(showsHeader(Screen::Game));
