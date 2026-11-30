@@ -66,12 +66,12 @@ management of the other launchers' memory, and friends built in.
   time/date and available battery status, a Home news panel and a dedicated Actu Geek dashboard
   with individually configurable Hardware, Gaming, Comics, Anime/Manga, Films and Tech widgets,
   backed by publisher RSS/Atom feeds,
-  settings, English and French, sounds, Hurbex updates.
+  settings, XInput gamepad navigation, English and French, sounds, Hurbex updates.
 - **v1.1 (about end of January 2027)** — login with Discord or with an e-mail and a password, online profile, friends (including Discord
   and Steam friends), chat, invitations, planned games, linked store accounts, wishlist with the
   best legal deal, Shelf view.
 - **Later** — see [roadmap.md](roadmap.md): emulators (v1.2), translation of game descriptions,
-  more languages, cloud saves, gamepad and TV mode.
+  more languages, cloud saves and TV mode.
 
 ### Never (deliberate choices, not omissions)
 
@@ -240,7 +240,7 @@ A version that exceeds a performance budget is not released.
 | NF-PE-04 | Performance | Modest PC mode, automatic: real-time blur and card tilt turned off |
 | NF-CO-01 | Compatibility | Windows 10 and 11, 64-bit; 2 cores, 4 GB of RAM, Direct3D 11 GPU (feature level 10_0) |
 | NF-CO-02 | Compatibility | Per-user installation, without administrator rights |
-| NF-AC-01 | Accessibility | Everything works with the keyboard; real buttons and links, labels for screen readers |
+| NF-AC-01 | Accessibility | All screens are navigable with a keyboard or an XInput gamepad (D-pad/left stick, A to confirm, B to go back). Xbox and XInput-compatible controllers work over USB or Bluetooth; DualShock 4 and DualSense use DS4Windows, started only when a Sony controller is detected. Text entry still requires a physical keyboard; non-XInput HID/DirectInput devices are not in the initial scope |
 | NF-AC-02 | Accessibility | Windows' "reduce animations" setting respected; text contrast at least 4.5:1 |
 | NF-IN-01 | Languages | No hard-coded text; English and French complete |
 | NF-SE-01 | Security | No secret key in the app or in the public repository; API calls go through a server function |

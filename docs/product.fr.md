@@ -66,12 +66,13 @@ active de la mémoire des autres launchers et les amis intégrés.
   notifications, statut Discord, liens de boutiques, date/heure locale et batterie si disponible,
   panneau d'actualités sur l'Accueil et page Actu Geek dédiée avec des widgets activables par
   thème (Hardware, Jeux vidéo, Comics, Anime/Manga, Films et Tech), alimentés par des flux
-  RSS/Atom de médias, paramètres, anglais et français, sons, mises à jour d'Hurbex.
+  RSS/Atom de médias, paramètres, navigation à la manette XInput, anglais et français, sons,
+  mises à jour d'Hurbex.
 - **v1.1 (vers fin janvier 2027)** — connexion avec Discord ou avec un e-mail et un mot de passe, profil en ligne, amis (dont amis
   Discord et Steam), chat, invitations, parties prévues, comptes de boutique liés, wishlist avec
   la meilleure offre légale, vue Étagère.
 - **Plus tard** — voir [roadmap.fr.md](roadmap.fr.md) : émulateurs (v1.2), traduction des
-  descriptions de jeux, d'autres langues, sauvegardes cloud, manette et mode TV.
+  descriptions de jeux, d'autres langues, sauvegardes cloud et mode TV.
 
 ### Jamais (des choix, pas des oublis)
 
@@ -240,7 +241,7 @@ Une version qui dépasse un budget de performance ne sort pas.
 | NF-PE-04 | Performance | Mode PC modeste automatique : flou en temps réel et inclinaison des cartes coupés |
 | NF-CO-01 | Compatibilité | Windows 10 et 11, 64 bits ; 2 cœurs, 4 Go de RAM, GPU Direct3D 11 (niveau 10_0) |
 | NF-CO-02 | Compatibilité | Installation par utilisateur, sans droits administrateur |
-| NF-AC-01 | Accessibilité | Tout est utilisable au clavier ; vrais boutons et liens, libellés pour les lecteurs d'écran |
+| NF-AC-01 | Accessibilité | Tous les écrans sont navigables au clavier ou avec une manette XInput (croix/stick gauche, A pour valider, B pour revenir). Les manettes Xbox et compatibles XInput fonctionnent en USB ou Bluetooth ; DualShock 4 et DualSense passent par DS4Windows, lancé seulement si une manette Sony est détectée. La saisie de texte demande toujours un clavier physique ; les appareils HID/DirectInput non XInput ne sont pas inclus au départ |
 | NF-AC-02 | Accessibilité | Respect du réglage Windows « réduire les animations » ; contraste du texte d'au moins 4,5:1 |
 | NF-IN-01 | Langues | Aucun texte en dur ; anglais et français complets |
 | NF-SE-01 | Sécurité | Aucune clé secrète dans l'appli ni dans le dépôt public ; appels aux API par une fonction serveur |

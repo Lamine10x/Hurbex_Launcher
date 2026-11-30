@@ -74,5 +74,5 @@ the index (game, date, size, hash); behind a port, so it can move to Cloudflare 
 **Customisation** (maybe v1.2, to be decided): themes chosen by the player, a more personal
 profile.
 
-**Others**: gamepad and TV mode, library import, F12 screenshots, full artwork (banner, logo),
+**Others**: TV mode, library import, F12 screenshots, full artwork (banner, logo),
 donations.

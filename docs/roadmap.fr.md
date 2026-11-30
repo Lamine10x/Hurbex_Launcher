@@ -80,5 +80,5 @@ ayant fuité.
 **Personnalisation** (peut-être en v1.2, à décider) : thèmes choisis par le joueur, un profil plus
 personnel.
 
-**Autres** : manette et mode TV, import de la bibliothèque, captures F12, images complètes
+**Autres** : mode TV, import de la bibliothèque, captures F12, images complètes
 (bannière, logo), dons.

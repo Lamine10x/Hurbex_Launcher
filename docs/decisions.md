@@ -47,13 +47,14 @@ end of their section.
 | 2026-11-24 | Installer: **Inno Setup**, per user, without administrator rights; uninstalling keeps the player's data. Not signed yet | Free and open source; MSIX outside the Store needs a paid certificate |
 | 2026-11-27 | **Interface size** setting: Auto (follows the window, up to 125 %), Normal, Large (115 %), Larger (130 %), on top of Windows' scale, reduced when the screens would not fit | Testers found the text too small on some big screens |
 | 2026-11-27 | A game whose executable requires administrator rights is started elevated (Windows confirmation) instead of failing | Some local games refused to start |
+| 2026-11-30 | **Gamepad navigation**: XInput first on all screens (D-pad/left stick, A confirm, B back); DualShock 4 and DualSense use DS4Windows, started only when a Sony controller is detected. No non-XInput HID/DirectInput support or virtual keyboard in this first version | Windows supplies XInput for Xbox-compatible controllers; DS4Windows exposes Sony controllers as virtual Xbox controllers |
 
 ## Later features
 
 | Date | Decision | Why |
 |---|---|---|
 | 2026-10-25 | **Emulators**: emulated games in the library like any other; one data profile per emulator; Hurbex never provides, downloads or searches for ROMs, BIOS or firmware | Wanted by players; legal only with the player's own files |
-| 2026-11-27 | Emulators planned for **v1.2** | Fits with the gamepad and TV mode |
+| 2026-11-27 | Emulators planned for **v1.2** | Fits with TV mode |
 | 2026-10-25 | **Cloud saves** only for games without a store cloud (local folder, emulators…), never for games already synced (Steam Cloud…); optional, needs an account | Two clouds on the same save would conflict |
 | 2026-11-27 | **Translation of game descriptions** (English ↔ French) after the login (v1.1), through a server function, cached locally; then more interface languages | Many descriptions only exist in English; the key must stay on the server |
 | 2026-11-27 | Translation **moved into v1**, with **MyMemory** (free, no key, no card; 50,000 characters a day with a contact e-mail kept as a server secret). Each translation kept in a shared table (`translations`), so a description is translated once for everyone; marked "translated automatically" in the app | Completely free; the shared table keeps the daily quota enough. Behind one function, so the service can change later (Cloudflare, DeepL) |

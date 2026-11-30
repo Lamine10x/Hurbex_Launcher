@@ -138,6 +138,25 @@ body#header-doc {
 #header .avatar:hover { transform: scale(1.08); }
 #header .avatar.active { border: 2dp #a3a3a3; }
 
+#controller-notice {
+    position: absolute;
+    top: 76dp;
+    right: 24dp;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 14dp;
+    max-width: 520dp;
+    padding: 12dp 16dp;
+    border: 1dp #555;
+    border-radius: 12dp;
+    background-color: #161616;
+    color: #f2f2f2;
+    font-size: 13dp;
+    cursor: pointer;
+}
+#controller-notice .dismiss { color: #a3a3a3; font-size: 18dp; }
+
 /* Easter egg: a click on the logo spins it twice around (and goes home). */
 @keyframes wordspin {
     from { transform: rotateX(0deg); }

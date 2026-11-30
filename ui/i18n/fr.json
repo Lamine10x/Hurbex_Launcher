@@ -18,6 +18,11 @@
     "profile_initials": "MOI",
     "profile": "Profil"
   },
+  "controller": {
+    "ds4windows_missing": "Une manette PlayStation est connectée. Démarre DS4Windows pour l’utiliser dans Hurbex.",
+    "ds4windows_launch_failed": "Hurbex n’a pas pu démarrer DS4Windows. Démarre-le manuellement puis réessaie.",
+    "device_detection_failed": "La détection de manette a échoué. Démarre DS4Windows manuellement pour utiliser une manette PlayStation."
+  },
   "home": {
     "play": "Jouer",
     "update": "Mettre à jour",

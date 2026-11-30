@@ -40,5 +40,8 @@
         </div>
         <div class="avatar" data-class-active="screen == 'profile'" data-event-click="go('profile')">{{ initials }}</div>
     </div>
+    <div id="controller-notice" data-if="controller_notice != ''" data-event-click="dismiss_controller_notice()">
+        <span>{{ controller_notice }}</span><span class="dismiss">×</span>
+    </div>
 </body>
 </rml>

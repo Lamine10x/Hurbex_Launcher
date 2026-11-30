@@ -22,6 +22,7 @@ bool NavViewModel::bind(Rml::Context& context) {
     ctor.Bind("battery", &battery_);
     ctor.Bind("battery_available", &batteryAvailable_);
     ctor.Bind("charging", &charging_);
+    ctor.Bind("controller_notice", &controllerNotice_);
     ctor.BindEventCallback("go", &NavViewModel::onGo, this);
     ctor.Bind("spin", &spin_);
     ctor.BindEventCallback("logo", [this](Rml::DataModelHandle handle, Rml::Event&, const Rml::VariantList&) {
@@ -35,6 +36,7 @@ bool NavViewModel::bind(Rml::Context& context) {
     });
     ctor.BindEventCallback("search", &NavViewModel::onSearch, this);
     ctor.BindEventCallback("notifications", &NavViewModel::onNotifications, this);
+    ctor.BindEventCallback("dismiss_controller_notice", &NavViewModel::onDismissControllerNotice, this);
     model_ = ctor.GetModelHandle();
     navigator_.onScreenChanged([this](Screen s) {
         screen_ = Rml::String(screenKey(s));
@@ -64,6 +66,10 @@ void NavViewModel::onNotifications(Rml::DataModelHandle, Rml::Event&, const Rml:
     }
 }
 
+void NavViewModel::onDismissControllerNotice(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    setControllerNotice({});
+}
+
 void NavViewModel::setUnreadCount(int count) {
     unread_ = count;
     if (model_) {
@@ -75,6 +81,13 @@ void NavViewModel::setProfileInitials(const Rml::String& initials) {
     initials_ = initials;
     if (model_) {
         model_.DirtyVariable("initials");
+    }
+}
+
+void NavViewModel::setControllerNotice(const Rml::String& message) {
+    controllerNotice_ = message;
+    if (model_) {
+        model_.DirtyVariable("controller_notice");
     }
 }
 

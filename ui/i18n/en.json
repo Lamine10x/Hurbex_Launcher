@@ -18,6 +18,11 @@
     "profile_initials": "ME",
     "profile": "Profile"
   },
+  "controller": {
+    "ds4windows_missing": "A PlayStation controller is connected. Start DS4Windows to use it in Hurbex.",
+    "ds4windows_launch_failed": "Hurbex could not start DS4Windows. Start it manually and try again.",
+    "device_detection_failed": "Controller detection failed. Start DS4Windows manually if using a PlayStation controller."
+  },
   "home": {
     "play": "Play",
     "update": "Update",

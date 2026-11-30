@@ -4,6 +4,7 @@
 // 3. Boucle : attend un événement Windows (0 % CPU au repos), met à jour, dessine.
 
 #include "BackgroundQueue.h"
+#include "GamepadInput.h"
 #include "Splash.h"
 #include "Bench.h"
 #include "Composition.h"
@@ -31,6 +32,7 @@
 #include "hurbex/ui/Motion.h"
 #include "hurbex/ui/GameSleep.h"
 #include "hurbex/ui/GameViewModel.h"
+#include "hurbex/ui/GamepadNavigation.h"
 #include "hurbex/ui/HomeViewModel.h"
 #include "hurbex/ui/ActuGeekViewModel.h"
 #include "hurbex/ui/InterfaceSize.h"
@@ -369,7 +371,8 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     };
     updateSystemStatus();
     auto lastStatusMinute = std::chrono::floor<std::chrono::minutes>(std::chrono::system_clock::now());
-    screens.setHeader(context->LoadDocument(screenFile("header.rml")));
+    Rml::ElementDocument* headerDoc = context->LoadDocument(screenFile("header.rml"));
+    screens.setHeader(headerDoc);
     screens.add(hurbex::Screen::Home, doc);
     screens.onScreenChanged([&sounds](hurbex::Screen) { sounds.play("ui/enter.wav"); });
 
@@ -1108,6 +1111,11 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         screens.show(hurbex::Screen::Home);
     }
 
+    hurbex::app::GamepadInput gamepadInput(app.system, [&nav, &translator](std::string_view key) {
+        nav.setControllerNotice(translator.tr(std::string(key)));
+    });
+    hurbex::GamepadNavigation gamepadNavigation;
+
     // Analyse des plateformes en arrière-plan : l'écran ne l'attend pas.
     if (keys::readSwitch(settingOf(keys::kScanOnStart), true)) {
         app.refreshLibraryInBackground([&home] { home.refresh(); });
@@ -1244,13 +1252,27 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         // power_save = true : la boucle dort tant qu'il ne se passe rien (0 % CPU).
         running = Backend::ProcessEvents(context, &onKeyDown, true);
         const bool uiWork = dispatcher.drain(); // may set running = false (end of the benchmark)
+        bool controllerWork = false;
+        if (!windowSleep.minimised() && !sleepPolicy.sleeping()) {
+            const hurbex::GamepadButtons buttons = gamepadInput.poll();
+            controllerWork = gamepadNavigation.update(
+                *context, buttons, std::chrono::steady_clock::now(), headerDoc,
+                screens.document(screens.current()), [context] {
+                    if (onKeyDown(context, Rml::Input::KI_ESCAPE, 0, 1.0f, true)) {
+                        context->ProcessKeyDown(Rml::Input::KI_ESCAPE, 0);
+                        context->ProcessKeyUp(Rml::Input::KI_ESCAPE, 0);
+                    }
+                });
+        }
         const auto currentMinute = std::chrono::floor<std::chrono::minutes>(std::chrono::system_clock::now());
         const bool statusChanged = currentMinute != lastStatusMinute;
         if (statusChanged) {
             lastStatusMinute = currentMinute;
             updateSystemStatus();
         }
-        if (!frames.needsFrame(uiWork || (statusChanged && hurbex::showsHeader(screens.current())), *context)) {
+        if (!frames.needsFrame(uiWork || controllerWork ||
+                                   (statusChanged && hurbex::showsHeader(screens.current())),
+                               *context)) {
             continue; // woke up for nothing (backend timer): nothing to draw
         }
         if (windowSleep.minimised()) {

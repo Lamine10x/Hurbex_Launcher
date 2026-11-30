@@ -47,13 +47,14 @@ décisions s'ajoutent à la fin de leur section.
 | 2026-11-24 | Installateur : **Inno Setup**, par utilisateur, sans droits administrateur ; la désinstallation garde les données du joueur. Pas encore signé | Gratuit et open source ; MSIX hors Store demande un certificat payant |
 | 2026-11-27 | Réglage **Taille de l'interface** : Auto (suit la fenêtre, jusqu'à 125 %), Normale, Grande (115 %), Très grande (130 %), en plus de l'échelle de Windows, réduit quand les écrans ne tiendraient plus | Des testeurs trouvaient le texte trop petit sur certains grands écrans |
 | 2026-11-27 | Un jeu dont l'exécutable exige les droits administrateur est lancé en administrateur (confirmation Windows) au lieu d'échouer | Certains jeux locaux refusaient de démarrer |
+| 2026-11-30 | **Navigation à la manette** : XInput d'abord sur tous les écrans (croix/stick gauche, A pour valider, B pour revenir) ; DualShock 4 et DualSense passent par DS4Windows, lancé seulement quand une manette Sony est détectée. Pas de HID/DirectInput non XInput ni de clavier virtuel pour cette première version | Windows fournit XInput aux manettes compatibles Xbox ; DS4Windows expose les manettes Sony comme des manettes Xbox virtuelles |
 
 ## Fonctions à venir
 
 | Date | Décision | Pourquoi |
 |---|---|---|
 | 2026-10-25 | **Émulateurs** : les jeux émulés dans la bibliothèque comme les autres ; un profil de données par émulateur ; Hurbex ne fournit, ne télécharge et ne cherche jamais de ROM, BIOS ou firmware | Demandé par les joueurs ; légal seulement avec les fichiers du joueur |
-| 2026-11-27 | Émulateurs prévus en **v1.2** | Va bien avec la manette et le mode TV |
+| 2026-11-27 | Émulateurs prévus en **v1.2** | Va bien avec le mode TV |
 | 2026-10-25 | **Sauvegardes cloud** seulement pour les jeux sans cloud de boutique (dossier local, émulateurs…), jamais pour les jeux déjà synchronisés (Steam Cloud…) ; facultatif, demande un compte | Deux clouds sur la même sauvegarde entreraient en conflit |
 | 2026-11-27 | **Traduction des descriptions de jeux** (anglais ↔ français) après la connexion (v1.1), par une fonction serveur, gardée en cache local ; ensuite d'autres langues d'interface | Beaucoup de descriptions n'existent qu'en anglais ; la clé doit rester sur le serveur |
 | 2026-11-27 | Traduction **avancée en v1**, avec **MyMemory** (gratuit, sans clé ni carte ; 50 000 caractères par jour avec un e-mail de contact gardé en secret serveur). Chaque traduction est gardée dans une table partagée (`translations`) : une description n'est traduite qu'une fois pour tout le monde ; mention « traduite automatiquement » dans l'appli | Entièrement gratuit ; la table partagée suffit à tenir le quota du jour. Derrière une seule fonction, pour pouvoir changer de service plus tard (Cloudflare, DeepL) |
