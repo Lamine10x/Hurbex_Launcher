@@ -393,8 +393,8 @@ void HomeViewModel::showCurrentBackdrop(float seconds) {
         return;
     }
     // A held key runs through the games: each picture would be read and faded for nothing. The
-    // one of the game where the run stops comes when "fast" ends (repeatMove).
-    if (fast_ && !wanted.empty()) {
+    // one of the game where the run stops comes when the run ends (repeatMove).
+    if (running_ && !wanted.empty()) {
         return;
     }
     shownBackdropOf_ = wanted;
@@ -959,20 +959,28 @@ void HomeViewModel::repeatMove(int delta) {
         return;
     }
     const bool repeating = since < std::chrono::milliseconds(150);
+    // A run through the games (a held key, or the controller's D-pad held: one move every 170 ms,
+    // slow enough for the normal motion of the cards): the background pictures wait for its end.
+    const bool running = since < std::chrono::milliseconds(250);
     lastMove_ = now;
     if (repeating != fast_) {
         fast_ = repeating;
         model_.DirtyVariable("fast");
     }
+    running_ = running;
     moveSelection(delta);
-    if (fast_ && view_ != nullptr) {
+    if (running_ && view_ != nullptr) {
         const int ticket = ++fastTicket_;
-        view_->later(0.25F, [this, ticket] { // the key was released: back to the normal motion
-            if (ticket == fastTicket_ && fast_) {
+        view_->later(0.3F, [this, ticket] { // released: back to the normal motion, and the picture comes
+            if (ticket != fastTicket_ || !running_) {
+                return;
+            }
+            running_ = false;
+            if (fast_) {
                 fast_ = false;
                 model_.DirtyVariable("fast");
-                showCurrentBackdrop(ambientSeconds(animationLevel_)); // the picture of the game where the run stopped
             }
+            showCurrentBackdrop(ambientSeconds(animationLevel_)); // the picture of the game where the run stopped
         });
     }
 }

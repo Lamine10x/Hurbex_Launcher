@@ -496,8 +496,8 @@ body.anim-reduced .cv .glass-backdrop {
     position: absolute;
     top: -2dp; right: -2dp; bottom: -2dp; left: -2dp;
     border-radius: 18dp;
-    border: 2dp #ffffffd9;
-    box-shadow: #ffffff29 0 0 0 6dp, #ffffff33 0 1dp 0 0 inset;
+    border: 1dp #ffffff59;
+    box-shadow: #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset;
     opacity: 0;
     animation: 1s cubic-out 2 glow;
 }
@@ -566,13 +566,13 @@ body.anim-reduced .cv .glass-backdrop {
 #grid .tname { font-size: 13dp; font-weight: 600; line-height: 1.25; }
 #grid .tsub { font-family: Oxanium; font-size: 11dp; letter-spacing: 0.4dp; color: #a3a3a3; margin-top: -4dp; }
 /* The chosen tile: the rounded glass edge of the controller focus (base.rcss), not a white frame. */
-#grid .tile.selected .cover { border-color: #ffffff59; box-shadow: #ffffffd9 0 0 0 2dp, #ffffff29 0 0 0 6dp, #ffffff33 0 1dp 0 0 inset; }
+#grid .tile.selected .cover { border-color: #ffffff4d; box-shadow: #ffffff59 0 0 0 1dp, #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset; }
 #grid .ring {
     position: absolute;
     top: -3dp; right: -3dp; bottom: -3dp; left: -3dp;
     border-radius: 14dp;
-    border: 2dp #ffffffd9;
-    box-shadow: #ffffff29 0 0 0 6dp, #ffffff33 0 1dp 0 0 inset;
+    border: 1dp #ffffff59;
+    box-shadow: #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset;
     opacity: 0;
     animation: 1s cubic-out 2 glow;
 }
@@ -601,8 +601,8 @@ body.anim-reduced .cv .glass-backdrop {
     display: flex;
     align-items: flex-end;
     gap: 14dp;
-    height: 186dp;
-    padding: 8dp 6dp 6dp 6dp;
+    height: 194dp;
+    padding: 10dp 12dp 10dp 12dp; /* room for the glass halo of the chosen tile, even at the row's start */
     overflow: auto hidden;
 }
 #row .rtile { flex-shrink: 0; cursor: pointer; }
@@ -616,7 +616,7 @@ body.anim-reduced .cv .glass-backdrop {
     transition: width height opacity 0.25s cubic-out;
 }
 #row .rtile:hover .cover { opacity: 1; }
-#row .rtile.selected .cover { width: 120dp; height: 168dp; border-color: #ffffff59; opacity: 1; box-shadow: #ffffffd9 0 0 0 2dp, #ffffff29 0 0 0 6dp, #ffffff33 0 1dp 0 0 inset; }
+#row .rtile.selected .cover { width: 120dp; height: 168dp; border-color: #ffffff4d; opacity: 1; box-shadow: #ffffff59 0 0 0 1dp, #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset; }
 #row .updt {
     position: absolute;
     top: 8dp; left: 8dp;
@@ -633,8 +633,8 @@ body.anim-reduced .cv .glass-backdrop {
     position: absolute;
     top: -3dp; right: -3dp; bottom: -3dp; left: -3dp;
     border-radius: 14dp;
-    border: 2dp #ffffffd9;
-    box-shadow: #ffffff29 0 0 0 6dp, #ffffff33 0 1dp 0 0 inset;
+    border: 1dp #ffffff59;
+    box-shadow: #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset;
     opacity: 0;
     animation: 1s cubic-out 2 glow;
 }
@@ -830,8 +830,8 @@ body.anim-reduced .cv .in { animation: none; }
    is not a click on the held card, which would open its page). */
 .cv.held, .cv.held *, #grid .tile.held, #grid .tile.held * { pointer-events: none; }
 #grid .tile.held, #grid .tile.landing { position: relative; z-index: 10; }
-.cv.landing .in, #grid .tile.landing .cover { border: 2dp #ffffffd9; box-shadow: #ffffff29 0 0 0 6dp, #ffffff33 0 1dp 0 0 inset; }
-.cv.drop .in, #grid .tile.drop .cover { border: 2dp #ffffffd9; box-shadow: #ffffff29 0 0 0 6dp, #ffffff33 0 1dp 0 0 inset; }
+.cv.landing .in, #grid .tile.landing .cover { border: 1dp #ffffff59; box-shadow: #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset; }
+.cv.drop .in, #grid .tile.drop .cover { border: 1dp #ffffff59; box-shadow: #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset; }
 /* From the start of a drag until the cards are back in place: no card transition. A transform
    transition interrupted by the reorder stops RmlUi in debug builds ("Transform primitives can
    not be interpolated"). */

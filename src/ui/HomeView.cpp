@@ -26,6 +26,10 @@ namespace {
 // the edges black, so the screen stays mostly black and white.
 constexpr Rml::byte kAmbientAlpha = 150;
 
+// Room taken by one tile of the Row view and the gap after it, in dp (home.rcss: #row .cover
+// width 104dp, #row gap 14dp). The chosen one is wider, but it is never before the chosen one.
+constexpr float kRowTilePitchDp = 104.0F + 14.0F;
+
 // Transform of a card's face (.in in the carousel, .cover in the grid). Always the same list of
 // transforms as in home.rcss, so that RmlUi can interpolate between them.
 std::string faceTransform(bool carousel, float rotateX, float rotateY) {
@@ -505,10 +509,18 @@ void HomeView::afterUpdate() {
     if (Rml::Element* card = document_.QuerySelector("#grid .tile.selected")) {
         card->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest));
     }
-    // The row keeps the chosen game near its start, as on a console: the next games stay in sight.
-    if (Rml::Element* tile = document_.QuerySelector("#row .rtile.selected")) {
-        tile->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Start,
-                                                        Rml::ScrollBehavior::Smooth, Rml::ScrollParentage::Closest));
+    // The row keeps the chosen game at its start, as on a console: the next games stay in sight.
+    // The place is computed from the game's rank (every other tile has the same width), not read
+    // from the tiles: they are still growing or shrinking at this moment, and a scroll aimed at
+    // them overshot (the chosen tile went out of sight).
+    Rml::Element* row = document_.GetElementById("row");
+    if (Rml::Element* tile = document_.QuerySelector("#row .rtile.selected"); row != nullptr && tile != nullptr) {
+        int rank = 0;
+        for (Rml::Element* before = tile->GetPreviousSibling(); before != nullptr; before = before->GetPreviousSibling()) {
+            rank += before->IsClassSet("rtile") ? 1 : 0;
+        }
+        const float ratio = document_.GetContext()->GetDensityIndependentPixelRatio();
+        row->ScrollTo(Rml::Vector2f(static_cast<float>(rank) * kRowTilePitchDp * ratio, 0.0F), Rml::ScrollBehavior::Smooth);
     }
 }
 

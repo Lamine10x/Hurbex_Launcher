@@ -327,6 +327,7 @@ private:
     // Held arrow key (repeatMove): time of the last move, fast motion on, and its end.
     std::chrono::steady_clock::time_point lastMove_{};
     bool fast_ = false;
+    bool running_ = false;      // a run through the games is going on: the Row picture waits for its end
     int fastTicket_ = 0;
     KonamiCode konami_;      // easter egg: the Konami code toggles the retro mode
     bool retro_ = false;

@@ -15,6 +15,9 @@ namespace {
 using Clock = std::chrono::steady_clock;
 constexpr auto kInitialRepeatDelay = std::chrono::milliseconds(320);
 constexpr auto kRepeatInterval = std::chrono::milliseconds(125);
+// In the carousel, the row and the grid a held D-pad moves one game every 170 ms: the cards finish
+// their move instead of piling up (Home switches to its short "fast" motion under 150 ms).
+constexpr auto kZoneRepeatInterval = std::chrono::milliseconds(170);
 constexpr auto kPageRepeatInterval = std::chrono::milliseconds(250);
 constexpr float kScrollSpeed = 1400.0f;                       // pixels per second, right stick held
 constexpr std::chrono::duration<float> kMaxScrollStep{0.05f}; // a late frame does not jump the page
@@ -332,7 +335,7 @@ bool GamepadNavigation::update(Rml::Context& context, const GamepadButtons& butt
                 moveFocus(context, *nextDirection, header, currentScreen);
                 changed = true;
             } else if (now >= nextRepeat_) {
-                nextRepeat_ = now + kRepeatInterval;
+                nextRepeat_ = now + (arrowZone(context, currentScreen) ? kZoneRepeatInterval : kRepeatInterval);
                 moveFocus(context, *nextDirection, header, currentScreen);
                 changed = true;
             }
