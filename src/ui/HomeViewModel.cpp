@@ -17,6 +17,15 @@
 namespace hurbex {
 namespace {
 
+// Replaces "{name}" in a translated text (the word order differs between languages).
+std::string fillValue(std::string text, const std::string& name, const std::string& value) {
+    const std::string mark = "{" + name + "}";
+    if (const auto at = text.find(mark); at != std::string::npos) {
+        text.replace(at, mark.size(), value);
+    }
+    return text;
+}
+
 int argIndex(const Rml::VariantList& args) { return args.empty() ? -1 : args[0].Get<int>(-1); }
 
 
@@ -98,6 +107,11 @@ bool HomeViewModel::bind(Rml::Context& context) {
         sheet.RegisterMember("steady", &HomeSheetVM::steady);
         sheet.RegisterMember("description", &HomeSheetVM::description);
         sheet.RegisterMember("genres", &HomeSheetVM::genres);
+        sheet.RegisterMember("last_ago", &HomeSheetVM::lastAgo);
+        sheet.RegisterMember("last_duration", &HomeSheetVM::lastDuration);
+        sheet.RegisterMember("last_fps", &HomeSheetVM::lastFps);
+        sheet.RegisterMember("saves", &HomeSheetVM::saves);
+        sheet.RegisterMember("last_save", &HomeSheetVM::lastSave);
     }
     if (auto option = ctor.RegisterStruct<SortOptionVM>()) {
         option.RegisterMember("key", &SortOptionVM::key);
@@ -1253,15 +1267,40 @@ HomeSheetVM HomeViewModel::sheetFor(const Game& game) {
             sheet.genres.push_back(SheetGenreVM{upperTag(info.genres[i])});
         }
     }
+    // "today", "3 days ago": the hub's way to say when.
+    const auto ago = [this](Clock::time_point when) {
+        const int days = daysBetween(when, Clock::now());
+        return days == 0 ? tr_.tr("hub.today") : fillValue(tr_.tr("hub.days_ago"), "days", std::to_string(days));
+    };
     if (const auto last = sessions_.lastSession(game.id)) {
         const int days = daysBetween(last->end, Clock::now());
         sheet.last = days == 0 ? tr_.tr("home.today_short") : std::format("{} {}", days, tr_.tr("home.days_short"));
+        sheet.lastAgo = ago(last->end);
+        const Units units{tr_.tr("units.hour"), tr_.tr("units.minute"), tr_.tr("units.gigabyte"), tr_.tr("units.megabyte")};
+        sheet.lastDuration = fillValue(tr_.tr("hub.played_for"), "duration", formatDuration(last->duration(), units));
         if (last->averageFps) {
             sheet.fps = std::format("{:.0f}", *last->averageFps);
             sheet.steady = steadyFrames(*last->averageFps, last->onePercentLowFps);
+            sheet.lastFps = fillValue(tr_.tr("hub.fps_average"), "fps", sheet.fps);
         }
     } else {
         sheet.last = tr_.tr("game.never");
+        sheet.lastAgo = tr_.tr("game.never");
+    }
+    // Copies of the saves (the newest first or not: the latest date is looked for).
+    if (storage_ != nullptr) {
+        const auto copies = storage_->saveCopiesFor(game.id);
+        if (copies.empty()) {
+            sheet.saves = tr_.tr("hub.no_copy");
+        } else {
+            sheet.saves = fillValue(tr_.tr(copies.size() == 1 ? "hub.one_copy" : "hub.copies"), "count",
+                                    std::to_string(copies.size()));
+            auto newest = copies.front().createdAt;
+            for (const auto& copy : copies) {
+                newest = std::max(newest, copy.createdAt);
+            }
+            sheet.lastSave = fillValue(tr_.tr("hub.latest_copy"), "when", ago(newest));
+        }
     }
     sheets_.emplace(game.id, sheet);
     return sheet;

@@ -10,8 +10,9 @@ What changes in each version of Hurbex, for players. Format inspired by
 ### Added
 - Home **Row view** (third view, V or the toolbar): large covers on one line, the one you stop on
   growing; the chosen game's banner fills its zone at the top right with a cross-fade and fades
-  into your own wallpaper, which stays in sight; its name, Play and Favorite below. The carousel
-  and the grid are unchanged.
+  into your own wallpaper, which stays in sight; its name, Play and Favorite below, and its hub
+  on the other side: "Where I was", last game (when, how long, FPS), playtime and save copies,
+  each card opening the game page. The carousel and the grid are unchanged.
 - Everything works with a controller, without the mouse: the D-pad moves the selection of the
   carousel, the row and the grid and A plays; each screen starts on its own content; text boxes
   and sliders are left with Up/Down and A confirms them; open menus, the notifications panel

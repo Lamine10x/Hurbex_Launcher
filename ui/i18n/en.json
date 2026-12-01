@@ -692,5 +692,23 @@
     "law_p": "Hurbex is published from Côte d'Ivoire: the Ivorian law no. 2013-450 on the protection of personal data applies, and you can turn to the ARTCI. If you live in the European Union, the GDPR also protects you, and you can turn to the authority of your country (in France, the CNIL).",
     "changes_h": "Changes",
     "changes_p": "If this policy changes, its date changes and the changelog says so. Any change that would send new data online stays off until you agree to it."
+  },
+  "hub": {
+    "activities": "ACTIVITIES",
+    "where_i_was": "WHERE I WAS",
+    "last_game": "LAST GAME",
+    "playtime": "PLAYTIME",
+    "saves": "SAVES",
+    "today": "today",
+    "days_ago": "{days} days ago",
+    "played_for": "{duration} played",
+    "fps_average": "{fps} FPS on average",
+    "no_copy": "No copy yet",
+    "one_copy": "{count} copy",
+    "copies": "{count} copies",
+    "latest_copy": "latest {when}",
+    "hours": "hours",
+    "sessions": "sessions",
+    "write_note": "Write it from the game page"
   }
 }

@@ -81,6 +81,12 @@ struct HomeSheetVM {
     bool steady = true;    // the last session had no big stutters (HomeSheet.h)
     Rml::String description;            // short description (IGDB), empty when unknown
     std::vector<SheetGenreVM> genres;   // "PLATFORM", "ADVENTURE" (two at most)
+    // The hub of the Row view (activity cards), in words ready to show.
+    Rml::String lastAgo;       // "3 days ago", "today", "never"
+    Rml::String lastDuration;  // "1 h 40 min played", empty when never played
+    Rml::String lastFps;       // "94 FPS on average", empty when not measured
+    Rml::String saves;         // "3 copies", "No copy yet"
+    Rml::String lastSave;      // "latest 2 days ago", empty when none
 };
 
 // One choice of the sort menu.

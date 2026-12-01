@@ -642,7 +642,40 @@ body.fast #row .cover { transition: none; }
 body.running #row .rtile.selected .cover { width: 136dp; height: 190dp; }
 body.anim-none #row .cover { transition: none; }
 
-/* Under the row: the chosen game's name, tags and actions, over its picture. */
+/* Under the row: the chosen game's name and actions on the left, its hub on the right. */
+#row-body { flex: 1; display: flex; align-items: flex-end; gap: 28dp; min-height: 0; padding-bottom: 6dp; }
+#row-body #row-info { align-self: flex-start; flex: 1; }
+
+/* The hub: glass cards over the fading picture and the wallpaper (dark glass: readable on any
+   picture, no blur). */
+#hub { width: 600dp; flex-shrink: 0; margin-left: auto; /* against the right side of the screen */ display: flex; flex-direction: column; gap: 10dp; }
+#hub .hub-title { padding-left: 4dp; }
+#hub .hub-cards { display: flex; flex-wrap: wrap; gap: 10dp; }
+#hub .hub-card {
+    box-sizing: border-box; /* the width includes the padding: three cards on a line */
+    width: 193dp;
+    min-height: 100dp;
+    padding: 12dp 14dp;
+    border-radius: 16dp;
+    background-color: #0a0a0ab8;
+    border: 1dp #ffffff1f;
+    box-shadow: #ffffff1a 0 1dp 0 0 inset;
+    display: flex;
+    flex-direction: column;
+    gap: 6dp;
+    cursor: pointer;
+    transition: background-color transform 0.2s cubic-out;
+}
+#hub .hub-card.wide { width: 100%; min-height: 0; }
+#hub .hub-card:hover { background-color: #161616d9; transform: translateY(-2dp); }
+#hub .hub-label { display: flex; align-items: center; gap: 7dp; font-family: Oxanium; font-weight: 700; font-size: 10dp; letter-spacing: 1dp; color: #a3a3a3; }
+#hub .hub-label .icon { width: 14dp; height: 14dp; margin: 0; opacity: 0.8; }
+#hub .hub-value { font-family: Oxanium; font-weight: 700; font-size: 22dp; color: #f2f2f2; }
+#hub .hub-value.small { font-size: 15dp; }
+#hub .hub-unit { font-size: 12dp; color: #a3a3a3; }
+#hub .hub-sub { font-size: 11dp; color: #a3a3a3; }
+#hub .hub-text { font-size: 13dp; line-height: 1.4; color: #dedede; max-height: 38dp; overflow: hidden; }
+#hub .hub-text.muted { color: #858585; }
 #row-info { display: flex; flex-direction: column; gap: 12dp; padding: 0 6dp; max-width: 760dp; }
 #row-info .row-name { font-size: 44dp; line-height: 1.05; word-break: break-word; }
 #row-info .row-tags { display: flex; flex-wrap: wrap; gap: 6dp; }
