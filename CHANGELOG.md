@@ -8,9 +8,10 @@ What changes in each version of Hurbex, for players. Format inspired by
 ## 1.0.0 — 2026-12-05
 
 ### Added
-- Home **Row view** (third view, V or the toolbar): the games on one line, the chosen game's
-  banner over the whole background with a cross-fade, its name, Play and Favorite below. The
-  carousel and the grid are unchanged.
+- Home **Row view** (third view, V or the toolbar): large covers on one line, the one you stop on
+  growing; the chosen game's banner fills its zone at the top right with a cross-fade and fades
+  into your own wallpaper, which stays in sight; its name, Play and Favorite below. The carousel
+  and the grid are unchanged.
 - Everything works with a controller, without the mouse: the D-pad moves the selection of the
   carousel, the row and the grid and A plays; each screen starts on its own content; text boxes
   and sliders are left with Up/Down and A confirms them; open menus, the notifications panel

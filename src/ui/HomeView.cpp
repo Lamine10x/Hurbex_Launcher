@@ -27,8 +27,8 @@ namespace {
 constexpr Rml::byte kAmbientAlpha = 150;
 
 // Room taken by one tile of the Row view and the gap after it, in dp (home.rcss: #row .cover
-// width 104dp, #row gap 14dp). The chosen one is wider, but it is never before the chosen one.
-constexpr float kRowTilePitchDp = 104.0F + 14.0F;
+// width 136dp, #row gap 14dp). The chosen one is wider, but it is never before the chosen one.
+constexpr float kRowTilePitchDp = 136.0F + 14.0F;
 
 // Transform of a card's face (.in in the carousel, .cover in the grid). Always the same list of
 // transforms as in home.rcss, so that RmlUi can interpolate between them.

@@ -15,19 +15,17 @@
     opacity: 0.42;
     decorator: none;
 }
-/* Row view: the chosen game's picture over the whole background, two layers fading into each
-   other (HomeView::showBackdrop sets their decorator and animates their opacity). A plain dark
-   fill on top keeps the text readable: a full-screen gradient would cost too much (see below). */
+/* Row view: the chosen game's picture in its zone, the top right of the screen, fading out
+   toward the left and the bottom (pre-drawn mask, scripts/make_ui_images.py): the player's own
+   wallpaper stays in sight around it and through the fade, and the name and Play stay readable
+   on the left. Two layers fade into each other (HomeView::showBackdrop sets their decorator and
+   animates their opacity). */
 .backdrop {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     opacity: 0;
     decorator: none;
-}
-#backdrop-dim {
-    position: absolute;
-    top: 0; right: 0; bottom: 0; left: 0;
-    background-color: #00000073;
+    mask-image: image(../../assets/images/backdrop-mask.tga fill);
 }
 /* Pre-drawn vignette image, stretched (scripts/make_ui_images.py): a full-screen radial-gradient
    halved the frame rate on a modest graphics chip (bench/README.md). */
@@ -601,22 +599,24 @@ body.anim-reduced .cv .glass-backdrop {
     display: flex;
     align-items: flex-end;
     gap: 14dp;
-    height: 194dp;
+    height: 272dp;
     padding: 10dp 12dp 10dp 12dp; /* room for the glass halo of the chosen tile, even at the row's start */
     overflow: auto hidden;
 }
 #row .rtile { flex-shrink: 0; cursor: pointer; }
 #row .cover {
     position: relative;
-    width: 104dp;
-    height: 146dp; /* 5:7, like a box cover */
+    width: 136dp;
+    height: 190dp; /* 5:7, like a box cover */
     border-radius: 12dp;
     border: 1dp #ffffff1f;
     opacity: 0.72;
     transition: width height opacity 0.25s cubic-out;
 }
 #row .rtile:hover .cover { opacity: 1; }
-#row .rtile.selected .cover { width: 120dp; height: 168dp; border-color: #ffffff4d; opacity: 1; box-shadow: #ffffff59 0 0 0 1dp, #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset; }
+/* The game the player stops on grows; during a run through the games (body.running) the tiles keep
+   one size, so the row does not jump at every step. */
+#row .rtile.selected .cover { width: 176dp; height: 246dp; border-color: #ffffff4d; opacity: 1; box-shadow: #ffffff59 0 0 0 1dp, #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset; }
 #row .updt {
     position: absolute;
     top: 8dp; left: 8dp;
@@ -639,6 +639,7 @@ body.anim-reduced .cv .glass-backdrop {
     animation: 1s cubic-out 2 glow;
 }
 body.fast #row .cover { transition: none; }
+body.running #row .rtile.selected .cover { width: 136dp; height: 190dp; }
 body.anim-none #row .cover { transition: none; }
 
 /* Under the row: the chosen game's name, tags and actions, over its picture. */

@@ -9,9 +9,10 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 ## 1.0.0 — 2026-12-05
 
 ### Ajouté
-- **Vue Rangée** de l'Accueil (3e vue, V ou la barre d'outils) : les jeux sur une ligne, la bannière
-  du jeu choisi sur tout le fond avec un fondu enchaîné, son nom, Jouer et Favori dessous. Le
-  carrousel et la grille ne changent pas.
+- **Vue Rangée** de l'Accueil (3e vue, V ou la barre d'outils) : de grandes jaquettes sur une ligne,
+  celle du jeu sur lequel on s'arrête s'agrandit ; la bannière du jeu choisi remplit sa zone en haut
+  à droite en fondu enchaîné et se fond dans ton propre fond d'écran, qui reste visible ; son nom,
+  Jouer et Favori dessous. Le carrousel et la grille ne changent pas.
 - Tout se fait à la manette, sans la souris : la croix déplace la sélection du carrousel, de la
   rangée et de la grille et A lance le jeu ; chaque écran démarre sur son propre contenu ; on
   sort des champs de texte et des curseurs avec Haut/Bas et A les valide ; les menus ouverts, le

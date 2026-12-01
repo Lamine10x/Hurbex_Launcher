@@ -112,7 +112,7 @@ La colonne Version dit quand une exigence arrive.
 ### 6.2 Bibliothèque (accueil)
 | ID | Exigence | Version |
 |---|---|---|
-| F-BI-01 | Vues carrousel 3D en verre, grille et rangée, bascule avec V. La vue rangée place les jeux sur une ligne en haut, avec la bannière du jeu choisi (sinon sa jaquette) sur tout le fond et son hub dessous | v1 |
+| F-BI-01 | Vues carrousel 3D en verre, grille et rangée, bascule avec V. La vue rangée place les jeux sur une ligne en haut, de grandes jaquettes, celle du jeu sur lequel on s'arrête s'agrandissant ; la bannière du jeu choisi (sinon sa jaquette) remplit sa zone en haut à droite et se fond dans le fond d'écran du joueur, qui reste visible | v1 |
 | F-BI-02 | Vue Étagère (tranches de jeux) | v1.1 |
 | F-BI-03 | Tri : récents, plus joués, A → Z avec saut par lettre, « Ma disposition » | v1 |
 | F-BI-04 | Filtres : Tous, Favoris, collections personnelles (création avec +), Masqués quand il y en a | v1 |

@@ -14,6 +14,9 @@ almost nothing. The RmlUi DX11 backend reads uncompressed 32-bit TGA only.
   linear-gradient(115deg, #ffffff00 38%, #ffffff33 46%, #ffffff0a 52%, #ffffff00 57%)), with the
   card's rounded corners. Two gradients on every card halved the frame rate on a full screen.
 - card-gloss.tga: the glass reflection alone, for the grid tiles (same gradient, 5:7 tile).
+- backdrop-mask.tga: the zone of the chosen game's banner in Home's Row view (mask-image): full
+  in the top right, fading out toward the left and the bottom, so the player's own wallpaper
+  stays in sight around it and through the fade.
 Made by the Hurbex project: same licence as the code (MIT).
 """
 import math
@@ -125,6 +128,20 @@ def card_gloss(width=136, height=190, radius=11):
     write_tga_rgba(os.path.join(HERE, 'card-gloss.tga'), width, height, rgba)
 
 
+def smoothstep(edge0, edge1, x):
+    u = max(0.0, min(1.0, (x - edge0) / (edge1 - edge0)))
+    return u * u * (3 - 2 * u)
+
+
+def backdrop_mask(width=320, height=200):
+    def alpha(x, y):
+        u, v = (x + 0.5) / width, (y + 0.5) / height
+        across = smoothstep(0.18, 0.58, u)       # transparent on the left, where the name and Play are
+        down = 1.0 - smoothstep(0.45, 0.95, v)   # fades out toward the bottom
+        return 255 * across * down
+    write_tga(os.path.join(HERE, 'backdrop-mask.tga'), width, height, alpha)
+
+
 def scanlines(width=4, height=400):
     write_tga(os.path.join(HERE, 'scanlines.tga'), width, height, lambda x, y: 90 if y % 2 == 0 else 0)
 
@@ -135,4 +152,5 @@ if __name__ == '__main__':
     scanlines()
     card_glass()
     card_gloss()
+    backdrop_mask()
     print('ok')

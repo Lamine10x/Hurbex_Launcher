@@ -11,7 +11,8 @@
 <body data-model="home" data-event-keydown="key_down(ev.key_identifier)" data-event-mousedown="body_mouse()"
       data-event-textinput="text_input(ev.text)"
       data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'"
-      data-class-settling="settling" data-class-retro="retro" data-class-fast="fast">
+      data-class-settling="settling" data-class-retro="retro" data-class-fast="fast"
+      data-class-running="running">
     <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
     <div id="ambient">
         <div id="wallpaper"></div>
@@ -19,7 +20,6 @@
              into each other (HomeView::showBackdrop); empty in the other views. -->
         <div id="backdrop-a" class="backdrop"></div>
         <div id="backdrop-b" class="backdrop"></div>
-        <div id="backdrop-dim" data-if="row_view"></div>
         <div id="ambient-shade"></div>
     </div>
 

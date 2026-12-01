@@ -133,6 +133,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("retro", &retro_);
     ctor.Bind("activity", &activity_);
     ctor.Bind("fast", &fast_);
+    ctor.Bind("running", &running_);
     ctor.RegisterArray<std::vector<GameCardVM>>();
     if (auto chip = ctor.RegisterStruct<FilterChipVM>()) {
         chip.RegisterMember("key", &FilterChipVM::key);
@@ -967,7 +968,10 @@ void HomeViewModel::repeatMove(int delta) {
         fast_ = repeating;
         model_.DirtyVariable("fast");
     }
-    running_ = running;
+    if (running != running_) {
+        running_ = running;
+        model_.DirtyVariable("running");
+    }
     moveSelection(delta);
     if (running_ && view_ != nullptr) {
         const int ticket = ++fastTicket_;
@@ -976,6 +980,7 @@ void HomeViewModel::repeatMove(int delta) {
                 return;
             }
             running_ = false;
+            model_.DirtyVariable("running"); // the game where the run stopped grows
             if (fast_) {
                 fast_ = false;
                 model_.DirtyVariable("fast");
