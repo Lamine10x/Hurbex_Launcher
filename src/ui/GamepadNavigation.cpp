@@ -317,6 +317,13 @@ bool GamepadNavigation::update(Rml::Context& context, const GamepadButtons& butt
                                Rml::ElementDocument* header, Rml::ElementDocument* currentScreen,
                                const std::function<void()>& back) {
     bool changed = false;
+    // The focus went elsewhere (a click, another screen, a text box left with B): the glass edge
+    // leaves the control the controller had chosen. lastFocus_ is kept: navigation goes on from it.
+    if (Rml::Element* chosen = lastFocus_.get(); chosen != nullptr && chosen->IsClassSet("pad-focus") &&
+                                                 context.GetFocusElement() != chosen) {
+        chosen->SetClass("pad-focus", false);
+        changed = true;
+    }
     if (buttons.back && !previous_.back) {
         Rml::Element* focused = context.GetFocusElement();
         if (focused != nullptr && isTextControl(*focused)) {
@@ -530,6 +537,13 @@ void GamepadNavigation::focusOn(Rml::Element& element) {
     element.ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest,
                                                       Rml::ScrollBehavior::Smooth));
     element.Focus(true);
+    // The glass edge (class "pad-focus", base.rcss) goes on this element only. Not :focus-visible:
+    // RmlUi also gives it to every element around (toolbar, column, page), whose edges then
+    // covered the whole interface.
+    if (Rml::Element* previous = lastFocus_.get()) {
+        previous->SetClass("pad-focus", false);
+    }
+    element.SetClass("pad-focus", true);
     lastFocus_ = element.GetObserverPtr();
 }
 

@@ -42,19 +42,19 @@ scrollbarvertical sliderbar { background-color: #262626; border-radius: 3dp; }
 
 .muted { color: #a3a3a3; }
 
-/* The control chosen with the controller (focus-visible: given by GamepadNavigation, never by the
-   mouse): a rounded glass edge, nothing white and solid. A faint light line, a thin translucent
-   halo (the thickness of the glass) and a light line inside at the top (its reflection); no veil
-   over the control. No blur: a blurred box-shadow is redrawn at every frame, too costly on a
-   modest graphics chip (bench/README.md).
+/* The control chosen with the controller: a rounded glass edge, nothing white and solid. A faint
+   light line, a thin translucent halo (the thickness of the glass) and a light line inside at the
+   top (its reflection); no veil. No blur: a blurred box-shadow is redrawn at every frame, too
+   costly on a modest graphics chip (bench/README.md).
+   The class is set by GamepadNavigation on that one control. Not :focus-visible: RmlUi gives it to
+   every element around the control too (toolbar, column, page), and their edges covered the whole
+   interface. The mouse and the keyboard never show it.
    The radius applies only where the control has none of its own: its own rule (a class or an id,
    in a stylesheet read after this one) wins, so pills and buttons keep their shape. */
-*:focus-visible {
+.pad-focus {
     border-radius: 16dp;
     box-shadow: #ffffff59 0 0 0 1dp, #ffffff1a 0 0 0 4dp, #ffffff40 0 1dp 0 0 inset;
 }
-/* A whole screen never shows it: an edge around the window would wash over the whole interface. */
-body:focus-visible { border-radius: 0; box-shadow: none; }
 
 /* Buttons of the mockup: a white pill for the main action, dark pills for the others
    (Rubik semibold, small). */

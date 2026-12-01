@@ -990,5 +990,5 @@ body.fast .cv .in { animation: none; }
 #headline .headline-empty { align-self: center; font-size: 11dp; }
 
 /* A card or tile reached with the controller shows the selection edge above: no second edge
-   around its box (base.rcss, *:focus-visible). */
-.cv:focus-visible, .tile:focus-visible, .rtile:focus-visible { box-shadow: none; background-color: transparent; }
+   around its box (base.rcss, .pad-focus). */
+.cv.pad-focus, .tile.pad-focus, .rtile.pad-focus { box-shadow: none; }
