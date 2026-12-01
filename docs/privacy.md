@@ -72,6 +72,21 @@ and Save/Read/Not interested choices stay in the local database. Hurbex never sc
 Feed and image hosts see your IP address as with any web request; opening an article or bookmark
 sends you to that website in your system browser.
 
+### Game news in Home's Row view (can be turned off)
+
+When you stop on a Steam game in the Row view, and **"Get covers and information online"** is on,
+Hurbex asks Steam's public news API (`api.steampowered.com`, ISteamNews) for that game's two
+latest announcements. The request contains only the game's Steam number (for example `208650`);
+no account, no identifier of you, nothing about your playtime. Steam sees your IP address, as with
+any web request. Hurbex keeps the titles, dates and links while it runs; opening one sends you to
+Steam in your system browser.
+
+**Why**: to show what is new for the game you chose. **To stop it**: turn the setting off.
+
+Your **captures** shown in the same hub (Steam screenshots, Xbox Game Bar captures) are read on
+your PC only; small copies of them are kept in Hurbex's `captures` folder, and nothing about them
+goes online.
+
 ### Hurbex updates (can be turned off)
 
 When the setting **"Check for updates"** is on (it is by default), Hurbex asks GitHub once at start

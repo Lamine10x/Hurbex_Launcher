@@ -171,6 +171,32 @@ bool HomeViewModel::bind(Rml::Context& context) {
         article.RegisterMember("read", &NewsArticleVM::read);
     }
     ctor.RegisterArray<std::vector<NewsArticleVM>>();
+    if (auto capture = ctor.RegisterStruct<HubCaptureVM>()) {
+        capture.RegisterMember("image", &HubCaptureVM::image);
+    }
+    ctor.RegisterArray<std::vector<HubCaptureVM>>();
+    if (auto line = ctor.RegisterStruct<HubNewsVM>()) {
+        line.RegisterMember("title", &HubNewsVM::title);
+        line.RegisterMember("date", &HubNewsVM::date);
+        line.RegisterMember("url", &HubNewsVM::url);
+    }
+    ctor.RegisterArray<std::vector<HubNewsVM>>();
+    ctor.Bind("hub_captures", &hubCaptures_);
+    ctor.Bind("hub_capture_count", &hubCaptureCount_);
+    ctor.Bind("hub_has_captures", &hubHasCaptures_);
+    ctor.Bind("hub_news", &hubNews_);
+    ctor.Bind("hub_has_news", &hubHasNews_);
+    ctor.BindEventCallback("open_captures", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        const auto it = hubCaptureCache_.find(current_.id);
+        if (it != hubCaptureCache_.end() && !it->second.folder.empty() && openFolder_) {
+            openFolder_(it->second.folder);
+        }
+    });
+    ctor.BindEventCallback("open_game_news", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+        if (!args.empty() && openNewsLink_ && !openNewsLink_(args[0].Get<Rml::String>())) {
+            playSound("ui/deny.wav");
+        }
+    });
     ctor.Bind("news_open", &newsOpen_);
     ctor.Bind("news_loading", &newsLoading_);
     ctor.Bind("news_filter", &newsFilter_);
@@ -316,6 +342,7 @@ void HomeViewModel::refresh() {
         }
     }
     sheets_.clear(); // a session or a note may have changed
+    hubAsked_.clear(); // a new capture or news may be there: asked again when shown
     readCollections();
     rebuildList(current_.id);
 }
@@ -413,6 +440,9 @@ void HomeViewModel::showCurrentBackdrop(float seconds) {
         return;
     }
     shownBackdropOf_ = wanted;
+    if (!wanted.empty()) {
+        requestHub(wanted); // its captures and news, once per game
+    }
     std::string picture;
     if (!wanted.empty()) {
         picture = backdropPicture(bannerLookup_ ? bannerLookup_(wanted) : std::string(),
@@ -1267,11 +1297,6 @@ HomeSheetVM HomeViewModel::sheetFor(const Game& game) {
             sheet.genres.push_back(SheetGenreVM{upperTag(info.genres[i])});
         }
     }
-    // "today", "3 days ago": the hub's way to say when.
-    const auto ago = [this](Clock::time_point when) {
-        const int days = daysBetween(when, Clock::now());
-        return days == 0 ? tr_.tr("hub.today") : fillValue(tr_.tr("hub.days_ago"), "days", std::to_string(days));
-    };
     if (const auto last = sessions_.lastSession(game.id)) {
         const int days = daysBetween(last->end, Clock::now());
         sheet.last = days == 0 ? tr_.tr("home.today_short") : std::format("{} {}", days, tr_.tr("home.days_short"));
@@ -1372,6 +1397,64 @@ void HomeViewModel::updateCurrent() {
     current_ = games_.empty() ? GameCardVM{} : games_[static_cast<std::size_t>(selected_)];
     sheet_ = games_.empty() ? HomeSheetVM{} : sheetFor(list_[static_cast<std::size_t>(selected_)]);
     counter_ = formatCounter(selected_ + 1, static_cast<int>(games_.size()));
+    showHub();
+}
+
+std::string HomeViewModel::ago(std::chrono::system_clock::time_point when) const {
+    const int days = daysBetween(when, Clock::now());
+    return days <= 0 ? tr_.tr("hub.today") : fillValue(tr_.tr("hub.days_ago"), "days", std::to_string(days));
+}
+
+void HomeViewModel::requestHub(const GameId& id) {
+    if (!hubRequest_ || hubAsked_.contains(id)) {
+        return;
+    }
+    if (const auto game = library_.find(id)) {
+        hubAsked_[id] = true;
+        hubRequest_(*game);
+    }
+}
+
+void HomeViewModel::setHubCaptures(const GameId& id, std::vector<std::string> thumbnailsUtf8, std::size_t total,
+                                   std::filesystem::path folder) {
+    hubCaptureCache_[id] = HubCaptures{std::move(thumbnailsUtf8), total, std::move(folder)};
+    if (id == current_.id) {
+        showHub();
+    }
+}
+
+void HomeViewModel::setHubNews(const GameId& id, std::vector<HubNewsLine> news) {
+    hubNewsCache_[id] = std::move(news);
+    if (id == current_.id) {
+        showHub();
+    }
+}
+
+void HomeViewModel::showHub() {
+    hubCaptures_.clear();
+    hubNews_.clear();
+    hubCaptureCount_.clear();
+    if (const auto it = hubCaptureCache_.find(current_.id); it != hubCaptureCache_.end()) {
+        for (const auto& file : it->second.thumbnails) {
+            hubCaptures_.push_back(HubCaptureVM{cardDecorator(current_.id, file)});
+        }
+        hubCaptureCount_ = fillValue(tr_.tr(it->second.total == 1 ? "hub.one_capture" : "hub.capture_count"), "count",
+                                     std::to_string(it->second.total));
+    }
+    if (const auto it = hubNewsCache_.find(current_.id); it != hubNewsCache_.end()) {
+        for (std::size_t i = 0; i < it->second.size() && i < 2; ++i) {
+            const auto& line = it->second[i];
+            hubNews_.push_back(HubNewsVM{line.title, line.date.time_since_epoch().count() == 0 ? Rml::String() : ago(line.date),
+                                         line.url});
+        }
+    }
+    hubHasCaptures_ = !hubCaptures_.empty();
+    hubHasNews_ = !hubNews_.empty();
+    if (model_) {
+        for (const char* name : {"hub_captures", "hub_capture_count", "hub_has_captures", "hub_news", "hub_has_news"}) {
+            model_.DirtyVariable(name);
+        }
+    }
 }
 
 void HomeViewModel::onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {

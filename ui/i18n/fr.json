@@ -694,6 +694,10 @@
     "changes_p": "Si cette politique change, sa date change et le journal des changements le dit. Tout changement qui enverrait de nouvelles données en ligne reste désactivé tant que tu ne l'as pas accepté."
   },
   "hub": {
+    "captures": "CAPTURES",
+    "capture_count": "{count} captures",
+    "one_capture": "1 capture",
+    "news": "ACTUALITÉS DU JEU",
     "activities": "ACTIVITÉS",
     "where_i_was": "OÙ J'EN ÉTAIS",
     "last_game": "DERNIÈRE PARTIE",

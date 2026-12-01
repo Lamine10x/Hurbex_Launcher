@@ -6,6 +6,8 @@
 #include "BackgroundQueue.h"
 #include "GamepadInput.h"
 #include "GamepadWaker.h"
+#include "hurbex/hub/Captures.h"
+#include "hurbex/hub/SteamNews.h"
 #include "Splash.h"
 #include "Bench.h"
 #include "Composition.h"
@@ -491,6 +493,56 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         const auto file = covers.banner(id);
         return file ? hurbex::pathToUtf8(*file) : std::string();
     });
+    // Its hub: the player's captures (read and turned into small TGA thumbnails on the worker
+    // thread, kept in <data>\captures) and the game's Steam news (only with "Get covers and
+    // information online", Steam games only). Answers come back on the UI thread.
+    {
+        auto folders = std::make_shared<std::optional<hurbex::CaptureFolders>>(); // found once, worker thread only
+        const auto thumbnailDir = hurbex::paths::dataDir() / "captures";
+        home.setHubRequest([&background, &home, &app, &coverImages, &network, &dispatcher, settingOf, folders,
+                            thumbnailDir](const hurbex::Game& game) {
+            auto thumbnails = std::make_shared<std::vector<std::string>>();
+            auto total = std::make_shared<std::size_t>(0);
+            auto folder = std::make_shared<std::filesystem::path>();
+            background.run(
+                [&app, &coverImages, folders, thumbnailDir, game, thumbnails, total, folder] {
+                    if (!folders->has_value()) {
+                        *folders = hurbex::captureFolders(app.system);
+                    }
+                    const auto found = hurbex::findCaptures(game, **folders);
+                    *total = found.size();
+                    *folder = hurbex::capturesFolder(found);
+                    std::error_code error;
+                    std::filesystem::create_directories(thumbnailDir, error);
+                    for (std::size_t i = 0; i < found.size() && thumbnails->size() < 3; ++i) {
+                        // One thumbnail per file and version (its time): made once, then reused.
+                        const std::string key = hurbex::pathToUtf8(found[i].file) +
+                                                std::to_string(found[i].taken.time_since_epoch().count());
+                        const auto thumbnail = thumbnailDir / (std::to_string(std::hash<std::string>{}(key)) + ".tga");
+                        if (std::filesystem::exists(thumbnail, error) || coverImages.makeThumbnail(found[i].file, thumbnail)) {
+                            thumbnails->push_back(hurbex::pathToUtf8(thumbnail));
+                        }
+                    }
+                },
+                [&home, id = game.id, thumbnails, total, folder] {
+                    home.setHubCaptures(id, std::move(*thumbnails), *total, *folder);
+                });
+            const auto appId = hurbex::steamAppId(game.id);
+            if (!appId || !hurbex::settings::readSwitch(settingOf(hurbex::settings::kMetadataOnline), true)) {
+                return;
+            }
+            network.get(hurbex::steamNewsUrl(*appId, 2), {}, [&dispatcher, &home, id = game.id](hurbex::HttpResponse response) {
+                if (response.status != 200) {
+                    return; // offline or refused: the card stays hidden
+                }
+                std::vector<hurbex::HubNewsLine> lines;
+                for (auto& item : hurbex::parseSteamNews(response.body)) {
+                    lines.push_back({std::move(item.title), std::move(item.url), item.date});
+                }
+                dispatcher.post([&home, id, lines = std::move(lines)]() mutable { home.setHubNews(id, std::move(lines)); });
+            });
+        });
+    }
     bool coverRetryPending = false;
 
     // Covers from SteamGridDB, through the Supabase function that keeps the API key

@@ -141,6 +141,25 @@ struct FilterChipVM {
     Rml::String name;
 };
 
+// The hub of the Row view: one capture of the chosen game (its thumbnail, an RCSS decorator).
+struct HubCaptureVM {
+    Rml::String image;
+};
+
+// The hub of the Row view: one news item of the chosen game.
+struct HubNewsVM {
+    Rml::String title;
+    Rml::String date; // "3 days ago"
+    Rml::String url;
+};
+
+// A news item given by src/app (Steam's API) to the hub.
+struct HubNewsLine {
+    std::string title;
+    std::string url;
+    std::chrono::system_clock::time_point date{};
+};
+
 struct NewsCategoryVM {
     Rml::String key;
     Rml::String label;
@@ -184,6 +203,12 @@ public:
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
     // The tint of a game's cover (CoverTint.h): the ambient colour and the card reflection.
     void setTintLookup(std::function<std::optional<Rgb>(const GameId&)> lookup) { tintLookup_ = std::move(lookup); }
+    // The hub of the Row view asks src/app for the chosen game's captures and news (slow: disk and
+    // network); the answers come back with setHubCaptures / setHubNews, on the UI thread.
+    void setHubRequest(std::function<void(const Game&)> request) { hubRequest_ = std::move(request); }
+    void setHubCaptures(const GameId& id, std::vector<std::string> thumbnailsUtf8, std::size_t total,
+                        std::filesystem::path folder);
+    void setHubNews(const GameId& id, std::vector<HubNewsLine> news);
     // A game's banner (UTF-8 path, empty = none): the background of the Row view; optional.
     void setBannerLookup(std::function<std::string(const GameId&)> lookup) { bannerLookup_ = std::move(lookup); }
     // What Hurbex is busy with ("Scanning your games…"), shown in the toolbar; empty = nothing.
@@ -261,6 +286,9 @@ private:
     void toggleView();
     void setLayout(HomeLayout layout);
     void showCurrentBackdrop(float seconds);
+    void requestHub(const GameId& id);
+    void showHub();
+    [[nodiscard]] std::string ago(std::chrono::system_clock::time_point when) const;
     void openSearch();
     void closeSearch();
     void rebuildList(const GameId& keepSelected);
@@ -377,6 +405,20 @@ private:
     }
     GameId shownColourOf_;      // game whose colour is currently on the ambient background
     GameId shownBackdropOf_;    // game whose picture is behind the Row view (empty = none shown)
+    // Hub of the Row view: captures and news of each game asked once (until refresh()).
+    struct HubCaptures {
+        std::vector<std::string> thumbnails;
+        std::size_t total = 0;
+        std::filesystem::path folder;
+    };
+    std::function<void(const Game&)> hubRequest_;
+    std::map<GameId, HubCaptures> hubCaptureCache_;
+    std::map<GameId, std::vector<HubNewsLine>> hubNewsCache_;
+    std::map<GameId, bool> hubAsked_;
+    std::vector<HubCaptureVM> hubCaptures_;
+    std::vector<HubNewsVM> hubNews_;
+    Rml::String hubCaptureCount_;
+    bool hubHasCaptures_ = false, hubHasNews_ = false;
 };
 
 } // namespace hurbex

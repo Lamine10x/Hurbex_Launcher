@@ -274,6 +274,19 @@
                 <div id="hub">
                     <div class="hub-title label">hub.activities</div>
                     <div class="hub-cards">
+                        <!-- The player's own captures (Steam, Xbox Game Bar), read on the PC: the card
+                             opens their folder. Shown only when there are some. -->
+                        <div class="hub-card wide" data-if="hub_has_captures" data-event-click="open_captures()">
+                            <div class="hub-label"><span class="icon i-camera"></span><span class="grow">hub.captures</span><span class="hub-count">{{ hub_capture_count }}</span></div>
+                            <div class="hub-shots"><div class="hub-shot" data-for="c : hub_captures" data-style-decorator="c.image"></div></div>
+                        </div>
+                        <!-- The game's announcements (Steam's public API): each opens in the browser. -->
+                        <div class="hub-card wide news" data-if="hub_has_news">
+                            <div class="hub-label"><span class="icon i-globe"></span><span>hub.news</span></div>
+                            <div class="hub-news" data-for="n : hub_news" data-event-click="open_game_news(n.url)">
+                                <span class="hub-news-title">{{ n.title }}</span><span class="hub-news-date">{{ n.date }}</span>
+                            </div>
+                        </div>
                         <div class="hub-card wide" data-event-click="open_page()">
                             <div class="hub-label"><span class="icon i-edit"></span><span>hub.where_i_was</span></div>
                             <div class="hub-text" data-if="sheet.note != ''">{{ sheet.note }}</div>

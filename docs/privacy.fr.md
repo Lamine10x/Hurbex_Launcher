@@ -75,6 +75,21 @@ Enregistrer/Lire/Pas intéressé restent dans la base locale. Hurbex n'extrait p
 sites. Les hébergeurs de flux et d'images voient ton adresse IP comme pour toute requête web ;
 ouvrir un article ou un favori t'envoie sur le site dans ton navigateur système.
 
+### Actualités des jeux dans la vue Rangée (désactivable)
+
+Quand tu t'arrêtes sur un jeu Steam dans la vue Rangée, et que **« Récupérer jaquettes et infos sur
+Internet »** est activé, Hurbex demande à l'API publique d'actualités de Steam (`api.steampowered.com`,
+ISteamNews) les deux dernières annonces de ce jeu. La requête ne contient que le numéro Steam du
+jeu (par exemple `208650`) : aucun compte, aucun identifiant de toi, rien sur ton temps de jeu.
+Steam voit ton adresse IP, comme pour toute requête web. Hurbex garde les titres, dates et liens
+pendant qu'il tourne ; en ouvrir un t'envoie sur Steam dans ton navigateur.
+
+**Pourquoi** : te montrer les nouveautés du jeu choisi. **Pour l'arrêter** : désactive le réglage.
+
+Tes **captures** affichées dans le même hub (captures Steam, captures de la Xbox Game Bar) sont lues
+sur ton PC seulement ; de petites copies sont gardées dans le dossier `captures` d'Hurbex, et rien
+à leur sujet ne part en ligne.
+
 ### Mises à jour d'Hurbex (désactivable)
 
 Quand le réglage **« Rechercher les mises à jour »** est activé (il l'est par défaut), Hurbex demande

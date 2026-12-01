@@ -57,12 +57,15 @@ class WicCoverImages final : public ICoverImages {
 public:
     bool makeCover(const std::filesystem::path& picture, const std::filesystem::path& target) override;
     bool makeBanner(const std::filesystem::path& picture, const std::filesystem::path& target) override;
+    bool makeThumbnail(const std::filesystem::path& picture, const std::filesystem::path& target) override;
 
     static constexpr int kWidth = 400;
     static constexpr int kHeight = 560;
     static constexpr float kCornerRadius = 28.0F; // the cards' 16 dp radius at 250 dp, scaled to 400 px
     static constexpr int kBannerWidth = 1240;  // wide enough for a full-width band on a big screen
     static constexpr int kBannerHeight = 400;
+    static constexpr int kThumbnailWidth = 320;  // a capture in the hub, 16:9
+    static constexpr int kThumbnailHeight = 180;
 };
 
 } // namespace hurbex

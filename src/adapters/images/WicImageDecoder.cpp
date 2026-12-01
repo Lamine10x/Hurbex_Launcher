@@ -175,6 +175,12 @@ bool WicCoverImages::makeBanner(const std::filesystem::path& picture, const std:
     return image && writeWhole(target, encodeTga(*image));
 }
 
+bool WicCoverImages::makeThumbnail(const std::filesystem::path& picture, const std::filesystem::path& target) {
+    WicImageDecoder decoder;
+    const auto image = decoder.decodeCropped(picture, kThumbnailWidth, kThumbnailHeight);
+    return image && writeWhole(target, encodeTga(*image));
+}
+
 bool WicImageDecoder::makeWallpaper(const std::filesystem::path& picture, const std::filesystem::path& target) {
     constexpr int kWallpaperWidth = 1920;
     constexpr int kWallpaperHeight = 1080;

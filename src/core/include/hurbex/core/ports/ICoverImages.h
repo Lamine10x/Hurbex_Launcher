@@ -19,6 +19,9 @@ public:
     // The same for a banner, the wide picture at the top of the profile: its middle is kept with
     // the 31:10 shape of a SteamGridDB "hero" (1920 x 620), scaled down, square corners.
     virtual bool makeBanner(const std::filesystem::path& picture, const std::filesystem::path& target) = 0;
+
+    // A small 16:9 thumbnail of a capture (the hub of Home's Row view): its middle, 320 x 180.
+    virtual bool makeThumbnail(const std::filesystem::path& picture, const std::filesystem::path& target) = 0;
 };
 
 } // namespace hurbex

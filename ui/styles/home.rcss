@@ -676,6 +676,15 @@ body.anim-none #row .cover { transition: none; }
 #hub .hub-sub { font-size: 11dp; color: #a3a3a3; }
 #hub .hub-text { font-size: 13dp; line-height: 1.4; color: #dedede; max-height: 38dp; overflow: hidden; }
 #hub .hub-text.muted { color: #858585; }
+#hub .hub-count { font-family: Rubik; font-weight: 400; letter-spacing: 0; color: #cfcfcf; }
+#hub .hub-shots { display: flex; gap: 8dp; }
+#hub .hub-shot { width: 168dp; height: 94dp; border-radius: 10dp; border: 1dp #ffffff1f; }
+#hub .hub-card.news { cursor: default; }
+#hub .hub-card.news:hover { background-color: #0a0a0ab8; transform: none; }
+#hub .hub-news { display: flex; align-items: baseline; gap: 10dp; padding: 4dp 6dp; margin: 0 -6dp; border-radius: 8dp; cursor: pointer; }
+#hub .hub-news:hover { background-color: #ffffff12; }
+#hub .hub-news-title { flex: 1; font-size: 13dp; color: #dedede; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hub .hub-news-date { font-size: 11dp; color: #858585; flex-shrink: 0; }
 #row-info { display: flex; flex-direction: column; gap: 12dp; padding: 0 6dp; max-width: 760dp; }
 #row-info .row-name { font-size: 44dp; line-height: 1.05; word-break: break-word; }
 #row-info .row-tags { display: flex; flex-wrap: wrap; gap: 6dp; }

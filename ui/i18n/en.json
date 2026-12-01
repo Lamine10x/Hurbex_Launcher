@@ -694,6 +694,10 @@
     "changes_p": "If this policy changes, its date changes and the changelog says so. Any change that would send new data online stays off until you agree to it."
   },
   "hub": {
+    "captures": "CAPTURES",
+    "capture_count": "{count} captures",
+    "one_capture": "1 capture",
+    "news": "GAME NEWS",
     "activities": "ACTIVITIES",
     "where_i_was": "WHERE I WAS",
     "last_game": "LAST GAME",
