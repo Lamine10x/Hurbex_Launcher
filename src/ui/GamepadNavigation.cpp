@@ -112,6 +112,11 @@ std::vector<Rml::ElementDocument*> activeDocuments(Rml::Context& context, Rml::E
     if (lastContentDocument == nullptr || !lastContentDocument->IsVisible(true)) {
         lastContentDocument = currentScreen != nullptr && currentScreen->IsVisible(true) ? currentScreen : nullptr;
     }
+    // A document that covers the others (the session recap, the notifications panel) keeps the
+    // controller to itself: the header behind it cannot be reached.
+    if (lastContentDocument != nullptr && lastContentDocument->HasAttribute("data-gamepad-exclusive")) {
+        return {lastContentDocument};
+    }
 
     std::vector<Rml::ElementDocument*> documents;
     if (lastContentDocument != nullptr) {
@@ -134,9 +139,32 @@ std::optional<std::size_t> focusedCandidate(const Rml::Element* focused, const s
     return std::nullopt;
 }
 
-void focusCandidate(Candidate& candidate) {
-    candidate.element->ScrollIntoView();
-    candidate.element->Focus(true);
+// Where the controller starts on a screen where nothing is chosen yet: the control marked
+// data-gamepad-start, else the first one of the screen itself (top left), the header last.
+std::optional<std::size_t> startCandidate(const std::vector<Candidate>& candidates, const Rml::ElementDocument* header,
+                                          FocusDirection direction) {
+    for (std::size_t i = 0; i < candidates.size(); ++i) {
+        if (candidates[i].element->HasAttribute("data-gamepad-start")) {
+            return i;
+        }
+    }
+    std::vector<FocusRect> rects;
+    std::vector<std::size_t> indexes;
+    for (std::size_t i = 0; i < candidates.size(); ++i) {
+        if (candidates[i].element->GetOwnerDocument() != header) {
+            rects.push_back(candidates[i].rect);
+            indexes.push_back(i);
+        }
+    }
+    if (rects.empty()) {
+        std::vector<FocusRect> all;
+        for (const Candidate& candidate : candidates) {
+            all.push_back(candidate.rect);
+        }
+        return nextFocusTarget(all, std::nullopt, direction);
+    }
+    const auto first = nextFocusTarget(rects, std::nullopt, direction);
+    return first ? std::optional<std::size_t>(indexes[*first]) : std::nullopt;
 }
 
 void sendDirectionKey(Rml::Context& context, FocusDirection direction) {
@@ -159,6 +187,127 @@ void sendDirectionKey(Rml::Context& context, FocusDirection direction) {
     context.ProcessKeyUp(key, 0);
 }
 
+// What a screen declares in its RML for the controller (home.rml):
+// - data-gamepad-arrows="line" or "grid": a part that moves its own selection with the arrow keys
+//   (carousel, row, grid). Its items carry data-gamepad-item; the selected one has the class
+//   "selected". There the D-pad moves the selection and A plays, as with the keyboard.
+// - data-gamepad-trap: an open menu or panel; the controller stays inside it while it is shown.
+bool isShown(Rml::Element& element) {
+    return element.IsVisible(true) && element.GetOffsetWidth() > 1.0f && element.GetOffsetHeight() > 1.0f;
+}
+
+Rml::Element* firstShown(Rml::Element* root, const char* selector) {
+    if (root == nullptr) {
+        return nullptr;
+    }
+    Rml::ElementList found;
+    root->QuerySelectorAll(found, selector);
+    for (Rml::Element* element : found) {
+        if (isShown(*element)) {
+            return element;
+        }
+    }
+    return nullptr;
+}
+
+bool insideItem(const Rml::Element* element) {
+    for (; element != nullptr; element = element->GetParentNode()) {
+        if (element->HasAttribute("data-gamepad-item")) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool modalShown(Rml::Context& context) {
+    for (int i = 0; i < context.GetNumDocuments(); ++i) {
+        Rml::ElementDocument* document = context.GetDocument(i);
+        if (document != nullptr && document->IsModal() && document->IsVisible(true)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+struct Zone {
+    ArrowZone kind = ArrowZone::Line;
+    std::vector<FocusRect> rects; // its items, in the screen's order
+    std::size_t selected = 0;
+};
+
+FocusRect rectOf(Rml::Element& element) {
+    return {element.GetAbsoluteLeft(), element.GetAbsoluteTop(), element.GetOffsetWidth(), element.GetOffsetHeight()};
+}
+
+// The arrow zone the controller is in, if any: the screen has one, no menu nor modal window is
+// open, and the focus is on the screen itself or on one of the zone's items (not on a button).
+std::optional<Zone> arrowZone(Rml::Context& context, Rml::ElementDocument* screen) {
+    if (screen == nullptr || !screen->IsVisible(true) || modalShown(context) ||
+        firstShown(screen, "[data-gamepad-trap]") != nullptr) {
+        return std::nullopt;
+    }
+    Rml::Element* zoneElement = firstShown(screen, "[data-gamepad-arrows]");
+    if (zoneElement == nullptr) {
+        return std::nullopt;
+    }
+    const Rml::Element* focused = context.GetFocusElement();
+    // Not when a panel or the session screen over it has the focus (its keys are its own).
+    const bool onScreen = focused == nullptr || focused == context.GetRootElement() || focused == screen ||
+                          (insideItem(focused) && focused->GetOwnerDocument() == screen);
+    if (!onScreen) {
+        return std::nullopt;
+    }
+    Zone zone;
+    zone.kind = zoneElement->GetAttribute<Rml::String>("data-gamepad-arrows", "line") == "grid" ? ArrowZone::Grid
+                                                                                                : ArrowZone::Line;
+    Rml::ElementList items;
+    zoneElement->QuerySelectorAll(items, "[data-gamepad-item]");
+    std::optional<std::size_t> selected;
+    for (Rml::Element* item : items) {
+        if (!isShown(*item)) {
+            continue;
+        }
+        if (item->IsClassSet("selected")) {
+            selected = zone.rects.size();
+        }
+        zone.rects.push_back(rectOf(*item));
+    }
+    if (!selected) {
+        return std::nullopt; // nothing selected: the controller moves the focus as usual
+    }
+    zone.selected = *selected;
+    return zone;
+}
+
+// The controls the controller can reach now: those of an open menu of the screen, else those of
+// the active documents (a modal window, else the screen and the header).
+std::vector<Candidate> collectActive(Rml::Context& context, Rml::ElementDocument* header,
+                                     Rml::ElementDocument* currentScreen, Rml::ElementDocument*& lastContentDocument) {
+    std::vector<Candidate> candidates;
+    const auto documents = activeDocuments(context, header, currentScreen, lastContentDocument);
+    // An open menu or panel of the screen keeps the controller inside it (not over a modal window).
+    if (!modalShown(context)) {
+        if (Rml::Element* trap = firstShown(currentScreen, "[data-gamepad-trap]")) {
+            collectCandidates(*trap, candidates);
+            return candidates;
+        }
+    }
+    for (Rml::ElementDocument* document : documents) {
+        if (document != nullptr) {
+            collectCandidates(*document, candidates);
+        }
+    }
+    return candidates;
+}
+
+// The keys of an arrow zone go to the screen's document (its key handler), not to the header.
+void focusScreen(Rml::Context& context, Rml::ElementDocument* screen) {
+    const Rml::Element* focused = context.GetFocusElement();
+    if (screen != nullptr && (focused == nullptr || focused->GetOwnerDocument() != screen)) {
+        screen->Focus();
+    }
+}
+
 } // namespace
 
 bool GamepadNavigation::update(Rml::Context& context, const GamepadButtons& buttons, Clock::time_point now,
@@ -168,6 +317,7 @@ bool GamepadNavigation::update(Rml::Context& context, const GamepadButtons& butt
     if (buttons.back && !previous_.back) {
         Rml::Element* focused = context.GetFocusElement();
         if (focused != nullptr && isTextControl(*focused)) {
+            lastFocus_ = focused->GetObserverPtr(); // the next D-pad press goes on from this box
             focused->Blur();
         } else if (back) {
             back();
@@ -268,17 +418,55 @@ void GamepadNavigation::moveFocus(Rml::Context& context, FocusDirection directio
                                  Rml::ElementDocument* currentScreen) {
     Rml::Element* focused = context.GetFocusElement();
     if (focused != nullptr && isTextControl(*focused)) {
-        sendDirectionKey(context, direction);
+        // In a text box the arrows move the caret; a slider takes Left / Right. Up and Down leave a
+        // one-line box or a slider (a text area keeps them for its lines: B leaves it).
+        const bool vertical = direction == FocusDirection::Up || direction == FocusDirection::Down;
+        if (focused->GetTagName() == "textarea" || !vertical) {
+            sendDirectionKey(context, direction);
+            return;
+        }
+    }
+
+    // In the carousel, the row or the grid: the D-pad moves the selection, like the arrow keys;
+    // at the zone's edge it leaves it, toward the nearest control (toolbar, Play button...).
+    if (const auto zone = arrowZone(context, currentScreen)) {
+        if (arrowStaysInZone(zone->kind, zone->rects, zone->selected, direction)) {
+            focusScreen(context, currentScreen);
+            sendDirectionKey(context, direction);
+            return;
+        }
+        std::vector<Candidate> outside;
+        for (Candidate& candidate : collectActive(context, header, currentScreen, lastContentDocument_)) {
+            if (!insideItem(candidate.element)) {
+                outside.push_back(candidate);
+            }
+        }
+        std::vector<FocusRect> rects;
+        rects.reserve(outside.size() + 1);
+        for (const Candidate& candidate : outside) {
+            rects.push_back(candidate.rect);
+        }
+        rects.push_back(zone->rects[zone->selected]); // start from the selected game
+        const auto target = nextFocusTarget(rects, rects.size() - 1, direction);
+        if (target.has_value() && *target < outside.size()) {
+            focusOn(*outside[*target].element);
+        }
         return;
     }
 
-    std::vector<Candidate> candidates;
-    for (Rml::ElementDocument* document : activeDocuments(context, header, currentScreen, lastContentDocument_)) {
-        if (document != nullptr) {
-            collectCandidates(*document, candidates);
-        }
-    }
+    std::vector<Candidate> candidates = collectActive(context, header, currentScreen, lastContentDocument_);
     if (candidates.empty()) {
+        return;
+    }
+    auto current = focusedCandidate(context.GetFocusElement(), candidates);
+    if (!current.has_value()) {
+        current = focusedCandidate(lastFocus_.get(), candidates); // the focus was lost: go on from there
+    }
+    if (!current.has_value()) {
+        // Nothing chosen yet on this screen: start inside it, not on the header.
+        if (const auto start = startCandidate(candidates, header, direction)) {
+            focusOn(*candidates[*start].element);
+        }
         return;
     }
 
@@ -287,47 +475,59 @@ void GamepadNavigation::moveFocus(Rml::Context& context, FocusDirection directio
     for (const Candidate& candidate : candidates) {
         rects.push_back(candidate.rect);
     }
-    const auto current = focusedCandidate(context.GetFocusElement(), candidates);
     const auto target = nextFocusTarget(rects, current, direction);
     if (target.has_value()) {
-        focusCandidate(candidates[*target]);
+        focusOn(*candidates[*target].element);
     }
 }
 
 void GamepadNavigation::activate(Rml::Context& context, Rml::ElementDocument* header,
                                  Rml::ElementDocument* currentScreen) {
-    std::vector<Candidate> candidates;
-    for (Rml::ElementDocument* document : activeDocuments(context, header, currentScreen, lastContentDocument_)) {
-        if (document != nullptr) {
-            collectCandidates(*document, candidates);
-        }
+    // On a game of the carousel, the row or the grid: A plays it (Enter), as on a console.
+    if (arrowZone(context, currentScreen)) {
+        focusScreen(context, currentScreen);
+        context.ProcessKeyDown(Rml::Input::KI_RETURN, 0);
+        context.ProcessKeyUp(Rml::Input::KI_RETURN, 0);
+        return;
     }
+    // In a one-line text box (search, palette, new collection, a name): A confirms it, like Enter.
+    if (Rml::Element* focused = context.GetFocusElement(); focused != nullptr && isTextControl(*focused)) {
+        if (focused->GetTagName() == "input" && focused->GetAttribute<Rml::String>("type", "text") == "text") {
+            context.ProcessKeyDown(Rml::Input::KI_RETURN, 0);
+            context.ProcessKeyUp(Rml::Input::KI_RETURN, 0);
+        }
+        return;
+    }
+    std::vector<Candidate> candidates = collectActive(context, header, currentScreen, lastContentDocument_);
     if (candidates.empty()) {
         return;
     }
 
-    const auto current = focusedCandidate(context.GetFocusElement(), candidates);
+    auto current = focusedCandidate(context.GetFocusElement(), candidates);
     if (!current.has_value()) {
-        std::vector<FocusRect> rects;
-        rects.reserve(candidates.size());
-        for (const Candidate& candidate : candidates) {
-            rects.push_back(candidate.rect);
+        current = focusedCandidate(lastFocus_.get(), candidates);
+        if (current.has_value()) {
+            focusOn(*candidates[*current].element); // shown again first: the next A acts on it
+            return;
         }
-        const auto target = nextFocusTarget(rects, std::nullopt, FocusDirection::Down);
-        if (target.has_value()) {
-            focusCandidate(candidates[*target]);
+        if (const auto start = startCandidate(candidates, header, FocusDirection::Down)) {
+            focusOn(*candidates[*start].element);
         }
         return;
     }
 
-    Rml::Element* focused = context.GetFocusElement();
-    if (focused != nullptr && isTextControl(*focused)) {
-        return;
+    Rml::Element* chosen = candidates[*current].element;
+    if (chosen->HasAttribute("data-event-click") || chosen->GetTagName() == "button") {
+        chosen->Click();
     }
-    focused = candidates[*current].element;
-    if (focused->HasAttribute("data-event-click") || focused->GetTagName() == "button") {
-        focused->Click();
-    }
+}
+
+void GamepadNavigation::focusOn(Rml::Element& element) {
+    // Scrolled just enough to be seen, smoothly: a long page (Settings, Statistics) does not jump.
+    element.ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest,
+                                                      Rml::ScrollBehavior::Smooth));
+    element.Focus(true);
+    lastFocus_ = element.GetObserverPtr();
 }
 
 std::optional<FocusDirection> GamepadNavigation::direction(const GamepadButtons& buttons) const {

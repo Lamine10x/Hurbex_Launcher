@@ -112,7 +112,7 @@
                     <div class="pill sort" data-event-mousedown="menu_stop()" data-event-click="toggle_sort_menu()">
                         <span>{{ sort_label }}</span><span class="icon alone small i-chevron-down"></span>
                     </div>
-                    <div id="sort-menu" class="pop" data-if="sort_open" data-event-mousedown="menu_stop()">
+                    <div id="sort-menu" class="pop" data-gamepad-trap="" data-if="sort_open" data-event-mousedown="menu_stop()">
                         <div class="item" data-for="o : sort_options" data-class-on="o.key == sort_key" data-event-click="set_sort(o.key)">
                             <span class="grow">{{ o.name }}</span><span class="icon alone small i-check" data-if="o.key == sort_key"></span>
                         </div>
@@ -130,7 +130,7 @@
                 <span class="counter">{{ counter }}</span>
             </div>
 
-            <div id="news-panel" data-if="news_open" data-event-mousedown="news_stop()">
+            <div id="news-panel" data-gamepad-trap="" data-if="news_open" data-event-mousedown="news_stop()">
                 <div class="news-heading">
                     <div class="grow">
                         <div class="news-title">news.alerts_title</div>
@@ -178,10 +178,10 @@
 
             <!-- Carousel: the cards around the chosen game, in 3D (pos = place from the centre,
                  from -4 to 4; home.rcss turns each place into a position and an angle). -->
-            <div id="stage" data-if="games.size > 0 && !grid_view && !row_view">
+            <div id="stage" data-if="games.size > 0 && !grid_view && !row_view" data-gamepad-arrows="line">
                 <!-- HomeView scales this box down in windows narrower than the mockup. -->
                 <div id="cards">
-                <div class="cv" data-for="game, i : games" data-if="i >= selected - 4 && selected + 4 >= i"
+                <div class="cv" data-gamepad-item="" data-for="game, i : games" data-if="i >= selected - 4 && selected + 4 >= i"
                      data-attr-pos="i - selected" data-attr-game="game.id" data-class-selected="i == selected"
                      data-event-click="select(i)" data-event-dblclick="play(i)"
                      data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
@@ -209,9 +209,9 @@
 
             <!-- Grid (V): a tile per game, its name and playtime under the cover; with the A to Z
                  sort, an index of letters on the right. -->
-            <div id="grid-wrap" data-if="games.size > 0 && grid_view">
+            <div id="grid-wrap" data-if="games.size > 0 && grid_view" data-gamepad-arrows="grid">
                 <div id="grid">
-                    <div class="tile rise" data-for="game, i : games" data-attr-game="game.id" data-class-selected="i == selected"
+                    <div class="tile rise" data-gamepad-item="" data-for="game, i : games" data-attr-game="game.id" data-class-selected="i == selected"
                          data-event-click="select(i)" data-event-dblclick="play(i)"
                          data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
                          data-class-draggable="can_drag" data-class-drop="drop_target == i"
@@ -237,8 +237,8 @@
             <!-- Row (V): the games on one line at the top, the chosen one larger and its picture over
                  the whole background (HomeView); its name and actions below, then its hub. -->
             <div id="row-wrap" data-if="games.size > 0 && row_view">
-                <div id="row">
-                    <div class="rtile" data-for="game, i : games" data-attr-game="game.id" data-class-selected="i == selected"
+                <div id="row" data-gamepad-arrows="line">
+                    <div class="rtile" data-gamepad-item="" data-for="game, i : games" data-attr-game="game.id" data-class-selected="i == selected"
                          data-event-click="select(i)" data-event-dblclick="play(i)"
                          data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)">
                         <div class="cover" data-style-decorator="game.art">
@@ -307,7 +307,7 @@
     </div>
 
     <!-- Right-click menu of a card (or the Menu key on the selected card). HomeView places it. -->
-    <div id="card-menu" class="pop" data-if="menu_open" data-event-mousedown="menu_stop()">
+    <div id="card-menu" class="pop" data-gamepad-trap="" data-if="menu_open" data-event-mousedown="menu_stop()">
         <div class="menu-title">{{ menu_name }}</div>
         <div class="item" data-event-click="menu_action('play')"><span class="icon i-play"></span><span class="grow">home.play</span><span class="key">home.menu_enter</span></div>
         <div class="item" data-event-click="menu_action('page')"><span class="icon i-gamepad"></span><span>home.open_page</span></div>

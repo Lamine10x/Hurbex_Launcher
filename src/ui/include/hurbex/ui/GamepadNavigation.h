@@ -2,6 +2,8 @@
 
 #include "hurbex/ui/logic/GamepadFocus.h"
 
+#include <RmlUi/Core/ObserverPtr.h>
+
 #include <chrono>
 #include <functional>
 #include <optional>
@@ -9,6 +11,7 @@
 
 namespace Rml {
 class Context;
+class Element;
 class ElementDocument;
 }
 
@@ -65,11 +68,15 @@ private:
                    Rml::ElementDocument* currentScreen);
     void activate(Rml::Context& context, Rml::ElementDocument* header, Rml::ElementDocument* currentScreen);
     [[nodiscard]] std::optional<FocusDirection> direction(const GamepadButtons& buttons) const;
+    void focusOn(Rml::Element& element); // focuses it (shown as chosen), scrolls to it, remembers it
     [[nodiscard]] bool runCommands(const GamepadButtons& buttons);
     [[nodiscard]] bool scroll(Rml::Context& context, const GamepadButtons& buttons,
                               std::chrono::steady_clock::time_point now, Rml::ElementDocument* currentScreen);
 
     GamepadCommands commands_;
+    // The last control chosen with the controller: navigation goes on from it when the focus was
+    // lost (B left a text box, a click elsewhere), instead of starting again from a corner.
+    Rml::ObserverPtr<Rml::Element> lastFocus_;
     Rml::ElementDocument* lastContentDocument_ = nullptr;
     std::optional<FocusDirection> heldDirection_;
     std::chrono::steady_clock::time_point nextRepeat_{};

@@ -66,6 +66,22 @@ std::optional<std::size_t> nextFocusTarget(std::span<const FocusRect> items, std
     return best;
 }
 
+bool arrowStaysInZone(ArrowZone zone, std::span<const FocusRect> items, std::size_t selected, FocusDirection direction) {
+    if (selected >= items.size()) {
+        return false;
+    }
+    if (zone == ArrowZone::Line) {
+        switch (direction) {
+        case FocusDirection::Left: return selected > 0;
+        case FocusDirection::Right: return selected + 1 < items.size();
+        case FocusDirection::Up:
+        case FocusDirection::Down: return false;
+        }
+        return false;
+    }
+    return nextFocusTarget(items, selected, direction).has_value();
+}
+
 bool isSonyGamepad(std::uint16_t vendorId, std::uint16_t usagePage, std::uint16_t usage) {
     constexpr std::uint16_t sonyVendorId = 0x054C;
     constexpr std::uint16_t genericDesktopUsagePage = 0x01;
