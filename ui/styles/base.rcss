@@ -42,7 +42,17 @@ scrollbarvertical sliderbar { background-color: #262626; border-radius: 3dp; }
 
 .muted { color: #a3a3a3; }
 
-*:focus-visible { box-shadow: 0 0 0 2dp #f2f2f2; }
+/* The control chosen with the controller (focus-visible: given by GamepadNavigation, never by the
+   mouse): a rounded glass edge. A thin light line, a wider translucent halo (the glass), a light
+   line inside at the top (its reflection) and a faint veil. No blur: a blurred box-shadow is
+   redrawn at every frame, too costly on a modest graphics chip (bench/README.md).
+   The radius applies only where the control has none of its own: its own rule (a class or an id,
+   in a stylesheet read after this one) wins, so pills and buttons keep their shape. */
+*:focus-visible {
+    border-radius: 16dp;
+    background-color: #ffffff12;
+    box-shadow: #ffffffd9 0 0 0 2dp, #ffffff29 0 0 0 6dp, #ffffff33 0 1dp 0 0 inset;
+}
 
 /* Buttons of the mockup: a white pill for the main action, dark pills for the others
    (Rubik semibold, small). */
