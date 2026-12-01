@@ -187,6 +187,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("selected", &selected_);
     ctor.Bind("current", &current_);
     ctor.Bind("grid_view", &gridView_);
+    ctor.Bind("row_view", &rowView_);
     ctor.Bind("status", &status_);
     ctor.Bind("sort_label", &sortLabel_);
     ctor.Bind("search_open", &searchOpen_);
@@ -203,9 +204,9 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("set_sort", &HomeViewModel::onSetSort, this);
     ctor.BindEventCallback("roll", &HomeViewModel::onRoll, this);
     ctor.BindEventCallback("set_view", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
-        const bool grid = !args.empty() && args[0].Get<Rml::String>() == "grid";
-        if (grid != gridView_) {
-            toggleView();
+        if (const auto layout = homeLayoutFromKey(args.empty() ? "" : args[0].Get<Rml::String>());
+            layout && *layout != layout_) {
+            setLayout(*layout);
         }
     });
     ctor.BindEventCallback("move", &HomeViewModel::onMove, this);
@@ -367,7 +368,7 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
     canDrag_ = sort_ == LibrarySort::MyLayout && query_.empty() && filter_.kind != HomeFilterKind::Hidden;
     updateCurrent();
     showCurrentColour(ambientSeconds(animationLevel_));
-    if (gridView_ && view_ != nullptr) {
+    if (layout_ != HomeLayout::Carousel && view_ != nullptr) {
         view_->revealSelected();
     }
     if (model_) {
@@ -378,10 +379,35 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
 void HomeViewModel::setView(IHomeView* view) {
     view_ = view;
     shownColourOf_.clear();
+    shownBackdropOf_.clear();
     showCurrentColour(0.0F); // first display: no animation from black
 }
 
+void HomeViewModel::showCurrentBackdrop(float seconds) {
+    if (view_ == nullptr) {
+        return;
+    }
+    // Only the Row view has a picture behind it; the carousel and the grid keep the colour.
+    const GameId wanted = layout_ == HomeLayout::Row ? current_.id : GameId();
+    if (wanted == shownBackdropOf_) {
+        return;
+    }
+    // A held key runs through the games: each picture would be read and faded for nothing. The
+    // one of the game where the run stops comes when "fast" ends (repeatMove).
+    if (fast_ && !wanted.empty()) {
+        return;
+    }
+    shownBackdropOf_ = wanted;
+    std::string picture;
+    if (!wanted.empty()) {
+        picture = backdropPicture(bannerLookup_ ? bannerLookup_(wanted) : std::string(),
+                                  coverLookup_ ? coverLookup_(wanted) : std::string());
+    }
+    view_->showBackdrop(picture, seconds);
+}
+
 void HomeViewModel::showCurrentColour(float seconds) {
+    showCurrentBackdrop(seconds);
     if (view_ == nullptr || current_.id.empty() || current_.id == shownColourOf_) {
         return;
     }
@@ -945,6 +971,7 @@ void HomeViewModel::repeatMove(int delta) {
             if (ticket == fastTicket_ && fast_) {
                 fast_ = false;
                 model_.DirtyVariable("fast");
+                showCurrentBackdrop(ambientSeconds(animationLevel_)); // the picture of the game where the run stopped
             }
         });
     }
@@ -959,7 +986,7 @@ void HomeViewModel::setAnimationLevel(AnimationLevel level) {
 }
 
 void HomeViewModel::dirtySelection() {
-    if (gridView_ && view_ != nullptr) {
+    if (layout_ != HomeLayout::Carousel && view_ != nullptr) {
         view_->revealSelected();
     }
     if (model_) {
@@ -1299,13 +1326,19 @@ void HomeViewModel::onToggleView(Rml::DataModelHandle, Rml::Event&, const Rml::V
     toggleView();
 }
 
-void HomeViewModel::toggleView() {
-    gridView_ = !gridView_;
+void HomeViewModel::toggleView() { setLayout(nextHomeLayout(layout_)); }
+
+void HomeViewModel::setLayout(HomeLayout layout) {
+    layout_ = layout;
+    gridView_ = layout == HomeLayout::Grid;
+    rowView_ = layout == HomeLayout::Row;
     playSound("ui/switch.wav");
-    if (gridView_ && view_ != nullptr) {
+    if (layout != HomeLayout::Carousel && view_ != nullptr) {
         view_->revealSelected();
     }
+    showCurrentBackdrop(ambientSeconds(animationLevel_)); // the Row view brings the picture, the others take it away
     model_.DirtyVariable("grid_view");
+    model_.DirtyVariable("row_view");
 }
 
 } // namespace hurbex

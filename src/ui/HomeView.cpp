@@ -285,6 +285,57 @@ void HomeView::showAmbient(Rgb colour, float seconds) {
     ambient->Animate("background-color", target, seconds, Rml::Tween{Rml::Tween::Cubic, Rml::Tween::Out});
 }
 
+void HomeView::showBackdrop(const std::string& pictureUtf8, float seconds) {
+    Rml::Element* layers[2] = {document_.GetElementById("backdrop-a"), document_.GetElementById("backdrop-b")};
+    if (layers[0] == nullptr || layers[1] == nullptr) {
+        return;
+    }
+    std::string picture = pictureUtf8;
+    std::ranges::replace(picture, '\\', '/'); // RCSS reads forward slashes
+    if (picture == backdropPicture_[backdropFront_]) {
+        return;
+    }
+    // The new picture goes on the hidden layer, which fades in; the shown one fades out.
+    const int back = 1 - backdropFront_;
+    const int leaving = backdropFront_;
+    backdropFront_ = back;
+    Rml::Element* incoming = layers[back];
+    Rml::Element* outgoing = layers[leaving];
+    if (!backdropPicture_[back].empty() && backdropPicture_[back] != picture && backdropPicture_[back] != backdropPicture_[leaving]) {
+        Rml::ReleaseTexture(backdropPicture_[back]); // still in memory from two pictures ago
+    }
+    backdropPicture_[back] = picture;
+    incoming->SetProperty("decorator", picture.empty() ? std::string("none") : std::format("image(\"{}\" cover)", picture));
+
+    const Rml::Property shown(1.0F, Rml::Unit::NUMBER);
+    const Rml::Property hidden(0.0F, Rml::Unit::NUMBER);
+    if (seconds <= 0.0F) {
+        incoming->SetProperty(Rml::PropertyId::Opacity, shown);
+        outgoing->SetProperty(Rml::PropertyId::Opacity, hidden);
+    } else {
+        incoming->SetProperty(Rml::PropertyId::Opacity, hidden);
+        incoming->Animate("opacity", shown, seconds, Rml::Tween{Rml::Tween::Cubic, Rml::Tween::Out});
+        outgoing->Animate("opacity", hidden, seconds, Rml::Tween{Rml::Tween::Cubic, Rml::Tween::Out});
+    }
+    // Once faded out, the leaving picture is taken off its layer and out of memory (it is read
+    // again from the disk if the player comes back to that game).
+    const int ticket = ++backdropTicket_;
+    later(std::max(seconds, 0.0F) + 0.05F, [this, ticket, leaving] {
+        if (ticket != backdropTicket_) {
+            return; // another picture came meanwhile: the next change cleans up
+        }
+        Rml::Element* layer = document_.GetElementById(leaving == 0 ? "backdrop-a" : "backdrop-b");
+        if (layer == nullptr || backdropPicture_[leaving].empty()) {
+            return;
+        }
+        if (backdropPicture_[leaving] != backdropPicture_[backdropFront_]) {
+            layer->SetProperty("decorator", "none");
+            Rml::ReleaseTexture(backdropPicture_[leaving]);
+        }
+        backdropPicture_[leaving].clear();
+    });
+}
+
 void HomeView::setWallpaper(const std::string& path) {
     Rml::Element* wallpaper = document_.GetElementById("wallpaper");
     if (wallpaper == nullptr) {
@@ -415,6 +466,9 @@ void HomeView::afterUpdate() {
                 if (card == nullptr) {
                     card = document_.QuerySelector("#grid .tile.selected");
                 }
+                if (card == nullptr) {
+                    card = document_.QuerySelector("#row .rtile.selected");
+                }
                 if (card != nullptr) {
                     const auto at = card->GetAbsoluteOffset(Rml::BoxArea::Border);
                     const auto cardSize = card->GetBox().GetSize(Rml::BoxArea::Border);
@@ -450,6 +504,11 @@ void HomeView::afterUpdate() {
     revealPending_ = false;
     if (Rml::Element* card = document_.QuerySelector("#grid .tile.selected")) {
         card->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest));
+    }
+    // The row keeps the chosen game near its start, as on a console: the next games stay in sight.
+    if (Rml::Element* tile = document_.QuerySelector("#row .rtile.selected")) {
+        tile->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Start,
+                                                        Rml::ScrollBehavior::Smooth, Rml::ScrollParentage::Closest));
     }
 }
 

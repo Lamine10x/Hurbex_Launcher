@@ -486,6 +486,11 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         return tint ? std::optional<hurbex::Rgb>(hurbex::Rgb{tint->r, tint->g, tint->b}) : std::nullopt;
     };
     home.setTintLookup(tintOf);
+    // The Row view of Home: the chosen game's banner over the whole background.
+    home.setBannerLookup([&covers](const hurbex::GameId& id) {
+        const auto file = covers.banner(id);
+        return file ? hurbex::pathToUtf8(*file) : std::string();
+    });
     bool coverRetryPending = false;
 
     // Covers from SteamGridDB, through the Supabase function that keeps the API key

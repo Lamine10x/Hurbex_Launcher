@@ -31,6 +31,7 @@ public:
     HomeView& operator=(const HomeView&) = delete;
 
     void showAmbient(Rgb colour, float seconds) override;
+    void showBackdrop(const std::string& pictureUtf8, float seconds) override;
     void setWallpaper(const std::string& path);
     void revealSelected() override;
     void focusSearch(bool focus) override;
@@ -63,6 +64,11 @@ private:
         std::function<void()> work;
     };
     std::vector<Timed> timed_; // kept in time order
+    // Row view background: two layers (#backdrop-a, #backdrop-b) that fade into each other. The
+    // picture leaving is released from memory once hidden (a banner may weigh 10 MB or more).
+    int backdropFront_ = 0;                // layer showing the current picture
+    std::string backdropPicture_[2];       // RCSS path on each layer, empty = none
+    int backdropTicket_ = 0;               // a newer picture cancels the release of the previous one
     float cardsScale_ = 0;      // scale last given to the carousel (#cards)
     void fitCarousel();
     // Toolbar on one line: hides the dice's label and the counter when it would wrap.

@@ -9,6 +9,9 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 ## 1.0.0 — 2026-12-05
 
 ### Ajouté
+- **Vue Rangée** de l'Accueil (3e vue, V ou la barre d'outils) : les jeux sur une ligne, la bannière
+  du jeu choisi sur tout le fond avec un fondu enchaîné, son nom, Jouer et Favori dessous. Le
+  carrousel et la grille ne changent pas.
 - Bibliothèque des jeux installés de Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox,
   Riot Client, HoYoPlay, Rockstar Games Launcher et des dossiers locaux, mise à jour quand un jeu
   est installé ou désinstallé.

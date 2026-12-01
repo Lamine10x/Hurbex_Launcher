@@ -20,6 +20,7 @@
 #include "hurbex/ui/GameColor.h"
 #include "hurbex/ui/GameInfo.h"
 #include "hurbex/ui/HomeFilter.h"
+#include "hurbex/ui/HomeLayout.h"
 #include "hurbex/ui/HomeSheet.h"
 #include "hurbex/ui/Navigator.h"
 #include "hurbex/ui/Translator.h"
@@ -94,7 +95,10 @@ public:
     virtual ~IHomeView() = default;
     // The ambient background takes the colour of the selected game.
     virtual void showAmbient(Rgb colour, float seconds) = 0;
-    // Scrolls the grid so that the selected card is visible.
+    // Row view: the chosen game's picture over the whole background (UTF-8 path), faded in over
+    // `seconds`; empty = no picture (leaving the Row view, or a game without banner nor cover).
+    virtual void showBackdrop(const std::string& pictureUtf8, float seconds) = 0;
+    // Scrolls the grid (or the row) so that the selected card is visible.
     virtual void revealSelected() = 0;
     // Gives (true) or removes (false) the keyboard focus to the search box.
     virtual void focusSearch(bool focus) = 0;
@@ -174,6 +178,8 @@ public:
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
     // The tint of a game's cover (CoverTint.h): the ambient colour and the card reflection.
     void setTintLookup(std::function<std::optional<Rgb>(const GameId&)> lookup) { tintLookup_ = std::move(lookup); }
+    // A game's banner (UTF-8 path, empty = none): the background of the Row view; optional.
+    void setBannerLookup(std::function<std::string(const GameId&)> lookup) { bannerLookup_ = std::move(lookup); }
     // What Hurbex is busy with ("Scanning your games…"), shown in the toolbar; empty = nothing.
     void setActivity(const std::string& text);
     // Description and genres found online (IGDB); optional.
@@ -247,6 +253,8 @@ private:
     void play(int index);
     void select(int index);
     void toggleView();
+    void setLayout(HomeLayout layout);
+    void showCurrentBackdrop(float seconds);
     void openSearch();
     void closeSearch();
     void rebuildList(const GameId& keepSelected);
@@ -277,7 +285,9 @@ private:
     GameStatsById stats_;       // playtime and last session of every game
     GameCardVM current_;        // copie du jeu choisi (affiché en grand)
     int selected_ = 0;
-    bool gridView_ = false;     // V : carrousel <-> grille
+    HomeLayout layout_ = HomeLayout::Carousel; // V: carousel -> grid -> row
+    bool gridView_ = false;     // layout_ == Grid, for the RML
+    bool rowView_ = false;      // layout_ == Row, for the RML
     Rml::String status_;        // message bref (« Lancement de… »)
     LibrarySort sort_ = LibrarySort::MyLayout;
     Rml::String sortLabel_;     // translated name of the current sort
@@ -311,6 +321,7 @@ private:
     bool newsLoadedOnce_ = false;
     std::function<std::string(const GameId&)> coverLookup_;
     std::function<std::optional<Rgb>(const GameId&)> tintLookup_;
+    std::function<std::string(const GameId&)> bannerLookup_;
     std::function<GameInfo(const GameId&)> infoLookup_;
     Rml::String activity_;
     // Held arrow key (repeatMove): time of the last move, fast motion on, and its end.
@@ -358,6 +369,7 @@ private:
         }
     }
     GameId shownColourOf_;      // game whose colour is currently on the ambient background
+    GameId shownBackdropOf_;    // game whose picture is behind the Row view (empty = none shown)
 };
 
 } // namespace hurbex

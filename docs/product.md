@@ -111,7 +111,7 @@ The Version column says when a requirement arrives.
 ### 6.2 Library (home screen)
 | ID | Requirement | Version |
 |---|---|---|
-| F-BI-01 | 3D glass carousel and grid views, switched with V | v1 |
+| F-BI-01 | 3D glass carousel, grid and row views, switched with V. The row view puts the games on one line at the top, with the chosen game's banner (else its cover) over the whole background and its hub below | v1 |
 | F-BI-02 | Shelf view (game spines) | v1.1 |
 | F-BI-03 | Sorts: recent, most played, A → Z with letter jump, "My layout" | v1 |
 | F-BI-04 | Filters: All, Favorites, personal collections (created with +), Hidden when there are some | v1 |

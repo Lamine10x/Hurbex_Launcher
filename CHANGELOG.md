@@ -8,6 +8,9 @@ What changes in each version of Hurbex, for players. Format inspired by
 ## 1.0.0 — 2026-12-05
 
 ### Added
+- Home **Row view** (third view, V or the toolbar): the games on one line, the chosen game's
+  banner over the whole background with a cross-fade, its name, Play and Favorite below. The
+  carousel and the grid are unchanged.
 - Library of installed games from Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox,
   Riot Client, HoYoPlay, Rockstar Games Launcher and local folders, updated when a game is
   installed or uninstalled.
