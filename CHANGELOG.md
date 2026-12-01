@@ -11,6 +11,14 @@ What changes in each version of Hurbex, for players. Format inspired by
 - Home **Row view** (third view, V or the toolbar): the games on one line, the chosen game's
   banner over the whole background with a cross-fade, its name, Play and Favorite below. The
   carousel and the grid are unchanged.
+- Everything works with a controller, without the mouse: the D-pad moves the selection of the
+  carousel, the row and the grid and A plays; each screen starts on its own content; text boxes
+  and sliders are left with Up/Down and A confirms them; open menus, the notifications panel
+  and the session recap keep the controller inside. The chosen control and the selected game
+  have a rounded glass edge instead of a white frame.
+- Session recap: the game's banner over the whole background and its cover beside its name; the
+  average FPS is always shown ("not measured" when the frame rate could not be read), with the
+  1% low when known.
 - Library of installed games from Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox,
   Riot Client, HoYoPlay, Rockstar Games Launcher and local folders, updated when a game is
   installed or uninstalled.

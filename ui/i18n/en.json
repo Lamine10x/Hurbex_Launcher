@@ -327,6 +327,8 @@
     "total": "IN TOTAL",
     "sessions": "SESSIONS",
     "average_fps": "AVERAGE FPS",
+    "fps_low": "1% low {fps}",
+    "fps_not_measured": "not measured",
     "note_next_time": "FOR NEXT TIME",
     "continue": "Continue"
   },

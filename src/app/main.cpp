@@ -1305,6 +1305,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     hurbex::SessionViewModel sessionScreen(*app.library, *app.sessions, *app.storage, translator);
     sessionScreen.setCoverLookup(coverOf);
     sessionScreen.setTintLookup(tintOf);
+    sessionScreen.setBannerLookup([&covers](const hurbex::GameId& id) { // the picture behind the recap
+        const auto file = covers.banner(id);
+        return file ? hurbex::pathToUtf8(*file) : std::string();
+    });
     sessionScreen.bind(*context);
     Rml::ElementDocument* sessionDoc = context->LoadDocument(screenFile("session.rml"));
     if (sessionDoc != nullptr) {

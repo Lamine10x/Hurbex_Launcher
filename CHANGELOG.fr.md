@@ -12,6 +12,14 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 - **Vue Rangée** de l'Accueil (3e vue, V ou la barre d'outils) : les jeux sur une ligne, la bannière
   du jeu choisi sur tout le fond avec un fondu enchaîné, son nom, Jouer et Favori dessous. Le
   carrousel et la grille ne changent pas.
+- Tout se fait à la manette, sans la souris : la croix déplace la sélection du carrousel, de la
+  rangée et de la grille et A lance le jeu ; chaque écran démarre sur son propre contenu ; on
+  sort des champs de texte et des curseurs avec Haut/Bas et A les valide ; les menus ouverts, le
+  panneau des notifications et le récap de session gardent la manette. L'élément choisi et le
+  jeu sélectionné ont un contour arrondi en verre au lieu d'un cadre blanc.
+- Récap de session : la bannière du jeu sur tout le fond et sa jaquette à côté de son nom ; les FPS
+  moyens toujours affichés (« non mesurés » quand la fréquence n'a pas pu être lue), avec le
+  1 % bas quand il est connu.
 - Bibliothèque des jeux installés de Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Xbox,
   Riot Client, HoYoPlay, Rockstar Games Launcher et des dossiers locaux, mise à jour quand un jeu
   est installé ou désinstallé.
