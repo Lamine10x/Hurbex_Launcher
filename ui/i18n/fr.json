@@ -508,6 +508,8 @@
     "animations_help": "« Aucune » coupe l'inclinaison 3D et toutes les transitions.",
     "sounds": "Sons de l'interface",
     "sounds_help": "Clics, carrousel, lancement, notifications.",
+    "intro": "Vidéo d'intro",
+    "intro_help": "Jouée au démarrage d'Hurbex ; une touche, un clic ou un bouton de manette la passe. Son son suit Sons de l'interface.",
     "music": "Musique du menu",
     "music_help": "Une ambiance douce en fond, coupée pendant un jeu. Désactivée au départ.",
     "language": "LANGUE",

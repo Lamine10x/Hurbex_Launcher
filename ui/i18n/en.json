@@ -508,6 +508,8 @@
     "animations_help": "\"None\" removes the 3D tilt and every transition.",
     "sounds": "Interface sounds",
     "sounds_help": "Clicks, carousel, launch, notifications.",
+    "intro": "Intro video",
+    "intro_help": "Played when Hurbex starts; any key, click or controller button skips it. Its sound follows Interface sounds.",
     "music": "Menu music",
     "music_help": "A soft background ambience, stopped while a game runs. Off at first.",
     "language": "LANGUAGE",

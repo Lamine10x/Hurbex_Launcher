@@ -43,6 +43,7 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.Bind("language_changed", &languageChanged_);
     ctor.Bind("sounds", &sounds_);
     ctor.Bind("music", &music_);
+    ctor.Bind("intro", &intro_);
     ctor.Bind("volume", &volume_);
     ctor.Bind("sleep", &sleep_);
     ctor.Bind("close_launcher", &closeLauncher_);
@@ -104,6 +105,7 @@ void SettingsViewModel::refresh() {
     size_ = toString(parseInterfaceSize(storage_.setting(key(kInterfaceSizeSettingKey)).value_or("")));
     sounds_ = readSwitch(storage_.setting(key(kSounds)), true);
     music_ = readSwitch(storage_.setting(key(kMusic)), kMusicOnByDefault);
+    intro_ = readSwitch(storage_.setting(key(kIntro)), true);
     volume_ = readVolume(storage_.setting(key(kVolume)));
     language_ = readLanguage(storage_.setting(key(kLanguage)), tr_.tr("app.locale"));
     sleep_ = readSwitch(storage_.setting(key(kSleep)), true);
@@ -204,6 +206,8 @@ void SettingsViewModel::onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::V
         if (actions_.applySounds) {
             actions_.applySounds(sounds_, volume_);
         }
+    } else if (name == "intro") {
+        flip(intro_, kIntro); // read at the next start
     } else if (name == "music") {
         flip(music_, kMusic);
         if (actions_.applyMusic) {

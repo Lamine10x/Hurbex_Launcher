@@ -5,6 +5,9 @@
 
 #include "BackgroundQueue.h"
 #include "GamepadInput.h"
+#include "Intro.h"
+#include "hurbex/adapters/MfVideoPlayer.h"
+#include "hurbex/ui/ElementVideo.h"
 #include "GamepadWaker.h"
 #include "hurbex/hub/Captures.h"
 #include "hurbex/hub/SteamNews.h"
@@ -331,6 +334,19 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
     // no font, so it comes before them. Not in the benchmark (its first frame is the home screen).
     const auto savedAnimations = hurbex::parseAnimationLevel(
         app.storage->setting(std::string(hurbex::kAnimationSettingKey)).value_or(windowsAnimationsOff() ? "none" : "full"));
+    // Intro video (Intro.h), before the logo: at every start, skipped by any press, turned off in
+    // Settings; its sound follows "Interface sounds". Never in the benchmark.
+    if (!bench && hurbex::settings::readSwitch(app.storage->setting(std::string(hurbex::settings::kIntro)), true)) {
+        hurbex::registerVideoElement();
+        hurbex::MfVideoPlayer introPlayer;
+        const bool introSound = hurbex::settings::readSwitch(app.storage->setting(std::string(hurbex::settings::kSounds)), true);
+        if (!hurbex::app::playIntro(*context, (exeDir / "ui" / "screens" / "intro.rml").string(),
+                                    exeDir / "assets" / "video" / "intro.mp4", introSound, introPlayer)) {
+            Rml::Shutdown(); // the window was closed during the intro
+            Backend::Shutdown();
+            return 0;
+        }
+    }
     hurbex::Splash splash;
     if (!bench) {
         splash.show(*context, (exeDir / "ui" / "screens" / "splash.rml").string(), savedAnimations);

@@ -9,6 +9,8 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 ## 1.0.0 — 2026-12-05
 
 ### Ajouté
+- **Vidéo d'intro** au démarrage d'Hurbex, avant le logo : une touche, un clic ou un bouton de
+  manette la passe ; « Vidéo d'intro » dans les Paramètres la coupe ; son son suit Sons de l'interface.
 - **Vue Rangée** de l'Accueil (3e vue, V ou la barre d'outils) : de grandes jaquettes sur une ligne,
   celle du jeu sur lequel on s'arrête s'agrandit ; la bannière du jeu choisi remplit sa zone en haut
   à droite en fondu enchaîné et se fond dans ton propre fond d'écran, qui reste visible ; son nom,

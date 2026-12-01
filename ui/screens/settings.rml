@@ -113,6 +113,10 @@
                     <div class="grow"><div>settings.sounds</div><div class="muted small">settings.sounds_help</div></div>
                     <span class="switch" data-class-on="sounds"><span class="knob"></span></span>
                 </div>
+                <div class="switch-row" data-event-click="toggle('intro')">
+                    <div class="grow"><div>settings.intro</div><div class="muted small">settings.intro_help</div></div>
+                    <span class="switch" data-class-on="intro"><span class="knob"></span></span>
+                </div>
                 <div class="switch-row" data-event-click="toggle('music')">
                     <div class="grow"><div>settings.music</div><div class="muted small">settings.music_help</div></div>
                     <span class="switch" data-class-on="music"><span class="knob"></span></span>

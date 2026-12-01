@@ -127,6 +127,7 @@ All detect **installed** games only, from the store's own local files.
 | `rss/` | `XmlRssParser` (`INewsFeedParser`): bounded RSS/Atom parsing with Windows XmlLite; descriptions and article bodies are ignored |
 | `images/` | `WicImageDecoder` and `WicCoverImages` (covers and 1920 × 1080 wallpapers, WIC), `ShareCardRenderer` (share card, Direct2D + DirectWrite) |
 | `audio/` | `SoundPlayer` (miniaudio, preloaded sounds) |
+| `video/` | `MfVideoPlayer` (`IVideoPlayer`: the intro video, Media Foundation's media engine, part of Windows; pictures copied to WIC bitmaps for `ElementVideo`) |
 | `presentmon/`, `discord/` | `FpsMonitor` (FPS without injection) and `DiscordPresence` (Discord status): planned, skeletons today |
 
 ### `src/ui` and `src/app`

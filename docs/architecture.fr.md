@@ -129,6 +129,7 @@ Toutes ne détectent que les jeux **installés**, à partir des fichiers locaux 
 | `rss/` | `XmlRssParser` (`INewsFeedParser`) : parsing RSS/Atom borné avec XmlLite ; les descriptions et le corps des articles sont ignorés |
 | `images/` | `WicImageDecoder` et `WicCoverImages` (jaquettes et fonds d'écran 1920 × 1080, WIC), `ShareCardRenderer` (image de partage, Direct2D + DirectWrite) |
 | `audio/` | `SoundPlayer` (miniaudio, sons préchargés) |
+| `video/` | `MfVideoPlayer` (`IVideoPlayer` : la vidéo d'intro, moteur multimédia de Media Foundation, fourni par Windows ; images copiées dans des bitmaps WIC pour `ElementVideo`) |
 | `presentmon/`, `discord/` | `FpsMonitor` (FPS sans injection) et `DiscordPresence` (statut Discord) : prévus, squelettes pour l'instant |
 
 ### `src/ui` et `src/app`

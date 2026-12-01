@@ -8,6 +8,8 @@ What changes in each version of Hurbex, for players. Format inspired by
 ## 1.0.0 — 2026-12-05
 
 ### Added
+- **Intro video** when Hurbex starts, before the logo: skipped by any key, click or controller
+  button; "Intro video" in Settings turns it off; its sound follows Interface sounds.
 - Home **Row view** (third view, V or the toolbar): large covers on one line, the one you stop on
   growing; the chosen game's banner fills its zone at the top right with a cross-fade and fades
   into your own wallpaper, which stays in sight; its name, Play and Favorite below, and its hub
