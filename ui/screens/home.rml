@@ -141,13 +141,15 @@
                      data-event-dragstart="drag_start(i)" data-event-dragover="drag_over(i)"
                      data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
                     <div class="shadow"></div>
-                    <div class="reflect" data-style-decorator="game.reflection"><span class="t">{{ game.name }}</span></div>
+                    <!-- Reflection on the floor: the cover upside down (a mirror), or without a cover the
+                         dark colour and the name upside down. -->
+                    <div class="reflect" data-class-mirror="game.has_cover" data-style-decorator="game.reflection"><span class="t" data-if="!game.has_cover">{{ game.name }}</span></div>
                     <div class="in" data-style-decorator="game.art">
                         <div class="shade"></div>
                         <div class="gloss"></div>
                         <span class="ptag">{{ game.tag }}</span>
                         <span class="updt" data-if="game.needs_update">home.update_badge</span>
-                        <span class="t">{{ game.name }}</span>
+                        <span class="t" data-if="!game.has_cover">{{ game.name }}</span>
                         <div class="spot"></div>
                         <div class="dim"></div>
                     </div>

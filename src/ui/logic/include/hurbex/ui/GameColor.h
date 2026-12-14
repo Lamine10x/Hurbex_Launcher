@@ -52,6 +52,11 @@ struct GameColors {
 // chose one (`coverUtf8` not empty), drawn to fill the card ("cover" fit), path in quotes.
 [[nodiscard]] std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8);
 
+// RCSS decorator of a card's reflection on the floor (mockup screen Main): its cover upside down,
+// bottom edge against the card (home.rcss fades it out with a mask); without a cover, the game's
+// dark colour fading out.
+[[nodiscard]] std::string cardReflection(const std::string& coverUtf8, const GameColors& colours);
+
 // Perceived brightness 0-255 (used by the tests to check that "deep" is darker).
 [[nodiscard]] double luminance(Rgb colour);
 

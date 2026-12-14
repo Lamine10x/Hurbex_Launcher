@@ -19,13 +19,6 @@ namespace {
 
 int argIndex(const Rml::VariantList& args) { return args.empty() ? -1 : args[0].Get<int>(-1); }
 
-
-// Reflection of a card on the floor: its dark colour, fading out downwards.
-Rml::String cardReflection(const GameColors& colours) {
-    const std::string deep = toHex(colours.deep);
-    return std::format("vertical-gradient({}59 {}00)", deep, deep);
-}
-
 // The sorts in the order of the sort menu (mockup screen Main), with their key
 // in home.rml and in the translation files (home.sort.<key>).
 struct SortChoice {
@@ -58,6 +51,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
         card.RegisterMember("playtime", &GameCardVM::playtime);
         card.RegisterMember("needs_update", &GameCardVM::needsUpdate);
         card.RegisterMember("favorite", &GameCardVM::favorite);
+        card.RegisterMember("has_cover", &GameCardVM::hasCover);
         card.RegisterMember("art", &GameCardVM::art);
         card.RegisterMember("reflection", &GameCardVM::reflection);
         card.RegisterMember("sub", &GameCardVM::sub);
@@ -271,10 +265,14 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
                 shown = std::move(info.name);
             }
         }
+        // With a cover, the card shows only the picture (mockup screen Main): the name is written
+        // on the card only while the game has no cover yet, to tell the games apart.
+        const std::string cover = coverLookup_ ? coverLookup_(g.id) : std::string();
         games_.push_back(GameCardVM{g.id, shown, tr_.tr("platform." + std::string(toKey(g.platform))), tag,
-                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite,
-                                    cardDecorator(g.id, coverLookup_ ? coverLookup_(g.id) : std::string()),
-                                    cardReflection(colorsFor(g.id, tintLookup_ ? tintLookup_(g.id) : std::nullopt)), sub});
+                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite, !cover.empty(),
+                                    cardDecorator(g.id, cover),
+                                    cardReflection(cover, colorsFor(g.id, tintLookup_ ? tintLookup_(g.id) : std::nullopt)),
+                                    sub});
     }
     // The same game stays selected after a new sort or a new scan, when it is still in the list.
     const auto it = std::ranges::find(list_, keepSelected, &Game::id);

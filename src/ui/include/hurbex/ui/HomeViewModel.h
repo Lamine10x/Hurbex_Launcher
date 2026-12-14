@@ -51,8 +51,9 @@ struct GameCardVM {
     Rml::String playtime;  // « 12 h »
     bool needsUpdate = false;
     bool favorite = false;
+    bool hasCover = false; // a cover picture is shown: the name is not written on the card
     Rml::String art;       // card gradient in the game's colour (RCSS decorator)
-    Rml::String reflection; // the card's reflection on the floor: its dark colour fading out
+    Rml::String reflection; // the card's reflection on the floor: its cover upside down, or its dark colour
     Rml::String sub;        // line under a grid tile: "78 H · 3 D", or "NEVER PLAYED"
 };
 

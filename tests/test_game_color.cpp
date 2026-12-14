@@ -103,6 +103,15 @@ TEST_CASE("Card decorator: gradient without cover, the cover file with forward s
           "image(\"C:/Users/Jean Dupont/covers/a.tga\" cover)");
 }
 
+TEST_CASE("Card reflection: the cover upside down, else the game's dark colour fading out") {
+    const GameColors colours = gameColors("steam:620");
+    // With a cover: its bottom edge touches the floor (flipped, aligned to the top of the reflection).
+    CHECK(cardReflection("C:\\covers\\a.tga", colours) == "image(\"C:/covers/a.tga\" flip-vertical cover center top)");
+    // Without one: the old gradient, nothing to mirror.
+    const std::string deep = toHex(colours.deep);
+    CHECK(cardReflection("", colours) == "vertical-gradient(" + deep + "59 " + deep + "00)");
+}
+
 TEST_CASE("Format: capital tags keep the accents") {
     CHECK(upperTag("Démo") == "DÉMO");
     CHECK(upperTag("à finir · ça") == "À FINIR · ÇA");
