@@ -10,7 +10,7 @@
 <body data-model="settings">
     <span class="back" data-event-click="go('home')"><span class="icon i-back"></span><span>nav.home</span></span>
     <div id="page">
-        <div id="menu">
+        <div id="menu" class="pad-tabs">
             <div class="page-title big">settings.title</div>
             <div class="item" data-class-active="section == 'library'" data-event-click="set_section('library')">
                 <span class="icon i-grid"></span>settings.section_library</div>

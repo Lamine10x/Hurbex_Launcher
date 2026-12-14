@@ -9,6 +9,7 @@
 
 namespace Rml {
 class Context;
+class Element;
 class ElementDocument;
 }
 
@@ -16,9 +17,17 @@ namespace hurbex {
 
 class GamepadNavigation final {
 public:
-    // Focus on the nearest control in that direction (in a text box, the arrow goes to the box).
-    void move(Rml::Context& context, FocusDirection direction, Rml::ElementDocument* header,
-              Rml::ElementDocument* screen);
+    // Focus on the nearest control in that direction, among the controls of `scope` when given
+    // (the game menu, Home's toolbar). False when there is none in that direction.
+    bool move(Rml::Context& context, FocusDirection direction, Rml::ElementDocument* header,
+              Rml::ElementDocument* screen, Rml::Element* scope = nullptr);
+    // Presses the first control of `scope` (top-left): Cross in the game menu with nothing chosen.
+    static bool pressFirst(Rml::Element& scope);
+    // LB / RB on a screen with tabs (a container with the class "pad-tabs"; the shown tab has the
+    // class "active"): the previous or next tab. False when the screen has none.
+    static bool cycleTabs(Rml::ElementDocument* screen, int step);
+    // Is `element` inside `container` (or the container itself)?
+    [[nodiscard]] static bool inside(const Rml::Element* element, const Rml::Element* container);
     // Presses the focused control. False when none is focused (the caller sends Enter instead).
     [[nodiscard]] bool press(Rml::Context& context);
     // Scrolls the box around the focus, else the biggest one of the screen: `pixels` (smooth

@@ -67,7 +67,7 @@
             </div>
         </div>
 
-        <div id="tabs">
+        <div id="tabs" class="pad-tabs">
             <span class="tab" data-class-active="tab == 'overview'" data-event-click="set_tab('overview')">game.tab_overview</span>
             <span class="tab" data-class-active="tab == 'sessions'" data-event-click="set_tab('sessions')">game.tab_sessions</span>
             <span class="tab" data-class-active="tab == 'properties'" data-event-click="set_tab('properties')">game.tab_properties</span>

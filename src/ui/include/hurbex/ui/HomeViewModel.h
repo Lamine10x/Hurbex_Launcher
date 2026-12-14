@@ -159,6 +159,10 @@ public:
     void setTintLookup(std::function<std::optional<Rgb>(const GameId&)> lookup) { tintLookup_ = std::move(lookup); }
     // What Hurbex is busy with ("Scanning your games…"), shown in the toolbar; empty = nothing.
     void setActivity(const std::string& text);
+    // For the controller (src/app): the game menu is open; the selected game is on the top row
+    // (always in the carousel), so Up leaves the games for the toolbar.
+    [[nodiscard]] bool menuOpen() const { return menuOpen_; }
+    [[nodiscard]] bool atTopRow() const;
     // Description and genres found online (IGDB); optional.
     void setInfoLookup(std::function<GameInfo(const GameId&)> lookup) { infoLookup_ = std::move(lookup); }
     // Shows the list of all keyboard shortcuts (Settings, Shortcuts section); optional.

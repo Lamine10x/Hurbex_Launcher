@@ -387,6 +387,10 @@ void HomeViewModel::setFilter(const HomeFilter& filter) {
     rebuildList(current_.id); // the chosen game stays selected when it is in the new list
 }
 
+bool HomeViewModel::atTopRow() const {
+    return !gridView_ || view_ == nullptr || selected_ < view_->gridColumns();
+}
+
 void HomeViewModel::setActivity(const std::string& text) {
     if (text == activity_) {
         return;

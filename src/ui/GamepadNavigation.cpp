@@ -108,8 +108,63 @@ void GamepadNavigation::showButtons(Rml::Context& context, bool gamepad, bool pl
     }
 }
 
-void GamepadNavigation::move(Rml::Context& context, FocusDirection direction, Rml::ElementDocument* header,
-                             Rml::ElementDocument* screen) {
+bool GamepadNavigation::inside(const Rml::Element* element, const Rml::Element* container) {
+    for (; element != nullptr && container != nullptr; element = element->GetParentNode()) {
+        if (element == container) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool GamepadNavigation::pressFirst(Rml::Element& scope) {
+    std::vector<Control> controls;
+    collect(scope, controls);
+    std::vector<FocusRect> rects;
+    for (const Control& control : controls) {
+        rects.push_back(control.rect);
+    }
+    if (const auto first = nextFocusTarget(rects, std::nullopt, FocusDirection::Down)) {
+        controls[*first].element->Click();
+        return true;
+    }
+    return false;
+}
+
+bool GamepadNavigation::cycleTabs(Rml::ElementDocument* screen, int step) {
+    if (screen == nullptr) {
+        return false;
+    }
+    Rml::ElementList groups;
+    screen->GetElementsByClassName(groups, "pad-tabs");
+    for (Rml::Element* group : groups) {
+        if (!group->IsVisible(true)) {
+            continue;
+        }
+        std::vector<Rml::Element*> tabs;
+        int shown = -1;
+        for (int i = 0; i < group->GetNumChildren(); ++i) {
+            Rml::Element* child = group->GetChild(i);
+            if (child != nullptr && child->HasAttribute("data-event-click") && child->IsVisible(true)) {
+                if (child->IsClassSet("active")) {
+                    shown = static_cast<int>(tabs.size());
+                }
+                tabs.push_back(child);
+            }
+        }
+        const int count = static_cast<int>(tabs.size());
+        if (count < 2) {
+            continue;
+        }
+        const int next = shown < 0 ? 0 : ((shown + step) % count + count) % count;
+        tabs[static_cast<std::size_t>(next)]->Click();
+        return true;
+    }
+    return false;
+}
+
+bool GamepadNavigation::move(Rml::Context& context, FocusDirection direction, Rml::ElementDocument* header,
+                             Rml::ElementDocument* screen, Rml::Element* scope) {
     Rml::Element* focused = context.GetFocusElement();
     if (focused != nullptr && isSlider(*focused) &&
         (direction == FocusDirection::Left || direction == FocusDirection::Right)) {
@@ -117,14 +172,16 @@ void GamepadNavigation::move(Rml::Context& context, FocusDirection direction, Rm
         const auto key = direction == FocusDirection::Left ? Rml::Input::KI_LEFT : Rml::Input::KI_RIGHT;
         context.ProcessKeyDown(key, 0);
         context.ProcessKeyUp(key, 0);
-        return;
+        return true;
     }
     // A text box keeps no arrow: a controller cannot type, so the arrows go to the next control.
 
     // Which documents: an open dialog alone; else the one holding the focus (a panel over the
     // screen) or the screen, and the header.
     std::vector<Rml::ElementDocument*> documents;
-    if (Rml::ElementDocument* dialog = openDialog(context)) {
+    if (scope != nullptr) {
+        // only the controls of the scope (collected below)
+    } else if (Rml::ElementDocument* dialog = openDialog(context)) {
         documents.push_back(dialog);
     } else {
         Rml::ElementDocument* owner = focused != nullptr ? focused->GetOwnerDocument() : nullptr;
@@ -143,11 +200,14 @@ void GamepadNavigation::move(Rml::Context& context, FocusDirection direction, Rm
     }
 
     std::vector<Control> controls;
+    if (scope != nullptr) {
+        collect(*scope, controls);
+    }
     for (Rml::ElementDocument* document : documents) {
         collect(*document, controls);
     }
     if (controls.empty()) {
-        return;
+        return false;
     }
     std::vector<FocusRect> rects;
     rects.reserve(controls.size());
@@ -158,7 +218,9 @@ void GamepadNavigation::move(Rml::Context& context, FocusDirection direction, Rm
         Rml::Element* element = controls[*target].element;
         element->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest));
         element->Focus(true); // true: shows the focus ring (:focus-visible)
+        return true;
     }
+    return false;
 }
 
 bool GamepadNavigation::press(Rml::Context& context) {

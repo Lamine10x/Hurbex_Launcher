@@ -1215,10 +1215,28 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         // elsewhere (Settings, Statistics, a dialog, a panel…) they move the focus from control to control.
         const Rml::Element* focus = context->GetFocusElement();
         const bool focusOnScreen = focus == nullptr || focus->GetOwnerDocument() == screenDoc;
-        const bool keys = palette.isOpen() ||
-                          (current == hurbex::Screen::Home && focusOnScreen && !hurbex::GamepadNavigation::dialogOpen(*context));
+        const bool focusInHeader = focus != nullptr && focus->GetOwnerDocument() == screens.header();
+        const bool onHome = current == hurbex::Screen::Home && focusOnScreen && !palette.isOpen() &&
+                            !hurbex::GamepadNavigation::dialogOpen(*context) && screenDoc != nullptr;
+        // Home: the game menu (Square / X) takes the arrows while it is open; the toolbar is
+        // reached with Up from the games and left with Down (or Circle / B).
+        Rml::Element* homeMenu = onHome && home.menuOpen() ? screenDoc->GetElementById("card-menu") : nullptr;
+        Rml::Element* homeToolbar = onHome ? screenDoc->GetElementById("toolbar") : nullptr;
+        const bool inToolbar = homeMenu == nullptr && hurbex::GamepadNavigation::inside(focus, homeToolbar);
+        const bool keys = palette.isOpen() || (onHome && homeMenu == nullptr && !inToolbar);
         const auto direction = [&](Rml::Input::KeyIdentifier key, hurbex::FocusDirection to) {
-            if (keys) {
+            if (homeMenu != nullptr) {
+                padNavigation.move(*context, to, nullptr, screenDoc, homeMenu);
+            } else if (inToolbar) {
+                if (to == hurbex::FocusDirection::Up) {
+                    padNavigation.move(*context, to, screens.header(), screenDoc); // up to the header
+                } else if (!padNavigation.move(*context, to, nullptr, screenDoc, homeToolbar) &&
+                           to == hurbex::FocusDirection::Down) {
+                    screenDoc->Focus(); // nothing below in the toolbar: back to the games
+                }
+            } else if (keys && onHome && to == hurbex::FocusDirection::Up && home.atTopRow() && homeToolbar != nullptr) {
+                padNavigation.move(*context, to, nullptr, screenDoc, homeToolbar); // from the games to the toolbar
+            } else if (keys) {
                 pressKey(key);
             } else {
                 padNavigation.move(*context, to, screens.header(), screenDoc);
@@ -1240,11 +1258,25 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         case Action::Left: direction(Rml::Input::KI_LEFT, hurbex::FocusDirection::Left); break;
         case Action::Right: direction(Rml::Input::KI_RIGHT, hurbex::FocusDirection::Right); break;
         case Action::Confirm:
-            if (keys || !padNavigation.press(*context)) {
+            if (homeMenu != nullptr) {
+                // A choice of the menu, or Play (the first one) when none is chosen yet.
+                if (!(hurbex::GamepadNavigation::inside(focus, homeMenu) && padNavigation.press(*context))) {
+                    hurbex::GamepadNavigation::pressFirst(*homeMenu);
+                }
+            } else if (keys || !padNavigation.press(*context)) {
                 pressKey(Rml::Input::KI_RETURN); // nothing focused: the screen's own Enter
             }
             break;
-        case Action::Back: pressKey(Rml::Input::KI_ESCAPE); break;
+        case Action::Back:
+            if (focusInHeader && screenDoc != nullptr) {
+                screenDoc->Focus(); // from the header back to the screen
+            } else if (inToolbar) {
+                pressKey(Rml::Input::KI_ESCAPE); // closes the sort menu or the search
+                screenDoc->Focus();              // and back to the games
+            } else {
+                pressKey(Rml::Input::KI_ESCAPE);
+            }
+            break;
         case Action::GameMenu: pressKey(Rml::Input::KI_APPS); break;
         case Action::Search:
             if (!welcome && !palette.isOpen()) {
@@ -1255,6 +1287,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         case Action::NextScreen:
             if (palette.isOpen()) {
                 pressKey(Rml::Input::KI_TAB); // the search: from the games to the actions and back
+                break;
+            }
+            // The tabs of the screen (a game page, the settings), else Home <-> Statistics.
+            if (hurbex::GamepadNavigation::cycleTabs(screenDoc, action == Action::NextScreen ? 1 : -1)) {
                 break;
             }
             if (const auto tab = hurbex::nextTab(current, action == Action::NextScreen ? 1 : -1)) {
