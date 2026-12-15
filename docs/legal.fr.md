@@ -54,7 +54,6 @@ utilisés que pour reconnaître les jeux et les boutiques.
 | stb (images, décodage Vorbis) | Sean Barrett | Domaine public / MIT |
 | Polices Anybody, Rubik et Oxanium | Leurs autrices et auteurs | SIL Open Font License 1.1 |
 | Sons d'interface | Kenney, Lokif et Hurbex (`assets/sfx/LICENCES.md`) | CC0 / MIT |
-| Musique du menu « Horizon Menu » | Touré Lamine | MIT, avec le projet |
 
 ## Droit applicable
 
