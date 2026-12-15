@@ -167,6 +167,12 @@ public:
     void setBannerLookup(std::function<std::string(const GameId&)> lookup) { bannerLookup_ = std::move(lookup); }
     // The "Game picture behind Home" setting (Settings > Look); on by default.
     void setBackdropEnabled(bool on);
+    // Home's info panel (the sheet on the left): shown at start or not, without animation.
+    void setSheetShown(bool shown);
+    // Hides or shows it again (I, L3, the toolbar button): it slides out and the carousel takes
+    // the whole width, or the other way round. The new state goes to the saver.
+    void toggleSheet();
+    void setSheetSaver(std::function<void(bool shown)> save) { saveSheet_ = std::move(save); }
     // What Hurbex is busy with ("Scanning your games…"), shown in the toolbar; empty = nothing.
     void setActivity(const std::string& text);
     // For the controller (src/app): the game menu is open; the selected game is on the top row
@@ -288,6 +294,10 @@ private:
     int fastTicket_ = 0;
     KonamiCode konami_;      // easter egg: the Konami code toggles the retro mode
     bool retro_ = false;
+    bool sheetOff_ = false;  // the panel slides out (class "off": margin and opacity, home.rcss)
+    bool sheetGone_ = false; // then it leaves the layout (class "gone": no longer reachable)
+    int sheetTicket_ = 0;    // the last toggle: an older one still waiting is dropped
+    std::function<void(bool)> saveSheet_;
     bool skipLetter_ = false;
     bool searchOpen_ = false;
     Rml::String query_;         // text typed in the search box

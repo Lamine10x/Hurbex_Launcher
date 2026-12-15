@@ -52,6 +52,8 @@
 #sheet {
     position: relative;
     z-index: 2;
+    /* Hidden (I, L3): it slides out to the left, the space closes, then it leaves the layout. */
+    transition: margin-left opacity 0.35s cubic-out;
     width: 300dp;
     flex-shrink: 0;
     display: flex;
@@ -63,6 +65,8 @@
     border: 1dp #ffffff14;
     overflow: hidden auto;
 }
+#sheet.off { margin-left: -322dp; opacity: 0; pointer-events: none; } /* width + the gap */
+#sheet.gone { display: none; }
 #sheet .name { font-size: 32dp; line-height: 1.05; }
 #sheet .tags { display: flex; flex-wrap: wrap; gap: 6dp; margin-top: -6dp; }
 #sheet .tag {
@@ -252,6 +256,8 @@
 #toolbar.tight { gap: 6dp; }
 #toolbar .pill:active { transform: scale(0.94); }
 #toolbar .pill .icon { margin: 0; }
+#toolbar .sheet-toggle { width: 38dp; padding: 0; justify-content: center; }
+#toolbar .sheet-toggle .icon { width: 16dp; height: 16dp; }
 #toolbar .sort .icon { width: 14dp; height: 14dp; }
 #toolbar .sort-wrap { position: relative; }
 #sort-menu {

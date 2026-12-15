@@ -461,6 +461,11 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         return file ? hurbex::pathToUtf8(*file) : std::string();
     });
     home.setBackdropEnabled(keys::readSwitch(settingOf(keys::kHomeBackdrop), true));
+    // The info panel on the left: shown unless the player hid it last time (I, L3).
+    home.setSheetShown(keys::readSwitch(settingOf(keys::kHomeSheet), true));
+    home.setSheetSaver([&app](bool shown) {
+        app.storage->setSetting(std::string(keys::kHomeSheet), keys::writeSwitch(shown));
+    });
     bool coverRetryPending = false;
 
     // Covers from SteamGridDB, through the Supabase function that keeps the API key
@@ -1330,7 +1335,13 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             }
             break;
         case Action::Settings: go(hurbex::Screen::Settings); break;
-        case Action::Home: go(hurbex::Screen::Home); break;
+        case Action::Home:
+            if (current == hurbex::Screen::Home && !palette.isOpen()) {
+                home.toggleSheet(); // already there: L3 hides or shows the info panel
+            } else {
+                go(hurbex::Screen::Home);
+            }
+            break;
         case Action::Profile: go(hurbex::Screen::Profile); break;
         case Action::Notifications:
             if (!welcome) {

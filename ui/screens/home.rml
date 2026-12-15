@@ -35,7 +35,8 @@
     <div id="layout" data-if="games.size > 0 || query != '' || filter != 'all'">
 
         <!-- Summary sheet of the chosen game (glass panel). -->
-        <div id="sheet" class="slide-in" data-if="games.size > 0">
+        <!-- I, L3 or the toolbar's first button hide it; the carousel then takes the whole width. -->
+        <div id="sheet" class="slide-in" data-if="games.size > 0" data-class-off="sheet_off" data-class-gone="sheet_gone">
             <div class="name title">{{ current.name }}</div>
             <div class="tags">
                 <span class="tag" data-for="g : sheet.genres">{{ g.text }}</span>
@@ -80,6 +81,10 @@
         <div id="main">
             <!-- Toolbar: filters and collections, sort, carousel / grid, dice, counter. -->
             <div id="toolbar" class="rise">
+                <!-- Hides or shows the info panel on the left (I, L3). -->
+                <span class="pill sheet-toggle" data-if="games.size > 0" data-event-click="toggle_sheet()">
+                    <span class="icon alone i-chevron-left" data-if="!sheet_off"></span><span class="icon alone i-chevron-right" data-if="sheet_off"></span>
+                </span>
                 <div class="seg">
                     <span class="opt" data-class-on="filter == 'all'" data-event-click="set_filter('all')">home.all</span>
                     <span class="opt" data-class-on="filter == 'favorites'" data-event-click="set_filter('favorites')">home.favorites</span>

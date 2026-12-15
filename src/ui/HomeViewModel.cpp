@@ -102,6 +102,10 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("picked", &picked_);
     ctor.Bind("toast", &toast_);
     ctor.Bind("retro", &retro_);
+    ctor.Bind("sheet_off", &sheetOff_);
+    ctor.Bind("sheet_gone", &sheetGone_);
+    ctor.BindEventCallback("toggle_sheet",
+                           [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { toggleSheet(); });
     ctor.Bind("activity", &activity_);
     ctor.Bind("fast", &fast_);
     ctor.RegisterArray<std::vector<GameCardVM>>();
@@ -341,6 +345,53 @@ void HomeViewModel::showCurrentColour(float seconds) {
 
 std::string HomeViewModel::currentBackdrop() const {
     return backdropOn_ && bannerLookup_ && !current_.id.empty() ? bannerLookup_(current_.id) : std::string();
+}
+
+void HomeViewModel::setSheetShown(bool shown) {
+    ++sheetTicket_;
+    sheetOff_ = !shown;
+    sheetGone_ = !shown;
+    if (model_) {
+        model_.DirtyVariable("sheet_off");
+        model_.DirtyVariable("sheet_gone");
+    }
+}
+
+// The panel's slide in home.rcss (#sheet transition), in seconds.
+constexpr float kSheetSlide = 0.35F;
+
+void HomeViewModel::toggleSheet() {
+    const bool hide = !sheetOff_;
+    if (saveSheet_) {
+        saveSheet_(!hide);
+    }
+    if (view_ == nullptr || !model_) {
+        setSheetShown(!hide);
+        return;
+    }
+    const int ticket = ++sheetTicket_;
+    if (hide) {
+        // It slides out first, then leaves the layout (the controller can no longer reach it).
+        sheetOff_ = true;
+        model_.DirtyVariable("sheet_off");
+        view_->later(kSheetSlide, [this, ticket] {
+            if (ticket == sheetTicket_) {
+                sheetGone_ = true;
+                model_.DirtyVariable("sheet_gone");
+            }
+        });
+    } else {
+        // Back in the layout, still outside; slid in on the next frame (a transition needs a
+        // starting place that was laid out).
+        sheetGone_ = false;
+        model_.DirtyVariable("sheet_gone");
+        view_->later(0.02F, [this, ticket] {
+            if (ticket == sheetTicket_) {
+                sheetOff_ = false;
+                model_.DirtyVariable("sheet_off");
+            }
+        });
+    }
 }
 
 void HomeViewModel::setBackdropEnabled(bool on) {
@@ -779,6 +830,11 @@ void HomeViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
             rollDice();
         }
         break;
+    case Rml::Input::KI_I:
+        if (!searchOpen_) { // while searching, I is a letter of the query
+            toggleSheet();
+        }
+        break;
     case Rml::Input::KI_ESCAPE: closeSortMenu(); break;
     case Rml::Input::KI_LEFT: repeatMove(-1); break;
     case Rml::Input::KI_RIGHT: repeatMove(+1); break;
@@ -843,9 +899,9 @@ void HomeViewModel::onTextInput(Rml::DataModelHandle, Rml::Event&, const Rml::Va
         return;
     }
     // A letter (with or without accent) jumps to a game. "v" is kept for carousel/grid,
-    // "r" for the dice.
+    // "r" for the dice, "i" for the info panel.
     const std::string letter = foldForSearch(text);
-    if (letter.size() != 1 || letter[0] < 'a' || letter[0] > 'z' || letter == "v" || letter == "r") {
+    if (letter.size() != 1 || letter[0] < 'a' || letter[0] > 'z' || letter == "v" || letter == "r" || letter == "i") {
         return;
     }
     // In the middle of the Konami code, B and A belong to the code, not to the letter jump.
