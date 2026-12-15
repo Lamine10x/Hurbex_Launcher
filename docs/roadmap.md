@@ -69,6 +69,9 @@ with accents, spaces, non-Latin characters, network drives.
   DS4Windows; navigation on every screen, the PS / Guide button brings Hurbex to the front,
   controller hints, the controllers and their battery in the header. Hurbex only reads the
   controllers while it is in front or waiting; it stops during a game.
+  Also in 1.0.1 (released 2026-12-15): the selected game's picture behind Home (chosen per game:
+  banner, cover, own picture or none), Home's info panel that can be hidden, covers without the
+  game's name, Home back to 60 fps on the reference PC; the menu music is put aside.
 - **1.0.2 — Controller bridge for games** (optional): a PlayStation or other controller seen by
   games as an Xbox controller, without DS4Windows, through a virtual controller driver
   (ViGEmBus or its successor; administrator rights once, only if the player turns it on).
@@ -384,7 +387,7 @@ Each block will become a version (v2.1, v2.2…), in the order chosen at that ti
 - **Wishlist and recommendations**: games to watch, availability (a link arrives in the
   Catalogue), recommendations by genre, notifications on conditions.
 - **Cloud saves** (below).
-- **Others**: TV mode (controllers came in 1.0.1), library import, F12 screenshots, full artwork (banner, logo),
+- **Others**: TV mode (controllers came in 1.0.1), library import, F12 screenshots, full artwork (logo; the banner behind Home came in 1.0.1),
   donations.
 - **Beyond PC games** (leads, not priorities): software library, media.
 

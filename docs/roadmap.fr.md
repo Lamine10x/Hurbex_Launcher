@@ -74,6 +74,10 @@ ciblés : chemins avec accents, espaces, caractères non latins, disques réseau
   la fois, sans DS4Windows ; navigation sur tous les écrans, le bouton PS / Guide ramène Hurbex
   au premier plan, raccourcis manette, les manettes et leur batterie dans l'en-tête. Hurbex ne lit
   les manettes que quand il est devant ou en attente ; il s'arrête pendant une partie.
+  Aussi dans la 1.0.1 (sortie le 2026-12-15) : l'image du jeu sélectionné derrière l'accueil
+  (choisie par jeu : bannière, jaquette, image à soi ou aucune), le panneau d'infos de l'accueil
+  qui se masque, les jaquettes sans le nom du jeu, l'accueil revenu à 60 images/s sur le PC de
+  référence ; la musique du menu est mise de côté.
 - **1.0.2 — Pont manette pour les jeux** (optionnel) : une manette PlayStation ou autre vue par les
   jeux comme une manette Xbox, sans DS4Windows, grâce à un pilote de manette virtuelle (ViGEmBus
   ou son successeur ; droits administrateur une fois, seulement si le joueur l'active). Jamais
@@ -399,7 +403,7 @@ Chaque bloc deviendra une version (v2.1, v2.2…), dans l'ordre choisi à ce mom
   Catalogue), recommandations selon les genres, notifications sous conditions.
 - **Sauvegardes cloud** (ci-dessous).
 - **Autres** : mode TV (les manettes sont arrivées en 1.0.1), import de la bibliothèque, captures F12, images complètes
-  (bannière, logo), dons.
+  (logo ; la bannière derrière l'accueil est arrivée en 1.0.1), dons.
 - **Au-delà des jeux PC** (des pistes, pas des priorités) : bibliothèque de logiciels, médias.
 
 ### Sauvegardes cloud

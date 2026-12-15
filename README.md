@@ -32,7 +32,7 @@ across all of them. Hurbex brings them together:
 - **Stays out of the way**: no frame drawn when nothing moves, and Hurbex goes to sleep (almost
   no memory, GPU released) while you play.
 - **Makes your library beautiful**: covers, banners and descriptions from official sources,
-  backgrounds in the colours of each game, a 3D carousel or a grid, collections, favorites.
+  the selected game's picture behind Home, a 3D carousel or a grid, collections, favorites.
 - **Remembers your games**: playtime, sessions, "where I was" notes, statistics, a profile with
   levels and badges, and a picture of it to share.
 - **Protects your saves**: a copy after each session, and a safety copy before any restore.
@@ -114,7 +114,7 @@ Hurbex is free software under the [MIT licence](LICENSE).
 
 - Fonts: Anybody, Rubik and Oxanium (SIL Open Font License), in `assets/fonts`.
 - Interface sounds: Kenney and Lokif (CC0) and Hurbex's own, listed in `assets/sfx/LICENCES.md`.
-- Menu music: "Horizon Menu" by Touré Lamine (MIT, with the project), in `assets/music/LICENCES.md`.
+- Menu music (put aside for now, not played): "Horizon Menu" by Touré Lamine (MIT, with the project), in `assets/music/LICENCES.md`.
 - Game information and pictures: the Steam store, IGDB and SteamGridDB, through their official APIs.
 - The interface engine RmlUi (MIT) and its official Win32 / DirectX 11 backend.
 

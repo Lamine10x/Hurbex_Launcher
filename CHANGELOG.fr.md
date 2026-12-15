@@ -6,7 +6,7 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com) ; les versions suivent le
 [versionnage sémantique](https://semver.org/lang/fr/).
 
-## 1.0.1 — pas encore sortie
+## 1.0.1 — 2026-12-15
 
 ### Ajouté
 - Manettes : Xbox, PlayStation (DualShock 4, DualSense), Nintendo (Switch Pro, Joy-Con) et la
@@ -19,9 +19,24 @@ Ce qui change dans chaque version d'Hurbex, pour les joueurs. Format inspiré de
 - Les raccourcis sous les jeux montrent les boutons de la manette utilisée.
 - Les manettes connectées dans l'en-tête, avec leur batterie ; une notification quand l'une est faible.
 - Merci à Lamine10x, dont la fork d'Hurbex a montré le chemin pour le déplacement du focus et le défilement.
+- L'image du jeu sélectionné derrière l'accueil, nette, en fondu d'un jeu à l'autre ; un
+  interrupteur dans Paramètres > Animations et sons. Dans « Modifier les visuels », chaque jeu choisit la
+  sienne : sa bannière, sa jaquette, une image du PC ou aucune.
+- Le panneau d'infos de l'accueil se masque et se réaffiche (touche I, L3 sur une manette ou le
+  bouton de la barre d'outils) ; les jeux prennent alors toute la largeur. Affiché par défaut, le
+  choix est retenu.
+
+### Modifié
+- Les jaquettes montrent seulement leur image, sans le nom du jeu, sur l'accueil, la fiche du jeu
+  et le profil ; le nom reste sur les jeux qui n'ont pas encore de jaquette. Le reflet sous le
+  carrousel est la jaquette à l'envers.
 
 ### Corrigé
+- L'accueil est de nouveau fluide (60 images/s) sur les PC modestes.
 - README : la commande pour essayer Hurbex avec de faux jeux est `--demo`.
+
+### Retiré
+- La musique du menu est mise de côté pour l'instant : son interrupteur n'est plus dans les Paramètres.
 
 ## 1.0.0 — 2026-12-05
 

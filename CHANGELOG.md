@@ -5,7 +5,7 @@
 What changes in each version of Hurbex, for players. Format inspired by
 [Keep a Changelog](https://keepachangelog.com); versions follow [Semantic Versioning](https://semver.org).
 
-## 1.0.1 — unreleased
+## 1.0.1 — 2026-12-15
 
 ### Added
 - Controllers: Xbox, PlayStation (DualShock 4, DualSense), Nintendo (Switch Pro, Joy-Con) and most
@@ -17,9 +17,23 @@ What changes in each version of Hurbex, for players. Format inspired by
 - The shortcut hints under the games show the buttons of the controller in use.
 - The connected controllers in the header, with their battery; a notification when one is low.
 - Thanks to Lamine10x, whose fork of Hurbex showed the way for the focus moves and scrolling.
+- The selected game's picture behind Home, sharp and fading from one game to the next; a switch
+  in Settings > Animations and sounds. In "Edit the visuals", each game chooses its own: its banner, its cover, a
+  picture from the PC or none.
+- Home's info panel can be hidden and shown again (I key, L3 on a controller, or the button in the
+  toolbar); the games then take the whole width. Shown by default, the choice is remembered.
+
+### Changed
+- Covers show only their picture, without the game's name, on Home, the game page and the
+  profile; the name stays on games that have no cover yet. The reflection under the carousel is
+  the cover upside down.
 
 ### Fixed
+- Home is smooth again (60 fps) on modest PCs.
 - README: the command to try Hurbex with fake games is `--demo`.
+
+### Removed
+- The menu music is put aside for now: its switch is no longer in Settings.
 
 ## 1.0.0 — 2026-12-05
 

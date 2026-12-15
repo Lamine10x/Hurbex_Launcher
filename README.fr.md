@@ -32,7 +32,7 @@ entre tous. Hurbex les réunit :
 - **Se fait oublier** : aucune image dessinée quand rien ne bouge, et Hurbex se met en veille
   (presque plus de mémoire, GPU libéré) pendant que tu joues.
 - **Rend ta bibliothèque belle** : jaquettes, bannières et descriptions de sources officielles,
-  fonds aux couleurs de chaque jeu, carrousel 3D ou grille, collections, favoris.
+  l'image du jeu sélectionné derrière l'accueil, carrousel 3D ou grille, collections, favoris.
 - **Se souvient de tes jeux** : temps de jeu, sessions, notes « Où j'en étais », statistiques, un
   profil avec niveaux et badges, et une image à partager.
 - **Protège tes sauvegardes** : une copie après chaque session, et une copie de sécurité avant
@@ -117,7 +117,7 @@ Hurbex est un logiciel libre sous [licence MIT](LICENSE).
 
 - Polices : Anybody, Rubik et Oxanium (SIL Open Font License), dans `assets/fonts`.
 - Sons d'interface : Kenney et Lokif (CC0) et ceux d'Hurbex, listés dans `assets/sfx/LICENCES.md`.
-- Musique du menu : « Horizon Menu » de Touré Lamine (MIT, avec le projet), dans `assets/music/LICENCES.md`.
+- Musique du menu (mise de côté pour l'instant, pas jouée) : « Horizon Menu » de Touré Lamine (MIT, avec le projet), dans `assets/music/LICENCES.md`.
 - Infos et images des jeux : la boutique Steam, IGDB et SteamGridDB, par leurs API officielles.
 - Le moteur d'interface RmlUi (MIT) et son backend officiel Win32 / DirectX 11.
 
