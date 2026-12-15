@@ -466,6 +466,8 @@
     "sounds_help": "Clics, carrousel, lancement, notifications.",
     "music": "Musique du menu",
     "music_help": "Une ambiance douce en fond, coupée pendant un jeu. Désactivée au départ.",
+    "home_backdrop": "Image du jeu en fond de l’accueil",
+    "home_backdrop_help": "La bannière du jeu sélectionné, en arrière-plan. Désactivé : seulement la couleur de sa jaquette.",
     "language": "LANGUE",
     "lang_fr": "Français",
     "lang_en": "English",

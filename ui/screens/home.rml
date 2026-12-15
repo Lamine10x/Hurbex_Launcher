@@ -13,7 +13,13 @@
       data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'"
       data-class-settling="settling" data-class-retro="retro" data-class-fast="fast">
     <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
-    <div id="ambient"><div id="ambient-shade"></div></div>
+    <!-- Behind everything: the game's colour, its banner (two layers that take turns, Backdrop.h)
+         with a shade on the left and at the bottom, then the vignette. -->
+    <div id="ambient">
+        <div class="backdrop" id="backdrop-0"><div class="backdrop-shade"></div></div>
+        <div class="backdrop" id="backdrop-1"><div class="backdrop-shade"></div></div>
+        <div id="ambient-shade"></div>
+    </div>
 
     <!-- Difficult case: empty library (mockup screen Etats). -->
     <div id="empty" data-if="games.size == 0 && query == '' && filter == 'all'">

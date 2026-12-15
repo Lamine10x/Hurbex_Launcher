@@ -7,6 +7,7 @@
 // HomeViewModel calls it through the IHomeView interface, so the view-model
 // stays independent from the elements of home.rml.
 
+#include "hurbex/ui/Backdrop.h"
 #include "hurbex/ui/HomeViewModel.h"
 
 #include <RmlUi/Core/EventListener.h>
@@ -30,6 +31,7 @@ public:
     HomeView& operator=(const HomeView&) = delete;
 
     void showAmbient(Rgb colour, float seconds) override;
+    void showBackdrop(const std::string& bannerUtf8, float seconds) override;
     void revealSelected() override;
     void focusSearch(bool focus) override;
     void focusNewCollection() override;
@@ -62,6 +64,8 @@ private:
     };
     std::vector<Timed> timed_; // kept in time order
     float cardsScale_ = 0;      // scale last given to the carousel (#cards)
+    BackdropLayers backdrop_;   // which of #backdrop-0 / #backdrop-1 shows the banner (Backdrop.h)
+    void settleBackdrop(int layer);
     void fitCarousel();
     // Toolbar on one line: hides the dice's label and the counter when it would wrap.
     bool fitToolbar(); // true when it changed the toolbar

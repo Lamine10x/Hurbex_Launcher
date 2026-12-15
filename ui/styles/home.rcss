@@ -11,6 +11,18 @@
 }
 /* Pre-drawn vignette image, stretched (scripts/make_ui_images.py): a full-screen radial-gradient
    halved the frame rate on a modest graphics chip (bench/README.md). */
+/* The banner of the selected game (mockup screen LogoKeyArt): HomeView sets its picture and fades
+   it in. The shade (pre-drawn, scripts/make_ui_images.py) keeps the sheet and the hints readable. */
+.backdrop {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    opacity: 0;
+}
+.backdrop-shade {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    decorator: image(../../assets/images/backdrop-shade.tga fill);
+}
 #ambient-shade {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;

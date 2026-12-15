@@ -446,6 +446,13 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         return tint ? std::optional<hurbex::Rgb>(hurbex::Rgb{tint->r, tint->g, tint->b}) : std::nullopt;
     };
     home.setTintLookup(tintOf);
+    // The banner of the selected game behind Home (the one chosen in "Edit the visuals", else the
+    // downloaded one), unless the player turned it off (Settings > Look).
+    home.setBannerLookup([&covers](const hurbex::GameId& id) {
+        const auto file = covers.banner(id);
+        return file ? hurbex::pathToUtf8(*file) : std::string();
+    });
+    home.setBackdropEnabled(keys::readSwitch(settingOf(keys::kHomeBackdrop), true));
     bool coverRetryPending = false;
 
     // Covers from SteamGridDB, through the Supabase function that keeps the API key
@@ -882,6 +889,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             sounds.playMusic(kMenuMusic);
         }
     };
+    settingsActions.applyHomeBackdrop = [&home](bool on) { home.setBackdropEnabled(on); };
     settingsActions.applySleep = [&sleepPolicy](bool on) { sleepPolicy.setEnabled(on); };
     settingsActions.applyCloseLauncher = [&app](bool on) { app.launch->setSettings({.closeLauncherAfterGame = on}); };
     settingsActions.applyFolders = [&app](const std::vector<std::string>& folders) {

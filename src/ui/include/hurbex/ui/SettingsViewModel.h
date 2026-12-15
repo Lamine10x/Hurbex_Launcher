@@ -28,6 +28,7 @@ struct SettingsActions {
     std::function<void(InterfaceSize)> applyInterfaceSize;
     std::function<void(bool on, int volume)> applySounds;
     std::function<void(bool on)> applyMusic;
+    std::function<void(bool on)> applyHomeBackdrop;
     std::function<void(bool on)> applySleep;
     std::function<void(bool on)> applyCloseLauncher;
     std::function<void(const std::vector<std::string>&)> applyFolders; // UTF-8 paths
@@ -109,7 +110,7 @@ private:
 #else
     bool debugBuild_ = true;
 #endif
-    bool sounds_ = true, music_ = false, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
+    bool sounds_ = true, music_ = false, homeBackdrop_ = true, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
          metadataOnline_ = true, updateCheck_ = true, languageChanged_ = false;
     Rml::String version_;
     int volume_ = 50;

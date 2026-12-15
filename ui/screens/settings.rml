@@ -114,6 +114,10 @@
                     <span data-class-active="animations == 'none'" data-event-click="set_animations('none')">settings.anim_none</span>
                 </div>
                 <div class="muted small spaced">settings.animations_help</div>
+                <div class="switch-row" data-event-click="toggle('home_backdrop')">
+                    <div class="grow"><div>settings.home_backdrop</div><div class="muted small">settings.home_backdrop_help</div></div>
+                    <span class="switch" data-class-on="home_backdrop"><span class="knob"></span></span>
+                </div>
                 <div class="switch-row" data-event-click="toggle('sounds')">
                     <div class="grow"><div>settings.sounds</div><div class="muted small">settings.sounds_help</div></div>
                     <span class="switch" data-class-on="sounds"><span class="knob"></span></span>

@@ -315,6 +315,18 @@ void HomeViewModel::showCurrentColour(float seconds) {
     }
     shownColourOf_ = current_.id;
     view_->showAmbient(colorsFor(current_.id, tintLookup_ ? tintLookup_(current_.id) : std::nullopt).accent, seconds);
+    view_->showBackdrop(currentBackdrop(), seconds);
+}
+
+std::string HomeViewModel::currentBackdrop() const {
+    return backdropOn_ && bannerLookup_ && !current_.id.empty() ? bannerLookup_(current_.id) : std::string();
+}
+
+void HomeViewModel::setBackdropEnabled(bool on) {
+    backdropOn_ = on;
+    if (view_ != nullptr) {
+        view_->showBackdrop(currentBackdrop(), ambientSeconds(animationLevel_));
+    }
 }
 
 void HomeViewModel::onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {

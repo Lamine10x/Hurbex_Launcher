@@ -48,6 +48,13 @@ struct GameColors {
 // "#rrggbb", the format RCSS understands.
 [[nodiscard]] std::string toHex(Rgb colour);
 
+// A picture file as RCSS and RmlUi's texture list name it: forward slashes ("C:/covers/a.tga").
+// Rml::ReleaseTexture() needs this exact name to free the picture.
+[[nodiscard]] std::string rcssPicturePath(std::string fileUtf8);
+
+// RCSS decorator drawing a picture file over the whole box, cropped to fill it ("cover" fit).
+[[nodiscard]] std::string pictureDecorator(const std::string& fileUtf8);
+
 // RCSS decorator of a card: the game's colour gradient, or its cover file when the player
 // chose one (`coverUtf8` not empty), drawn to fill the card ("cover" fit), path in quotes.
 [[nodiscard]] std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8);

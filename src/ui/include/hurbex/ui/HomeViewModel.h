@@ -94,6 +94,9 @@ public:
     virtual ~IHomeView() = default;
     // The ambient background takes the colour of the selected game.
     virtual void showAmbient(Rgb colour, float seconds) = 0;
+    // The selected game's banner behind everything (mockup screen LogoKeyArt), faded in over
+    // `seconds`; "" = no picture (the colour alone).
+    virtual void showBackdrop(const std::string& bannerUtf8, float seconds) = 0;
     // Scrolls the grid so that the selected card is visible.
     virtual void revealSelected() = 0;
     // Gives (true) or removes (false) the keyboard focus to the search box.
@@ -158,6 +161,10 @@ public:
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
     // The tint of a game's cover (CoverTint.h): the ambient colour and the card reflection.
     void setTintLookup(std::function<std::optional<Rgb>(const GameId&)> lookup) { tintLookup_ = std::move(lookup); }
+    // The banner file of a game (UTF-8, "" when it has none): the picture behind Home.
+    void setBannerLookup(std::function<std::string(const GameId&)> lookup) { bannerLookup_ = std::move(lookup); }
+    // The "Game picture behind Home" setting (Settings > Look); on by default.
+    void setBackdropEnabled(bool on);
     // What Hurbex is busy with ("Scanning your games…"), shown in the toolbar; empty = nothing.
     void setActivity(const std::string& text);
     // For the controller (src/app): the game menu is open; the selected game is on the top row
@@ -266,6 +273,9 @@ private:
     std::function<void()> openShortcuts_;
     std::function<std::string(const GameId&)> coverLookup_;
     std::function<std::optional<Rgb>(const GameId&)> tintLookup_;
+    std::function<std::string(const GameId&)> bannerLookup_;
+    bool backdropOn_ = true;
+    [[nodiscard]] std::string currentBackdrop() const; // banner of the selected game, or "" 
     std::function<GameInfo(const GameId&)> infoLookup_;
     Rml::String activity_;
     // Held arrow key (repeatMove): time of the last move, fast motion on, and its end.

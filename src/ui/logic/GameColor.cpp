@@ -97,16 +97,18 @@ GameColors colorsFor(std::string_view gameId, const std::optional<Rgb>& tint) {
 
 std::string toHex(Rgb colour) { return std::format("#{:02x}{:02x}{:02x}", colour.r, colour.g, colour.b); }
 
-namespace {
-std::string rcssPath(std::string path) {
-    std::ranges::replace(path, '\\', '/'); // RCSS reads forward slashes
-    return path;
+std::string rcssPicturePath(std::string fileUtf8) {
+    std::ranges::replace(fileUtf8, '\\', '/'); // RCSS reads forward slashes
+    return fileUtf8;
 }
-} // namespace
+
+std::string pictureDecorator(const std::string& fileUtf8) {
+    return std::format("image(\"{}\" cover)", rcssPicturePath(fileUtf8));
+}
 
 std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8) {
     if (!coverUtf8.empty()) {
-        return std::format("image(\"{}\" cover)", rcssPath(coverUtf8));
+        return pictureDecorator(coverUtf8);
     }
     const GameColors colours = gameColors(gameId);
     return std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
@@ -116,7 +118,7 @@ std::string cardReflection(const std::string& coverUtf8, const GameColors& colou
     if (!coverUtf8.empty()) {
         // "cover" fills the width of the card; "center top" keeps the flipped image's top, which
         // is the bottom of the cover, so the reflection starts where the card meets the floor.
-        return std::format("image(\"{}\" flip-vertical cover center top)", rcssPath(coverUtf8));
+        return std::format("image(\"{}\" flip-vertical cover center top)", rcssPicturePath(coverUtf8));
     }
     const std::string deep = toHex(colours.deep);
     return std::format("vertical-gradient({}59 {}00)", deep, deep);

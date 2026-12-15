@@ -14,6 +14,9 @@ almost nothing. The RmlUi DX11 backend reads uncompressed 32-bit TGA only.
   linear-gradient(115deg, #ffffff00 38%, #ffffff33 46%, #ffffff0a 52%, #ffffff00 57%)), with the
   card's rounded corners. Two gradients on every card halved the frame rate on a full screen.
 - card-gloss.tga: the glass reflection alone, for the grid tiles (same gradient, 5:7 tile).
+- backdrop-shade.tga: what darkens the game's banner behind Home (mockup screen LogoKeyArt):
+  from the left (under the sheet) linear-gradient(90deg, #000000c7 0, #0000006b 26%, transparent 52%),
+  and from the bottom (under the hints) linear-gradient(transparent 62%, #000000a6).
 Made by the Hurbex project: same licence as the code (MIT).
 """
 import math
@@ -125,6 +128,25 @@ def card_gloss(width=136, height=190, radius=11):
     write_tga_rgba(os.path.join(HERE, 'card-gloss.tga'), width, height, rgba)
 
 
+def backdrop_shade(width=320, height=200):
+    bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]  # dither: no visible bands
+
+    def alpha(x, y):
+        u = (x + 0.5) / width
+        v = (y + 0.5) / height
+        if u <= 0.26:
+            left = 0.78 + (0.42 - 0.78) * u / 0.26
+        elif u <= 0.52:
+            left = 0.42 * (0.52 - u) / 0.26
+        else:
+            left = 0.0
+        bottom = 0.65 * max(0.0, (v - 0.62) / 0.38)
+        a = 1 - (1 - left) * (1 - bottom)  # one layer over the other
+        return a * 255 + (bayer[y % 4][x % 4] / 16 - 0.5)
+
+    write_tga(os.path.join(HERE, 'backdrop-shade.tga'), width, height, alpha)
+
+
 def scanlines(width=4, height=400):
     write_tga(os.path.join(HERE, 'scanlines.tga'), width, height, lambda x, y: 90 if y % 2 == 0 else 0)
 
@@ -135,4 +157,5 @@ if __name__ == '__main__':
     scanlines()
     card_glass()
     card_gloss()
+    backdrop_shade()
     print('ok')
