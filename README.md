@@ -65,7 +65,7 @@ across all of them. Hurbex brings them together:
 
 ## Download
 
-Hurbex **1.0**, as an open beta, is planned for **5 December 2026**. The installer will be on the
+The installer of the latest version is on the
 [Releases page](https://github.com/edyxem/Hurbex_Launcher/releases/latest).
 
 - Windows 10 or 11, 64-bit; a Direct3D 11 graphics chip (any PC from the last ten years).
