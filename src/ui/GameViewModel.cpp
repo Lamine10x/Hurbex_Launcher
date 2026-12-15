@@ -53,6 +53,7 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("name", &name_);
     ctor.Bind("platform", &platform_);
     ctor.Bind("art", &art_);
+    ctor.Bind("has_cover", &hasCover_);
     ctor.Bind("glow", &glow_);
     ctor.Bind("banner", &banner_);
     ctor.Bind("has_launcher", &hasLauncher_);
@@ -151,6 +152,7 @@ void GameViewModel::refresh() {
     platform_ = upperTag(tr_.tr("platform." + std::string(toKey(game_.platform))));
     const std::string cover = actions_.cover ? actions_.cover(game_.id) : std::string();
     art_ = cardDecorator(game_.id, cover);
+    hasCover_ = !cover.empty();
     // At the top: the game's banner when it has one; otherwise a glow in the colour of its cover
     // (or of the game itself when it has no cover).
     const std::string bannerFile = actions_.banner ? actions_.banner(game_.id) : std::string();

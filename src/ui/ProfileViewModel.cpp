@@ -69,6 +69,7 @@ bool ProfileViewModel::bind(Rml::Context& context) {
         s.RegisterMember("name", &ShowcaseVM::name);
         s.RegisterMember("caption", &ShowcaseVM::caption);
         s.RegisterMember("art", &ShowcaseVM::art);
+        s.RegisterMember("has_cover", &ShowcaseVM::hasCover);
     }
     ctor.RegisterArray<std::vector<ShowcaseVM>>();
     if (auto a = ctor.RegisterStruct<ActivityVM>()) {
@@ -191,10 +192,11 @@ void ProfileViewModel::refresh() {
     for (std::size_t i = 0; i < ranked.size() && i < 3; ++i) {
         const auto game = library_.find(ranked[i].first);
         // The game's cover when it has one, otherwise its colour gradient (as on the home screen).
+        const std::string cover = coverLookup_ ? coverLookup_(ranked[i].first) : std::string();
         showcase_.push_back({game ? game->name : ranked[i].first,
                              std::format("{} {} · {}", formatHours(ranked[i].second), units.hour,
                                          tr_.tr("profile.showcase_" + std::to_string(i))),
-                             cardDecorator(ranked[i].first, coverLookup_ ? coverLookup_(ranked[i].first) : std::string())});
+                             cardDecorator(ranked[i].first, cover), !cover.empty()});
     }
 
     // The band at the top: the banner of the most played game, else a gradient of its colour

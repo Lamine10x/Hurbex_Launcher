@@ -152,6 +152,7 @@ private:
     std::vector<Collection> collectionList_;
 
     // Bound data.
+    bool hasCover_ = false; // with a cover, the picture alone (no name written on it, as on Home)
     Rml::String name_, platform_, art_, hours_, lastPlayed_, folder_, size_, note_, tab_ = "overview", status_;
     Rml::String arguments_, saveFolder_;
     int sessionCount_ = 0;

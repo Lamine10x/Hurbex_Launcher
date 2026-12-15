@@ -20,7 +20,7 @@
         <div id="top">
             <div class="cover" data-style-decorator="art">
                 <div class="gloss"></div>
-                <div class="cover-name">{{ name }}</div>
+                <div class="cover-name" data-if="!has_cover">{{ name }}</div>
             </div>
             <div class="intro">
                 <div class="tags">

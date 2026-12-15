@@ -54,7 +54,7 @@
                     <div class="card" data-for="g : showcase" data-style-decorator="g.art">
                         <div class="shade"></div>
                         <div class="gloss"></div>
-                        <div class="card-name">{{ g.name }}</div>
+                        <div class="card-name" data-if="!g.has_cover">{{ g.name }}</div>
                         <div class="card-caption label">{{ g.caption }}</div>
                     </div>
                 </div>
