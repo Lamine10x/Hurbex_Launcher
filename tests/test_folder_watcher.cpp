@@ -7,6 +7,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <string>
 #include <thread>
 
 using namespace hurbex;
@@ -30,7 +31,16 @@ TEST_CASE("Folder watcher: a burst of changes gives one call") {
     std::atomic<int> calls{0};
     FolderWatcher watcher(200ms);
     watcher.watch({dir.path()}, [&calls] { ++calls; });
-    std::this_thread::sleep_for(50ms); // let the thread start watching
+    // The thread starts watching a little after watch() returns, later on a busy PC: create a
+    // new file (a name change; an edited file is not watched) until a first call shows it is
+    // watching, let that group end, then count from zero.
+    for (int i = 0; i < 20 && calls.load() == 0; ++i) {
+        dir.write("warm-up-" + std::to_string(i) + ".txt", "x");
+        waitFor(calls, 1, 500ms);
+    }
+    REQUIRE(calls.load() >= 1);
+    std::this_thread::sleep_for(400ms);
+    calls = 0;
 
     dir.write("New Game/game.exe", "MZ");    // a folder and a file
     dir.write("New Game/data/level1.pak", "x");
