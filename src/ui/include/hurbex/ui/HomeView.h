@@ -14,6 +14,7 @@
 
 #include <RmlUi/Core/Types.h>
 
+#include <cstdint>
 #include <functional>
 #include <vector>
 
@@ -66,6 +67,9 @@ private:
     float cardsScale_ = 0;      // scale last given to the carousel (#cards)
     BackdropLayers backdrop_;   // which of #backdrop-0 / #backdrop-1 shows the banner (Backdrop.h)
     void settleBackdrop(int layer);
+    // The game's colour and the vignette, or the banner's shade (home.rml): only what is seen.
+    void showBehindBanner(bool banner, float seconds);
+    std::uint64_t behindChanges_ = 0; // a later change cancels the end of an earlier one
     void fitCarousel();
     // Toolbar on one line: hides the dice's label and the counter when it would wrap.
     bool fitToolbar(); // true when it changed the toolbar

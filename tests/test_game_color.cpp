@@ -117,6 +117,11 @@ TEST_CASE("Card reflection: the cover's reflection file, else the game's dark co
 TEST_CASE("Home background: a sharp copy at the top across the width, anything else fills") {
     CHECK(backdropDecorator("C:\\covers\\backdrop-a.jpg") == "image(\"C:/covers/backdrop-a.jpg\" contain center top)");
     CHECK(backdropDecorator("C:\\covers\\soft-a.tga") == "image(\"C:/covers/soft-a.tga\" cover)");
+    // Only the sharp copy leaves the rest of the window black (home.rcss, .backdrop.contain).
+    CHECK(backdropFillsWidth("C:/covers/backdrop-a.jpg"));
+    CHECK(backdropFillsWidth("C:/covers/backdrop-a.JPG"));
+    CHECK_FALSE(backdropFillsWidth("C:/covers/soft-a.tga"));
+    CHECK_FALSE(backdropFillsWidth(".jpg"));
 }
 
 TEST_CASE("Format: capital tags keep the accents") {

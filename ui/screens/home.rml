@@ -12,13 +12,15 @@
       data-event-textinput="text_input(ev.text)"
       data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'"
       data-class-settling="settling" data-class-retro="retro" data-class-fast="fast">
-    <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
-    <!-- Behind everything: the game's colour, its banner (two layers that take turns, Backdrop.h)
-         with a shade on the left and at the bottom, then the vignette. -->
+    <!-- Behind everything (HomeView): the colour of the selected game under the vignette; or,
+         once it has faded in, its banner (two layers that take turns, Backdrop.h) under one
+         pre-drawn shade. The colour and the vignette are hidden behind a banner: not drawn. -->
     <div id="ambient">
-        <div class="backdrop" id="backdrop-0"><div class="backdrop-shade"></div></div>
-        <div class="backdrop" id="backdrop-1"><div class="backdrop-shade"></div></div>
+        <div id="ambient-colour"></div>
+        <div class="backdrop" id="backdrop-0"><div class="backdrop-floor"></div></div>
+        <div class="backdrop" id="backdrop-1"><div class="backdrop-floor"></div></div>
         <div id="ambient-shade"></div>
+        <div id="backdrop-shade"></div>
     </div>
 
     <!-- Difficult case: empty library (mockup screen Etats). -->

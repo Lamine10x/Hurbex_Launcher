@@ -25,8 +25,14 @@ namespace {
 // Opacity of the ambient glow (0-255). The shade on top of it (home.rcss) keeps
 // the edges black, so the screen stays mostly black and white.
 constexpr Rml::byte kAmbientAlpha = 150;
-// Opacity of the banner behind Home: seen, but quieter than the covers (mockup screen LogoKeyArt).
-constexpr float kBackdropOpacity = 0.72F;
+// Show (`visible`) or hide an element of Home's background. Hidden, RmlUi does not draw it: at
+// opacity 0 it still would, and each of those full-screen layers costs about 2 ms per frame on a
+// modest graphics chip (bench/README.md).
+void setShown(Rml::Element* element, bool visible) {
+    if (element != nullptr) {
+        element->SetProperty("visibility", visible ? "visible" : "hidden");
+    }
+}
 
 void fadeTo(Rml::Element& layer, float opacity, float seconds) {
     const Rml::Property target(opacity, Rml::Unit::NUMBER);
@@ -284,7 +290,7 @@ void HomeView::glide() {
 }
 
 void HomeView::showAmbient(Rgb colour, float seconds) {
-    Rml::Element* ambient = document_.GetElementById("ambient");
+    Rml::Element* ambient = document_.GetElementById("ambient-colour");
     if (ambient == nullptr) {
         return;
     }
@@ -298,22 +304,70 @@ void HomeView::showAmbient(Rgb colour, float seconds) {
 }
 
 void HomeView::showBackdrop(const std::string& bannerUtf8, float seconds) {
+    const bool bannerBefore = backdrop_.front() >= 0;
+    const std::string fileBefore[2] = {backdrop_.file(0), backdrop_.file(1)};
     // RmlUi names a picture by the path written in the decorator (forward slashes): the same name
     // frees it later (settleBackdrop).
     const BackdropChange change = backdrop_.show(bannerUtf8.empty() ? std::string() : rcssPicturePath(bannerUtf8));
     if (change.show >= 0) {
         if (Rml::Element* layer = document_.GetElementById(std::format("backdrop-{}", change.show))) {
-            layer->SetProperty("decorator", backdropDecorator(change.file));
-            fadeTo(*layer, kBackdropOpacity, seconds);
+            if (fileBefore[change.show] != change.file) {
+                // A new picture on this layer: it fades in from nothing (a layer coming back keeps
+                // its picture and goes on from where its fade stopped).
+                layer->SetProperty(Rml::PropertyId::Opacity, Rml::Property(0.0F, Rml::Unit::NUMBER));
+                layer->SetProperty("decorator", backdropDecorator(change.file));
+                layer->SetClass("contain", backdropFillsWidth(change.file));
+            }
+            layer->SetClass("front", true);
+            setShown(layer, true);
+            // Opaque: the shade over it (#backdrop-shade) dims it.
+            fadeTo(*layer, 1.0F, seconds);
         }
     }
     if (change.hide >= 0) {
         if (Rml::Element* layer = document_.GetElementById(std::format("backdrop-{}", change.hide))) {
-            fadeTo(*layer, 0.0F, seconds);
-            // Near the end of the fade (cubic: almost invisible by then), so that it runs on one of
-            // the fade's own frames: no frame is drawn once nothing moves.
+            layer->SetClass("front", false);
+            if (change.show < 0) {
+                fadeTo(*layer, 0.0F, seconds); // no banner any more: the colour shows again
+            } // else: it stays as it is, under the new banner fading in over it
+            // Near the end of the fade (cubic: almost done by then), so that it runs on one of the
+            // fade's own frames: no frame is drawn once nothing moves.
             later(seconds * 0.9F, [this, hidden = change.hide] { settleBackdrop(hidden); });
         }
+    }
+    const bool bannerAfter = backdrop_.front() >= 0;
+    if (bannerAfter != bannerBefore) {
+        showBehindBanner(bannerAfter, seconds);
+    }
+}
+
+void HomeView::showBehindBanner(bool banner, float seconds) {
+    // With a banner: its shade fades in while the vignette fades out, then the colour and the
+    // vignette, hidden behind the banner, are no longer drawn. Without one: the other way round.
+    Rml::Element* colour = document_.GetElementById("ambient-colour");
+    Rml::Element* vignette = document_.GetElementById("ambient-shade");
+    Rml::Element* shade = document_.GetElementById("backdrop-shade");
+    if (vignette == nullptr || shade == nullptr) {
+        return;
+    }
+    const std::uint64_t change = ++behindChanges_;
+    setShown(colour, true);
+    setShown(vignette, true);
+    setShown(shade, true);
+    fadeTo(*shade, banner ? 1.0F : 0.0F, seconds);
+    fadeTo(*vignette, banner ? 0.0F : 1.0F, seconds);
+    const auto settle = [this, banner, change, colour, vignette, shade] {
+        if (change != behindChanges_) {
+            return; // changed again meanwhile
+        }
+        setShown(colour, !banner);
+        setShown(vignette, !banner);
+        setShown(shade, banner);
+    };
+    if (seconds <= 0.0F) {
+        settle();
+    } else {
+        later(seconds * 0.9F, settle);
     }
 }
 
@@ -325,6 +379,8 @@ void HomeView::settleBackdrop(int layer) {
     if (Rml::Element* element = document_.GetElementById(std::format("backdrop-{}", layer))) {
         element->SetProperty(Rml::PropertyId::Opacity, Rml::Property(0.0F, Rml::Unit::NUMBER));
         element->RemoveProperty(Rml::PropertyId::Decorator);
+        element->SetClass("contain", false);
+        setShown(element, false); // RmlUi would still draw it, at opacity 0, every frame
     }
     if (!freed->empty()) {
         Rml::ReleaseTexture(*freed); // a banner is about 2 MB of graphics memory: never keep them all

@@ -1,35 +1,56 @@
 /* Home screen: summary sheet, toolbar, 3D carousel or grid, hints.
    Sizes, colours and timings come from mockup screen Main (1440 x 900 mockup). */
 
-/* Ambient background: a glow in the colour of the selected game, behind everything.
-   Its background-color is animated by HomeView (600 ms); the shade keeps the edges black. */
+/* Behind everything (home.rml). Every layer here covers the whole window, and on a modest
+   graphics chip each one costs about 2 ms per frame (bench/README.md): HomeView shows only the
+   ones that can be seen, and RmlUi still draws an element at opacity 0, hence "visibility". */
 #ambient {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     z-index: -1;
+}
+/* A glow in the colour of the selected game: its background-color is animated by HomeView. */
+#ambient-colour {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
     background-color: #000;
 }
-/* Pre-drawn vignette image, stretched (scripts/make_ui_images.py): a full-screen radial-gradient
-   halved the frame rate on a modest graphics chip (bench/README.md). */
 /* The banner of the selected game (mockup screen LogoKeyArt): HomeView sets its picture and fades
-   it in. The shade (pre-drawn, scripts/make_ui_images.py) keeps the sheet and the hints readable. */
+   it in, fully opaque; #backdrop-shade darkens it. The layer fading in is in front (.front). */
 .backdrop {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     opacity: 0;
-    /* Under a banner shown across the window's width (2:1, its bottom already faded to black):
-       the rest of the window is black too, so no edge shows (GameColor.h, backdropDecorator). */
+    visibility: hidden;
+    z-index: 0;
+}
+.backdrop.front { z-index: 1; }
+/* Under a banner shown across the window's width (.contain: 2:1, at the top, its bottom already
+   faded to black, GameColor.h): the rest of the window is black, without a full-screen layer. */
+.backdrop-floor {
+    display: none;
+    position: absolute;
+    top: 50vw; right: 0; bottom: 0; left: 0;
     background-color: #000;
 }
-.backdrop-shade {
-    position: absolute;
-    top: 0; right: 0; bottom: 0; left: 0;
-    decorator: image(../../assets/images/backdrop-shade.tga fill);
-}
+.backdrop.contain .backdrop-floor { display: block; }
+/* Pre-drawn vignette image, stretched (scripts/make_ui_images.py): a full-screen radial-gradient
+   halved the frame rate on a modest graphics chip (bench/README.md). */
 #ambient-shade {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
+    z-index: 2;
     decorator: image(../../assets/images/ambient-vignette.tga fill);
+}
+/* Over a banner, in one pre-drawn picture: the banner dimmed, the shade on the left and at the
+   bottom (the sheet and the hints stay readable) and the vignette (scripts/make_ui_images.py). */
+#backdrop-shade {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    z-index: 2;
+    opacity: 0;
+    visibility: hidden;
+    decorator: image(../../assets/images/backdrop-shade.tga fill);
 }
 
 /* Below the header (its own document, 70 dp high): the sheet on the left, the rest on the right. */

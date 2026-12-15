@@ -106,10 +106,13 @@ std::string pictureDecorator(const std::string& fileUtf8) {
     return std::format("image(\"{}\" cover)", rcssPicturePath(fileUtf8));
 }
 
+bool backdropFillsWidth(const std::string& fileUtf8) {
+    return fileUtf8.size() > 4 && (fileUtf8.ends_with(".jpg") || fileUtf8.ends_with(".JPG"));
+}
+
 std::string backdropDecorator(const std::string& fileUtf8) {
     const std::string path = rcssPicturePath(fileUtf8);
-    const bool sharp = path.size() > 4 && (path.ends_with(".jpg") || path.ends_with(".JPG"));
-    return std::format("image(\"{}\" {})", path, sharp ? "contain center top" : "cover");
+    return std::format("image(\"{}\" {})", path, backdropFillsWidth(path) ? "contain center top" : "cover");
 }
 
 std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8) {

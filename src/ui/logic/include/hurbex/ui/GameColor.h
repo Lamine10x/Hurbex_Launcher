@@ -63,6 +63,8 @@ struct GameColors {
 // faded to black, ICoverImages::makeBackdrop): as wide as the window, at its top ("contain"),
 // black under it (home.rcss). Any other file (the cover softened, an older banner): fills it.
 [[nodiscard]] std::string backdropDecorator(const std::string& fileUtf8);
+// True for such a sharp copy: drawn across the window's width only, the rest left black.
+[[nodiscard]] bool backdropFillsWidth(const std::string& fileUtf8);
 
 // RCSS decorator of a card's reflection on the floor (mockup screen Main): with a cover, its
 // reflection drawn in advance (`reflectionUtf8`, CoverReflection.h: upside down, already fading
