@@ -42,7 +42,10 @@ public:
 		}
 
 		// Load the file through stb_image
-		texture_data = stbi_load_from_file((FILE*)file_handle, &texture_width, &texture_height, &num_channels, 0);
+		// Hurbex: always 4 channels (RGBA). The official backend asked for the file's own count, so a
+		// JPEG (3 channels, the backgrounds behind Home) was drawn as garbage.
+		texture_data = stbi_load_from_file((FILE*)file_handle, &texture_width, &texture_height, &num_channels, 4);
+		num_channels = 4;
 		// Hurbex: the file is read whole, close it now. The official backend never closed it, so every
 		// picture shown stayed open (and could not be deleted or replaced) until Hurbex closed.
 		file_interface->Close(file_handle);

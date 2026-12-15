@@ -118,7 +118,7 @@ The Version column says when a requirement arrives.
 | F-BI-08 | Hide a game with "Undo" for 5 s | v1 |
 | F-BI-09 | Cards tilt towards the cursor with a reflection; cards can be moved, the order is kept | v1 |
 | F-BI-10 | "I don't know what to play" dice (R) | v1 |
-| F-BI-11 | Ambient background in the colours of the cover | v1 |
+| F-BI-11 | Ambient background in the colours of the cover, with the selected game's picture behind it (banner by default) | v1 |
 | F-BI-12 | Shortcut bar: Play, right click, search, link to all shortcuts | v1 |
 | F-BI-13 | Column of online friends | v1.1 |
 
@@ -157,7 +157,7 @@ The Version column says when a requirement arrives.
 | F-FI-02 | Sessions tab: last sessions with duration and FPS, average FPS, 1 % low, average and longest session | v1 |
 | F-FI-03 | Properties tab: executable, renderer, resolution, arguments, launch mode, administrator, fullscreen optimizations, compatibility, scripts before and after, "before launching" (Do not disturb, HUD), hide, verify, uninstall | v1 |
 | F-FI-04 | Saves tab: copy after each session, manual copy, confirmed restore with a safety copy first, keep 5, 10 or 20 copies | v1 |
-| F-FI-05 | Edit the page: displayed name, cover, banner among several proposals or an imported picture, genres | v1 |
+| F-FI-05 | Edit the page: displayed name, cover, banner among several proposals or an imported picture, genres; Home background of the game: its banner (default), its softened cover, a picture of its own, or none | v1 |
 
 ### 6.7 Statistics, profile and badges
 | ID | Requirement | Version |
@@ -227,7 +227,7 @@ the game cannot keep.
 | ID | Requirement | Version |
 |---|---|---|
 | F-PA-01 | Library: view, stores, folders, save copies, hidden games, scan at start-up, online information | v1 |
-| F-PA-02 | Look: interface size (Auto, Normal, Large, Larger); one animations setting (Full, Reduced, None), chosen automatically on a modest PC; ambient background and its strength; interface sounds | v1 |
+| F-PA-02 | Look: interface size (Auto, Normal, Large, Larger); one animations setting (Full, Reduced, None), chosen automatically on a modest PC; ambient background and its strength; the selected game's picture behind Home (on/off); interface sounds | v1 |
 | F-PA-03 | Game: when a game starts (Sleep or Quit), default HUD and its position, recap, launchers only when needed, close them after the game, close button, start offline, start with Windows | v1 |
 | F-PA-04 | Friends and privacy: who can invite me, show what I play, share badges, Discord status, wishlist visibility | v1 (social v1.1) |
 | F-PA-05 | Keyboard shortcuts listed | v1 |

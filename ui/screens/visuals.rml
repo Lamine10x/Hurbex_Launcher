@@ -6,8 +6,8 @@
     <link type="text/rcss" href="../styles/visuals.rcss"/>
 </head>
 <!-- "Edit the visuals" window, opened from the game page (F-FI-05). Data: VisualsViewModel
-     ("visuals"). One window for the name, the cover and the banner; the lists of other covers and
-     banners come from SteamGridDB (credited at the bottom). -->
+     ("visuals"). One window for the name, the cover, the banner and the picture behind Home; the
+     lists of other pictures come from SteamGridDB (credited at the bottom). -->
 <body id="visuals-doc" data-model="visuals" data-event-keydown="key(ev.key_identifier)">
     <div id="backdrop" data-event-click="close()"></div>
     <div id="panel">
@@ -80,6 +80,41 @@
             </div>
             <span class="button ghost small more" data-if="banners_more" data-event-click="more('banner')">visuals.more</span>
             <div class="muted small" data-if="banners_more_failed">visuals.more_failed</div>
+        </div>
+
+        <!-- Picture behind Home (mockup screen LogoKeyArt): the banner, the cover (softened), a
+             picture of its own, or none (the colour of the cover only). -->
+        <div class="section">
+            <div class="label">visuals.backdrop</div>
+            <div class="segmented">
+                <span data-class-active="backdrop_source == 'banner'" data-event-click="set_backdrop('banner')">visuals.backdrop_banner</span>
+                <span data-class-active="backdrop_source == 'cover'" data-event-click="set_backdrop('cover')">visuals.backdrop_cover</span>
+                <span data-class-active="backdrop_source == 'picture'" data-event-click="set_backdrop('picture')">visuals.backdrop_picture</span>
+                <span data-class-active="backdrop_source == 'none'" data-event-click="set_backdrop('none')">visuals.backdrop_none</span>
+            </div>
+            <div class="current-row">
+                <div class="current banner" data-if="backdrop != ''" data-style-decorator="backdrop"></div>
+                <div class="current banner none muted" data-if="backdrop == ''">visuals.no_backdrop</div>
+                <div class="current-actions" data-if="backdrop_source == 'picture'">
+                    <span class="button ghost small" data-event-click="pick('backdrop')"><span class="icon i-folder"></span><span>visuals.pick_pc</span></span>
+                </div>
+            </div>
+            <div data-if="backdrop_source == 'picture'">
+                <div class="label sub">visuals.other_backdrops</div>
+                <div class="muted state" data-if="backdrops_view == 'loading'">visuals.loading</div>
+                <div class="muted state" data-if="backdrops_view == 'empty'">visuals.none_banners</div>
+                <div class="muted state" data-if="backdrops_view == 'offline'"><span>visuals.offline</span> <span class="link" data-event-click="more('backdrop')">visuals.retry</span></div>
+                <div class="muted state" data-if="backdrops_view == 'failed'"><span>visuals.failed</span> <span class="link" data-event-click="more('backdrop')">visuals.retry</span></div>
+                <div class="grid" data-if="backdrops_view == 'pictures'">
+                    <div class="tile banner" data-for="t, i : backdrops" data-class-pending="t.pending" data-class-chosen="t.chosen"
+                         data-class-broken="t.broken" data-event-click="choose('backdrop', i)">
+                        <div class="pic" data-if="t.art != ''" data-style-decorator="t.art"></div>
+                        <span class="icon alone i-check-dark mark" data-if="t.chosen"></span>
+                    </div>
+                </div>
+                <span class="button ghost small more" data-if="backdrops_more" data-event-click="more('backdrop')">visuals.more</span>
+                <div class="muted small" data-if="backdrops_more_failed">visuals.more_failed</div>
+            </div>
         </div>
 
         <div class="credit muted small">visuals.credit</div>

@@ -303,7 +303,7 @@ void HomeView::showBackdrop(const std::string& bannerUtf8, float seconds) {
     const BackdropChange change = backdrop_.show(bannerUtf8.empty() ? std::string() : rcssPicturePath(bannerUtf8));
     if (change.show >= 0) {
         if (Rml::Element* layer = document_.GetElementById(std::format("backdrop-{}", change.show))) {
-            layer->SetProperty("decorator", pictureDecorator(change.file));
+            layer->SetProperty("decorator", backdropDecorator(change.file));
             fadeTo(*layer, kBackdropOpacity, seconds);
         }
     }

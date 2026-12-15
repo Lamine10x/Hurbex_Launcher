@@ -169,7 +169,14 @@
     "working": "Getting the picture ready…",
     "download_failed": "This picture could not be downloaded: the previous one stays.",
     "unreadable": "This picture cannot be read: the previous one stays. Try a PNG or a JPEG.",
-    "credit": "Pictures: SteamGridDB"
+    "credit": "Pictures: SteamGridDB",
+    "backdrop": "HOME BACKGROUND",
+    "backdrop_banner": "Banner",
+    "backdrop_cover": "Cover",
+    "backdrop_picture": "Other picture",
+    "backdrop_none": "None",
+    "no_backdrop": "No picture: the colour of the cover",
+    "other_backdrops": "PICTURES FOR THE BACKGROUND"
   },
   "game": {
     "back": "Library",

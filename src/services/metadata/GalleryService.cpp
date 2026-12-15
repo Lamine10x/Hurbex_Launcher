@@ -142,7 +142,7 @@ void GalleryService::choose(const GameId& id, VisualKind kind, const GalleryPict
         done(false);
         return;
     }
-    const std::string key = std::string(kindKey(kind)) + "|" + id;
+    const std::string key = std::to_string(static_cast<int>(kind)) + "|" + id; // a banner and a background apart
     std::uint64_t mine = 0;
     {
         std::scoped_lock lock(choicesMutex_);

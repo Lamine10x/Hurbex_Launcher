@@ -34,7 +34,8 @@
 namespace hurbex {
 
 // The two kinds of pictures of a game the window lets the player change.
-enum class VisualKind : std::uint8_t { Cover, Banner };
+// Backdrop: a picture of its own behind Home, picked among the same wide pictures as the banners.
+enum class VisualKind : std::uint8_t { Cover, Banner, Backdrop };
 
 struct GalleryPicture {
     std::string thumbUrl; // the small picture, shown in the list

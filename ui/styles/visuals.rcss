@@ -64,6 +64,23 @@ input.text:focus { border-color: #a3a3a3; }
 .current.cover { width: 90dp; height: 126dp; }
 .current.banner { width: 279dp; height: 90dp; }
 .current.banner.none { font-size: 12dp; text-align: center; line-height: 90dp; }
+/* Source of the picture behind Home: one choice out of four (same look as in Settings). */
+.segmented {
+    display: inline-block;
+    padding: 4dp;
+    border-radius: 999dp;
+    background-color: #161616;
+    margin-bottom: 12dp;
+}
+.segmented span {
+    display: inline-block;
+    padding: 7dp 14dp;
+    border-radius: 999dp;
+    font-size: 13dp;
+    color: #a3a3a3;
+    cursor: pointer;
+}
+.segmented span.active { background-color: #f2f2f2; color: #000; }
 .current-actions { margin-left: 18dp; }
 .current-actions .button { display: block; margin-bottom: 8dp; }
 .button.small { padding: 5dp 12dp; font-size: 12dp; }

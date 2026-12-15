@@ -17,6 +17,9 @@
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     opacity: 0;
+    /* Under a banner shown across the window's width (2:1, its bottom already faded to black):
+       the rest of the window is black too, so no edge shows (GameColor.h, backdropDecorator). */
+    background-color: #000;
 }
 .backdrop-shade {
     position: absolute;
@@ -440,11 +443,9 @@
     border-radius: 16dp;
 }
 .cv .reflect .t { top: 10dp; bottom: auto; transform: scaleY(-1); color: #ffffff24; }
-/* A real mirror: the cover upside down, faint, fading out towards the bottom (mask). */
-.cv .reflect.mirror {
-    opacity: 0.32;
-    mask-image: linear-gradient(to bottom, #ffffff 0%, #ffffff00 85%);
-}
+/* A real mirror: the cover upside down, faint. Its fade is drawn in the file itself
+   (CoverReflection.h): a mask-image here cost a third of the frames (bench/README.md). */
+.cv .reflect.mirror { opacity: 0.32; }
 /* Soft shadow under each card (pre-drawn image: a blurred box-shadow is redrawn at every frame). */
 .cv .shadow {
     position: absolute;

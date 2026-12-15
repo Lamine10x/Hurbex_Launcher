@@ -169,7 +169,14 @@
     "working": "Préparation de l'image…",
     "download_failed": "Cette image n'a pas pu être téléchargée : la précédente reste.",
     "unreadable": "Impossible de lire cette image : la précédente reste. Essaie un PNG ou un JPEG.",
-    "credit": "Images : SteamGridDB"
+    "credit": "Images : SteamGridDB",
+    "backdrop": "FOND DE L'ACCUEIL",
+    "backdrop_banner": "Bannière",
+    "backdrop_cover": "Jaquette",
+    "backdrop_picture": "Autre image",
+    "backdrop_none": "Aucun",
+    "no_backdrop": "Pas d'image : la couleur de la jaquette",
+    "other_backdrops": "IMAGES POUR LE FOND"
   },
   "game": {
     "back": "Bibliothèque",

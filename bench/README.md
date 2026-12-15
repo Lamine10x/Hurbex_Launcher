@@ -16,6 +16,10 @@ powershell -ExecutionPolicy Bypass -File bench/run.ps1 -Preset release
 Do not touch the mouse or the keyboard while it runs (about 45 s): any input during the idle phase
 draws frames and spoils the result. `-Preset debug` works too, but only the release numbers count.
 
+Add `-Showcase` to measure with the games of the showcase instead of the 50 demo games: they have
+real covers and banners (downloaded once by `hurbex.exe --showcase`), so the cover reflections and
+the background behind Home are measured too. The demo games have no picture at all.
+
 `run.ps1` starts `hurbex.exe --demo --bench --bench-out=bench/results` and prints the CSV.
 `--bench` always uses the 50 demo games and `demo.db`: the real library is never touched.
 The results go to `bench/results/<date>_<time>.csv` (one line per metric with its unit, its
@@ -53,6 +57,9 @@ same (graphics buffers kept by the driver, not a leak).
 On a modest graphics chip, the GPU is the limit, not the CPU. What cost the most, measured one
 change at a time:
 
+- a `mask-image` on the reflection of every card (each one drawn apart, then masked, at every
+  frame): 29.7 → 19.7 fps with the showcase's covers. Replaced by a reflection file per cover,
+  faded in its own pixels (`CoverReflection.h`), 2026-12-15;
 - a full-screen `radial-gradient` (computed for every pixel at every frame): replaced by a small
   pre-drawn picture (`assets/images/ambient-vignette.tga`);
 - a blurred `box-shadow` under the selected card: replaced by a pre-drawn picture (`card-shadow.tga`);

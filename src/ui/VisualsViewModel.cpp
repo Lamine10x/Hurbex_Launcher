@@ -20,10 +20,7 @@ Rml::String argText(const Rml::VariantList& args, std::size_t i = 0) {
 }
 
 // A picture file as an RCSS decorator, the way the cards draw covers ("/" in the path).
-std::string decorator(std::string file) {
-    std::ranges::replace(file, '\\', '/');
-    return std::format("image(\"{}\" cover)", file);
-}
+std::string decorator(const std::string& file) { return pictureDecorator(file); }
 
 const char* viewName(GalleryView view) {
     switch (view) {
@@ -70,6 +67,12 @@ bool VisualsViewModel::bind(Rml::Context& context) {
     ctor.Bind("banners_view", &banners_.view);
     ctor.Bind("banners_more", &banners_.more);
     ctor.Bind("banners_more_failed", &banners_.moreFailed);
+    ctor.Bind("backdrop", &backdrop_);
+    ctor.Bind("backdrop_source", &backdropSource_);
+    ctor.Bind("backdrops", &backdrops_.rows);
+    ctor.Bind("backdrops_view", &backdrops_.view);
+    ctor.Bind("backdrops_more", &backdrops_.more);
+    ctor.Bind("backdrops_more_failed", &backdrops_.moreFailed);
     ctor.BindEventCallback("close", &VisualsViewModel::onClose, this);
     ctor.BindEventCallback("key", &VisualsViewModel::onKey, this);
     ctor.BindEventCallback("name_changed", &VisualsViewModel::onName, this);
@@ -78,6 +81,7 @@ bool VisualsViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("reset", &VisualsViewModel::onReset, this);
     ctor.BindEventCallback("choose", &VisualsViewModel::onChoose, this);
     ctor.BindEventCallback("more", &VisualsViewModel::onMore, this);
+    ctor.BindEventCallback("set_backdrop", &VisualsViewModel::onBackdrop, this);
     model_ = ctor.GetModelHandle();
     return true;
 }
@@ -90,7 +94,19 @@ std::optional<VisualKind> VisualsViewModel::kindOf(const Rml::VariantList& args)
     if (text == "banner") {
         return VisualKind::Banner;
     }
+    if (text == "backdrop") {
+        return VisualKind::Backdrop;
+    }
     return std::nullopt;
+}
+
+const char* VisualsViewModel::listName(VisualKind kind) {
+    switch (kind) {
+    case VisualKind::Cover: return "covers";
+    case VisualKind::Banner: return "banners";
+    case VisualKind::Backdrop: return "backdrops";
+    }
+    return "covers";
 }
 
 void VisualsViewModel::open(const GameId& id) {
@@ -106,13 +122,18 @@ void VisualsViewModel::open(const GameId& id) {
     gallery_.stopThumbnails(); // small pictures of an earlier window, still downloading
     covers_.rules.reset();
     banners_.rules.reset();
+    backdrops_.rules.reset();
     showCurrent();
     showList(VisualKind::Cover);
     showList(VisualKind::Banner);
+    showList(VisualKind::Backdrop);
     if (setVisible_) {
         setVisible_(true);
     }
     askPage(VisualKind::Cover); // the banners are asked once the first covers have arrived
+    if (backdropSource_ == "picture") {
+        askPage(VisualKind::Backdrop);
+    }
 }
 
 void VisualsViewModel::close() {
@@ -123,8 +144,10 @@ void VisualsViewModel::close() {
     gallery_.stopThumbnails();
     covers_.rules.reset(); // every answer still on its way is now ignored
     banners_.rules.reset();
+    backdrops_.rules.reset();
     showList(VisualKind::Cover);
     showList(VisualKind::Banner);
+    showList(VisualKind::Backdrop);
     if (setVisible_) {
         setVisible_(false);
     }
@@ -153,6 +176,9 @@ void VisualsViewModel::showCurrent() {
     banner_ = banner.empty() ? Rml::String() : decorator(banner);
     coverChosen_ = actions_.hasChosen && actions_.hasChosen(game_, VisualKind::Cover);
     bannerChosen_ = actions_.hasChosen && actions_.hasChosen(game_, VisualKind::Banner);
+    const std::string backdrop = actions_.backdrop ? actions_.backdrop(game_) : std::string();
+    backdrop_ = backdrop.empty() ? Rml::String() : decorator(backdrop);
+    backdropSource_ = actions_.backdropSource ? actions_.backdropSource(game_) : std::string("banner");
     if (model_) {
         model_.DirtyAllVariables();
     }
@@ -181,7 +207,7 @@ void VisualsViewModel::showList(VisualKind kind) {
     l.more = l.rules.canLoadMore() && l.rules.view() == GalleryView::Pictures;
     l.moreFailed = l.rules.moreFailed();
     if (model_) {
-        const std::string prefix = kind == VisualKind::Cover ? "covers" : "banners";
+        const std::string prefix = listName(kind);
         model_.DirtyVariable(prefix);
         model_.DirtyVariable(prefix + "_view");
         model_.DirtyVariable(prefix + "_more");
@@ -371,6 +397,31 @@ void VisualsViewModel::onChoose(Rml::DataModelHandle, Rml::Event&, const Rml::Va
             }
         });
     });
+}
+
+void VisualsViewModel::onBackdrop(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+    const std::string source = argText(args);
+    if (!open_ || source == backdropSource_ || !actions_.setBackdropSource || !actions_.background) {
+        return;
+    }
+    backdropSource_ = source; // the choice shows at once; the picture follows
+    if (model_) {
+        model_.DirtyVariable("backdrop_source");
+    }
+    if (source == "picture" && backdrops_.rules.tiles().empty() && !backdrops_.rules.loading()) {
+        askPage(VisualKind::Backdrop);
+    }
+    const GameId id = game_;
+    // "Cover" makes a small file from the cover: never on the UI thread.
+    actions_.background([this, id, source] { actions_.setBackdropSource(id, source); },
+                        [this, id] {
+                            if (actions_.changed) {
+                                actions_.changed(id);
+                            }
+                            if (open_ && id == game_) {
+                                showCurrent();
+                            }
+                        });
 }
 
 void VisualsViewModel::onMore(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {

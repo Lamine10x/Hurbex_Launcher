@@ -111,6 +111,9 @@ public:
     // Set once the online cover of a game was checked: a page kept with a cover address but no
     // online cover on the PC (lost by an older "original cover", or deleted) gets it again once.
     [[nodiscard]] static std::string coverCheckedKey(const GameId& id) { return "metadata.cover_checked." + id; }
+    // The same, once, for a banner the PC lost or one without its sharp copy for Home's background
+    // (banners downloaded before it existed: MetadataLinks::hasBanner says no).
+    [[nodiscard]] static std::string bannerCheckedKey(const GameId& id) { return "metadata.banner_checked." + id; }
 
 private:
     enum class Picture { Cover, Banner };

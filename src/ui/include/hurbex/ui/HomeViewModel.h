@@ -159,6 +159,8 @@ public:
     void setOpenFolder(std::function<void(const std::filesystem::path&)> open) { openFolder_ = std::move(open); }
     // Cover chosen by the player for a game (UTF-8 path, empty = colour gradient); optional.
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
+    // The reflection of each cover on the floor, drawn in advance (path, empty = not made yet).
+    void setReflectionLookup(std::function<std::string(const GameId&)> lookup) { reflectionLookup_ = std::move(lookup); }
     // The tint of a game's cover (CoverTint.h): the ambient colour and the card reflection.
     void setTintLookup(std::function<std::optional<Rgb>(const GameId&)> lookup) { tintLookup_ = std::move(lookup); }
     // The banner file of a game (UTF-8, "" when it has none): the picture behind Home.
@@ -272,9 +274,11 @@ private:
     int toastTicket_ = 0;
     std::function<void()> openShortcuts_;
     std::function<std::string(const GameId&)> coverLookup_;
+    std::function<std::string(const GameId&)> reflectionLookup_;
     std::function<std::optional<Rgb>(const GameId&)> tintLookup_;
     std::function<std::string(const GameId&)> bannerLookup_;
     bool backdropOn_ = true;
+    int backdropTicket_ = 0; // the last background asked: an older one waiting is dropped
     [[nodiscard]] std::string currentBackdrop() const; // banner of the selected game, or "" 
     std::function<GameInfo(const GameId&)> infoLookup_;
     Rml::String activity_;

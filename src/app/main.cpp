@@ -287,11 +287,14 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
 
     const auto startTime = std::chrono::steady_clock::now(); // for the "first frame < 1 s" budget
     const std::string_view arguments = commandLine != nullptr ? commandLine : "";
-    // --bench always uses the demo games (it never touches the real library).
+    // --bench never touches the real library: the demo games, or with --showcase the games of the
+    // showcase (they have real pictures: the background behind Home is measured too).
     // --showcase: well-known real games for the website screenshots (docs/website-screenshots.md).
     const bool bench = hasArgument(arguments, "--bench");
-    const auto mode = (bench || hasArgument(arguments, "--demo")) ? hurbex::LibraryMode::Demo
-                      : hasArgument(arguments, "--showcase")      ? hurbex::LibraryMode::Showcase
+    const bool showcase = hasArgument(arguments, "--showcase");
+    const auto mode = bench && showcase                           ? hurbex::LibraryMode::Showcase
+                      : (bench || hasArgument(arguments, "--demo")) ? hurbex::LibraryMode::Demo
+                      : showcase                                  ? hurbex::LibraryMode::Showcase
                                                                   : hurbex::LibraryMode::Real;
     const auto exeDir = hurbex::paths::executableDir();
     // "Delete all my data" was asked last time: done now, before the database opens (DataErase.h).
@@ -441,16 +444,20 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         return file ? coverRetry.pathFor(hurbex::pathToUtf8(*file)) : std::string();
     };
     home.setCoverLookup(coverOf);
+    home.setReflectionLookup([&covers](const hurbex::GameId& id) {
+        const auto file = covers.reflection(id);
+        return file ? hurbex::pathToUtf8(*file) : std::string();
+    });
     // The tint of each cover (CoverTint.h): the colour of the backgrounds for that game.
     const auto tintOf = [&covers](const hurbex::GameId& id) -> std::optional<hurbex::Rgb> {
         const auto tint = covers.tint(id);
         return tint ? std::optional<hurbex::Rgb>(hurbex::Rgb{tint->r, tint->g, tint->b}) : std::nullopt;
     };
     home.setTintLookup(tintOf);
-    // The banner of the selected game behind Home (the one chosen in "Edit the visuals", else the
-    // downloaded one), unless the player turned it off (Settings > Look).
+    // The picture behind Home, as chosen for each game in "Edit the visuals" (the banner by
+    // default), unless the player turned it off for every game (Settings > Look).
     home.setBannerLookup([&covers](const hurbex::GameId& id) {
-        const auto file = covers.banner(id);
+        const auto file = covers.backdrop(id);
         return file ? hurbex::pathToUtf8(*file) : std::string();
     });
     home.setBackdropEnabled(keys::readSwitch(settingOf(keys::kHomeBackdrop), true));
@@ -471,7 +478,11 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                                    const std::filesystem::path& picture) { return covers.importOnlineCover(id, picture); },
             // Online banner only: a banner chosen by the player never stops the automatic one
             // from being downloaded ("Original banner" then works without the network).
-            .hasBanner = [&covers](const hurbex::GameId& id) { return covers.hasOnlineBanner(id); },
+            // A banner downloaded before the sharp copy behind Home existed is downloaded again once.
+            .hasBanner =
+                [&covers](const hurbex::GameId& id) {
+                    return covers.hasOnlineBanner(id) && covers.hasOnlineBannerBackdrop(id);
+                },
             .saveBanner = [&covers](const hurbex::GameId& id,
                                     const std::filesystem::path& picture) { return covers.importBanner(id, picture); },
             .language = hurbex::isFrench(translator.tr("app.locale")) ? "fr" : "en"},
@@ -493,8 +504,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 },
             .saveChoice =
                 [&covers](const hurbex::GameId& id, hurbex::VisualKind kind, const std::filesystem::path& picture) {
-                    return kind == hurbex::VisualKind::Cover ? covers.importCover(id, picture)
-                                                             : covers.importChosenBanner(id, picture);
+                    return kind == hurbex::VisualKind::Cover    ? covers.importCover(id, picture)
+                           : kind == hurbex::VisualKind::Banner ? covers.importChosenBanner(id, picture)
+                                                                : covers.importBackdrop(id, picture);
                 }},
         hurbex::paths::dataDir() / "covers" / "gallery");
     // What was found online, kept in memory (the database is read once per game); emptied when
@@ -581,7 +593,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 home.refresh();
             });
     }
-    // Covers made before tints existed: their tint is computed once, on the worker thread.
+    // Covers made before tints and reflections existed: both are made once, on the worker thread.
     {
         auto ids = std::make_shared<std::vector<hurbex::GameId>>();
         for (const auto& game : app.library->games()) {
@@ -592,6 +604,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             [&covers, ids, computed] {
                 for (const auto& id : *ids) {
                     *computed = covers.computeMissingTint(id) || *computed;
+                    *computed = covers.computeMissingReflection(id) || *computed;
                 }
             },
             [&home, computed] {
@@ -714,7 +727,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
         });
     });
 
-    // "Edit the visuals" window (VisualsViewModel.h): name, cover and banner of a game, above the
+    // "Edit the visuals" window (VisualsViewModel.h): name, cover, banner and Home background of a game, above the
     // game page. Every change refreshes the cards and the page.
     const auto pathOf = [](const std::optional<std::filesystem::path>& file) {
         return file ? hurbex::pathToUtf8(*file) : std::string();
@@ -729,7 +742,9 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             .banner = [&covers, pathOf](const hurbex::GameId& id) { return pathOf(covers.banner(id)); },
             .hasChosen =
                 [&covers](const hurbex::GameId& id, hurbex::VisualKind kind) {
-                    return kind == hurbex::VisualKind::Cover ? covers.hasChosenCover(id) : covers.hasChosenBanner(id);
+                    return kind == hurbex::VisualKind::Cover    ? covers.hasChosenCover(id)
+                           : kind == hurbex::VisualKind::Banner ? covers.hasChosenBanner(id)
+                                                                : covers.hasBackdropPicture(id);
                 },
             .pickPicture =
                 [makePicker, &dispatcher](std::function<void(std::optional<std::filesystem::path>)> done) {
@@ -738,16 +753,24 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 },
             .importPicture =
                 [&covers](const hurbex::GameId& id, hurbex::VisualKind kind, const std::filesystem::path& picture) {
-                    return kind == hurbex::VisualKind::Cover ? covers.importCover(id, picture)
-                                                             : covers.importChosenBanner(id, picture);
+                    return kind == hurbex::VisualKind::Cover    ? covers.importCover(id, picture)
+                           : kind == hurbex::VisualKind::Banner ? covers.importChosenBanner(id, picture)
+                                                                : covers.importBackdrop(id, picture);
                 },
             .reset =
                 [&covers](const hurbex::GameId& id, hurbex::VisualKind kind) {
                     if (kind == hurbex::VisualKind::Cover) {
                         covers.resetCover(id);
-                    } else {
+                    } else if (kind == hurbex::VisualKind::Banner) {
                         covers.resetBanner(id);
                     }
+                },
+            .backdrop = [&covers, pathOf](const hurbex::GameId& id) { return pathOf(covers.backdrop(id)); },
+            .backdropSource =
+                [&covers](const hurbex::GameId& id) { return hurbex::backdropSourceText(covers.backdropSource(id)); },
+            .setBackdropSource =
+                [&covers](const hurbex::GameId& id, const std::string& source) {
+                    (void)covers.setBackdropSource(id, hurbex::backdropSourceFrom(source));
                 },
             .changed =
                 [&home, &gamePage](const hurbex::GameId&) {

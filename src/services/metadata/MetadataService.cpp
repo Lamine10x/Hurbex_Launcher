@@ -238,7 +238,11 @@ void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
             coverRetry = keptPage->coverUrl;
         }
         storage_.setSetting(coverCheckedKey(game.id), "1");
-        const std::string bannerRetry = storage_.setting(bannerRetryKey(game.id)).value_or("");
+        std::string bannerRetry = storage_.setting(bannerRetryKey(game.id)).value_or("");
+        if (bannerRetry.empty() && keptPage && !storage_.setting(bannerCheckedKey(game.id)).has_value()) {
+            bannerRetry = keptPage->bannerUrl;
+        }
+        storage_.setSetting(bannerCheckedKey(game.id), "1");
         const bool banner = wanted(game, Picture::Banner, bannerRetry);
         auto afterCover = [this, game, banner, bannerRetry, done = std::move(done)](bool changed) mutable {
             if (banner) {
@@ -267,6 +271,7 @@ void MetadataService::fetch(const Game& game, std::function<void(bool)> done) {
         storage_.setSetting(cacheKey(game.id), r.body); // asked: not again, even when nothing was found
         storage_.setSetting(languageKey(game.id), links_.language);
         storage_.setSetting(coverCheckedKey(game.id), "1");
+        storage_.setSetting(bannerCheckedKey(game.id), "1");
         if (!meta) {
             done(false);
             return;

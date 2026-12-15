@@ -106,6 +106,12 @@ std::string pictureDecorator(const std::string& fileUtf8) {
     return std::format("image(\"{}\" cover)", rcssPicturePath(fileUtf8));
 }
 
+std::string backdropDecorator(const std::string& fileUtf8) {
+    const std::string path = rcssPicturePath(fileUtf8);
+    const bool sharp = path.size() > 4 && (path.ends_with(".jpg") || path.ends_with(".JPG"));
+    return std::format("image(\"{}\" {})", path, sharp ? "contain center top" : "cover");
+}
+
 std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8) {
     if (!coverUtf8.empty()) {
         return pictureDecorator(coverUtf8);
@@ -114,11 +120,11 @@ std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8)
     return std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
 }
 
-std::string cardReflection(const std::string& coverUtf8, const GameColors& colours) {
-    if (!coverUtf8.empty()) {
-        // "cover" fills the width of the card; "center top" keeps the flipped image's top, which
-        // is the bottom of the cover, so the reflection starts where the card meets the floor.
-        return std::format("image(\"{}\" flip-vertical cover center top)", rcssPicturePath(coverUtf8));
+std::string cardReflection(bool hasCover, const std::string& reflectionUtf8, const GameColors& colours) {
+    if (hasCover) {
+        // The file has the reflection's own shape: it fills it.
+        return reflectionUtf8.empty() ? std::string("none")
+                                      : std::format("image(\"{}\" fill)", rcssPicturePath(reflectionUtf8));
     }
     const std::string deep = toHex(colours.deep);
     return std::format("vertical-gradient({}59 {}00)", deep, deep);

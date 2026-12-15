@@ -312,6 +312,25 @@ TEST_CASE("Metadata: a cover the PC lost is downloaded again once from the kept 
     CHECK(s.network.asked.size() == 1);
 }
 
+TEST_CASE("Metadata: a banner without its sharp copy is downloaded again once from the kept page", "[banner]") {
+    Setup s;
+    const auto game = portal();
+    s.covers.insert(game.id);
+    // A page kept by an older version; its banner has no sharp copy (hasBanner says no).
+    s.storage.settings[MetadataService::cacheKey(game.id)] = R"({"banner":"https://cdn2.steamgriddb.com/hero/p2.png"})";
+    s.storage.settings[MetadataService::coverCheckedKey(game.id)] = "1";
+    s.network.answers["https://cdn2.steamgriddb.com/hero/p2.png"] = {200, "BANNER"};
+
+    s.service.fetch(game, [](bool) {});
+    CHECK(s.savedBanners.at(game.id) == "BANNER");
+    REQUIRE(s.network.asked.size() == 1); // the picture alone, not the page
+
+    // Once only: not at every scan.
+    s.banners.clear();
+    s.service.fetch(game, [](bool) {});
+    CHECK(s.network.asked.size() == 1);
+}
+
 // ---- Behaviour fixed before the "Edit the visuals" window (F-FI-05): must stay the same. ----
 namespace {
 
@@ -524,6 +543,7 @@ TEST_CASE("Gallery: a page is asked with the anon key; offline and server errors
     const std::string url = g.gallery.pageUrl(game, "Portal 2", VisualKind::Cover, 0);
     CHECK(url == kVisuals + "?name=Portal%202&platform=steam&id=620&lang=en&kind=grids&page=0");
     CHECK(g.gallery.pageUrl(game, "Portal 2", VisualKind::Banner, 3).ends_with("&kind=heroes&page=3"));
+    CHECK(g.gallery.pageUrl(game, "Portal 2", VisualKind::Backdrop, 0).ends_with("&kind=heroes&page=0"));
 
     g.network.answers[url] = {200, pageJson(2, true)};
     GalleryStatus status = GalleryStatus::Failed;

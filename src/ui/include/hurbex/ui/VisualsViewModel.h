@@ -4,7 +4,9 @@
 // - the game's name (LibraryService::setDisplayName);
 // - its cover: a picture of the PC, the automatic one again, or one of the other covers that
 //   SteamGridDB has (GalleryService, shown with VisualsGallery's rules);
-// - its banner, the same way.
+// - its banner, the same way;
+// - the picture behind Home: its banner, its cover (softened), a picture of its own (SteamGridDB
+//   or the PC) or none (CoverService::backdropSource).
 // Nothing changes for a player who never opens it.
 //
 // Threads: GalleryService answers on the network thread; every answer is brought back to the UI
@@ -50,6 +52,11 @@ struct VisualsActions {
     std::function<bool(const GameId&, VisualKind, const std::filesystem::path&)> importPicture;
     // Back to the automatic cover or banner.
     std::function<void(const GameId&, VisualKind)> reset;
+    // The picture behind Home (path, empty = none), its source ("banner", "cover", "picture",
+    // "none") and a new source (slow for "cover": worker thread).
+    std::function<std::string(const GameId&)> backdrop;
+    std::function<std::string(const GameId&)> backdropSource;
+    std::function<void(const GameId&, const std::string&)> setBackdropSource;
     // A picture or the name of this game changed: the other screens are refreshed.
     std::function<void(const GameId&)> changed;
 };
@@ -74,7 +81,7 @@ public:
     [[nodiscard]] bool isOpen() const { return open_; }
 
 private:
-    // One of the two lists (other covers, other banners).
+    // One of the three lists (other covers, other banners, pictures for the background).
     struct List {
         VisualKind kind;
         VisualsGallery rules;
@@ -83,7 +90,10 @@ private:
         bool more = false;            // "More" offered
         bool moreFailed = false;
     };
-    [[nodiscard]] List& list(VisualKind kind) { return kind == VisualKind::Cover ? covers_ : banners_; }
+    [[nodiscard]] List& list(VisualKind kind) {
+        return kind == VisualKind::Cover ? covers_ : kind == VisualKind::Banner ? banners_ : backdrops_;
+    }
+    [[nodiscard]] static const char* listName(VisualKind kind); // "covers", "banners", "backdrops"
     [[nodiscard]] static std::optional<VisualKind> kindOf(const Rml::VariantList& args);
 
     void askPage(VisualKind kind);
@@ -101,6 +111,7 @@ private:
     void onReset(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onChoose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onMore(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onBackdrop(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
 
     LibraryService& library_;
     GalleryService& gallery_;
@@ -113,10 +124,11 @@ private:
 
     List covers_{VisualKind::Cover, {}, {}};
     List banners_{VisualKind::Banner, {}, {}};
+    List backdrops_{VisualKind::Backdrop, {}, {}}; // asked only when "A picture" is chosen
     std::vector<std::string> loadedImages_; // every small picture shown since the window opened
 
     // Bound data.
-    Rml::String name_, foundName_, cover_, banner_, status_;
+    Rml::String name_, foundName_, cover_, banner_, status_, backdrop_, backdropSource_ = "banner";
     bool nameChosen_ = false, coverChosen_ = false, bannerChosen_ = false;
 };
 

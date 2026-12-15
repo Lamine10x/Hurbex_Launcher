@@ -118,7 +118,7 @@ La colonne Version dit quand une exigence arrive.
 | F-BI-08 | Masquer un jeu avec « Annuler » pendant 5 s | v1 |
 | F-BI-09 | Cartes qui penchent vers le curseur avec un reflet ; cartes déplaçables, ordre mémorisé | v1 |
 | F-BI-10 | Dé « Je sais pas à quoi jouer » (R) | v1 |
-| F-BI-11 | Fond d'ambiance aux couleurs de la jaquette | v1 |
+| F-BI-11 | Fond d'ambiance aux couleurs de la jaquette, avec l'image du jeu sélectionné derrière (bannière par défaut) | v1 |
 | F-BI-12 | Barre de raccourcis : Jouer, clic droit, recherche, lien vers tous les raccourcis | v1 |
 | F-BI-13 | Colonne des amis connectés | v1.1 |
 
@@ -157,7 +157,7 @@ La colonne Version dit quand une exigence arrive.
 | F-FI-02 | Onglet Sessions : dernières sessions avec durée et FPS, FPS moyen, 1 % bas, session moyenne et la plus longue | v1 |
 | F-FI-03 | Onglet Propriétés : exécutable, rendu, résolution, arguments, mode de lancement, administrateur, optimisations plein écran, compatibilité, scripts avant et après, « avant de lancer » (Ne pas déranger, HUD), masquer, vérifier, désinstaller | v1 |
 | F-FI-04 | Onglet Sauvegardes : copie après chaque session, copie manuelle, restauration confirmée avec copie de sécurité préalable, garder 5, 10 ou 20 copies | v1 |
-| F-FI-05 | Modifier la fiche : nom affiché, jaquette, bannière parmi plusieurs propositions ou image importée, genres | v1 |
+| F-FI-05 | Modifier la fiche : nom affiché, jaquette, bannière parmi plusieurs propositions ou image importée, genres ; fond de l'accueil du jeu : sa bannière (par défaut), sa jaquette adoucie, une image à lui, ou aucun | v1 |
 
 ### 6.7 Statistiques, profil et badges
 | ID | Exigence | Version |
@@ -227,7 +227,7 @@ jamais une promesse que le jeu ne peut pas tenir.
 | ID | Exigence | Version |
 |---|---|---|
 | F-PA-01 | Bibliothèque : vue, boutiques, dossiers, copie des sauvegardes, jeux masqués, analyse au démarrage, infos en ligne | v1 |
-| F-PA-02 | Apparence : taille de l'interface (Auto, Normale, Grande, Très grande) ; un seul réglage d'animations (Complètes, Réduites, Aucune), choisi seul sur PC modeste ; fond d'ambiance et sa force ; sons d'interface | v1 |
+| F-PA-02 | Apparence : taille de l'interface (Auto, Normale, Grande, Très grande) ; un seul réglage d'animations (Complètes, Réduites, Aucune), choisi seul sur PC modeste ; fond d'ambiance et sa force ; image du jeu sélectionné en fond de l'accueil (oui/non) ; sons d'interface | v1 |
 | F-PA-03 | Jeu : quand un jeu se lance (En veille ou Fermer), HUD par défaut et sa position, récap, launchers seulement si besoin, les fermer après la partie, bouton fermer, démarrer hors ligne, lancer avec Windows | v1 |
 | F-PA-04 | Amis et confidentialité : qui peut m'inviter, montrer à quoi je joue, partager mes badges, statut Discord, wishlist visible | v1 (social en v1.1) |
 | F-PA-05 | Raccourcis clavier listés | v1 |

@@ -271,7 +271,8 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
         games_.push_back(GameCardVM{g.id, shown, tr_.tr("platform." + std::string(toKey(g.platform))), tag,
                                     std::to_string(hours) + " h", g.needsUpdate, g.favorite, !cover.empty(),
                                     cardDecorator(g.id, cover),
-                                    cardReflection(cover, colorsFor(g.id, tintLookup_ ? tintLookup_(g.id) : std::nullopt)),
+                                    cardReflection(!cover.empty(), reflectionLookup_ ? reflectionLookup_(g.id) : std::string(),
+                                                   colorsFor(g.id, tintLookup_ ? tintLookup_(g.id) : std::nullopt)),
                                     sub});
     }
     // The same game stays selected after a new sort or a new scan, when it is still in the list.
@@ -309,13 +310,33 @@ void HomeViewModel::setView(IHomeView* view) {
     showCurrentColour(0.0F); // first display: no animation from black
 }
 
+// How long the selection stays on a game before its background comes (seconds).
+constexpr float kBackdropRest = 0.3F;
+
 void HomeViewModel::showCurrentColour(float seconds) {
-    if (view_ == nullptr || current_.id.empty() || current_.id == shownColourOf_) {
+    if (view_ == nullptr || current_.id.empty()) {
+        return;
+    }
+    // Every time: the picture may have changed for the same game ("Edit the visuals"); the view
+    // does nothing when it is already shown. Not while the carousel moves: each new picture is
+    // read from the disk and sent to the graphics card, a full frame lost every time. It comes
+    // once the selection has stayed on a game for a moment.
+    if (seconds <= 0.0F) {
+        ++backdropTicket_;
+        view_->showBackdrop(currentBackdrop(), 0.0F);
+    } else {
+        const int ticket = ++backdropTicket_;
+        view_->later(kBackdropRest, [this, ticket, seconds] {
+            if (ticket == backdropTicket_ && view_ != nullptr) {
+                view_->showBackdrop(currentBackdrop(), seconds);
+            }
+        });
+    }
+    if (current_.id == shownColourOf_) {
         return;
     }
     shownColourOf_ = current_.id;
     view_->showAmbient(colorsFor(current_.id, tintLookup_ ? tintLookup_(current_.id) : std::nullopt).accent, seconds);
-    view_->showBackdrop(currentBackdrop(), seconds);
 }
 
 std::string HomeViewModel::currentBackdrop() const {
