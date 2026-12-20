@@ -39,6 +39,7 @@
     "play": "Jouer",
     "update": "Mettre à jour",
     "resume": "Reprendre",
+    "quit_game": "Fermer le jeu",
     "running": "EN COURS",
     "no_game_window": "La fenêtre de ce jeu est introuvable : passe par la barre des tâches de Windows.",
     "update_badge": "MISE À JOUR",
@@ -381,6 +382,10 @@
   "switch": {
     "ask_title": "Fermer {running} et lancer {wanted} ?",
     "ask_body": "{running} est toujours en cours. Ce que tu n'y as pas sauvegardé sera perdu.",
+    "quit_title": "Fermer {running} ?",
+    "quit_body": "Ce que tu n'as pas sauvegardé sera perdu.",
+    "quit_closing_body": "Hurbex attend que le jeu soit fermé.",
+    "quit": "Fermer le jeu",
     "closing_title": "Fermeture de {running}…",
     "closing_body": "{wanted} se lance dès que le jeu est fermé.",
     "stuck_title": "{running} ne se ferme pas",

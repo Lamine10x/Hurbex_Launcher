@@ -211,6 +211,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("menu_name", &menuName_);
     ctor.Bind("menu_favorite", &menuFavorite_);
     ctor.Bind("menu_hidden", &menuHidden_);
+    ctor.Bind("menu_running", &menuRunning_);
     ctor.Bind("menu_has_folder", &menuHasFolder_);
     ctor.Bind("menu_collections", &menuCollections_);
     ctor.Bind("can_drag", &canDrag_);
@@ -230,6 +231,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("status", &status_);
     ctor.Bind("running_id", &runningId_);
     ctor.Bind("running_name", &runningName_);
+    ctor.BindEventCallback("quit_game", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { quitGame(); });
     ctor.BindEventCallback("resume", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { resumeGame(); });
     ctor.Bind("sort_label", &sortLabel_);
     ctor.Bind("search_open", &searchOpen_);
@@ -912,6 +914,7 @@ void HomeViewModel::openMenu(int index, float x, float y, bool atSelectedCard) {
     menuName_ = menuGame_.name;
     menuFavorite_ = menuGame_.favorite;
     menuHidden_ = menuGame_.hidden;
+    menuRunning_ = !runningId_.empty() && menuGame_.id == runningId_;
     menuHasFolder_ = !menuGame_.installDir.empty() && openFolder_ != nullptr;
     menuCollections_.clear();
     menuCollectionIds_.clear();
@@ -947,6 +950,10 @@ void HomeViewModel::onMenuAction(Rml::DataModelHandle, Rml::Event&, const Rml::V
         const auto it = std::ranges::find(list_, game.id, &Game::id);
         if (it != list_.end()) {
             play(static_cast<int>(it - list_.begin()));
+        }
+    } else if (action == "quit") {
+        if (game.id == runningId_) { // it may have ended while the menu was open
+            quitGame();
         }
     } else if (action == "page") {
         if (navigator_ != nullptr) {
@@ -1095,6 +1102,12 @@ void HomeViewModel::selectGame(const GameId& id) {
         if (view_ != nullptr) {
             view_->revealSelected();
         }
+    }
+}
+
+void HomeViewModel::quitGame() {
+    if (!runningId_.empty() && quitGame_) {
+        quitGame_(runningId_);
     }
 }
 

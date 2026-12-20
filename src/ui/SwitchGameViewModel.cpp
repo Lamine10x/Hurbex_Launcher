@@ -25,6 +25,7 @@ bool SwitchGameViewModel::bind(Rml::Context& context) {
         return false;
     }
     ctor.Bind("state", &state_);
+    ctor.Bind("replacing", &replacing_);
     ctor.Bind("title", &title_);
     ctor.Bind("body", &body_);
     using Args = const Rml::VariantList&;
@@ -54,18 +55,20 @@ void SwitchGameViewModel::show() {
     if (visible) {
         const std::string running = actions_.nameOf ? actions_.nameOf(rules_.running()) : rules_.running();
         const auto text = [&](const char* key) {
-            return fill(fill(tr_.tr(key), "{running}", running), "{wanted}", rules_.wanted().game.name);
+            const auto& wanted = rules_.wanted();
+            return fill(fill(tr_.tr(key), "{running}", running), "{wanted}", wanted ? wanted->game.name : std::string());
         };
+        replacing_ = rules_.wanted().has_value();
         switch (rules_.state()) {
         case State::Ask:
             state_ = "ask";
-            title_ = text("switch.ask_title");
-            body_ = text("switch.ask_body");
+            title_ = text(replacing_ ? "switch.ask_title" : "switch.quit_title");
+            body_ = text(replacing_ ? "switch.ask_body" : "switch.quit_body");
             break;
         case State::Closing:
             state_ = "closing";
             title_ = text("switch.closing_title");
-            body_ = text("switch.closing_body");
+            body_ = text(replacing_ ? "switch.closing_body" : "switch.quit_closing_body");
             break;
         case State::Stuck:
             state_ = "stuck";
@@ -87,6 +90,11 @@ void SwitchGameViewModel::show() {
 
 void SwitchGameViewModel::ask(const GameId& running, SwitchGame::Wanted wanted) {
     rules_.ask(running, std::move(wanted));
+    show();
+}
+
+void SwitchGameViewModel::askToQuit(const GameId& running) {
+    rules_.askToQuit(running);
     show();
 }
 

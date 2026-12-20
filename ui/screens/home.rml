@@ -77,6 +77,7 @@
                     <span class="icon i-play-dark"></span>
                     <span data-if="current.id == running_id">home.resume</span><span data-if="current.id != running_id && !current.needs_update">home.play</span><span data-if="current.id != running_id && current.needs_update">home.update</span>
                 </div>
+                <div class="round quit" data-if="current.id == running_id" data-event-click="quit_game()"><span class="icon alone i-power"></span></div>
                 <div class="round" data-class-on="current.favorite" data-event-click="toggle_favorite()">
                     <span class="icon alone i-heart" data-if="!current.favorite"></span>
                     <span class="icon alone i-heart-full-dark" data-if="current.favorite"></span>
@@ -278,6 +279,7 @@
                             <span class="icon i-play-dark"></span>
                             <span data-if="current.id == running_id">home.resume</span><span data-if="current.id != running_id && !current.needs_update">home.play</span><span data-if="current.id != running_id && current.needs_update">home.update</span>
                         </div>
+                        <div class="round quit" data-if="current.id == running_id" data-event-click="quit_game()"><span class="icon alone i-power"></span></div>
                         <div class="round" data-class-on="current.favorite" data-event-click="toggle_favorite()">
                             <span class="icon alone i-heart" data-if="!current.favorite"></span>
                             <span class="icon alone i-heart-full-dark" data-if="current.favorite"></span>
@@ -380,7 +382,8 @@
     <!-- Right-click menu of a card (or the Menu key on the selected card). HomeView places it. -->
     <div id="card-menu" class="pop" data-if="menu_open" data-event-mousedown="menu_stop()">
         <div class="menu-title">{{ menu_name }}</div>
-        <div class="item" data-event-click="menu_action('play')"><span class="icon i-play"></span><span class="grow">home.play</span><span class="key-only"><span class="key">home.menu_enter</span></span><span class="pad-only"><span class="pad-btn"><span class="xb">A</span><span class="ps icon i-ps-cross"></span></span></span></div>
+        <div class="item" data-event-click="menu_action('play')"><span class="icon i-play"></span><span class="grow"><span data-if="!menu_running">home.play</span><span data-if="menu_running">home.resume</span></span><span class="key-only"><span class="key">home.menu_enter</span></span><span class="pad-only"><span class="pad-btn"><span class="xb">A</span><span class="ps icon i-ps-cross"></span></span></span></div>
+        <div class="item" data-if="menu_running" data-event-click="menu_action('quit')"><span class="icon i-power"></span><span>home.quit_game</span></div>
         <div class="item" data-event-click="menu_action('page')"><span class="icon i-gamepad"></span><span>home.open_page</span></div>
         <div class="item" data-event-click="menu_action('favorite')"><span class="icon i-heart"></span><span data-if="!menu_favorite">game.add_favorite</span><span data-if="menu_favorite">game.remove_favorite</span></div>
         <div class="separator"></div>

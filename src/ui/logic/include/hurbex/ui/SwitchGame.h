@@ -1,7 +1,7 @@
 #pragma once
 // Starting a game while another one runs: the player is asked first (what is not saved in the
 // first game would be lost), the first game is asked to close, and the second one starts once it
-// is really gone. This class only decides (tested); src/app closes and starts the games.
+// is really gone. The same window closes a game without starting another. This class only decides (tested); src/app closes and starts the games.
 
 #include "hurbex/core/Game.h"
 #include "hurbex/core/ports/IPlatform.h"
@@ -26,6 +26,7 @@ public:
     };
 
     void ask(GameId running, Wanted wanted);
+    void askToQuit(GameId running); // close it, start nothing
     // The player said yes (close it) or, when stuck, "force it". The number names this wait: it
     // comes back with timeUp(), so that an old timer changes nothing. Empty: nothing to confirm.
     [[nodiscard]] std::optional<std::uint64_t> confirm();
@@ -38,16 +39,20 @@ public:
 
     [[nodiscard]] State state() const { return state_; }
     [[nodiscard]] const GameId& running() const { return running_; }
-    [[nodiscard]] const Wanted& wanted() const { return wanted_; }
+    [[nodiscard]] const std::optional<Wanted>& wanted() const { return wanted_; }
+    // Was this game asked to close from Hurbex? (its recap does not wonder why it stopped so soon)
+    [[nodiscard]] bool closedByPlayer(const GameId& id) const {
+        return (state_ == State::Closing || state_ == State::Stuck) && id == running_;
+    }
     // Is this game closing to leave its place? (its end shows no recap)
     [[nodiscard]] bool isClosing(const GameId& id) const {
-        return (state_ == State::Closing || state_ == State::Stuck) && id == running_;
+        return wanted_.has_value() && closedByPlayer(id);
     }
 
 private:
     State state_ = State::Hidden;
     GameId running_;
-    Wanted wanted_;
+    std::optional<Wanted> wanted_; // empty: only close the running game
     std::uint64_t attempt_ = 0;
 };
 

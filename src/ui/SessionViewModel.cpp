@@ -133,7 +133,7 @@ void SessionViewModel::finishLaunch() {
 
 void SessionViewModel::launchTimeUp() { finishLaunch(); }
 
-void SessionViewModel::gameEnded(const Session& session) {
+void SessionViewModel::gameEnded(const Session& session, bool closedByPlayer) {
     if (session.game != gameId_) {
         gameStarted(session.game); // ended without a launching screen: still show the recap
     }
@@ -145,7 +145,7 @@ void SessionViewModel::gameEnded(const Session& session) {
     fpsLow_ = session.onePercentLowFps ? fill(tr_.tr("session.fps_low"), "fps", std::format("{:.0f}", *session.onePercentLowFps))
                                        : Rml::String();
     // Difficult case: the game stopped after a few seconds (crash at start-up?).
-    quickExit_ = closedRightAway(session);
+    quickExit_ = !closedByPlayer && closedRightAway(session);
     adminNoted_ = false;
     quickText_ = fill(fill(tr_.tr("trouble.quick_body"), "name", name_), "seconds",
                       std::to_string(session.duration().count()));

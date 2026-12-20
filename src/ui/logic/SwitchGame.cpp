@@ -11,6 +11,13 @@ void SwitchGame::ask(GameId running, Wanted wanted) {
     ++attempt_;
 }
 
+void SwitchGame::askToQuit(GameId running) {
+    state_ = State::Ask;
+    running_ = std::move(running);
+    wanted_.reset();
+    ++attempt_;
+}
+
 std::optional<std::uint64_t> SwitchGame::confirm() {
     if (state_ != State::Ask && state_ != State::Stuck) {
         return std::nullopt; // a second press while the game closes
@@ -32,15 +39,15 @@ std::optional<SwitchGame::Wanted> SwitchGame::ended(const GameId& id) {
     // Ended by itself while the question was asked: the place is free, but the player has not
     // answered yet; the question simply goes away.
     const bool start = state_ != State::Ask;
-    Wanted wanted = std::move(wanted_);
+    auto wanted = std::move(wanted_);
     cancel();
-    return start ? std::optional(std::move(wanted)) : std::nullopt;
+    return start ? std::move(wanted) : std::nullopt;
 }
 
 void SwitchGame::cancel() {
     state_ = State::Hidden;
     running_.clear();
-    wanted_ = {};
+    wanted_.reset();
     ++attempt_;
 }
 

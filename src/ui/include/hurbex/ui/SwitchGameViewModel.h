@@ -34,11 +34,13 @@ public:
     void setActions(Actions actions) { actions_ = std::move(actions); }
 
     void ask(const GameId& running, SwitchGame::Wanted wanted);
+    void askToQuit(const GameId& running); // "Close the game": nothing starts after it
     void timeUp(std::uint64_t attempt);
     void gameEnded(const GameId& id); // starts the other game when it was waiting for this one
     void cancel();
 
     [[nodiscard]] bool isClosing(const GameId& id) const { return rules_.isClosing(id); }
+    [[nodiscard]] bool closedByPlayer(const GameId& id) const { return rules_.closedByPlayer(id); }
     [[nodiscard]] bool isOpen() const { return rules_.state() != SwitchGame::State::Hidden; }
 
 private:
@@ -49,6 +51,7 @@ private:
     Actions actions_;
     SwitchGame rules_;
     Rml::DataModelHandle model_;
+    bool replacing_ = false; // another game starts after
     Rml::String state_ = "hidden", title_, body_;
 };
 

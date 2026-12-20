@@ -44,7 +44,8 @@ public:
 
     void gameStarted(const GameId& id);
     void launchTimeUp();            // the launching screen has been shown long enough
-    void gameEnded(const Session& session);
+    // closedByPlayer: with "Close the game", so a short session is no sign of trouble.
+    void gameEnded(const Session& session, bool closedByPlayer = false);
     void close();
 
     [[nodiscard]] bool isVisible() const { return visible_; }

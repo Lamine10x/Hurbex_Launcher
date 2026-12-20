@@ -39,6 +39,7 @@
     "play": "Play",
     "update": "Update",
     "resume": "Resume",
+    "quit_game": "Close the game",
     "running": "RUNNING",
     "no_game_window": "The window of this game cannot be found: use the Windows taskbar.",
     "update_badge": "UPDATE",
@@ -381,6 +382,10 @@
   "switch": {
     "ask_title": "Close {running} and start {wanted}?",
     "ask_body": "{running} is still running. What you have not saved in it will be lost.",
+    "quit_title": "Close {running}?",
+    "quit_body": "What you have not saved will be lost.",
+    "quit_closing_body": "Hurbex is waiting for the game to close.",
+    "quit": "Close the game",
     "closing_title": "Closing {running}…",
     "closing_body": "{wanted} starts as soon as it is closed.",
     "stuck_title": "{running} does not close",

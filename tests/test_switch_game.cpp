@@ -71,6 +71,22 @@ TEST_CASE("Switch: a game that does not close, an old timer, giving up") {
     CHECK(rules.state() == SwitchGame::State::Hidden);
 }
 
+TEST_CASE("Switch: closing the game alone starts nothing and keeps its recap") {
+    SwitchGame rules;
+    rules.ask("a", {folderGame("2", "B"), {}});
+    rules.askToQuit("a"); // an earlier question leaves nothing to start
+    CHECK_FALSE(rules.closedByPlayer("a")); // only asked so far
+    const auto first = rules.confirm();
+    REQUIRE(first.has_value());
+    CHECK(rules.closedByPlayer("a"));
+    CHECK_FALSE(rules.isClosing("a")); // no other game takes its place: its recap is shown
+    rules.timeUp(*first);
+    CHECK(rules.state() == SwitchGame::State::Stuck);
+    REQUIRE(rules.confirm().has_value()); // forced
+    CHECK_FALSE(rules.ended("a").has_value());
+    CHECK(rules.state() == SwitchGame::State::Hidden);
+}
+
 TEST_CASE("Launch: a second game is held back while another one runs") {
     Fixture f;
     std::string heldBack;

@@ -233,6 +233,8 @@ public:
     void selectGame(const GameId& id);
     // Back to the running game; tells the player when its window cannot be found.
     void resumeGame();
+    // "Close the game", on the running one: asks the player (SwitchGameViewModel).
+    void setQuitGame(std::function<void(const GameId&)> quit) { quitGame_ = std::move(quit); }
     // The next view of the games: carousel, grid, row (V, R3).
     void toggleView();
     void setSheetSaver(std::function<void(bool shown)> save) { saveSheet_ = std::move(save); }
@@ -315,6 +317,9 @@ private:
 
     void play(int index);
     Rml::String runningId_, runningName_;
+    bool menuRunning_ = false; // the card menu is the running game's
+    void quitGame();
+    std::function<void(const GameId&)> quitGame_;
     void select(int index);
     void setLayout(HomeLayout layout);
     void showBehind(float seconds); // the picture behind Home, for the layout shown

@@ -1903,6 +1903,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 }
             },
     });
+    home.setQuitGame([&switchGame](const hurbex::GameId& id) { switchGame.askToQuit(id); });
     if (!bench) {
         app.launch->setGate([&app, &switchGame](const hurbex::Game& game, const hurbex::LaunchOptions& options) {
             const auto running = app.launch->runningGames();
@@ -2020,6 +2021,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             showStillRunning();
             // Closed to leave its place to another game: straight to that one, no recap between.
             const bool replaced = switchGame.isClosing(e.session.game);
+            const bool closedByPlayer = switchGame.closedByPlayer(e.session.game);
             switchGame.gameEnded(e.session.game);
             if (replaced) {
                 (void)sleepPolicy.gameEnded();
@@ -2035,7 +2037,7 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
             if (sleepPolicy.runningGames() == 0) {
                 sounds.playMusic(kMenuMusic); // the last game ended: the menu music comes back
             }
-            sessionScreen.gameEnded(e.session);
+            sessionScreen.gameEnded(e.session, closedByPlayer);
             const auto xp = profilePage.lastSessionXpText();
             sessionScreen.setRecapExtra(xp);
             for (const auto& badge : profilePage.lastSessionNewBadges()) {
