@@ -25,6 +25,11 @@ Everything of version 1.0.2 below, and:
 - "Edit the visuals": each cover keeps its own Home background. Choose a cover, then its background;
   coming back to that cover brings its background back. The sets you leave are listed at the top of
   the window (12 per game): one click shows both again, the cross forgets a set.
+- The PS / Guide button works during a game, as on a console: Hurbex shows Home with the game marked
+  "Running"; press it again, or Resume, to go back. The game goes on behind Hurbex, it is not frozen.
+  Only when Hurbex is in full screen; in a simple window it leaves the button alone.
+- Starting another game while one runs asks first, closes the first one, then starts the second. A
+  game that does not close can be forced to.
 
 ### Changed
 - The button the controller chose and the selected game have a rounded glass edge, not a white ring.

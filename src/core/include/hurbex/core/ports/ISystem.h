@@ -56,6 +56,11 @@ public:
 
     // Demande poliment à un programme de se fermer (WM_CLOSE), sans le tuer.
     virtual bool requestClose(const std::string& exeName) = 0;
+    // The same for the windows shown by this process. False: it has none, or Windows refused
+    // (a program started as administrator).
+    virtual bool requestCloseProcess(std::uint32_t pid) = 0;
+    // Ends this process at once, without asking it: only after a clear "yes" of the player.
+    virtual bool endProcess(std::uint32_t pid) = 0;
 
     [[nodiscard]] virtual std::optional<std::string> registryString(RegistryRoot root, const std::string& key,
                                                                     const std::string& value) const = 0;

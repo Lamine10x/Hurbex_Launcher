@@ -55,6 +55,7 @@ add_executable(hurbex_tests
     test_covers.cpp
     test_cover_tint.cpp
     test_cover_looks.cpp
+    test_switch_game.cpp
     test_cover_images_windows.cpp
     test_export.cpp
     test_share_card_windows.cpp

@@ -42,7 +42,6 @@ bool SessionViewModel::bind(Rml::Context& context) {
     ctor.Bind("cover", &cover_);
     ctor.Bind("banner", &banner_);
     ctor.Bind("note", &note_);
-    ctor.Bind("started_at", &startedAt_);
     ctor.Bind("duration", &duration_);
     ctor.Bind("total", &total_);
     ctor.Bind("session_count", &sessionCount_);
@@ -98,7 +97,7 @@ void SessionViewModel::releaseBanner() {
     bannerFile_.clear();
 }
 
-void SessionViewModel::gameStarted(const GameId& id, Clock::time_point at) {
+void SessionViewModel::gameStarted(const GameId& id) {
     gameId_ = id;
     const auto game = library_.find(id);
     name_ = game ? game->name : id;
@@ -114,7 +113,6 @@ void SessionViewModel::gameStarted(const GameId& id, Clock::time_point at) {
     banner_ = bannerFile.empty() ? Rml::String() : std::format("image(\"{}\" cover)", bannerFile);
     art_ = toHex(c.accent); // plain colour under the pre-drawn vignette (a full-screen gradient is too slow)
     note_ = storage_.note(id);
-    startedAt_ = formatDateTime(at, tr_.tr("app.locale")).substr(11); // "21:05"
     extra_.clear();
     show("launching");
 }
@@ -135,15 +133,9 @@ void SessionViewModel::finishLaunch() {
 
 void SessionViewModel::launchTimeUp() { finishLaunch(); }
 
-void SessionViewModel::windowShownDuringGame() {
-    if (state_ == "playing" && !visible_) {
-        show("playing");
-    }
-}
-
 void SessionViewModel::gameEnded(const Session& session) {
     if (session.game != gameId_) {
-        gameStarted(session.game, session.start); // ended without a launching screen: still show the recap
+        gameStarted(session.game); // ended without a launching screen: still show the recap
     }
     const Units u = units();
     duration_ = formatDuration(session.duration(), u);

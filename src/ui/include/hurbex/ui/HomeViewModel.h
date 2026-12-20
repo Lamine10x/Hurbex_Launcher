@@ -225,6 +225,14 @@ public:
     // Hides or shows it again (I, L3, the toolbar button): it slides out and the carousel takes
     // the whole width, or the other way round. The new state goes to the saver.
     void toggleSheet();
+    // The game that runs now ("" = none): its card says so, its button becomes "Resume", and a
+    // pill in the toolbar goes back to it.
+    void setRunningGame(const GameId& id);
+    [[nodiscard]] const GameId& runningGame() const { return runningId_; }
+    // Chooses this game when it is in the list shown.
+    void selectGame(const GameId& id);
+    // Back to the running game; tells the player when its window cannot be found.
+    void resumeGame();
     // The next view of the games: carousel, grid, row (V, R3).
     void toggleView();
     void setSheetSaver(std::function<void(bool shown)> save) { saveSheet_ = std::move(save); }
@@ -306,6 +314,7 @@ private:
     void onOpenNewsPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
 
     void play(int index);
+    Rml::String runningId_, runningName_;
     void select(int index);
     void setLayout(HomeLayout layout);
     void showBehind(float seconds); // the picture behind Home, for the layout shown

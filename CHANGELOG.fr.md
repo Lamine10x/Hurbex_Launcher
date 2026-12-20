@@ -28,6 +28,12 @@ Tout ce que contient la version 1.0.2 ci-dessous, et :
 - « Modifier les visuels » : chaque jaquette garde son propre fond d'accueil. Choisis une jaquette,
   puis son fond ; revenir à cette jaquette remet son fond. Les combinaisons que tu quittes sont
   listées en haut de la fenêtre (12 par jeu) : un clic remet les deux, la croix en oublie une.
+- Le bouton PS / Guide marche pendant un jeu, comme sur une console : Hurbex affiche l'Accueil avec
+  le jeu marqué « En cours » ; appuie encore, ou sur Reprendre, pour y revenir. Le jeu continue
+  derrière Hurbex, il n'est pas gelé. Seulement quand Hurbex est en plein écran ; en simple fenêtre,
+  il ne touche pas au bouton.
+- Lancer un autre jeu pendant une partie demande d'abord, ferme le premier, puis lance le second. Un
+  jeu qui ne se ferme pas peut être fermé de force.
 
 ### Modifié
 - Le bouton choisi à la manette et le jeu sélectionné ont un contour arrondi en verre, pas un anneau blanc.

@@ -228,6 +228,9 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("grid_view", &gridView_);
     ctor.Bind("row_view", &rowView_);
     ctor.Bind("status", &status_);
+    ctor.Bind("running_id", &runningId_);
+    ctor.Bind("running_name", &runningName_);
+    ctor.BindEventCallback("resume", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { resumeGame(); });
     ctor.Bind("sort_label", &sortLabel_);
     ctor.Bind("search_open", &searchOpen_);
     ctor.Bind("query", &query_);
@@ -546,7 +549,9 @@ void HomeViewModel::play(int index) {
             playSound("ui/tap.wav");
         }
         status_ = !result.ok              ? tr_.tr(result.error)
+                  : result.noWindow       ? tr_.tr("home.no_game_window")
                   : result.alreadyRunning ? tr_.tr("home.already_running")
+                  : result.heldBack       ? Rml::String() // the player is being asked
                   : result.openedLauncher ? tr_.tr("home.launcher_opened")
                                           : tr_.tr("home.launching");
         model_.DirtyVariable("status");
@@ -1069,6 +1074,37 @@ void HomeViewModel::select(int index) {
     updateCurrent();
     showCurrentColour(ambientSeconds(animationLevel_));
     dirtySelection();
+}
+
+void HomeViewModel::setRunningGame(const GameId& id) {
+    const auto game = library_.find(id);
+    runningId_ = id;
+    runningName_ = game ? game->name : Rml::String();
+    status_.clear(); // "Launching…" is over
+    if (model_) {
+        model_.DirtyVariable("running_id");
+        model_.DirtyVariable("running_name");
+        model_.DirtyVariable("status");
+    }
+}
+
+void HomeViewModel::selectGame(const GameId& id) {
+    const auto it = std::ranges::find(games_, id, &GameCardVM::id);
+    if (it != games_.end()) {
+        select(static_cast<int>(it - games_.begin()));
+        if (view_ != nullptr) {
+            view_->revealSelected();
+        }
+    }
+}
+
+void HomeViewModel::resumeGame() {
+    if (runningId_.empty() || launch_.resume(runningId_)) {
+        return;
+    }
+    playSound("ui/deny.wav");
+    status_ = tr_.tr("home.no_game_window");
+    model_.DirtyVariable("status");
 }
 
 void HomeViewModel::moveSelection(int delta) { select(selected_ + delta); }

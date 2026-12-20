@@ -75,7 +75,7 @@
             <div class="actions">
                 <div class="play" data-event-click="play()">
                     <span class="icon i-play-dark"></span>
-                    <span data-if="!current.needs_update">home.play</span><span data-if="current.needs_update">home.update</span>
+                    <span data-if="current.id == running_id">home.resume</span><span data-if="current.id != running_id && !current.needs_update">home.play</span><span data-if="current.id != running_id && current.needs_update">home.update</span>
                 </div>
                 <div class="round" data-class-on="current.favorite" data-event-click="toggle_favorite()">
                     <span class="icon alone i-heart" data-if="!current.favorite"></span>
@@ -114,6 +114,11 @@
                            data-event-focus="search_focus()" data-event-blur="search_blur()"/>
                 </div>
                 <div class="grow"></div>
+                <!-- The game that runs behind Hurbex: back to it (PS / Guide does the same). -->
+                <div class="pill running pop" data-if="running_id != ''" data-event-click="resume()">
+                    <span class="live-dot"></span><span class="running-name">{{ running_name }}</span><span class="running-go">home.resume</span>
+                    <span class="pad-only"><span class="pad-btn wide"><span class="xb">GUIDE</span><span class="ps">PS</span></span></span>
+                </div>
                 <!-- What Hurbex is busy with: a scan, then covers and details. -->
                 <div class="pill activity pop" data-if="activity != ''"><span class="icon i-spinner"></span><span>{{ activity }}</span></div>
                 <div class="pill news-toggle" data-class-on="news_open" data-event-mousedown="news_stop()"
@@ -206,8 +211,8 @@
                     <div class="in" data-style-decorator="game.art">
                         <div class="shade"></div>
                         <div class="gloss"></div>
-                        <span class="ptag">{{ game.tag }}</span>
-                        <span class="updt" data-if="game.needs_update">home.update_badge</span>
+                        <span class="ptag" data-if="game.id != running_id">{{ game.tag }}</span>
+                        <span class="updt" data-if="game.needs_update && game.id != running_id">home.update_badge</span><span class="updt live" data-if="game.id == running_id">home.running</span>
                         <span class="t" data-if="!game.has_cover">{{ game.name }}</span>
                         <div class="spot"></div>
                         <div class="dim"></div>
@@ -232,8 +237,8 @@
                         <div class="cover" data-style-decorator="game.art">
                             <div class="gloss"></div>
                             <div class="spot"></div>
-                            <span class="ptag">{{ game.tag }}</span>
-                            <span class="updt" data-if="game.needs_update">home.update_badge</span>
+                            <span class="ptag" data-if="game.id != running_id">{{ game.tag }}</span>
+                            <span class="updt" data-if="game.needs_update && game.id != running_id">home.update_badge</span><span class="updt live" data-if="game.id == running_id">home.running</span>
                             <div class="ring" data-if="picked && i == selected"></div>
                         </div>
                         <div class="tname">{{ game.name }}</div>
@@ -255,7 +260,7 @@
                          data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)">
                         <div class="cover" data-style-decorator="game.art">
                             <span class="rname" data-if="!game.has_cover">{{ game.name }}</span>
-                            <span class="updt" data-if="game.needs_update">home.update_badge</span>
+                            <span class="updt" data-if="game.needs_update && game.id != running_id">home.update_badge</span><span class="updt live" data-if="game.id == running_id">home.running</span>
                             <div class="ring" data-if="picked && i == selected"></div>
                         </div>
                     </div>
@@ -271,7 +276,7 @@
                     <div class="row-actions">
                         <div class="play" data-event-click="play()">
                             <span class="icon i-play-dark"></span>
-                            <span data-if="!current.needs_update">home.play</span><span data-if="current.needs_update">home.update</span>
+                            <span data-if="current.id == running_id">home.resume</span><span data-if="current.id != running_id && !current.needs_update">home.play</span><span data-if="current.id != running_id && current.needs_update">home.update</span>
                         </div>
                         <div class="round" data-class-on="current.favorite" data-event-click="toggle_favorite()">
                             <span class="icon alone i-heart" data-if="!current.favorite"></span>
