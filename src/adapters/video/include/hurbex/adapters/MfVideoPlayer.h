@@ -16,7 +16,7 @@ public:
     MfVideoPlayer(const MfVideoPlayer&) = delete;
     MfVideoPlayer& operator=(const MfVideoPlayer&) = delete;
 
-    bool play(const std::filesystem::path& file, bool sound) override;
+    bool play(const std::filesystem::path& file, bool sound, int maxWidth, int maxHeight) override;
     bool nextFrame(VideoFrame& frame) override;
     [[nodiscard]] bool finished() const override;
     void stop() override;

@@ -34,8 +34,10 @@ Tout ce que contient la version 1.0.2 ci-dessous, et :
   il ne touche pas au bouton.
 - Lancer un autre jeu pendant une partie demande d'abord, ferme le premier, puis lance le second. Un
   jeu qui ne se ferme pas peut être fermé de force.
+- « Fermer le jeu » sur le jeu en cours : le bouton à côté de Reprendre, ou le menu du jeu.
 
 ### Modifié
+- La vidéo d'intro est maintenant en 4K : le logo et son slogan sont nets sur un grand écran.
 - Le bouton choisi à la manette et le jeu sélectionné ont un contour arrondi en verre, pas un anneau blanc.
 - À la manette : Bas depuis les jeux mène à Jouer et au hub (vue Rangée) ou aux actualités ; LB / RB
   parcourent Accueil, Statistiques, À la une et Boutique ; R3 sur l'Accueil change de vue (ailleurs,

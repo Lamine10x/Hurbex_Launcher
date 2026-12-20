@@ -8,7 +8,9 @@
 #include <wrl/client.h>
 #include <wrl/implements.h>
 
+#include <algorithm>
 #include <atomic>
+#include <cmath>
 
 using Microsoft::WRL::ComPtr;
 
@@ -41,14 +43,18 @@ struct MfVideoPlayer::State {
     ComPtr<IWICBitmap> bitmap; // the last picture, BGRA
     UINT width = 0;
     UINT height = 0;
+    int maxWidth = 0; // 0 = no limit
+    int maxHeight = 0;
 };
 
 MfVideoPlayer::MfVideoPlayer() : state_(std::make_unique<State>()) {}
 
 MfVideoPlayer::~MfVideoPlayer() { stop(); }
 
-bool MfVideoPlayer::play(const std::filesystem::path& file, bool sound) {
+bool MfVideoPlayer::play(const std::filesystem::path& file, bool sound, int maxWidth, int maxHeight) {
     stop();
+    state_->maxWidth = maxWidth;
+    state_->maxHeight = maxHeight;
     (void)CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED); // already done on the UI thread: harmless
     if (FAILED(MFStartup(MF_VERSION))) {
         return false;
@@ -91,6 +97,12 @@ bool MfVideoPlayer::nextFrame(VideoFrame& frame) {
     DWORD height = 0;
     if (FAILED(state_->engine->GetNativeVideoSize(&width, &height)) || width == 0 || height == 0) {
         return false;
+    }
+    if (state_->maxWidth > 0 && state_->maxHeight > 0) { // same shape, at most the size asked
+        const double scale = std::min({1.0, static_cast<double>(state_->maxWidth) / width,
+                                       static_cast<double>(state_->maxHeight) / height});
+        width = std::max<DWORD>(1, static_cast<DWORD>(std::lround(width * scale)));
+        height = std::max<DWORD>(1, static_cast<DWORD>(std::lround(height * scale)));
     }
     if (!state_->bitmap || width != state_->width || height != state_->height) {
         state_->bitmap.Reset();

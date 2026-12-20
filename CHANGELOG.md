@@ -30,8 +30,10 @@ Everything of version 1.0.2 below, and:
   Only when Hurbex is in full screen; in a simple window it leaves the button alone.
 - Starting another game while one runs asks first, closes the first one, then starts the second. A
   game that does not close can be forced to.
+- "Close the game" on the running game: the button next to Resume, or the game's menu.
 
 ### Changed
+- The intro video is now in 4K: the logo and its slogan are sharp on a big screen.
 - The button the controller chose and the selected game have a rounded glass edge, not a white ring.
 - With a controller: Down from the games reaches Play and the hub (Row view) or the news; LB / RB
   go through Home, Statistics, Featured and Store; R3 on Home changes the view (elsewhere it still

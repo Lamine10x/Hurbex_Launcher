@@ -21,7 +21,9 @@ public:
     virtual ~IVideoPlayer() = default;
 
     // Opens the file and starts playing it, with its sound or muted. False when it cannot be read.
-    virtual bool play(const std::filesystem::path& file, bool sound) = 0;
+    // The pictures are never bigger than maxWidth x maxHeight (the window): a 4K video costs no
+    // more memory than the screen shows. 0 = the video's own size.
+    virtual bool play(const std::filesystem::path& file, bool sound, int maxWidth, int maxHeight) = 0;
 
     // The picture to show now, when it changed since the last call (true); `frame` is reused.
     virtual bool nextFrame(VideoFrame& frame) = 0;

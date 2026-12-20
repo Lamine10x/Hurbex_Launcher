@@ -9,6 +9,10 @@
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/EventListener.h>
 
+#include <windows.h>
+
+#include <malloc.h>
+
 #include <atomic>
 #include <chrono>
 #include <map>
@@ -37,6 +41,12 @@ void drawFrame(Rml::Context& context) {
     Backend::PresentFrame();
 }
 
+// The pictures and the decoder used a lot of memory: what they left empty goes back to Windows.
+void frameMemoryBack() {
+    (void)_heapmin();
+    HeapCompact(GetProcessHeap(), 0);
+}
+
 } // namespace
 
 bool playIntro(Rml::Context& context, const std::string& screenFile, const std::filesystem::path& video, bool sound,
@@ -57,7 +67,7 @@ bool playIntro(Rml::Context& context, const std::string& screenFile, const std::
     bool windowOpen = Backend::ProcessEvents(&context, nullptr, false); // the window's real size first
     drawFrame(context); // black at once: the first frame comes before the video is decoded
 
-    if (picture != nullptr && windowOpen && player.play(video, sound)) {
+    if (picture != nullptr && windowOpen && player.play(video, sound, context.GetDimensions().x, context.GetDimensions().y)) {
         // A button already held when Hurbex starts (launched from a controller) does not skip it:
         // only a new press does. The reader tells the buttons on its own thread.
         std::atomic_bool padPressed = false;
@@ -73,6 +83,7 @@ bool playIntro(Rml::Context& context, const std::string& screenFile, const std::
                             }
                             known->second = held;
                         }});
+        Backend::SetReuseTextures(true); // one texture for the whole video
         const auto start = Clock::now();
         auto lastPicture = start;
         VideoFrame frame;
@@ -102,6 +113,8 @@ bool playIntro(Rml::Context& context, const std::string& screenFile, const std::
     doc->RemoveEventListener(Rml::EventId::Mousedown, &skip);
     doc->Close();
     context.Update(); // the document leaves now, before the logo comes
+    Backend::SetReuseTextures(false);
+    frameMemoryBack();
     return windowOpen;
 }
 
