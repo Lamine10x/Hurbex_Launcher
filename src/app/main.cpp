@@ -1049,6 +1049,33 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 [&covers](const hurbex::GameId& id, const std::string& source) {
                     (void)covers.setBackdropSource(id, hurbex::backdropSourceFrom(source));
                 },
+            .looks =
+                [&covers, pathOf](const hurbex::GameId& id) {
+                    // A background kept at the size of a screen is shown small: a thumbnail in the
+                    // gallery's folder, deleted with the others when the window closes.
+                    static std::atomic<std::uint64_t> number{0};
+                    const auto folder = hurbex::paths::dataDir() / "covers" / "gallery";
+                    std::error_code ec;
+                    std::filesystem::create_directories(folder, ec);
+                    std::vector<hurbex::VisualLook> looks;
+                    for (const auto& look : covers.otherLooks(id)) {
+                        hurbex::VisualLook shown{look.key, pathOf(look.cover), {}};
+                        if (look.source == hurbex::BackdropSource::Cover) {
+                            shown.backdrop = shown.cover;
+                        } else if (look.backdrop && look.backdrop->extension() == ".tga") {
+                            shown.backdrop = pathOf(look.backdrop); // an old banner, small already
+                        } else if (look.backdrop) {
+                            const auto reduced = folder / std::format("thumb-look-{}.tga", ++number);
+                            if (hurbex::WicCoverImages::makeThumbnail(*look.backdrop, reduced, 400, 225)) { // 16:9
+                                shown.backdrop = hurbex::pathToUtf8(reduced);
+                            }
+                        }
+                        looks.push_back(std::move(shown));
+                    }
+                    return looks;
+                },
+            .applyLook = [&covers](const hurbex::GameId& id, const std::string& key) { return covers.applyLook(id, key); },
+            .forgetLook = [&covers](const hurbex::GameId& id, const std::string& key) { covers.forgetLook(id, key); },
             .changed =
                 [&home, &gamePage](const hurbex::GameId&) {
                     home.refresh();
@@ -1636,7 +1663,12 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                     screenDoc->Focus(); // nothing below in the toolbar: back to the games
                 }
             } else if (keys && onHome && to == hurbex::FocusDirection::Up && home.atTopRow() && homeToolbar != nullptr) {
-                padNavigation.move(*context, to, nullptr, screenDoc, homeToolbar); // from the games to the toolbar
+                // From the games to the toolbar: always on the view shown, next to the other two.
+                if (Rml::Element* view = homeToolbar->QuerySelector(".view.on")) {
+                    padNavigation.choose(*view);
+                } else {
+                    padNavigation.move(*context, to, nullptr, screenDoc, homeToolbar);
+                }
             } else if (keys) {
                 pressKey(key);
             } else {
@@ -1711,7 +1743,14 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, char* commandLine, int) {
                 go(hurbex::Screen::Home);
             }
             break;
-        case Action::Profile: go(hurbex::Screen::Profile); break;
+        case Action::Profile:
+            if (current != hurbex::Screen::Home || palette.isOpen()) {
+                go(hurbex::Screen::Profile);
+            } else if (homeMenu == nullptr && homeNews == nullptr && !hurbex::GamepadNavigation::dialogOpen(*context)) {
+                home.toggleView(); // already on Home: R3 goes to the next view (carousel, grid, row)
+                screenDoc->Focus(); // what had the focus may belong to the view left
+            }
+            break;
         case Action::Notifications:
             if (!welcome) {
                 notesPanel.toggle();

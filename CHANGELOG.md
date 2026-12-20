@@ -22,11 +22,20 @@ Everything of version 1.0.2 below, and:
 - Store tab: links to the official stores, and your own; local time, date and battery in the header.
 - Session recap: the game's banner over the background and its cover beside its name; the average
   FPS is always shown ("not measured" when it could not be read), with the 1% low when known.
+- "Edit the visuals": each cover keeps its own Home background. Choose a cover, then its background;
+  coming back to that cover brings its background back. The sets you leave are listed at the top of
+  the window (12 per game): one click shows both again, the cross forgets a set.
 
 ### Changed
 - The button the controller chose and the selected game have a rounded glass edge, not a white ring.
 - With a controller: Down from the games reaches Play and the hub (Row view) or the news; LB / RB
-  go through Home, Statistics, Featured and Store.
+  go through Home, Statistics, Featured and Store; R3 on Home changes the view (elsewhere it still
+  opens the profile); Up from the games goes straight to the view buttons.
+
+### Fixed
+- With a controller, the game menu opens next to the chosen card in every view, and a screen just
+  opened starts on its own buttons, not on the header's.
+- The news panel opens above the rest of Home; no more white frame on the launch screen.
 
 ## 1.0.2 — 2026-12-15
 

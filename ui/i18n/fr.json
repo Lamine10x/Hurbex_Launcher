@@ -85,6 +85,7 @@
     "key_right": "CLIC DROIT",
     "more_actions": "Plus d'actions",
     "search_hint": "Rechercher",
+    "change_view": "Changer de vue",
     "all_shortcuts": "Tous les raccourcis",
     "today_short": "auj.",
     "never_played": "JAMAIS LANCÉ",
@@ -269,7 +270,10 @@
     "backdrop_picture": "Autre image",
     "backdrop_none": "Aucun",
     "no_backdrop": "Pas d'image : la couleur de la jaquette",
-    "other_backdrops": "IMAGES POUR LE FOND"
+    "other_backdrops": "IMAGES POUR LE FOND",
+    "looks": "COMBINAISONS JAQUETTE + FOND",
+    "looks_hint": "Chaque jaquette garde son fond d'accueil : choisis une jaquette, puis son fond plus bas. Les combinaisons que tu quittes restent ici : un clic remet les deux.",
+    "look_gone": "Cette combinaison ne peut plus être lue : rien n'a été changé."
   },
   "game": {
     "back": "Bibliothèque",
@@ -528,7 +532,7 @@
     "p_triggers_text": "Faire défiler d'une page",
     "p_rstick": "STICK DROIT",
     "p_rstick_text": "Faire défiler en douceur",
-    "p_sticks_text": "Appuyer sur un stick : Accueil (déjà sur l'accueil : masquer ou afficher les infos) / Profil",
+    "p_sticks_text": "Appuyer sur un stick : Accueil (déjà sur l'accueil : masquer ou afficher les infos) / Profil (sur l'accueil : changer de vue)",
     "p_guide_text": "Ramener Hurbex au premier plan",
     "title": "Paramètres",
     "section_library": "Bibliothèque",

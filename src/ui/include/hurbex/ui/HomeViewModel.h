@@ -225,6 +225,8 @@ public:
     // Hides or shows it again (I, L3, the toolbar button): it slides out and the carousel takes
     // the whole width, or the other way round. The new state goes to the saver.
     void toggleSheet();
+    // The next view of the games: carousel, grid, row (V, R3).
+    void toggleView();
     void setSheetSaver(std::function<void(bool shown)> save) { saveSheet_ = std::move(save); }
     // What Hurbex is busy with ("Scanning your games…"), shown in the toolbar; empty = nothing.
     void setActivity(const std::string& text);
@@ -305,7 +307,6 @@ private:
 
     void play(int index);
     void select(int index);
-    void toggleView();
     void setLayout(HomeLayout layout);
     void showBehind(float seconds); // the picture behind Home, for the layout shown
     void requestHub(const GameId& id);

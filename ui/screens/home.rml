@@ -365,6 +365,7 @@
                     <span class="hint"><span class="pad-btn"><span class="xb">A</span><span class="ps icon i-ps-cross"></span></span><span>home.play</span></span>
                     <span class="hint"><span class="pad-btn"><span class="xb">X</span><span class="ps icon i-ps-square"></span></span><span>home.more_actions</span></span>
                     <span class="hint"><span class="pad-btn"><span class="xb">Y</span><span class="ps icon i-ps-triangle"></span></span><span>home.search_hint</span></span>
+                    <span class="hint"><span class="pad-btn wide"><span class="xb">RS</span><span class="ps">R3</span></span><span>home.change_view</span></span>
                 </div></div>
                 <span class="hint link" data-event-click="all_shortcuts()"><span>home.all_shortcuts</span></span>
             </div>

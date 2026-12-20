@@ -25,11 +25,21 @@ Tout ce que contient la version 1.0.2 ci-dessous, et :
   dans l'en-tête.
 - Récap de session : la bannière du jeu en fond et sa jaquette à côté de son nom ; les FPS moyens
   toujours affichés (« non mesurés » quand ils n'ont pas pu être lus), avec le 1 % bas quand il est connu.
+- « Modifier les visuels » : chaque jaquette garde son propre fond d'accueil. Choisis une jaquette,
+  puis son fond ; revenir à cette jaquette remet son fond. Les combinaisons que tu quittes sont
+  listées en haut de la fenêtre (12 par jeu) : un clic remet les deux, la croix en oublie une.
 
 ### Modifié
 - Le bouton choisi à la manette et le jeu sélectionné ont un contour arrondi en verre, pas un anneau blanc.
 - À la manette : Bas depuis les jeux mène à Jouer et au hub (vue Rangée) ou aux actualités ; LB / RB
-  parcourent Accueil, Statistiques, À la une et Boutique.
+  parcourent Accueil, Statistiques, À la une et Boutique ; R3 sur l'Accueil change de vue (ailleurs,
+  il ouvre toujours le profil) ; Haut depuis les jeux mène droit aux boutons de vue.
+
+### Corrigé
+- À la manette, le menu du jeu s'ouvre à côté de la carte choisie dans toutes les vues, et un écran
+  qui vient de s'ouvrir commence sur ses propres boutons, pas sur ceux de l'en-tête.
+- Le panneau des actualités s'ouvre au-dessus du reste de l'Accueil ; plus de cadre blanc sur
+  l'écran de lancement.
 
 ## 1.0.2 — 2026-12-15
 
