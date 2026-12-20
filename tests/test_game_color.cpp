@@ -106,6 +106,27 @@ TEST_CASE("Card decorator: gradient without cover, the cover file with forward s
           "image(\"C:/Users/Jean Dupont/covers/a.tga\" cover)");
 }
 
+TEST_CASE("Card reflection: the cover's reflection file, else the game's dark colour fading out") {
+    const GameColors colours = gameColors("steam:620");
+    // With a cover: its reflection drawn in advance fills the reflection.
+    CHECK(cardReflection(true, "C:\\covers\\r.tga", colours) == "image(\"C:/covers/r.tga\" fill)");
+    // Its reflection is not made yet: nothing (never the dark colour under a real cover).
+    CHECK(cardReflection(true, "", colours) == "none");
+    // Without a cover: the old gradient, nothing to mirror.
+    const std::string deep = toHex(colours.deep);
+    CHECK(cardReflection(false, "", colours) == "vertical-gradient(" + deep + "59 " + deep + "00)");
+}
+
+TEST_CASE("Home background: a sharp copy at the top across the width, anything else fills") {
+    CHECK(backdropDecorator("C:\\covers\\backdrop-a.jpg") == "image(\"C:/covers/backdrop-a.jpg\" contain center top)");
+    CHECK(backdropDecorator("C:\\covers\\soft-a.tga") == "image(\"C:/covers/soft-a.tga\" cover)");
+    // Only the sharp copy leaves the rest of the window black (home.rcss, .backdrop.contain).
+    CHECK(backdropFillsWidth("C:/covers/backdrop-a.jpg"));
+    CHECK(backdropFillsWidth("C:/covers/backdrop-a.JPG"));
+    CHECK_FALSE(backdropFillsWidth("C:/covers/soft-a.tga"));
+    CHECK_FALSE(backdropFillsWidth(".jpg"));
+}
+
 TEST_CASE("Format: capital tags keep the accents") {
     CHECK(upperTag("Démo") == "DÉMO");
     CHECK(upperTag("à finir · ça") == "À FINIR · ÇA");

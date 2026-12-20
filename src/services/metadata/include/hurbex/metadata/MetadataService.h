@@ -14,6 +14,8 @@
 // Older answers (versions 4 and 3) stay readable until the game is asked again.
 // A description not in the player's language is translated by the function (MyMemory); when the
 // translation failed (its daily quota), the page is kept but asked again at the next scan.
+// The language of each kept page is noted ("metadata.lang.<id>"): after the player changes the
+// language of Hurbex, every page is asked again once, in the new language.
 // Everything kept (page in the database, cover file on disk) stays usable offline.
 //
 // Threads: the callbacks of INetwork run on the network thread; so do `saveCover` and `done`.
@@ -52,12 +54,17 @@ struct GameMetadata {
 // ("the", "and", "you"… against "le", "et", "vous"…). Enough for a game description.
 [[nodiscard]] bool looksEnglish(std::string_view text);
 
+// The HTML codes some services leave in their texts ("l&#39;aventure", "&quot;", "&amp;") put
+// back as the characters they stand for. Unknown codes stay as they are.
+[[nodiscard]] std::string decodeHtmlEntities(std::string_view text);
+
 std::string urlEncode(const std::string& text);
 
 // Reads assets/online.json ({"supabaseUrl": …, "anonKey": …}): the function's address
 // (<supabaseUrl>/functions/v1/metadata) and the anon key. Empty strings when not configured.
 struct OnlineConfig {
     std::string metadataEndpoint;
+    std::string visualsEndpoint; // the gallery of the "Edit the visuals" window (GalleryService.h)
     std::string anonKey;
 };
 [[nodiscard]] OnlineConfig readOnlineConfig(const std::filesystem::path& file);
@@ -94,6 +101,9 @@ public:
     [[nodiscard]] static std::array<std::string, 2> previousCacheKeys(const GameId& id) {
         return {"metadata.v4." + id, "metadata.v3." + id};
     }
+    // The language ("en", "fr") the kept page was asked in. Missing (pages kept before this
+    // note existed): taken as the current language, nothing is asked again.
+    [[nodiscard]] static std::string languageKey(const GameId& id) { return "metadata.lang." + id; }
     // The address of a cover whose download failed for lack of network (empty: nothing to retry).
     [[nodiscard]] static std::string coverRetryKey(const GameId& id) { return "metadata.cover_retry." + id; }
     // The same for the banner.
@@ -101,6 +111,9 @@ public:
     // Set once the online cover of a game was checked: a page kept with a cover address but no
     // online cover on the PC (lost by an older "original cover", or deleted) gets it again once.
     [[nodiscard]] static std::string coverCheckedKey(const GameId& id) { return "metadata.cover_checked." + id; }
+    // The same, once, for a banner the PC lost or one without its sharp copy for Home's background
+    // (banners downloaded before it existed: MetadataLinks::hasBanner says no).
+    [[nodiscard]] static std::string bannerCheckedKey(const GameId& id) { return "metadata.banner_checked." + id; }
 
 private:
     enum class Picture { Cover, Banner };

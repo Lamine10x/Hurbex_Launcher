@@ -32,10 +32,12 @@ across all of them. Hurbex brings them together:
 - **Stays out of the way**: no frame drawn when nothing moves, and Hurbex goes to sleep (almost
   no memory, GPU released) while you play.
 - **Makes your library beautiful**: covers, banners and descriptions from official sources,
-  backgrounds in the colours of each game, a 3D carousel or a grid, collections, favorites.
+  the selected game's picture behind Home, a 3D carousel or a grid, collections, favorites.
 - **Remembers your games**: playtime, sessions, "where I was" notes, statistics, a profile with
   levels and badges, and a picture of it to share.
 - **Protects your saves**: a copy after each session, and a safety copy before any restore.
+- **Plays from the couch**: Xbox, PlayStation, Nintendo and most other controllers drive Hurbex,
+  without DS4Windows; the PS / Guide button brings it to the front.
 - **Works offline**: everything is kept on your PC.
 
 <table>
@@ -63,8 +65,8 @@ across all of them. Hurbex brings them together:
 
 ## Download
 
-**[Download Hurbex 1.0 for Windows](https://github.com/Lamine10x/Hurbex_Launcher/releases/latest)**
-— open beta: on the Releases page, take `Hurbex-1.0.0-setup.exe` and run it.
+**[Download this version of Hurbex for Windows](https://github.com/Lamine10x/Hurbex_Launcher/releases/latest)**:
+on the Releases page, take the file that ends with `-setup.exe` and run it.
 
 - Windows 10 or 11, 64-bit; a Direct3D 11 graphics chip (any PC from the last ten years).
 - Installs for your Windows account only, **without administrator rights**. Uninstalling keeps
@@ -94,7 +96,7 @@ powershell -ExecutionPolicy Bypass -File scripts\setup.ps1   # the tools, once
 cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug
-build\debug\src\app\hurbex.exe --demo                        # 50 fake games to look around
+build\debug\src\app\hurbex.exe --demo                            # 50 fake games to look around
 ```
 
 C++20, CMake and Ninja, vcpkg, RmlUi (HTML/CSS-like interface) with Direct3D 11, SQLite. Every
@@ -112,7 +114,7 @@ Hurbex is free software under the [MIT licence](LICENSE).
 
 - Fonts: Anybody, Rubik and Oxanium (SIL Open Font License), in `assets/fonts`.
 - Interface sounds: Kenney and Lokif (CC0) and Hurbex's own, listed in `assets/sfx/LICENCES.md`.
-- Menu music: "Horizon Menu" by Touré Lamine (MIT, with the project), in `assets/music/LICENCES.md`.
+- Menu music (put aside for now, not played): "Horizon Menu" by Touré Lamine (MIT, with the project), in `assets/music/LICENCES.md`.
 - Game information and pictures: the Steam store, IGDB and SteamGridDB, through their official APIs.
 - The interface engine RmlUi (MIT) and its official Win32 / DirectX 11 backend.
 

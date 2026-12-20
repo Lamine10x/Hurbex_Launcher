@@ -49,23 +49,22 @@ struct GameActions {
     std::function<void(std::function<void()>)> rescan;
     // Cover shown: chosen by the player, or downloaded (UTF-8 path, empty = none).
     std::function<std::string(const GameId&)> cover;
-    // Asks for a picture (Windows "Open" window) and makes it the cover. done(picked, ok):
-    // picked = false when the player cancelled.
-    std::function<void(const GameId&, std::function<void(bool, bool)>)> changeCover;
+    // Opens the "Edit the visuals" window (name, cover, banner) for this game.
+    std::function<void(const GameId&)> editVisuals;
     // The game's banner (UTF-8 path, empty = none): the wide picture at the top of the page.
     std::function<std::string(const GameId&)> banner;
     // The tint of the game's cover (CoverTint.h): the colour of the glow when there is no banner.
     std::function<std::optional<Rgb>(const GameId&)> tint;
-    // Did the player choose this cover? ("Original cover" is offered only then.)
-    std::function<bool(const GameId&)> hasChosenCover;
-    // Back to the original cover (the downloaded one, or the colour gradient).
-    std::function<void(const GameId&)> resetCover;
     // Description and genres found online (IGDB); empty when unknown.
     std::function<GameInfo(const GameId&)> info;
     // Asks for a program (Windows "Open" window, starting in `folder`), right after the click;
     // done(nothing) if cancelled.
     std::function<void(const std::filesystem::path& folder, std::function<void(std::optional<std::filesystem::path>)>)>
         pickProgram;
+    // Asks for a folder (Windows "Choose a folder" window, starting in `folder`), right after
+    // the click; done(nothing) if cancelled.
+    std::function<void(const std::filesystem::path& folder, std::function<void(std::optional<std::filesystem::path>)>)>
+        pickFolder;
 };
 
 // A genre tag of the game page ("PLATFORM"); its own type (see SheetGenreVM in HomeViewModel.h).
@@ -111,17 +110,18 @@ private:
     void onBack(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onPlayLauncher(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
-    void onChangeCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onEditVisuals(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onChooseExe(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onAutoExe(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
-    void onResetCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onFavorite(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onTab(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onNote(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onCollection(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onOpenFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onArguments(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
-    void onSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
+    void onClearSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void onChooseSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
+    void setSaveFolder(const Rml::String& folder);
     void onAdmin(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onHidden(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onBackup(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
@@ -152,11 +152,11 @@ private:
     std::vector<Collection> collectionList_;
 
     // Bound data.
+    bool hasCover_ = false; // with a cover, the picture alone (no name written on it, as on Home)
     Rml::String name_, platform_, art_, hours_, lastPlayed_, folder_, size_, note_, tab_ = "overview", status_;
     Rml::String arguments_, saveFolder_;
     int sessionCount_ = 0;
     bool favorite_ = false, hidden_ = false, admin_ = false, needsUpdate_ = false, hasExecutable_ = false, missing_ = false;
-    bool hasCover_ = false; // the player chose a cover picture
     int confirmRestore_ = -1; // the copy whose "Restore" was clicked once: a second click restores it
     bool customExe_ = false; // the player chose the program
     bool hasLauncher_ = false; // the game's store has a launcher (not a local folder)

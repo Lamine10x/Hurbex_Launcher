@@ -48,9 +48,28 @@ struct GameColors {
 // "#rrggbb", the format RCSS understands.
 [[nodiscard]] std::string toHex(Rgb colour);
 
+// A picture file as RCSS and RmlUi's texture list name it: forward slashes ("C:/covers/a.tga").
+// Rml::ReleaseTexture() needs this exact name to free the picture.
+[[nodiscard]] std::string rcssPicturePath(std::string fileUtf8);
+
+// RCSS decorator drawing a picture file over the whole box, cropped to fill it ("cover" fit).
+[[nodiscard]] std::string pictureDecorator(const std::string& fileUtf8);
+
 // RCSS decorator of a card: the game's colour gradient, or its cover file when the player
 // chose one (`coverUtf8` not empty), drawn to fill the card ("cover" fit), path in quotes.
 [[nodiscard]] std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8);
+
+// RCSS decorator of the picture behind Home. A JPEG is a sharp copy made for it (2:1, its bottom
+// faded to black, ICoverImages::makeBackdrop): as wide as the window, at its top ("contain"),
+// black under it (home.rcss). Any other file (the cover softened, an older banner): fills it.
+[[nodiscard]] std::string backdropDecorator(const std::string& fileUtf8);
+// True for such a sharp copy: drawn across the window's width only, the rest left black.
+[[nodiscard]] bool backdropFillsWidth(const std::string& fileUtf8);
+
+// RCSS decorator of a card's reflection on the floor (mockup screen Main): with a cover, its
+// reflection drawn in advance (`reflectionUtf8`, CoverReflection.h: upside down, already fading
+// out), or nothing while it is being made; without a cover, the game's dark colour fading out.
+[[nodiscard]] std::string cardReflection(bool hasCover, const std::string& reflectionUtf8, const GameColors& colours);
 
 // Perceived brightness 0-255 (used by the tests to check that "deep" is darker).
 [[nodiscard]] double luminance(Rgb colour);

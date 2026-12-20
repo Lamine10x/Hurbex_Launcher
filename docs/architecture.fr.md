@@ -97,6 +97,7 @@ ce qui touche Windows, le disque, le réseau ou une boutique s'y branche par une
 | `startup/` | `LauncherStartupService` : launchers lancés avec Windows, désactivés ou réactivés seulement sur demande |
 | `export/` | `DataExport` : les données du joueur en JSON et CSV |
 | `update/` | `UpdateService` : demande à GitHub la dernière version, compare les versions, télécharge l'installateur et vérifie sa signature avant de le lancer |
+| `gamepad/` | `GamepadService` : les boutons des manettes deviennent des actions (répétition quand on maintient, disposition Nintendo), copies de DS4Windows cachées, batterie faible, seulement le bouton PS / Guide quand Hurbex est derrière |
 | `social/` | `SocialService` (v1.1, module optionnel) |
 
 ### `src/platforms` — une boutique par dossier
@@ -130,6 +131,7 @@ Toutes ne détectent que les jeux **installés**, à partir des fichiers locaux 
 | `images/` | `WicImageDecoder` et `WicCoverImages` (jaquettes et fonds d'écran 1920 × 1080, WIC), `ShareCardRenderer` (image de partage, Direct2D + DirectWrite) |
 | `audio/` | `SoundPlayer` (miniaudio, sons préchargés) |
 | `video/` | `MfVideoPlayer` (`IVideoPlayer` : la vidéo d'intro, moteur multimédia de Media Foundation, fourni par Windows ; images copiées dans des bitmaps WIC pour `ElementVideo`) |
+| `gamepad_sdl/` | `SdlGamepads` (`IGamepads`) : la partie manettes de SDL3 sur son propre fil, le seul module qui inclut SDL |
 | `presentmon/`, `discord/` | `FpsMonitor` (FPS sans injection) et `DiscordPresence` (statut Discord) : prévus, squelettes pour l'instant |
 
 ### `src/ui` et `src/app`
@@ -197,6 +199,7 @@ Bibliothèques C++, installées par vcpkg à la première compilation (versions 
 | yyjson | JSON | MIT |
 | miniaudio | Sons d'interface | Domaine public / MIT-0 |
 | stb | Chargement d'images du backend RmlUi ; décodage Vorbis | Domaine public / MIT |
+| SDL3 (manettes seulement) | Manettes : boutons, sticks, batterie, des centaines de modèles | zlib |
 | Catch2 | Tests | BSL-1.0 |
 
 Fournis par Windows (rien à livrer) : Win32, Direct3D 11 / DXGI, WinHTTP, XmlLite, WIC, Direct2D

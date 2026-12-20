@@ -60,7 +60,7 @@ Les options CMake sont dans `CMakeLists.txt` : `HURBEX_BUILD_TESTS` (activée),
 |---|---|
 | `hurbex.exe` | Ta vraie bibliothèque (`%LOCALAPPDATA%\Hurbex\hurbex.db`) |
 | `hurbex.exe --demo` | 50 faux jeux et un an de fausses sessions, dans un `demo.db` séparé : ta vraie bibliothèque n'est jamais touchée. Pour vérifier les écrans |
-| `hurbex.exe --windowed` | S'ouvre en 1280 × 800 au lieu d'agrandi |
+| `hurbex.exe --windowed` | S'ouvre dans une fenêtre normale de 1280 × 800 au lieu du plein écran |
 | `hurbex.exe --demo --bench` | Mode benchmark (voir section 5) |
 
 Touches de débogage (versions debug) : **F8** recharge les styles (modifie un fichier `.rcss` et
@@ -160,8 +160,10 @@ openssl ec -in hurbex-update-private.pem -pubout -outform DER -out hurbex-update
 |---|---|
 | `Operation REMOVE_DUPLICATES not recognized` pendant `cmake --preset` | Mauvaise console : utilise `scripts\dev.bat` |
 | `No space left on device`, `LNK1140`, une compilation qui s'arrête sans raison | Le disque est plein : libère de la place, supprime `build\debug\src\app\hurbex.pdb` et `.ilk`, recompile |
-| Un plantage juste après la modification d'un en-tête, ou du code qui ne semble pas recompilé | Ninja a perdu le suivi des en-têtes : lance `cmake --preset debug --fresh` depuis la console `dev.bat`, puis recompile avec `cmake --build --preset debug --clean-first` |
+| Un plantage juste après la modification d'un en-tête, ou du code qui ne semble pas recompilé | Ninja a perdu le suivi des en-têtes. Cause : un MSVC en français écrit « Remarque : inclusion du fichier » avec une espace insécable, écrite dans la page de codes de la console ; Ninja ne la reconnaît qu'en UTF-8. `dev.bat` passe maintenant la console en UTF-8 (`chcp 65001`). Console ouverte autrement : tape d'abord `chcp 65001`. Puis recompile tout une fois : `cmake --build --preset debug --clean-first` |
 | La première compilation est très longue | Normal : vcpkg compile chaque bibliothèque une fois, puis les réutilise |
+| `Could not resolve hostname` pendant que vcpkg compile une bibliothèque | Une coupure réseau pendant que vcpkg télécharge un outil d'aide. Supprime le fichier `.part` qu'il nomme dans `C:\dev\vcpkg\downloads` et relance la commande |
+| Une manette ne fait rien, ou tu veux voir ce que SDL lit | Compile la sonde une fois : `cmake --preset release -B build/probe -DHURBEX_BUILD_TOOLS=ON` puis `cmake --build build/probe --target gamepad_probe`. Lance `build\probe\tools\gamepad_probe.exe --mode=poll` : elle affiche chaque manette (nom, famille, noms des boutons, batterie) et chaque bouton ; Ctrl+C affiche la mémoire et le CPU utilisés |
 
 ## 8. Recettes
 

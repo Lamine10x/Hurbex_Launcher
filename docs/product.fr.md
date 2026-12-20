@@ -66,7 +66,7 @@ active de la mémoire des autres launchers et les amis intégrés.
   notifications, statut Discord, liens de boutiques, date/heure locale et batterie si disponible,
   panneau d'actualités sur l'Accueil et page Actu Geek dédiée avec des widgets activables par
   thème (Hardware, Jeux vidéo, Comics, Anime/Manga, Films et Tech), alimentés par des flux
-  RSS/Atom de médias, paramètres, navigation à la manette XInput, anglais et français, sons,
+  RSS/Atom de médias, paramètres, navigation à la manette, anglais et français, sons,
   mises à jour d'Hurbex.
 - **v1.1 (vers fin janvier 2027)** — connexion avec Discord ou avec un e-mail et un mot de passe, profil en ligne, amis (dont amis
   Discord et Steam), chat, invitations, parties prévues, comptes de boutique liés, wishlist avec
@@ -122,7 +122,7 @@ La colonne Version dit quand une exigence arrive.
 | F-BI-08 | Masquer un jeu avec « Annuler » pendant 5 s | v1 |
 | F-BI-09 | Cartes qui penchent vers le curseur avec un reflet ; cartes déplaçables, ordre mémorisé | v1 |
 | F-BI-10 | Dé « Je sais pas à quoi jouer » (R) | v1 |
-| F-BI-11 | Fond d'ambiance aux couleurs de la jaquette | v1 |
+| F-BI-11 | Fond d'ambiance aux couleurs de la jaquette, avec l'image du jeu sélectionné derrière (bannière par défaut) | v1 |
 | F-BI-12 | Barre de raccourcis : Jouer, clic droit, recherche, lien vers tous les raccourcis | v1 |
 | F-BI-13 | Colonne des amis connectés | v1.1 |
 | F-BI-14 | L'en-tête affiche la date et l'heure locales, ainsi que le pourcentage et l'état de charge de la batterie si disponibles | v1 |
@@ -165,7 +165,7 @@ La colonne Version dit quand une exigence arrive.
 | F-FI-02 | Onglet Sessions : dernières sessions avec durée et FPS, FPS moyen, 1 % bas, session moyenne et la plus longue | v1 |
 | F-FI-03 | Onglet Propriétés : exécutable, rendu, résolution, arguments, mode de lancement, administrateur, optimisations plein écran, compatibilité, scripts avant et après, « avant de lancer » (Ne pas déranger, HUD), masquer, vérifier, désinstaller | v1 |
 | F-FI-04 | Onglet Sauvegardes : copie après chaque session, copie manuelle, restauration confirmée avec copie de sécurité préalable, garder 5, 10 ou 20 copies | v1 |
-| F-FI-05 | Modifier la fiche : nom affiché, jaquette parmi plusieurs propositions ou image importée, genres | v1 |
+| F-FI-05 | Modifier la fiche : nom affiché, jaquette, bannière parmi plusieurs propositions ou image importée, genres ; fond de l'accueil du jeu : sa bannière (par défaut), sa jaquette adoucie, une image à lui, ou aucun | v1 |
 
 ### 6.7 Statistiques, profil et badges
 | ID | Exigence | Version |
@@ -192,6 +192,8 @@ La colonne Version dit quand une exigence arrive.
 | F-AM-08 | Un jeu uniquement solo ne propose jamais Rejoindre ni Inviter : les amis voient seulement « Joue à X » | v1.2 |
 | F-AM-09 | Retirer un ami (il n'est pas prévenu) | v1.1 |
 | F-AM-10 | Bloquer un joueur : il ne peut plus me trouver, m'écrire ni m'inviter | v1.1 |
+| F-AM-11 | « Montrer à mes amis à quoi je joue » (Paramètres, activé par défaut, demandé à la première connexion) : désactivé, les amis me voient en ligne sans jeu, et aucun jeu n'est envoyé au serveur | v1.1 |
+| F-AM-12 | Masquer un jeu à mes amis (fiche du jeu, clic droit) : quand j'y joue, les amis me voient en ligne sans jeu ; le jeu n'est jamais envoyé au serveur (filtré sur le PC, pas seulement caché à l'écran) | v1.1 |
 
 #### 6.8.1 Ce que veut dire « Rejoindre »
 
@@ -233,7 +235,7 @@ jamais une promesse que le jeu ne peut pas tenir.
 | ID | Exigence | Version |
 |---|---|---|
 | F-PA-01 | Bibliothèque : vue, boutiques, dossiers, copie des sauvegardes, jeux masqués, analyse au démarrage, infos en ligne | v1 |
-| F-PA-02 | Apparence : taille de l'interface (Auto, Normale, Grande, Très grande) ; un seul réglage d'animations (Complètes, Réduites, Aucune), choisi seul sur PC modeste ; fond d'ambiance et sa force ; image fixe facultative pour l'Accueil, gardée localement ; sons d'interface | v1 |
+| F-PA-02 | Apparence : taille de l'interface (Auto, Normale, Grande, Très grande) ; un seul réglage d'animations (Complètes, Réduites, Aucune), choisi seul sur PC modeste ; fond d'ambiance et sa force ; image du jeu sélectionné en fond de l'accueil (oui/non ; coupée au départ quand le joueur a choisi son propre fond) ; image fixe facultative pour l'Accueil, gardée localement ; sons d'interface | v1 |
 | F-PA-03 | Jeu : quand un jeu se lance (En veille ou Fermer), HUD par défaut et sa position, récap, launchers seulement si besoin, les fermer après la partie, bouton fermer, démarrer hors ligne, lancer avec Windows | v1 |
 | F-PA-04 | Amis et confidentialité : qui peut m'inviter, montrer à quoi je joue, partager mes badges, statut Discord, wishlist visible | v1 (social en v1.1) |
 | F-PA-05 | Raccourcis clavier listés | v1 |
@@ -273,7 +275,7 @@ Une version qui dépasse un budget de performance ne sort pas.
 | NF-PE-04 | Performance | Mode PC modeste automatique : flou en temps réel et inclinaison des cartes coupés |
 | NF-CO-01 | Compatibilité | Windows 10 et 11, 64 bits ; 2 cœurs, 4 Go de RAM, GPU Direct3D 11 (niveau 10_0) |
 | NF-CO-02 | Compatibilité | Installation par utilisateur, sans droits administrateur |
-| NF-AC-01 | Accessibilité | Tous les écrans sont navigables au clavier ou avec une manette XInput (croix/stick gauche, A pour valider, B pour revenir ; chaque autre bouton a un rôle par défaut : X menu du jeu, Y recherche, LB/RB onglets, LT/RT et stick droit pour défiler, Start paramètres, View notifications, L3 accueil, R3 profil). Les manettes Xbox et compatibles XInput fonctionnent en USB ou Bluetooth ; DualShock 4 et DualSense passent par DS4Windows, lancé seulement si une manette Sony est détectée. La saisie de texte demande toujours un clavier physique ; les appareils HID/DirectInput non XInput ne sont pas inclus au départ |
+| NF-AC-01 | Accessibilité | Tout est utilisable au clavier, et à la manette dès la 1.0.1 ; vrais boutons et liens, libellés pour les lecteurs d'écran |
 | NF-AC-02 | Accessibilité | Respect du réglage Windows « réduire les animations » ; contraste du texte d'au moins 4,5:1 |
 | NF-IN-01 | Langues | Aucun texte en dur ; anglais et français complets |
 | NF-SE-01 | Sécurité | Aucune clé secrète dans l'appli ni dans le dépôt public ; appels aux API par une fonction serveur |

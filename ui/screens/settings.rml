@@ -10,7 +10,7 @@
 <body data-model="settings">
     <span class="back" data-event-click="go('home')"><span class="icon i-back"></span><span>nav.home</span></span>
     <div id="page">
-        <div id="menu">
+        <div id="menu" class="pad-tabs">
             <div class="page-title big">settings.title</div>
             <div class="item" data-class-active="section == 'library'" data-event-click="set_section('library')">
                 <span class="icon i-grid"></span>settings.section_library</div>
@@ -46,10 +46,10 @@
                 </div>
                 <div class="muted small" data-if="folders.size == 0">settings.no_folder</div>
                 <div class="row add">
-                    <input type="text" class="text grow" data-value="new_folder" data-event-change="new_folder_changed(ev.value)"/>
                     <span class="button ghost" data-event-click="add_folder()"><span class="icon i-plus"></span>settings.add_folder</span>
+                    <span class="grow"></span>
                     <span class="button ghost" data-event-click="rescan()">settings.rescan</span>
-                    <span class="button ghost" data-event-click="go('welcome')">settings.welcome_again</span>
+                    <span class="button ghost" data-if="debug_build" data-event-click="go('welcome')">settings.welcome_again</span>
                 </div>
                 <div class="switch-row" data-event-click="toggle('saves_auto')">
                     <div class="grow"><div>settings.saves_auto</div><div class="muted small">settings.saves_auto_help</div></div>
@@ -57,7 +57,7 @@
                 </div>
                 <div class="switch-row locked">
                     <div class="grow"><div>settings.hidden_games</div>
-                        <div class="muted small" data-if="hidden_count == 0">settings.hidden_none</div>
+                        <div class="muted small" data-if="hidden_count == 0"><span class="key-only">settings.hidden_none</span><span class="pad-only"><span>settings.hidden_none_pad</span><span class="pad-btn"><span class="xb">X</span><span class="ps icon i-ps-square"></span></span><span>settings.hidden_none_pad_end</span></span></div>
                         <div class="muted small" data-if="hidden_count > 0">{{ hidden_count }} <span>settings.hidden_some</span></div></div>
                     <span class="button ghost small" data-if="hidden_count > 0" data-event-click="show_hidden()">settings.hidden_show</span>
                     <span class="button ghost small" data-if="hidden_count == 0" data-event-click="go('home')">settings.see_home</span>
@@ -78,6 +78,22 @@
                 <div class="switch-row locked">
                     <div class="grow"><div>settings.export_title</div><div class="muted small">settings.export_help</div></div>
                     <span class="button ghost small" data-event-click="export_data()">settings.export_button</span>
+                </div>
+                <div class="switch-row locked">
+                    <div class="grow"><div>settings.erase_title</div><div class="muted small">settings.erase_help</div></div>
+                    <span class="button ghost small danger" data-if="!erase_confirm" data-event-click="erase_ask()">settings.erase_button</span>
+                </div>
+                <div class="erase-box" data-if="erase_confirm">
+                    <div class="erase-title">settings.erase_confirm_title</div>
+                    <div class="muted small">settings.erase_confirm_text</div>
+                    <div class="erase-check" data-event-click="erase_toggle_copies()">
+                        <span class="switch" data-class-on="erase_copies"><span class="knob"></span></span>
+                        <span>settings.erase_copies</span>
+                    </div>
+                    <div class="row">
+                        <span class="button ghost small" data-event-click="erase_cancel()">settings.erase_cancel</span>
+                        <span class="button small danger" data-event-click="erase_now()">settings.erase_now</span>
+                    </div>
                 </div>
             </div>
 
@@ -109,6 +125,10 @@
                     <span data-class-active="animations == 'none'" data-event-click="set_animations('none')">settings.anim_none</span>
                 </div>
                 <div class="muted small spaced">settings.animations_help</div>
+                <div class="switch-row" data-event-click="toggle('home_backdrop')">
+                    <div class="grow"><div>settings.home_backdrop</div><div class="muted small">settings.home_backdrop_help</div></div>
+                    <span class="switch" data-class-on="home_backdrop"><span class="knob"></span></span>
+                </div>
                 <div class="switch-row" data-event-click="toggle('sounds')">
                     <div class="grow"><div>settings.sounds</div><div class="muted small">settings.sounds_help</div></div>
                     <span class="switch" data-class-on="sounds"><span class="knob"></span></span>
@@ -117,6 +137,8 @@
                     <div class="grow"><div>settings.intro</div><div class="muted small">settings.intro_help</div></div>
                     <span class="switch" data-class-on="intro"><span class="knob"></span></span>
                 </div>
+                <!-- Menu music switch and volume slider: put aside by the owner (2026-12-14), kept here
+                     to come back later. The music no longer plays (settings::kMenuMusicOffered).
                 <div class="switch-row" data-event-click="toggle('music')">
                     <div class="grow"><div>settings.music</div><div class="muted small">settings.music_help</div></div>
                     <span class="switch" data-class-on="music"><span class="knob"></span></span>
@@ -127,6 +149,7 @@
                            data-event-change="volume_changed(ev.value)"/>
                     <span class="icon i-sound-on"></span>
                 </div>
+                -->
                 <div class="label">settings.language</div>
                 <div class="segmented">
                     <span data-class-active="language == 'fr'" data-event-click="set_language('fr')">settings.lang_fr</span>
@@ -163,13 +186,28 @@
                 </div>
             </div>
 
-            <!-- Keyboard shortcuts -->
+            <!-- Keyboard shortcuts, or the controller's buttons while one is in use (InputMode.h) -->
             <div class="cascade" data-if="section == 'keys'">
-                <div class="keys">
+                <div class="keys pad-only">
+                    <div class="row"><span class="key">settings.p_dpad</span><span>settings.p_dpad_text</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn"><span class="xb">A</span><span class="ps icon i-ps-cross"></span></span></span><span>settings.p_confirm_text</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn"><span class="xb">B</span><span class="ps icon i-ps-circle"></span></span></span><span>settings.k_esc_text</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn"><span class="xb">X</span><span class="ps icon i-ps-square"></span></span></span><span>settings.k_menu_text</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn"><span class="xb">Y</span><span class="ps icon i-ps-triangle"></span></span></span><span>settings.k_ctrlk_text</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn wide"><span class="xb">LB</span><span class="ps">L1</span></span><span class="pad-btn wide"><span class="xb">RB</span><span class="ps">R1</span></span></span><span>settings.p_shoulders_text</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn wide"><span class="xb">LT</span><span class="ps">L2</span></span><span class="pad-btn wide"><span class="xb">RT</span><span class="ps">R2</span></span></span><span>settings.p_triggers_text</span></div>
+                    <div class="row"><span class="key">settings.p_rstick</span><span>settings.p_rstick_text</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn wide"><span class="xb">LS · RS</span><span class="ps">L3 · R3</span></span></span><span>settings.p_sticks_text</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn wide"><span class="xb">MENU</span><span class="ps">OPTIONS</span></span></span><span>nav.settings</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn wide"><span class="xb">VIEW</span><span class="ps">SHARE</span></span></span><span>nav.notifications</span></div>
+                    <div class="row"><span class="key"><span class="pad-btn wide"><span class="xb">GUIDE</span><span class="ps">PS</span></span></span><span>settings.p_guide_text</span></div>
+                </div>
+                <div class="keys key-only">
                     <div class="row"><span class="key">settings.k_arrows</span><span>settings.k_arrows_text</span></div>
                     <div class="row"><span class="key">settings.k_enter</span><span>settings.k_enter_text</span></div>
                     <div class="row"><span class="key">V</span><span>settings.k_v_text</span></div>
                     <div class="row"><span class="key">R</span><span>settings.k_r_text</span></div>
+                    <div class="row"><span class="key">I</span><span>settings.k_i_text</span></div>
                     <div class="row"><span class="key">settings.k_menu</span><span>settings.k_menu_text</span></div>
                     <div class="row"><span class="key">/</span><span>settings.k_slash_text</span></div>
                     <div class="row"><span class="key">CTRL K</span><span>settings.k_ctrlk_text</span></div>
@@ -223,7 +261,6 @@
                 <div class="p">legal.credit_libs</div>
                 <div class="p">legal.credit_fonts</div>
                 <div class="p">legal.credit_sounds</div>
-                <div class="p">legal.credit_music</div>
                 <div class="h">legal.law_h</div>
                 <div class="p">legal.law_p</div>
             </div>

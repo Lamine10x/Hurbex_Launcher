@@ -14,13 +14,18 @@ add_executable(hurbex_tests
     test_saves.cpp
     test_sqlite.cpp
     test_demo.cpp
+    test_showcase.cpp
     test_game_color.cpp
+    test_backdrop.cpp
+    test_soft_backdrop.cpp
+    test_cover_reflection.cpp
     test_cover_retry.cpp
+    test_visuals_gallery.cpp
     test_card_drag.cpp
     test_interface_size.cpp
-    test_library_query.cpp
     test_calendar_labels.cpp
     test_update.cpp
+    test_library_query.cpp
     test_sqlite_schema.cpp
     test_gog.cpp
     test_process_tracker.cpp
@@ -36,13 +41,13 @@ add_executable(hurbex_tests
     test_play_stats.cpp
     test_notifications.cpp
     test_trouble.cpp
+    test_game_folders.cpp
+    test_data_erase.cpp
     test_platform_info.cpp
     test_home_filter.cpp
     test_menu_placement.cpp
     test_motion.cpp
     test_home_sheet.cpp
-    test_gamepad_focus.cpp
-    test_gamepad_bindings.cpp
     test_screen_tabs.cpp
     test_home_layout.cpp
     test_hub.cpp
@@ -55,13 +60,15 @@ add_executable(hurbex_tests
     test_metadata.cpp
     test_news.cpp
     test_metadata_online_windows.cpp
+    test_gamepad.cpp
 )
 target_include_directories(hurbex_tests PRIVATE fakes)
 target_link_libraries(hurbex_tests PRIVATE
     Catch2::Catch2WithMain
     hurbex_core hurbex_startup hurbex_notifications hurbex_library hurbex_launch hurbex_sessions hurbex_saves
     hurbex_platform_steam hurbex_platform_epic hurbex_platform_local hurbex_platform_demo hurbex_platform_gog hurbex_platform_ubisoft hurbex_platform_ea hurbex_platform_battlenet hurbex_platform_riot hurbex_platform_hoyoplay hurbex_platform_rockstar hurbex_platform_xbox
-    hurbex_adapter_sqlite hurbex_adapter_images hurbex_export hurbex_metadata hurbex_news hurbex_adapter_http hurbex_ui_logic hurbex_update hurbex_hub
+    hurbex_platform_showcase
+    hurbex_adapter_sqlite hurbex_adapter_images hurbex_export hurbex_metadata hurbex_news hurbex_adapter_http hurbex_ui_logic hurbex_update hurbex_hub hurbex_gamepad
     unofficial::sqlite3::sqlite3 # test_sqlite_schema.cpp builds "old" databases directly
     yyjson::yyjson) # test_export.cpp reads the exported JSON back
 if(WIN32)

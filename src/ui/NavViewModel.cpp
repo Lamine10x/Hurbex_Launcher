@@ -14,6 +14,16 @@ bool NavViewModel::bind(Rml::Context& context) {
     if (!ctor) {
         return false;
     }
+    if (auto pad = ctor.RegisterStruct<GamepadBadge>()) {
+        pad.RegisterMember("level", &GamepadBadge::level);
+        pad.RegisterMember("width", &GamepadBadge::width);
+        pad.RegisterMember("charging", &GamepadBadge::charging);
+        pad.RegisterMember("low", &GamepadBadge::low);
+        pad.RegisterMember("active", &GamepadBadge::active);
+        pad.RegisterMember("label", &GamepadBadge::label);
+    }
+    ctor.RegisterArray<std::vector<GamepadBadge>>();
+    ctor.Bind("pads", &pads_);
     ctor.Bind("screen", &screen_);
     ctor.Bind("unread", &unread_);
     ctor.Bind("initials", &initials_);
@@ -22,7 +32,6 @@ bool NavViewModel::bind(Rml::Context& context) {
     ctor.Bind("battery", &battery_);
     ctor.Bind("battery_available", &batteryAvailable_);
     ctor.Bind("charging", &charging_);
-    ctor.Bind("controller_notice", &controllerNotice_);
     ctor.BindEventCallback("go", &NavViewModel::onGo, this);
     ctor.Bind("spin", &spin_);
     ctor.BindEventCallback("logo", [this](Rml::DataModelHandle handle, Rml::Event&, const Rml::VariantList&) {
@@ -36,7 +45,6 @@ bool NavViewModel::bind(Rml::Context& context) {
     });
     ctor.BindEventCallback("search", &NavViewModel::onSearch, this);
     ctor.BindEventCallback("notifications", &NavViewModel::onNotifications, this);
-    ctor.BindEventCallback("dismiss_controller_notice", &NavViewModel::onDismissControllerNotice, this);
     ctor.Bind("update_state", &updateState_);
     ctor.Bind("update_version", &updateVersion_);
     ctor.BindEventCallback("update_install", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
@@ -79,10 +87,6 @@ void NavViewModel::onNotifications(Rml::DataModelHandle, Rml::Event&, const Rml:
     }
 }
 
-void NavViewModel::onDismissControllerNotice(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-    setControllerNotice({});
-}
-
 void NavViewModel::setUnreadCount(int count) {
     unread_ = count;
     if (model_) {
@@ -112,13 +116,6 @@ void NavViewModel::setProfileInitials(const Rml::String& initials) {
     }
 }
 
-void NavViewModel::setControllerNotice(const Rml::String& message) {
-    controllerNotice_ = message;
-    if (model_) {
-        model_.DirtyVariable("controller_notice");
-    }
-}
-
 void NavViewModel::setSystemStatus(const Rml::String& time, const Rml::String& date, const Rml::String& battery,
                                   bool batteryAvailable, bool charging) {
     time_ = time;
@@ -133,6 +130,20 @@ void NavViewModel::setSystemStatus(const Rml::String& time, const Rml::String& d
         model_.DirtyVariable("battery_available");
         model_.DirtyVariable("charging");
     }
+}
+
+void NavViewModel::setGamepads(std::vector<GamepadBadge> badges) {
+    if (badges == pads_) {
+        return;
+    }
+    pads_ = std::move(badges);
+    if (model_) {
+        model_.DirtyVariable("pads");
+    }
+}
+
+GamepadBadgeTexts NavViewModel::gamepadTexts() const {
+    return {tr_.tr("nav.pad_charging"), tr_.tr("nav.pad_wired")};
 }
 
 } // namespace hurbex

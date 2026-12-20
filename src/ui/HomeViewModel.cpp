@@ -28,13 +28,6 @@ std::string fillValue(std::string text, const std::string& name, const std::stri
 
 int argIndex(const Rml::VariantList& args) { return args.empty() ? -1 : args[0].Get<int>(-1); }
 
-
-// Reflection of a card on the floor: its dark colour, fading out downwards.
-Rml::String cardReflection(const GameColors& colours) {
-    const std::string deep = toHex(colours.deep);
-    return std::format("vertical-gradient({}59 {}00)", deep, deep);
-}
-
 // The sorts in the order of the sort menu (mockup screen Main), with their key
 // in home.rml and in the translation files (home.sort.<key>).
 struct SortChoice {
@@ -90,6 +83,7 @@ bool HomeViewModel::bind(Rml::Context& context) {
         card.RegisterMember("playtime", &GameCardVM::playtime);
         card.RegisterMember("needs_update", &GameCardVM::needsUpdate);
         card.RegisterMember("favorite", &GameCardVM::favorite);
+        card.RegisterMember("has_cover", &GameCardVM::hasCover);
         card.RegisterMember("art", &GameCardVM::art);
         card.RegisterMember("reflection", &GameCardVM::reflection);
         card.RegisterMember("sub", &GameCardVM::sub);
@@ -145,6 +139,10 @@ bool HomeViewModel::bind(Rml::Context& context) {
     ctor.Bind("picked", &picked_);
     ctor.Bind("toast", &toast_);
     ctor.Bind("retro", &retro_);
+    ctor.Bind("sheet_off", &sheetOff_);
+    ctor.Bind("sheet_gone", &sheetGone_);
+    ctor.BindEventCallback("toggle_sheet",
+                           [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { toggleSheet(); });
     ctor.Bind("activity", &activity_);
     ctor.Bind("fast", &fast_);
     ctor.Bind("running", &running_);
@@ -377,17 +375,23 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
             sub = upper(std::format("{} · {}", played,
                                     days == 0 ? tr_.tr("home.today_short") : std::format("{} {}", days, tr_.tr("home.days_short"))));
         }
-        // Games of a local folder: the proper name found online wins over the folder's name.
+        // Games of a local folder: the proper name found online wins over the folder's name,
+        // unless the player typed their own name (Edit the visuals).
         std::string shown = g.name;
-        if (g.platform == PlatformId::Local && infoLookup_) {
+        if (g.platform == PlatformId::Local && !g.nameChosen && infoLookup_) {
             if (auto info = infoLookup_(g.id); !info.name.empty()) {
                 shown = std::move(info.name);
             }
         }
+        // With a cover, the card shows only the picture (mockup screen Main): the name is written
+        // on the card only while the game has no cover yet, to tell the games apart.
+        const std::string cover = coverLookup_ ? coverLookup_(g.id) : std::string();
         games_.push_back(GameCardVM{g.id, shown, tr_.tr("platform." + std::string(toKey(g.platform))), tag,
-                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite,
-                                    cardDecorator(g.id, coverLookup_ ? coverLookup_(g.id) : std::string()),
-                                    cardReflection(colorsFor(g.id, tintLookup_ ? tintLookup_(g.id) : std::nullopt)), sub});
+                                    std::to_string(hours) + " h", g.needsUpdate, g.favorite, !cover.empty(),
+                                    cardDecorator(g.id, cover),
+                                    cardReflection(!cover.empty(), reflectionLookup_ ? reflectionLookup_(g.id) : std::string(),
+                                                   colorsFor(g.id, tintLookup_ ? tintLookup_(g.id) : std::nullopt)),
+                                    sub});
     }
     // The same game stays selected after a new sort or a new scan, when it is still in the list.
     const auto it = std::ranges::find(list_, keepSelected, &Game::id);
@@ -421,43 +425,108 @@ void HomeViewModel::rebuildList(const GameId& keepSelected) {
 void HomeViewModel::setView(IHomeView* view) {
     view_ = view;
     shownColourOf_.clear();
-    shownBackdropOf_.clear();
     showCurrentColour(0.0F); // first display: no animation from black
 }
 
-void HomeViewModel::showCurrentBackdrop(float seconds) {
-    if (view_ == nullptr) {
-        return;
-    }
-    // Only the Row view has a picture behind it; the carousel and the grid keep the colour.
-    const GameId wanted = layout_ == HomeLayout::Row ? current_.id : GameId();
-    if (wanted == shownBackdropOf_) {
-        return;
-    }
-    // A held key runs through the games: each picture would be read and faded for nothing. The
-    // one of the game where the run stops comes when the run ends (repeatMove).
-    if (running_ && !wanted.empty()) {
-        return;
-    }
-    shownBackdropOf_ = wanted;
-    if (!wanted.empty()) {
-        requestHub(wanted); // its captures and news, once per game
-    }
-    std::string picture;
-    if (!wanted.empty()) {
-        picture = backdropPicture(bannerLookup_ ? bannerLookup_(wanted) : std::string(),
-                                  coverLookup_ ? coverLookup_(wanted) : std::string());
-    }
-    view_->showBackdrop(picture, seconds);
-}
+// How long the selection stays on a game before its background comes (seconds).
+constexpr float kBackdropRest = 0.3F;
 
 void HomeViewModel::showCurrentColour(float seconds) {
-    showCurrentBackdrop(seconds);
-    if (view_ == nullptr || current_.id.empty() || current_.id == shownColourOf_) {
+    if (view_ == nullptr || current_.id.empty()) {
+        return;
+    }
+    // Every time: the picture may have changed for the same game ("Edit the visuals"); the view
+    // does nothing when it is already shown. Not while the carousel moves: each new picture is
+    // read from the disk and sent to the graphics card, a full frame lost every time. It comes
+    // once the selection has stayed on a game for a moment.
+    if (seconds <= 0.0F) {
+        ++backdropTicket_;
+        showBehind(0.0F);
+    } else {
+        const int ticket = ++backdropTicket_;
+        view_->later(kBackdropRest, [this, ticket, seconds] {
+            if (ticket == backdropTicket_ && view_ != nullptr) {
+                showBehind(seconds);
+            }
+        });
+    }
+    if (current_.id == shownColourOf_) {
         return;
     }
     shownColourOf_ = current_.id;
     view_->showAmbient(colorsFor(current_.id, tintLookup_ ? tintLookup_(current_.id) : std::nullopt).accent, seconds);
+}
+
+void HomeViewModel::showBehind(float seconds) {
+    if (view_ == nullptr) {
+        return;
+    }
+    const bool row = layout_ == HomeLayout::Row;
+    view_->showBackdrop(currentBackdrop(), seconds);
+    view_->showZone(row && zoneLookup_ && !current_.id.empty() ? zoneLookup_(current_.id) : std::string(), seconds);
+    if (row) {
+        requestHub(current_.id); // its captures and news, once per game
+    }
+}
+
+std::string HomeViewModel::currentBackdrop() const {
+    // The Row view has its own zone, over the player's wallpaper.
+    return layout_ != HomeLayout::Row && backdropOn_ && bannerLookup_ && !current_.id.empty() ? bannerLookup_(current_.id) : std::string();
+}
+
+void HomeViewModel::setSheetShown(bool shown) {
+    ++sheetTicket_;
+    sheetOff_ = !shown;
+    sheetGone_ = !shown;
+    if (model_) {
+        model_.DirtyVariable("sheet_off");
+        model_.DirtyVariable("sheet_gone");
+    }
+}
+
+// The panel's slide in home.rcss (#sheet transition), in seconds.
+constexpr float kSheetSlide = 0.35F;
+
+void HomeViewModel::toggleSheet() {
+    if (rowView_) {
+        return; // the Row view has no info panel
+    }
+    const bool hide = !sheetOff_;
+    if (saveSheet_) {
+        saveSheet_(!hide);
+    }
+    if (view_ == nullptr || !model_) {
+        setSheetShown(!hide);
+        return;
+    }
+    const int ticket = ++sheetTicket_;
+    if (hide) {
+        // It slides out first, then leaves the layout (the controller can no longer reach it).
+        sheetOff_ = true;
+        model_.DirtyVariable("sheet_off");
+        view_->later(kSheetSlide, [this, ticket] {
+            if (ticket == sheetTicket_) {
+                sheetGone_ = true;
+                model_.DirtyVariable("sheet_gone");
+            }
+        });
+    } else {
+        // Back in the layout, still outside; slid in on the next frame (a transition needs a
+        // starting place that was laid out).
+        sheetGone_ = false;
+        model_.DirtyVariable("sheet_gone");
+        view_->later(0.02F, [this, ticket] {
+            if (ticket == sheetTicket_) {
+                sheetOff_ = false;
+                model_.DirtyVariable("sheet_off");
+            }
+        });
+    }
+}
+
+void HomeViewModel::setBackdropEnabled(bool on) {
+    backdropOn_ = on;
+    showBehind(ambientSeconds(animationLevel_));
 }
 
 void HomeViewModel::onPlay(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
@@ -526,6 +595,10 @@ void HomeViewModel::setFilter(const HomeFilter& filter) {
     playSound("ui/tap.wav");
     selected_ = 0;
     rebuildList(current_.id); // the chosen game stays selected when it is in the new list
+}
+
+bool HomeViewModel::atTopRow() const {
+    return !gridView_ || view_ == nullptr || selected_ < view_->gridColumns();
 }
 
 void HomeViewModel::setActivity(const std::string& text) {
@@ -621,10 +694,16 @@ void HomeViewModel::onToggleNews(Rml::DataModelHandle, Rml::Event& event, const 
 
 void HomeViewModel::onCloseNews(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&) {
     event.StopPropagation();
-    if (newsOpen_) {
-        newsOpen_ = false;
-        model_.DirtyVariable("news_open");
+    closeNews();
+}
+
+bool HomeViewModel::closeNews() {
+    if (!newsOpen_) {
+        return false;
     }
+    newsOpen_ = false;
+    model_.DirtyVariable("news_open");
+    return true;
 }
 
 void HomeViewModel::onSetNewsFilter(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
@@ -1005,7 +1084,7 @@ void HomeViewModel::repeatMove(int delta) {
     }
     const bool repeating = since < std::chrono::milliseconds(150);
     // A run through the games (a held key, or the controller's D-pad held: one move every 170 ms,
-    // slow enough for the normal motion of the cards): the background pictures wait for its end.
+    // slow enough for the normal motion of the cards): the tiles of the Row keep one size.
     const bool running = since < std::chrono::milliseconds(250);
     lastMove_ = now;
     if (repeating != fast_) {
@@ -1019,7 +1098,7 @@ void HomeViewModel::repeatMove(int delta) {
     moveSelection(delta);
     if (running_ && view_ != nullptr) {
         const int ticket = ++fastTicket_;
-        view_->later(0.3F, [this, ticket] { // released: back to the normal motion, and the picture comes
+        view_->later(0.3F, [this, ticket] { // released: back to the normal motion
             if (ticket != fastTicket_ || !running_) {
                 return;
             }
@@ -1029,7 +1108,6 @@ void HomeViewModel::repeatMove(int delta) {
                 fast_ = false;
                 model_.DirtyVariable("fast");
             }
-            showCurrentBackdrop(ambientSeconds(animationLevel_)); // the picture of the game where the run stopped
         });
     }
 }
@@ -1093,6 +1171,11 @@ void HomeViewModel::onKeyDown(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
     case Rml::Input::KI_R:
         if (!searchOpen_) { // while searching, R is a letter of the query
             rollDice();
+        }
+        break;
+    case Rml::Input::KI_I:
+        if (!searchOpen_) { // while searching, I is a letter of the query
+            toggleSheet();
         }
         break;
     case Rml::Input::KI_ESCAPE: closeSortMenu(); break;
@@ -1159,9 +1242,9 @@ void HomeViewModel::onTextInput(Rml::DataModelHandle, Rml::Event&, const Rml::Va
         return;
     }
     // A letter (with or without accent) jumps to a game. "v" is kept for carousel/grid,
-    // "r" for the dice.
+    // "r" for the dice, "i" for the info panel.
     const std::string letter = foldForSearch(text);
-    if (letter.size() != 1 || letter[0] < 'a' || letter[0] > 'z' || letter == "v" || letter == "r") {
+    if (letter.size() != 1 || letter[0] < 'a' || letter[0] > 'z' || letter == "v" || letter == "r" || letter == "i") {
         return;
     }
     // In the middle of the Konami code, B and A belong to the code, not to the letter jump.
@@ -1471,7 +1554,8 @@ void HomeViewModel::setLayout(HomeLayout layout) {
     if (layout != HomeLayout::Carousel && view_ != nullptr) {
         view_->revealSelected();
     }
-    showCurrentBackdrop(ambientSeconds(animationLevel_)); // the Row view brings the picture, the others take it away
+    ++backdropTicket_; // a picture waiting was for the layout before
+    showBehind(ambientSeconds(animationLevel_));
     model_.DirtyVariable("grid_view");
     model_.DirtyVariable("row_view");
 }

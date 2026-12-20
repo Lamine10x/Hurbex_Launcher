@@ -27,8 +27,8 @@ inline constexpr std::array kAllScreens = {Screen::Home, Screen::Game, Screen::S
 // The header tabs, in the order they are shown (header.rml).
 inline constexpr std::array kHeaderTabs = {Screen::Home, Screen::Stats, Screen::ActuGeek, Screen::Store};
 
-// The tab `step` places away from `current` (LB = -1, RB = +1), wrapping around. A page outside
-// the tabs counts as its parent's tab (the game page is Home's); a parent outside the tabs as Home.
-[[nodiscard]] Screen adjacentTab(Screen current, int step);
+// LB / RB on a controller: the header tab before (step -1) or after (+1) this screen, going
+// round. None on the pages without the header.
+[[nodiscard]] std::optional<Screen> nextTab(Screen screen, int step);
 
 } // namespace hurbex

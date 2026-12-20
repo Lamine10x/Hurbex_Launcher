@@ -30,6 +30,10 @@ struct CropRect {
 // (width / height): a wide picture loses its sides, a tall one its top and bottom.
 [[nodiscard]] CropRect centreCrop(int width, int height, double ratio);
 
+// Darkens the last `share` of the rows (0..1) down to black at the bottom edge, smoothly: the
+// background behind Home ends without a visible edge (home.rcss draws black under it).
+void fadeBottomToBlack(DecodedImage& image, double share);
+
 // The bytes of an uncompressed 32-bit TGA file of this image (rows from the top).
 [[nodiscard]] std::vector<std::uint8_t> encodeTga(const DecodedImage& image);
 
@@ -58,6 +62,14 @@ public:
     bool makeCover(const std::filesystem::path& picture, const std::filesystem::path& target) override;
     bool makeBanner(const std::filesystem::path& picture, const std::filesystem::path& target) override;
     bool makeThumbnail(const std::filesystem::path& picture, const std::filesystem::path& target) override;
+    // 1920 x 960 (2:1: wider than a screen, so a banner keeps more of its sides), its bottom
+    // faded to black, JPEG of good quality (about 300 KB instead of 7 MB as a TGA).
+    bool makeBackdrop(const std::filesystem::path& picture, const std::filesystem::path& target) override;
+    // A small picture for a list (the gallery of the "Edit the visuals" window): the middle of
+    // `picture` with the shape width:height, scaled down, square corners, as a TGA file.
+    // False when the picture cannot be read or the file cannot be written.
+    static bool makeThumbnail(const std::filesystem::path& picture, const std::filesystem::path& target, int width,
+                              int height);
 
     static constexpr int kWidth = 400;
     static constexpr int kHeight = 560;
@@ -66,6 +78,9 @@ public:
     static constexpr int kBannerHeight = 400;
     static constexpr int kThumbnailWidth = 320;  // a capture in the hub, 16:9
     static constexpr int kThumbnailHeight = 180;
+    static constexpr int kBackdropWidth = 1920; // the background behind Home: as wide as a full HD screen
+    static constexpr int kBackdropHeight = 960;
+    static constexpr double kBackdropFade = 0.22; // share of its height faded to black at the bottom
 };
 
 } // namespace hurbex

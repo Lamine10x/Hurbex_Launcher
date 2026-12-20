@@ -97,14 +97,40 @@ GameColors colorsFor(std::string_view gameId, const std::optional<Rgb>& tint) {
 
 std::string toHex(Rgb colour) { return std::format("#{:02x}{:02x}{:02x}", colour.r, colour.g, colour.b); }
 
+std::string rcssPicturePath(std::string fileUtf8) {
+    std::ranges::replace(fileUtf8, '\\', '/'); // RCSS reads forward slashes
+    return fileUtf8;
+}
+
+std::string pictureDecorator(const std::string& fileUtf8) {
+    return std::format("image(\"{}\" cover)", rcssPicturePath(fileUtf8));
+}
+
+bool backdropFillsWidth(const std::string& fileUtf8) {
+    return fileUtf8.size() > 4 && (fileUtf8.ends_with(".jpg") || fileUtf8.ends_with(".JPG"));
+}
+
+std::string backdropDecorator(const std::string& fileUtf8) {
+    const std::string path = rcssPicturePath(fileUtf8);
+    return std::format("image(\"{}\" {})", path, backdropFillsWidth(path) ? "contain center top" : "cover");
+}
+
 std::string cardDecorator(std::string_view gameId, const std::string& coverUtf8) {
     if (!coverUtf8.empty()) {
-        std::string path = coverUtf8;
-        std::ranges::replace(path, '\\', '/'); // RCSS reads forward slashes
-        return std::format("image(\"{}\" cover)", path);
+        return pictureDecorator(coverUtf8);
     }
     const GameColors colours = gameColors(gameId);
     return std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
+}
+
+std::string cardReflection(bool hasCover, const std::string& reflectionUtf8, const GameColors& colours) {
+    if (hasCover) {
+        // The file has the reflection's own shape: it fills it.
+        return reflectionUtf8.empty() ? std::string("none")
+                                      : std::format("image(\"{}\" fill)", rcssPicturePath(reflectionUtf8));
+    }
+    const std::string deep = toHex(colours.deep);
+    return std::format("vertical-gradient({}59 {}00)", deep, deep);
 }
 
 double luminance(Rgb colour) { return 0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b; }

@@ -5,9 +5,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <vector>
-
-#include "hurbex/core/GamepadBinding.h"
 
 namespace hurbex::settings {
 
@@ -19,6 +16,11 @@ inline constexpr std::string_view kIntro = "ui.intro";                // on / of
 inline constexpr std::string_view kMusic = "ui.music";                // on / off: menu background music
 // The menu music stays off until the player turns it on (Settings): no surprise sound at start.
 inline constexpr bool kMusicOnByDefault = false;
+// The menu music is put aside for now (2026-12-14): no switch in Settings, never played, whatever
+// was saved. Its code, track and setting are kept to bring it back by turning this on.
+inline constexpr bool kMenuMusicOffered = false;
+inline constexpr std::string_view kHomeBackdrop = "ui.home_backdrop"; // on / off: the game's banner behind Home
+inline constexpr std::string_view kHomeSheet = "ui.home_sheet";       // on / off: Home's info panel shown (I, L3)
 inline constexpr std::string_view kLanguage = "language";             // fr / en
 inline constexpr std::string_view kCloseLauncher = "launch.close_launcher"; // on / off
 inline constexpr std::string_view kSleep = "game.sleep";              // on / off
@@ -29,8 +31,6 @@ inline constexpr std::string_view kMetadataOnline = "metadata.online";  // on / 
 inline constexpr std::string_view kUpdateCheck = "update.check";       // on / off: new versions of Hurbex
 inline constexpr std::string_view kWelcomeDone = "welcome.done";      // on once the welcome screen was passed
 inline constexpr std::string_view kHomeWallpaper = "home.wallpaper";  // numeric ID of the local TGA
-// Serialized gamepad bindings (action:type,index,direction,threshold;...). Empty = default mapping.
-inline constexpr std::string_view kGamepadBindings = "gamepad.bindings";
 
 // "on"/"off" (also "1"/"0", "true"/"false"); anything else or nothing: `fallback`.
 [[nodiscard]] bool readSwitch(const std::optional<std::string>& value, bool fallback);
@@ -40,10 +40,5 @@ inline constexpr std::string_view kGamepadBindings = "gamepad.bindings";
 [[nodiscard]] int readVolume(const std::optional<std::string>& value);
 // "fr" or "en" only; anything else: `fallback`.
 [[nodiscard]] std::string readLanguage(const std::optional<std::string>& value, std::string_view fallback);
-// Gamepad bindings: unparsable text falls back to the default Xbox mapping.
-[[nodiscard]] std::vector<hurbex::core::GamepadBinding> readGamepadBindings(
-    const std::optional<std::string>& value);
-[[nodiscard]] std::string writeGamepadBindings(
-    const std::vector<hurbex::core::GamepadBinding>& bindings);
 
 } // namespace hurbex::settings

@@ -1,17 +1,17 @@
 #include "Intro.h"
 
-#include "GamepadWaker.h"
 #include "RmlUi_Backend.h"
+#include "WindowSleep.h"
+#include "hurbex/adapters/SdlGamepads.h"
 #include "hurbex/ui/ElementVideo.h"
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/EventListener.h>
 
-#include <Windows.h>
-#include <Xinput.h>
-
+#include <atomic>
 #include <chrono>
+#include <map>
 #include <thread>
 
 namespace hurbex::app {
@@ -20,7 +20,8 @@ namespace {
 using Clock = std::chrono::steady_clock;
 constexpr auto kLongest = std::chrono::seconds(30);       // a safety: the intro never holds Hurbex longer
 constexpr auto kNoPicture = std::chrono::seconds(3);      // no new picture for that long: the video is stuck
-constexpr WORD kSkipButtons = XINPUT_GAMEPAD_A | XINPUT_GAMEPAD_B | XINPUT_GAMEPAD_START | XINPUT_GAMEPAD_BACK;
+constexpr GamepadButtonMask kSkipButtons = maskOf(GamepadButton::South) | maskOf(GamepadButton::East) |
+                                           maskOf(GamepadButton::Menu) | maskOf(GamepadButton::View);
 
 // A key or a click on the intro skips it.
 class SkipOnPress final : public Rml::EventListener {
@@ -28,18 +29,6 @@ public:
     void ProcessEvent(Rml::Event&) override { pressed = true; }
     bool pressed = false;
 };
-
-// The controller buttons held now (any of the four slots).
-WORD heldButtons() {
-    WORD held = 0;
-    for (DWORD slot = 0; slot < XUSER_MAX_COUNT; ++slot) {
-        XINPUT_STATE state{};
-        if (XInputGetState(slot, &state) == ERROR_SUCCESS) {
-            held |= state.Gamepad.wButtons;
-        }
-    }
-    return held;
-}
 
 void drawFrame(Rml::Context& context) {
     context.Update();
@@ -70,8 +59,20 @@ bool playIntro(Rml::Context& context, const std::string& screenFile, const std::
 
     if (picture != nullptr && windowOpen && player.play(video, sound)) {
         // A button already held when Hurbex starts (launched from a controller) does not skip it:
-        // only a new press does.
-        WORD before = heldButtons();
+        // only a new press does. The reader tells the buttons on its own thread.
+        std::atomic_bool padPressed = false;
+        std::map<GamepadId, GamepadButtonMask> before;
+        SdlGamepads gamepads; // stopped at the end of this block, before `before` goes
+        gamepads.start({.connected = [](const GamepadInfo&) {},
+                        .disconnected = [&before](GamepadId id) { before.erase(id); },
+                        .powerChanged = [](GamepadId, GamepadPower, int) {},
+                        .buttons = [&before, &padPressed](GamepadId id, GamepadButtonMask held) {
+                            const auto [known, first] = before.try_emplace(id, held);
+                            if (!first && (held & ~known->second & kSkipButtons) != 0) {
+                                padPressed = true;
+                            }
+                            known->second = held;
+                        }});
         const auto start = Clock::now();
         auto lastPicture = start;
         VideoFrame frame;
@@ -80,11 +81,9 @@ bool playIntro(Rml::Context& context, const std::string& screenFile, const std::
             if (!windowOpen || skip.pressed) {
                 break;
             }
-            const WORD held = ownsForegroundWindow() ? heldButtons() : WORD{0};
-            if ((held & ~before & kSkipButtons) != 0) {
+            if (padPressed.exchange(false) && isInFront(nullptr)) {
                 break;
             }
-            before = held;
             const auto now = Clock::now();
             if (player.nextFrame(frame)) {
                 picture->setFrame(frame);

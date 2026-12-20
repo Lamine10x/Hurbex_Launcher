@@ -54,7 +54,7 @@ et image de partage, export des données, icône de la barre des tâches et noti
 Discord, liens officiels et personnalisés de la Boutique, date/heure locale et batterie si
 disponible, panneau Actualités en cache et page Actu Geek avec des widgets Hardware, Jeux vidéo,
 Comics, Anime/Manga, Films et Tech activables individuellement, alimentés par des flux RSS/Atom de
-médias, navigation à la manette XInput, paramètres (dont la taille de l'interface et un fond
+médias, navigation à la manette, paramètres (dont la taille de l'interface et un fond
 d'écran fixe local pour l'Accueil), anglais et français, descriptions des jeux
 traduites automatiquement entre l'anglais et le français (MyMemory, gardées pour tous et sur le
 PC), sons, installateur Windows, mises à jour d'Hurbex.
@@ -73,6 +73,23 @@ guide du joueur.
 Chaque semaine, les retours de la bêta sont triés : bloquant → 1.0.x, le reste → v1.3. Tests
 ciblés : chemins avec accents, espaces, caractères non latins, disques réseau.
 
+- **1.0.1 — Manettes** (avancées depuis les fonctions futures, à la demande des joueurs) : toutes
+  les manettes que SDL3 connaît (Xbox, PlayStation, Nintendo, la plupart des autres), plusieurs à
+  la fois, sans DS4Windows ; navigation sur tous les écrans, le bouton PS / Guide ramène Hurbex
+  au premier plan, raccourcis manette, les manettes et leur batterie dans l'en-tête. Hurbex ne lit
+  les manettes que quand il est devant ou en attente ; il s'arrête pendant une partie.
+  Aussi dans la 1.0.1 (sortie le 2026-12-15) : l'image du jeu sélectionné derrière l'accueil
+  (choisie par jeu : bannière, jaquette, image à soi ou aucune), le panneau d'infos de l'accueil
+  qui se masque, les jaquettes sans le nom du jeu, l'accueil revenu à 60 images/s sur le PC de
+  référence ; la musique du menu est mise de côté.
+- **1.0.2 — Correction** (sortie le 2026-12-15) : plus de cadres blancs autour des blocs de
+  l'accueil après avoir utilisé une manette.
+- **Pont manette pour les jeux** (optionnel, dans une version ultérieure, à décider) : une manette PlayStation ou autre vue par les
+  jeux comme une manette Xbox, sans DS4Windows, grâce à un pilote de manette virtuelle (ViGEmBus
+  ou son successeur ; droits administrateur une fois, seulement si le joueur l'active). Jamais
+  dans un jeu, jamais en contournant un anti-triche.
+- Plus tard : un assistant pour les manettes que SDL3 ne connaît pas, un SDL3 plus léger.
+
 **Critère de sortie** : aucun bug bloquant ouvert, budgets vérifiés sur 3 PC modestes.
 
 ---
@@ -89,8 +106,13 @@ Seuls le profil, la présence et ce que le joueur choisit de partager vont en li
 bibliothèque et les sessions restent sur le PC, sans synchronisation (F-PL-08). Exigences :
 [product.fr.md](product.fr.md) (sections 6.1, 6.8, 6.10).
 
+**Jouer en privé** : le joueur peut ne plus montrer à quoi il joue, pour tous ses jeux ou pour un
+seul (F-AM-11, F-AM-12). Un jeu masqué est filtré sur le PC avant tout envoi : le serveur ne le
+connaît jamais, les amis voient seulement « en ligne ».
+
 **Étapes (une par session)** : 1. connexion Discord · 2. connexion e-mail · 3. profil et pseudo ·
-4. demandes d'ami, retirer, bloquer · 5. présence « Joue à » · 6. hub Amis et colonne des amis ·
+4. demandes d'ami, retirer, bloquer · 5. présence « Joue à », avec les jeux masqués aux amis ·
+6. hub Amis et colonne des amis ·
 7. chat · 8. invitations · 9. parties prévues · 10. amis Discord et Steam · 11. wishlist et
 offres · 12. vue Étagère · 13. lien public · 14. suppression du compte · 15. recette.
 
@@ -144,6 +166,13 @@ v1.2**. On n'invente rien pour remplir le numéro. Pistes, triées en début de 
 - **Bibliothèque** : filtres avancés (boutique, genre, mode de jeu, jamais joué), tri par date
   d'ajout et par genre, collections intelligentes (par règles), affichage personnalisable,
   meilleure correction des métadonnées.
+- **Jeux trouvés hors des boutiques, tout seuls** (à approfondir d'abord) : Hurbex propose les jeux
+  qu'il trouve sur le PC en dehors des boutiques, grâce aux traces laissées par les jeux eux-mêmes,
+  lues sur le PC (UnityPlayer.dll et un dossier `*_Data`, `Engine\Binaries` d'Unreal, un `.pck`
+  de Godot, `.itch.toml` d'itch.io, `goggame-*.info` de GOG), seulement aux endroits habituels
+  (`C:\Games`, le premier niveau de chaque disque). Le joueur confirme chaque proposition. Jamais
+  d'analyse du disque entier (budgets disque et processeur), jamais les noms des dossiers du PC
+  envoyés en ligne (vie privée) : SteamGridDB ne fournit que les images ensuite.
 - **Social** : statuts personnalisés, historique d'activité partagé selon les permissions,
   profils enrichis.
 - **Connexion par e-mail renforcée** : double authentification, vérification des mots de passe
@@ -379,8 +408,8 @@ Chaque bloc deviendra une version (v2.1, v2.2…), dans l'ordre choisi à ce mom
 - **Wishlist et recommandations** : jeux à surveiller, disponibilité (un lien arrive dans le
   Catalogue), recommandations selon les genres, notifications sous conditions.
 - **Sauvegardes cloud** (ci-dessous).
-- **Autres** : manette et mode TV, import de la bibliothèque, captures F12, images complètes
-  (bannière, logo), dons.
+- **Autres** : mode TV (les manettes sont arrivées en 1.0.1), import de la bibliothèque, captures F12, images complètes
+  (logo ; la bannière derrière l'accueil est arrivée en 1.0.1), dons.
 - **Au-delà des jeux PC** (des pistes, pas des priorités) : bibliothèque de logiciels, médias.
 
 ### Sauvegardes cloud

@@ -90,6 +90,8 @@ input[type="range"] sliderarrowdec, input[type="range"] sliderarrowinc { width: 
 .segmented span.active { background-color: #f2f2f2; color: #000; }
 .button.small { padding: 5dp 12dp; font-size: 12dp; }
 .keys .row { padding: 10dp 0; border-bottom: 1dp #161616; }
+.keys.pad-only { width: 100%; }
+.keys .pad-btn { margin: 0 6dp 0 0; }
 .key {
     display: inline-block;
     min-width: 120dp;
@@ -99,7 +101,6 @@ input[type="range"] sliderarrowdec, input[type="range"] sliderarrowinc { width: 
     font-size: 12dp;
     color: #a3a3a3;
 }
-.add input.text { flex: 1; width: 220dp; }
 .box .count { margin: 0 10dp 0 0; }
 .box .button.small { margin-left: 6dp; }
 
@@ -113,3 +114,18 @@ input[type="range"] sliderarrowdec, input[type="range"] sliderarrowinc { width: 
 .doc .doc-title { font-family: Oxanium; font-size: 22dp; font-weight: 600; margin-bottom: 4dp; }
 .doc .h { margin: 22dp 0 8dp 0; font-weight: 600; color: #f2f2f2; }
 .doc .p { margin-bottom: 10dp; color: #b5b5b5; line-height: 22dp; }
+
+/* "Delete all my data": a red button, then a confirmation box (nothing is deleted before). */
+.button.danger { color: #ff6b6b; }
+.button.small.danger:hover { color: #ff6b6b; }
+.erase-box {
+    margin: 4dp 0 18dp 0;
+    padding: 16dp 18dp;
+    border-radius: 14dp;
+    border: 1dp #ff6b6b66;
+    background-color: #1a0e0e;
+}
+.erase-title { color: #ff6b6b; margin-bottom: 4dp; }
+.erase-check { display: flex; align-items: center; cursor: pointer; margin: 10dp 0 12dp 0; }
+.erase-check .switch { margin-right: 12dp; }
+.erase-box .button.danger { background-color: #ff6b6b; color: #000; }

@@ -53,8 +53,9 @@ struct GameCardVM {
     Rml::String playtime;  // « 12 h »
     bool needsUpdate = false;
     bool favorite = false;
+    bool hasCover = false; // a cover picture is shown: the name is not written on the card
     Rml::String art;       // card gradient in the game's colour (RCSS decorator)
-    Rml::String reflection; // the card's reflection on the floor: its dark colour fading out
+    Rml::String reflection; // the card's reflection on the floor: its cover upside down, or its dark colour
     Rml::String sub;        // line under a grid tile: "78 H · 3 D", or "NEVER PLAYED"
 };
 
@@ -101,9 +102,11 @@ public:
     virtual ~IHomeView() = default;
     // The ambient background takes the colour of the selected game.
     virtual void showAmbient(Rgb colour, float seconds) = 0;
-    // Row view: the chosen game's picture over the whole background (UTF-8 path), faded in over
-    // `seconds`; empty = no picture (leaving the Row view, or a game without banner nor cover).
-    virtual void showBackdrop(const std::string& pictureUtf8, float seconds) = 0;
+    // The selected game's banner behind everything (mockup screen LogoKeyArt), faded in over
+    // `seconds`; "" = no picture (the colour alone).
+    virtual void showBackdrop(const std::string& bannerUtf8, float seconds) = 0;
+    // Row view: the chosen game's picture in its zone, fading into the wallpaper; "" = none.
+    virtual void showZone(const std::string& pictureUtf8, float seconds) = 0;
     // Scrolls the grid (or the row) so that the selected card is visible.
     virtual void revealSelected() = 0;
     // Gives (true) or removes (false) the keyboard focus to the search box.
@@ -201,6 +204,8 @@ public:
     void setOpenFolder(std::function<void(const std::filesystem::path&)> open) { openFolder_ = std::move(open); }
     // Cover chosen by the player for a game (UTF-8 path, empty = colour gradient); optional.
     void setCoverLookup(std::function<std::string(const GameId&)> lookup) { coverLookup_ = std::move(lookup); }
+    // The reflection of each cover on the floor, drawn in advance (path, empty = not made yet).
+    void setReflectionLookup(std::function<std::string(const GameId&)> lookup) { reflectionLookup_ = std::move(lookup); }
     // The tint of a game's cover (CoverTint.h): the ambient colour and the card reflection.
     void setTintLookup(std::function<std::optional<Rgb>(const GameId&)> lookup) { tintLookup_ = std::move(lookup); }
     // The hub of the Row view asks src/app for the chosen game's captures and news (slow: disk and
@@ -209,10 +214,27 @@ public:
     void setHubCaptures(const GameId& id, std::vector<std::string> thumbnailsUtf8, std::size_t total,
                         std::filesystem::path folder);
     void setHubNews(const GameId& id, std::vector<HubNewsLine> news);
-    // A game's banner (UTF-8 path, empty = none): the background of the Row view; optional.
+    // The banner file of a game (UTF-8, "" when it has none): the picture behind Home.
     void setBannerLookup(std::function<std::string(const GameId&)> lookup) { bannerLookup_ = std::move(lookup); }
+    // The picture of the Row view's zone (UTF-8, "" = none).
+    void setZoneLookup(std::function<std::string(const GameId&)> lookup) { zoneLookup_ = std::move(lookup); }
+    // The "Game picture behind Home" setting (Settings > Look); on by default.
+    void setBackdropEnabled(bool on);
+    // Home's info panel (the sheet on the left): shown at start or not, without animation.
+    void setSheetShown(bool shown);
+    // Hides or shows it again (I, L3, the toolbar button): it slides out and the carousel takes
+    // the whole width, or the other way round. The new state goes to the saver.
+    void toggleSheet();
+    void setSheetSaver(std::function<void(bool shown)> save) { saveSheet_ = std::move(save); }
     // What Hurbex is busy with ("Scanning your games…"), shown in the toolbar; empty = nothing.
     void setActivity(const std::string& text);
+    // For the controller (src/app): the game menu is open; the selected game is on the top row
+    // (always in the carousel), so Up leaves the games for the toolbar.
+    [[nodiscard]] bool menuOpen() const { return menuOpen_; }
+    [[nodiscard]] bool atTopRow() const;
+    [[nodiscard]] HomeLayout layout() const { return layout_; }
+    // Circle / B: closes the news panel. False when it was not open.
+    bool closeNews();
     // Description and genres found online (IGDB); optional.
     void setInfoLookup(std::function<GameInfo(const GameId&)> lookup) { infoLookup_ = std::move(lookup); }
     // Shows the list of all keyboard shortcuts (Settings, Shortcuts section); optional.
@@ -285,7 +307,7 @@ private:
     void select(int index);
     void toggleView();
     void setLayout(HomeLayout layout);
-    void showCurrentBackdrop(float seconds);
+    void showBehind(float seconds); // the picture behind Home, for the layout shown
     void requestHub(const GameId& id);
     void showHub();
     [[nodiscard]] std::string ago(std::chrono::system_clock::time_point when) const;
@@ -354,17 +376,26 @@ private:
     bool newsLoading_ = false;
     bool newsLoadedOnce_ = false;
     std::function<std::string(const GameId&)> coverLookup_;
+    std::function<std::string(const GameId&)> reflectionLookup_;
     std::function<std::optional<Rgb>(const GameId&)> tintLookup_;
     std::function<std::string(const GameId&)> bannerLookup_;
+    std::function<std::string(const GameId&)> zoneLookup_;
+    bool backdropOn_ = true;
+    int backdropTicket_ = 0; // the last background asked: an older one waiting is dropped
+    [[nodiscard]] std::string currentBackdrop() const; // banner of the selected game, or ""
     std::function<GameInfo(const GameId&)> infoLookup_;
     Rml::String activity_;
     // Held arrow key (repeatMove): time of the last move, fast motion on, and its end.
     std::chrono::steady_clock::time_point lastMove_{};
     bool fast_ = false;
-    bool running_ = false;      // a run through the games is going on: the Row picture waits for its end
+    bool running_ = false;      // a run through the games is going on: the Row's tiles keep one size
     int fastTicket_ = 0;
     KonamiCode konami_;      // easter egg: the Konami code toggles the retro mode
     bool retro_ = false;
+    bool sheetOff_ = false;  // the panel slides out (class "off": margin and opacity, home.rcss)
+    bool sheetGone_ = false; // then it leaves the layout (class "gone": no longer reachable)
+    int sheetTicket_ = 0;    // the last toggle: an older one still waiting is dropped
+    std::function<void(bool)> saveSheet_;
     bool skipLetter_ = false;
     bool searchOpen_ = false;
     Rml::String query_;         // text typed in the search box
@@ -404,7 +435,6 @@ private:
         }
     }
     GameId shownColourOf_;      // game whose colour is currently on the ambient background
-    GameId shownBackdropOf_;    // game whose picture is behind the Row view (empty = none shown)
     // Hub of the Row view: captures and news of each game asked once (until refresh()).
     struct HubCaptures {
         std::vector<std::string> thumbnails;

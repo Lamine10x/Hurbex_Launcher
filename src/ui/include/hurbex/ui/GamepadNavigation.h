@@ -1,13 +1,13 @@
 #pragma once
+// The controller on the screens without arrow keys of their own: moves the focus from control to
+// control (GamepadFocus.h), presses the focused one, scrolls the page. The controls are what can
+// be clicked (data-event-click), and the text boxes. Only the controls of the window in front
+// count: an open dialog, else the screen and the header.
+// From the work of Lamine10x in his fork of Hurbex.
 
-#include "hurbex/ui/logic/GamepadFocus.h"
+#include "hurbex/ui/GamepadFocus.h"
 
 #include <RmlUi/Core/ObserverPtr.h>
-
-#include <chrono>
-#include <functional>
-#include <optional>
-#include <utility>
 
 namespace Rml {
 class Context;
@@ -17,73 +17,37 @@ class ElementDocument;
 
 namespace hurbex {
 
-struct GamepadButtons {
-    bool up = false;
-    bool down = false;
-    bool left = false;
-    bool right = false;
-    bool confirm = false;
-    bool back = false;
-    bool menu = false;
-    bool share = false;
-    bool options = false;
-    bool prevScreen = false;
-    bool nextScreen = false;
-    bool pageUp = false;
-    bool pageDown = false;
-    bool scrollUp = false;
-    bool scrollDown = false;
-    bool search = false;
-    bool home = false;
-    bool profile = false;
-
-    [[nodiscard]] bool any() const {
-        return up || down || left || right || confirm || back || menu || share || options || prevScreen ||
-               nextScreen || pageUp || pageDown || scrollUp || scrollDown || search || home || profile;
-    }
-};
-
-// What the one-press buttons do; given by the app (each may be empty: the button then does nothing).
-struct GamepadCommands {
-    std::function<void()> menu;          // X: context menu of the selected game
-    std::function<void()> notifications; // View / Share
-    std::function<void()> settings;      // Menu / Options
-    std::function<void()> search;        // Y: command palette
-    std::function<void()> prevScreen;    // LB
-    std::function<void()> nextScreen;    // RB
-    std::function<void()> home;          // L3
-    std::function<void()> profile;       // R3
-};
-
 class GamepadNavigation final {
 public:
-    void setCommands(GamepadCommands commands) { commands_ = std::move(commands); }
-
-    [[nodiscard]] bool update(Rml::Context& context, const GamepadButtons& buttons,
-                              std::chrono::steady_clock::time_point now, Rml::ElementDocument* header,
-                              Rml::ElementDocument* currentScreen, const std::function<void()>& back);
+    // Focus on the nearest control in that direction, among the controls of `scope` when given
+    // (the game menu, Home's toolbar). False when there is none in that direction.
+    bool move(Rml::Context& context, FocusDirection direction, Rml::ElementDocument* header,
+              Rml::ElementDocument* screen, Rml::Element* scope = nullptr);
+    // Presses the first control of `scope` (top-left): Cross in the game menu with nothing chosen.
+    static bool pressFirst(Rml::Element& scope);
+    // LB / RB on a screen with tabs (a container with the class "pad-tabs"; the shown tab has the
+    // class "active"): the previous or next tab. False when the screen has none.
+    static bool cycleTabs(Rml::ElementDocument* screen, int step);
+    // Is `element` inside `container` (or the container itself)?
+    [[nodiscard]] static bool inside(const Rml::Element* element, const Rml::Element* container);
+    // Presses the focused control. False when none is focused (the caller sends Enter instead).
+    [[nodiscard]] bool press(Rml::Context& context);
+    // Scrolls the box around the focus, else the biggest one of the screen: `pixels` (smooth
+    // scrolling, right stick) or `pages` (85 % of its height each, LT / RT). False if nothing scrolls.
+    bool scroll(Rml::Context& context, Rml::ElementDocument* screen, float pixels, int pages);
+    // Is a dialog open in front of the screen (it alone takes the controller then)?
+    [[nodiscard]] static bool dialogOpen(Rml::Context& context);
+    // Keyboard or controller hints on every screen (InputMode.h): the classes "pad" and "ps" on
+    // the body of each document; base.rcss shows .key-only or .pad-only, and the PlayStation
+    // symbols or the letters inside .pad-btn.
+    static void showButtons(Rml::Context& context, bool gamepad, bool playstation);
 
 private:
-    void moveFocus(Rml::Context& context, FocusDirection direction, Rml::ElementDocument* header,
-                   Rml::ElementDocument* currentScreen);
-    void activate(Rml::Context& context, Rml::ElementDocument* header, Rml::ElementDocument* currentScreen);
-    [[nodiscard]] std::optional<FocusDirection> direction(const GamepadButtons& buttons) const;
-    void focusOn(Rml::Element& element); // focuses it (shown as chosen), scrolls to it, remembers it
-    [[nodiscard]] bool runCommands(const GamepadButtons& buttons);
-    [[nodiscard]] bool scroll(Rml::Context& context, const GamepadButtons& buttons,
-                              std::chrono::steady_clock::time_point now, Rml::ElementDocument* currentScreen);
-
-    GamepadCommands commands_;
-    // The last control chosen with the controller: navigation goes on from it when the focus was
-    // lost (B left a text box, a click elsewhere), instead of starting again from a corner.
-    Rml::ObserverPtr<Rml::Element> lastFocus_;
-    Rml::ElementDocument* lastContentDocument_ = nullptr;
-    std::optional<FocusDirection> heldDirection_;
-    std::chrono::steady_clock::time_point nextRepeat_{};
-    std::optional<int> heldPage_; // -1 page up, +1 page down
-    std::chrono::steady_clock::time_point nextPageRepeat_{};
-    std::optional<std::chrono::steady_clock::time_point> lastScroll_;
-    GamepadButtons previous_;
+    Rml::ElementDocument* lastDocument_ = nullptr; // the document the focus was in (not the header)
+    // The one control with the class "pad-focus" (the white ring, base.rcss). RmlUi's own
+    // :focus-visible was left on the boxes around the focus too, drawing frames everywhere.
+    // An observer pointer becomes empty when the element is destroyed (list redrawn).
+    Rml::ObserverPtr<Rml::Element> ringed_;
 };
 
 } // namespace hurbex

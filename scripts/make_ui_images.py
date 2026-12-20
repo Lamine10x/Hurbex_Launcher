@@ -14,9 +14,11 @@ almost nothing. The RmlUi DX11 backend reads uncompressed 32-bit TGA only.
   linear-gradient(115deg, #ffffff00 38%, #ffffff33 46%, #ffffff0a 52%, #ffffff00 57%)), with the
   card's rounded corners. Two gradients on every card halved the frame rate on a full screen.
 - card-gloss.tga: the glass reflection alone, for the grid tiles (same gradient, 5:7 tile).
-- backdrop-mask.tga: the zone of the chosen game's banner in Home's Row view (mask-image): full
-  in the top right, fading out toward the left and the bottom, so the player's own wallpaper
-  stays in sight around it and through the fade.
+- backdrop-shade.tga: everything that darkens the game's banner behind Home (mockup screen
+  LogoKeyArt), in one picture: the banner at 72 %, the shade from the left (under the sheet)
+  linear-gradient(90deg, #000000c7 0, #0000006b 26%, transparent 52%) and from the bottom (under
+  the hints) linear-gradient(transparent 62%, #000000a6), then the vignette. Drawn as four layers,
+  they cost a third of the frames on a full screen (bench/README.md).
 Made by the Hurbex project: same licence as the code (MIT).
 """
 import math
@@ -37,22 +39,26 @@ def write_tga(path, width, height, alpha_of):
         f.write(header + pixels)
 
 
-def vignette(width=320, height=200):
-    cx, cy = 0.55, 0.42
-    # farthest-corner ellipse, in "fraction of the width / height" units (stays right when stretched)
+VIGNETTE_CENTRE = (0.55, 0.42)
+
+
+def vignette_alpha(u, v):
+    """Alpha 0-255 of the vignette at (u, v), in 0-1 of the window (stays right when stretched)."""
+    cx, cy = VIGNETTE_CENTRE
+    # farthest-corner ellipse, in "fraction of the width / height" units
     rx = max(cx, 1 - cx) * math.sqrt(2)
     ry = max(cy, 1 - cy) * math.sqrt(2)
+    d = math.hypot((u - cx) / rx, (v - cy) / ry)
+    if d <= 0.55:
+        return 180 * d / 0.55
+    return 180 + (255 - 180) * min(1.0, (d - 0.55) / 0.45)
+
+
+def vignette(width=320, height=200):
     bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]  # dither: no visible bands
 
     def alpha(x, y):
-        u = (x + 0.5) / width
-        v = (y + 0.5) / height
-        d = math.hypot((u - cx) / rx, (v - cy) / ry)
-        if d <= 0.55:
-            a = 180 * d / 0.55
-        else:
-            a = 180 + (255 - 180) * min(1.0, (d - 0.55) / 0.45)
-        return a + (bayer[y % 4][x % 4] / 16 - 0.5)
+        return vignette_alpha((x + 0.5) / width, (y + 0.5) / height) + (bayer[y % 4][x % 4] / 16 - 0.5)
 
     write_tga(os.path.join(HERE, 'ambient-vignette.tga'), width, height, alpha)
 
@@ -128,18 +134,31 @@ def card_gloss(width=136, height=190, radius=11):
     write_tga_rgba(os.path.join(HERE, 'card-gloss.tga'), width, height, rgba)
 
 
-def smoothstep(edge0, edge1, x):
-    u = max(0.0, min(1.0, (x - edge0) / (edge1 - edge0)))
-    return u * u * (3 - 2 * u)
+BACKDROP_OPACITY = 0.72  # the banner behind Home: seen, but quieter than the covers
 
 
-def backdrop_mask(width=320, height=200):
+def backdrop_shade(width=320, height=200):
+    """Everything over the banner, in one picture: the banner dimmed to 72 %, the shade from the
+    left and from the bottom (itself at 72 %, as when it lay inside the banner's layer), then the
+    vignette. One full-screen layer instead of four (bench/README.md)."""
+    bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]  # dither: no visible bands
+
     def alpha(x, y):
-        u, v = (x + 0.5) / width, (y + 0.5) / height
-        across = smoothstep(0.18, 0.58, u)       # transparent on the left, where the name and Play are
-        down = 1.0 - smoothstep(0.45, 0.95, v)   # fades out toward the bottom
-        return 255 * across * down
-    write_tga(os.path.join(HERE, 'backdrop-mask.tga'), width, height, alpha)
+        u = (x + 0.5) / width
+        v = (y + 0.5) / height
+        if u <= 0.26:
+            left = 0.78 + (0.42 - 0.78) * u / 0.26
+        elif u <= 0.52:
+            left = 0.42 * (0.52 - u) / 0.26
+        else:
+            left = 0.0
+        bottom = 0.65 * max(0.0, (v - 0.62) / 0.38)
+        shade = 1 - (1 - left) * (1 - bottom)  # one layer over the other
+        # What is left of the banner: dimmed, under the shade, under the vignette.
+        keep = BACKDROP_OPACITY * (1 - BACKDROP_OPACITY * shade) * (1 - vignette_alpha(u, v) / 255)
+        return (1 - keep) * 255 + (bayer[y % 4][x % 4] / 16 - 0.5)
+
+    write_tga(os.path.join(HERE, 'backdrop-shade.tga'), width, height, alpha)
 
 
 def scanlines(width=4, height=400):
@@ -152,5 +171,5 @@ if __name__ == '__main__':
     scanlines()
     card_glass()
     card_gloss()
-    backdrop_mask()
+    backdrop_shade()
     print('ok')

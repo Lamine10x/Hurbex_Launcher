@@ -2,7 +2,7 @@
 # Chaque dossier de src/ est un module (une bibliothèque CMake). Ce fichier
 # trouve les dépendances (installées par vcpkg) puis inclut les modules.
 cmake_minimum_required(VERSION 3.25)
-project(Hurbex VERSION 1.0.0 LANGUAGES C CXX)
+project(Hurbex VERSION 1.0.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,6 +12,7 @@ option(HURBEX_BUILD_TESTS "Compiler les tests (Catch2)" ON)
 option(HURBEX_WITH_SOCIAL "Compiler le module social (v1.1 : compte, amis, chat)" OFF)
 option(HURBEX_ASAN "Activer AddressSanitizer" OFF)
 option(HURBEX_LTO "Optimisation globale (LTO)" OFF)
+option(HURBEX_BUILD_TOOLS "Compile the developer tools in tools/ (gamepad_probe)" OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(HurbexWarnings)
@@ -41,6 +42,10 @@ endif()
 
 # --- Modules -----------------------------------------------------------------
 add_subdirectory(src)
+
+if(HURBEX_BUILD_TOOLS)
+    add_subdirectory(tools)
+endif()
 
 if(HURBEX_BUILD_TESTS)
     enable_testing()

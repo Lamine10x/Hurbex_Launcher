@@ -1,5 +1,6 @@
 #include "hurbex/ui/SettingsViewModel.h"
 
+#include "hurbex/ui/GameFolders.h"
 #include "hurbex/ui/SettingValues.h"
 
 #include <RmlUi/Core/Context.h>
@@ -44,6 +45,7 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.Bind("sounds", &sounds_);
     ctor.Bind("music", &music_);
     ctor.Bind("intro", &intro_);
+    ctor.Bind("home_backdrop", &homeBackdrop_);
     ctor.Bind("volume", &volume_);
     ctor.Bind("sleep", &sleep_);
     ctor.Bind("close_launcher", &closeLauncher_);
@@ -72,12 +74,41 @@ bool SettingsViewModel::bind(Rml::Context& context) {
             model_.DirtyVariable("status");
         });
     });
+    ctor.Bind("debug_build", &debugBuild_);
+    ctor.Bind("erase_confirm", &eraseConfirm_);
+    ctor.Bind("erase_copies", &eraseCopies_);
+    // "Delete all my data": first a confirmation box (nothing is deleted on the first click),
+    // the copies of saves kept unless the player ticks the box.
+    ctor.BindEventCallback("erase_ask", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        eraseConfirm_ = true;
+        eraseCopies_ = false;
+        model_.DirtyVariable("erase_confirm");
+        model_.DirtyVariable("erase_copies");
+    });
+    ctor.BindEventCallback("erase_cancel", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        eraseConfirm_ = false;
+        model_.DirtyVariable("erase_confirm");
+    });
+    ctor.BindEventCallback("erase_toggle_copies", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        eraseCopies_ = !eraseCopies_;
+        model_.DirtyVariable("erase_copies");
+    });
+    ctor.BindEventCallback("erase_now", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (!eraseConfirm_ || !actions_.eraseAllData) {
+            return;
+        }
+        if (!actions_.eraseAllData(eraseCopies_)) {
+            status_ = tr_.tr("settings.erase_failed");
+            model_.DirtyVariable("status");
+        }
+        eraseConfirm_ = false;
+        model_.DirtyVariable("erase_confirm");
+    });
     ctor.BindEventCallback("show_hidden", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         if (actions_.showHiddenGames) {
             actions_.showHiddenGames();
         }
     });
-    ctor.Bind("new_folder", &newFolder_);
     ctor.Bind("platforms", &platforms_);
     ctor.Bind("status", &status_);
     ctor.Bind("launchers", &launcherRows_);
@@ -87,7 +118,6 @@ bool SettingsViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("toggle", &SettingsViewModel::onSwitch, this);
     ctor.BindEventCallback("volume_changed", &SettingsViewModel::onVolume, this);
     ctor.BindEventCallback("set_language", &SettingsViewModel::onLanguage, this);
-    ctor.BindEventCallback("new_folder_changed", &SettingsViewModel::onNewFolder, this);
     ctor.BindEventCallback("add_folder", &SettingsViewModel::onAddFolder, this);
     ctor.BindEventCallback("remove_folder", &SettingsViewModel::onRemoveFolder, this);
     ctor.BindEventCallback("rescan", &SettingsViewModel::onRescan, this);
@@ -115,22 +145,10 @@ void SettingsViewModel::refresh() {
     scanOnStart_ = readSwitch(storage_.setting(key(kScanOnStart)), true);
     metadataOnline_ = readSwitch(storage_.setting(key(kMetadataOnline)), true);
     wallpaperSelected_ = validWallpaperId(storage_.setting(key(kHomeWallpaper)).value_or(""));
+    homeBackdrop_ = readSwitch(storage_.setting(key(kHomeBackdrop)), !wallpaperSelected_);
     updateCheck_ = readSwitch(storage_.setting(key(kUpdateCheck)), true);
 
-    folders_.clear();
-    const std::string text = storage_.setting(kFoldersKey).value_or("");
-    std::size_t start = 0;
-    while (start < text.size()) {
-        const auto end = text.find('\n', start);
-        auto line = text.substr(start, end == std::string::npos ? std::string::npos : end - start);
-        if (!line.empty() && line.back() == '\r') {
-            line.pop_back();
-        }
-        if (!line.empty()) {
-            folders_.push_back(line);
-        }
-        start = end == std::string::npos ? text.size() : end + 1;
-    }
+    folders_ = readFolders(storage_.setting(kFoldersKey).value_or(""));
 
     updateFolderRows();
     hiddenCount_ = actions_.hiddenGames ? actions_.hiddenGames() : 0;
@@ -213,6 +231,11 @@ void SettingsViewModel::onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::V
         if (actions_.applyMusic) {
             actions_.applyMusic(music_);
         }
+    } else if (name == "home_backdrop") {
+        flip(homeBackdrop_, kHomeBackdrop);
+        if (actions_.applyHomeBackdrop) {
+            actions_.applyHomeBackdrop(homeBackdrop_);
+        }
     } else if (name == "sleep") {
         flip(sleep_, kSleep);
         if (actions_.applySleep) {
@@ -260,10 +283,6 @@ void SettingsViewModel::onLanguage(Rml::DataModelHandle, Rml::Event&, const Rml:
     model_.DirtyVariable("language_changed");
 }
 
-void SettingsViewModel::onNewFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
-    newFolder_ = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
-}
-
 void SettingsViewModel::libraryChanged() {
     updateFolderRows();
     hiddenCount_ = actions_.hiddenGames ? actions_.hiddenGames() : 0;
@@ -282,32 +301,25 @@ void SettingsViewModel::updateFolderRows() {
 }
 
 void SettingsViewModel::saveFolders() {
-    std::string text;
-    std::vector<std::string> list;
-    for (const auto& f : folders_) {
-        text += (text.empty() ? "" : "\n") + f;
-        list.push_back(f);
-    }
-    storage_.setSetting(kFoldersKey, text);
+    storage_.setSetting(kFoldersKey, writeFolders(folders_));
     if (actions_.applyFolders) {
-        actions_.applyFolders(list);
+        actions_.applyFolders(folders_);
     }
     updateFolderRows(); // a new folder shows 0 games until its scan is done
     model_.DirtyVariable("folders");
 }
 
+// "Add a folder": the Windows "Choose a folder" window opens; the player may choose several
+// folders at once (Ctrl+click), and come back for more.
 void SettingsViewModel::onAddFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-    auto folder = newFolder_;
-    while (!folder.empty() && (folder.back() == ' ' || folder.back() == '\\' || folder.back() == '/')) {
-        folder.pop_back();
-    }
-    if (folder.empty() || std::ranges::find(folders_, folder) != folders_.end()) {
+    if (!actions_.pickFolders) {
         return;
     }
-    folders_.push_back(folder);
-    newFolder_.clear();
-    model_.DirtyVariable("new_folder");
-    saveFolders();
+    actions_.pickFolders(true, [this](std::vector<std::string> chosen) {
+        if (addFolders(folders_, chosen) > 0) {
+            saveFolders();
+        }
+    });
 }
 
 void SettingsViewModel::onRemoveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
@@ -367,6 +379,13 @@ void SettingsViewModel::onChooseWallpaper(Rml::DataModelHandle, Rml::Event&, con
         const std::string previous = storage_.setting(key(settings::kHomeWallpaper)).value_or("");
         storage_.setSetting(key(settings::kHomeWallpaper), id);
         wallpaperSelected_ = true;
+        // The wallpaper just chosen must be seen: the game pictures no longer cover it (the player
+        // can turn them on again).
+        homeBackdrop_ = false;
+        storage_.setSetting(key(settings::kHomeBackdrop), settings::writeSwitch(false));
+        if (actions_.applyHomeBackdrop) {
+            actions_.applyHomeBackdrop(false);
+        }
         const auto applied = [this](bool cleaned) {
             status_ = tr_.tr(cleaned ? "settings.wallpaper_done" : "settings.wallpaper_cleanup_failed");
             model_.DirtyAllVariables();

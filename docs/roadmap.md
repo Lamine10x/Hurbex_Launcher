@@ -51,7 +51,7 @@ copies, search, collections, statistics, local profile with badges and share car
 tray icon and notifications, Discord status, official and custom Store links, local time/date and
 available battery status, a cached Home news panel and an Actu Geek screen with individually
 configurable Hardware, Gaming, Comics, Anime/Manga, Films and Tech widgets using publisher
-RSS/Atom feeds, XInput gamepad navigation, settings (including the interface size and a static
+RSS/Atom feeds, controller navigation, settings (including the interface size and a static
 local Home wallpaper), English and French, game descriptions translated automatically between English and French (MyMemory, kept
 for everyone and on the PC), sounds, Windows installer, Hurbex updates.
 
@@ -66,6 +66,22 @@ sent only with the player's consent, player guide.
 
 Every week the beta feedback is sorted: blocking → 1.0.x, the rest → v1.3. Targeted tests: paths
 with accents, spaces, non-Latin characters, network drives.
+
+- **1.0.1 — Controllers** (brought forward from the later features, asked by players): every
+  controller SDL3 knows (Xbox, PlayStation, Nintendo, most others), several at once, without
+  DS4Windows; navigation on every screen, the PS / Guide button brings Hurbex to the front,
+  controller hints, the controllers and their battery in the header. Hurbex only reads the
+  controllers while it is in front or waiting; it stops during a game.
+  Also in 1.0.1 (released 2026-12-15): the selected game's picture behind Home (chosen per game:
+  banner, cover, own picture or none), Home's info panel that can be hidden, covers without the
+  game's name, Home back to 60 fps on the reference PC; the menu music is put aside.
+- **1.0.2 — Fix** (released 2026-12-15): no more white frames around Home's panels after using a
+  controller.
+- **Controller bridge for games** (optional, in a later version, to be decided): a PlayStation or other controller seen by
+  games as an Xbox controller, without DS4Windows, through a virtual controller driver
+  (ViGEmBus or its successor; administrator rights once, only if the player turns it on).
+  Never inside a game, never around an anti-cheat.
+- Later: an assistant for controllers SDL3 does not know, a smaller SDL3.
 
 **Exit criterion**: no blocking bug open, budgets checked on 3 modest PCs.
 
@@ -83,8 +99,13 @@ Only the profile, the presence and what the player chooses to share go online: t
 the sessions stay on the PC, with no sync (F-PL-08). Requirements: [product.md](product.md)
 (sections 6.1, 6.8, 6.10).
 
+**Play in private**: the player can stop showing what they play, for every game or for one game
+only (F-AM-11, F-AM-12). A hidden game is filtered on the PC before anything is sent: the server
+never knows it, friends just see "online".
+
 **Steps (one per session)**: 1. Discord login · 2. e-mail login · 3. profile and username ·
-4. friend requests, remove, block · 5. "Playing" presence · 6. Friends hub and friends column ·
+4. friend requests, remove, block · 5. "Playing" presence, with the games hidden from friends ·
+6. Friends hub and friends column ·
 7. chat · 8. invitations · 9. planned games · 10. Discord and Steam friends · 11. wishlist and
 deals · 12. Shelf view · 13. public link · 14. account deletion · 15. acceptance.
 
@@ -136,6 +157,13 @@ Nothing is invented just to fill the number. Leads, sorted at the start of the m
 
 - **Library**: advanced filters (store, genre, game mode, never played), sort by date added and
   by genre, smart collections (rule-based), customisable display, better metadata correction.
+- **Games found without a store, by themselves** (to think through first): Hurbex suggests the
+  games it finds on the PC outside the stores, with signs left by the games themselves, read on
+  the PC (UnityPlayer.dll and a `*_Data` folder, Unreal's `Engine\Binaries`, a Godot `.pck`,
+  itch.io's `.itch.toml`, GOG's `goggame-*.info`), only in the usual places (`C:\Games`, the
+  first level of each drive). The player confirms each suggestion. Never a scan of the whole
+  disk (disk and CPU budgets), never the names of the PC's folders sent online (privacy):
+  SteamGridDB only gives the pictures afterwards.
 - **Social**: custom statuses, activity history shared according to permissions, richer
   profiles.
 - **Stronger e-mail login**: two-factor authentication, a check against leaked passwords.
@@ -364,7 +392,7 @@ Each block will become a version (v2.1, v2.2…), in the order chosen at that ti
 - **Wishlist and recommendations**: games to watch, availability (a link arrives in the
   Catalogue), recommendations by genre, notifications on conditions.
 - **Cloud saves** (below).
-- **Others**: gamepad and TV mode, library import, F12 screenshots, full artwork (banner, logo),
+- **Others**: TV mode (controllers came in 1.0.1), library import, F12 screenshots, full artwork (logo; the banner behind Home came in 1.0.1),
   donations.
 - **Beyond PC games** (leads, not priorities): software library, media.
 

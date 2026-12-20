@@ -114,6 +114,22 @@ bool roundTgaCorners(const std::filesystem::path& file, float radius) {
     return writeWhole(file, encodeTga(image));
 }
 
+void fadeBottomToBlack(DecodedImage& image, double share) {
+    const int rows = std::clamp(static_cast<int>(std::lround(image.height * share)), 0, image.height);
+    for (int r = 0; r < rows; ++r) {
+        // r = 0: the first faded row (almost untouched) ... rows - 1: the bottom row (black).
+        const double t = static_cast<double>(r + 1) / rows;
+        const double keep = 1.0 - t * t * (3.0 - 2.0 * t); // smoothstep: no visible start or end
+        const int y = image.height - rows + r;
+        for (int x = 0; x < image.width; ++x) {
+            const std::size_t i = (static_cast<std::size_t>(y) * image.width + x) * 4;
+            for (std::size_t c = 0; c < 3; ++c) {
+                image.rgba[i + c] = static_cast<std::uint8_t>(std::lround(image.rgba[i + c] * keep));
+            }
+        }
+    }
+}
+
 std::optional<DecodedImage> WicImageDecoder::decodeCropped(const std::filesystem::path& file, int width, int height) {
     if (width <= 0 || height <= 0 ||
         static_cast<std::uint64_t>(width) * static_cast<std::uint64_t>(height) > 100'000'000) {
@@ -167,6 +183,85 @@ bool WicCoverImages::makeCover(const std::filesystem::path& picture, const std::
     }
     roundCorners(*image, kCornerRadius);
     return writeWhole(target, encodeTga(*image));
+}
+
+bool WicCoverImages::makeThumbnail(const std::filesystem::path& picture, const std::filesystem::path& target,
+                                   int width, int height) {
+    if (width <= 0 || height <= 0) {
+        return false;
+    }
+    WicImageDecoder decoder;
+    const auto image = decoder.decodeCropped(picture, width, height);
+    return image && writeWhole(target, encodeTga(*image));
+}
+
+namespace {
+
+// Writes `image` as a JPEG file (WIC encoder), through a temporary file like writeWhole.
+bool writeJpeg(const std::filesystem::path& file, const DecodedImage& image, float quality) {
+    const HRESULT init = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    const bool mustUninit = SUCCEEDED(init);
+    std::filesystem::path temp = file;
+    temp += L".tmp";
+    bool ok = false;
+    {
+        // JPEG has no transparency: the pixels are given as 24-bit BGR.
+        std::vector<std::uint8_t> bgr(static_cast<std::size_t>(image.width) * image.height * 3);
+        for (std::size_t i = 0, o = 0; o < bgr.size(); i += 4, o += 3) {
+            bgr[o] = image.rgba[i + 2];
+            bgr[o + 1] = image.rgba[i + 1];
+            bgr[o + 2] = image.rgba[i];
+        }
+        ComPtr<IWICImagingFactory> factory;
+        ComPtr<IWICStream> stream;
+        ComPtr<IWICBitmapEncoder> encoder;
+        ComPtr<IWICBitmapFrameEncode> frame;
+        ComPtr<IPropertyBag2> options;
+        WICPixelFormatGUID format = GUID_WICPixelFormat24bppBGR;
+        if (SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory))) &&
+            SUCCEEDED(factory->CreateStream(&stream)) &&
+            SUCCEEDED(stream->InitializeFromFilename(temp.c_str(), GENERIC_WRITE)) &&
+            SUCCEEDED(factory->CreateEncoder(GUID_ContainerFormatJpeg, nullptr, &encoder)) &&
+            SUCCEEDED(encoder->Initialize(stream.Get(), WICBitmapEncoderNoCache)) &&
+            SUCCEEDED(encoder->CreateNewFrame(&frame, &options))) {
+            PROPBAG2 option{};
+            option.pstrName = const_cast<LPOLESTR>(L"ImageQuality");
+            VARIANT value;
+            VariantInit(&value);
+            value.vt = VT_R4;
+            value.fltVal = quality;
+            ok = SUCCEEDED(options->Write(1, &option, &value)) && SUCCEEDED(frame->Initialize(options.Get())) &&
+                 SUCCEEDED(frame->SetSize(static_cast<UINT>(image.width), static_cast<UINT>(image.height))) &&
+                 SUCCEEDED(frame->SetPixelFormat(&format)) && format == GUID_WICPixelFormat24bppBGR &&
+                 SUCCEEDED(frame->WritePixels(static_cast<UINT>(image.height), static_cast<UINT>(image.width) * 3,
+                                              static_cast<UINT>(bgr.size()), bgr.data())) &&
+                 SUCCEEDED(frame->Commit()) && SUCCEEDED(encoder->Commit());
+        }
+    } // the stream is closed here, before the file is renamed
+    if (mustUninit) {
+        CoUninitialize();
+    }
+    std::error_code ec;
+    if (ok) {
+        std::filesystem::rename(temp, file, ec); // replaces the old file
+    }
+    if (!ok || ec) {
+        std::filesystem::remove(temp, ec);
+        return false;
+    }
+    return true;
+}
+
+} // namespace
+
+bool WicCoverImages::makeBackdrop(const std::filesystem::path& picture, const std::filesystem::path& target) {
+    WicImageDecoder decoder;
+    auto image = decoder.decodeCropped(picture, kBackdropWidth, kBackdropHeight);
+    if (!image) {
+        return false;
+    }
+    fadeBottomToBlack(*image, kBackdropFade);
+    return writeJpeg(target, *image, 0.9F);
 }
 
 bool WicCoverImages::makeBanner(const std::filesystem::path& picture, const std::filesystem::path& target) {

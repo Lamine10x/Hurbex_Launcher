@@ -33,6 +33,7 @@ struct BadgeVM {
 };
 struct ShowcaseVM {
     Rml::String name, caption, art;
+    bool hasCover = false; // with a cover, its name is not written on it (as on Home)
 };
 struct ActivityVM {
     Rml::String text, when;

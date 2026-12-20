@@ -53,7 +53,6 @@ recognise the games and the stores.
 | stb (images, Vorbis decoding) | Sean Barrett | Public domain / MIT |
 | Fonts Anybody, Rubik and Oxanium | Their authors | SIL Open Font License 1.1 |
 | Interface sounds | Kenney, Lokif and Hurbex (`assets/sfx/LICENCES.md`) | CC0 / MIT |
-| Menu music "Horizon Menu" | Touré Lamine | MIT, with the project |
 
 ## Applicable law
 

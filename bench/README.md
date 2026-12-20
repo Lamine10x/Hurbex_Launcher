@@ -16,6 +16,10 @@ powershell -ExecutionPolicy Bypass -File bench/run.ps1 -Preset release
 Do not touch the mouse or the keyboard while it runs (about 45 s): any input during the idle phase
 draws frames and spoils the result. `-Preset debug` works too, but only the release numbers count.
 
+Add `-Showcase` to measure with the games of the showcase instead of the 50 demo games: they have
+real covers and banners (downloaded once by `hurbex.exe --showcase`), so the cover reflections and
+the background behind Home are measured too. The demo games have no picture at all.
+
 `run.ps1` starts `hurbex.exe --demo --bench --bench-out=bench/results` and prints the CSV.
 `--bench` always uses the 50 demo games and `demo.db`: the real library is never touched.
 The results go to `bench/results/<date>_<time>.csv` (one line per metric with its unit, its
@@ -32,27 +36,51 @@ budget and `pass` = yes / NO). This folder is not committed.
 
 ## Reference numbers
 
-Reference PC: Intel UHD Graphics 600, 60 Hz screen. Release build, window maximized
-(1600 × 900), 2026-11-24.
+Reference PC: Intel UHD Graphics 600 (Celeron N4120), 60 Hz screen, 1600 × 900. Release build,
+full screen, 2026-12-15. Demo: 50 games without pictures. Showcase (`-Showcase`): real covers,
+their reflections and the selected game's banner behind Home.
 
-| Metric | Result | Budget | Verdict |
-|---|---|---|---|
-| First frame | 1686 ms (1072 ms warm) | < 1 s | ❌ still open |
-| Frames per second, moving | 59.8 (5 dropped over 20 s) | 60 | ✅ |
-| CPU while moving (one core) | 11.1 % | ≤ 5 % | ❌ still open |
-| Frames drawn while idle | 0 | 0 | ✅ |
-| CPU while idle | 0.000 % | 0 % | ✅ |
-| Working set, idle | 95.8 MiB | ≤ 140 MiB (90 aimed) | ✅ |
-| Private bytes, idle | 75.5 MiB | ≤ 140 MiB | ✅ |
+| Metric | Demo | Showcase | Budget | Verdict |
+|---|---|---|---|---|
+| First frame | 1199 ms (1787 ms cold) | 1306 ms | < 1 s | ❌ still open |
+| Frames per second, moving | 59.6 (21 dropped over 20 s) | 59.3 (36 dropped) | 60 | ✅ |
+| CPU while moving (one core) | 17.3 % | 18.6 % | ≤ 5 % | ❌ still open |
+| Frames drawn while idle | 0 | 0 | 0 | ✅ |
+| CPU while idle | 0.000 % | 0.000 % | 0 % | ✅ |
+| Working set, idle | 125.8 MiB | 188.6 MiB | ≤ 140 MiB (90 aimed) | ✅ demo, ❌ showcase (still open) |
+| Private bytes, idle | 104.7 MiB | 167.9 MiB | ≤ 140 MiB | ✅ demo, ❌ showcase (still open) |
+
+The rate is the screen's: 60 fps on a 60 Hz screen (vsync, `Present(1)` in the RmlUi backend).
+
+Before, 2026-11-24 (maximized window, demo): 59.8 fps (5 dropped), CPU 11.1 %, 95.8 MiB idle.
+On 2026-12-15 before the fix: 29.5 fps (demo) and 28.6 fps (showcase), see below.
 
 The working set grows by about 9 MiB the first time every card has been shown, then stays the
 same (graphics buffers kept by the driver, not a leak).
 
 ## What we learned
 
-On a modest graphics chip, the GPU is the limit, not the CPU. What cost the most, measured one
-change at a time:
+On a modest graphics chip, the GPU is the limit, not the CPU. At 1600 × 900, every layer that
+covers the whole window costs about 2 ms per frame on the Intel UHD 600 (its memory is slow), so
+the number of full-screen layers decides the frame rate. And with vsync, a frame that takes a
+little more than 16.7 ms waits for the next screen refresh: the rate falls from 60 straight to 30
+(frame times all at 33 ms), not to 55. Keep the GPU time of a frame well under 16.7 ms (about
+13 ms on the reference PC).
 
+What cost the most, measured one change at a time:
+
+- the two layers of the banner behind Home, hidden at opacity 0 while empty: RmlUi draws an
+  element even at opacity 0. 15.4 → 10.4 ms per frame (RmlUi drawing only), 29.5 → 59 fps (demo),
+  2026-12-15. A layer that shows nothing is now `visibility: hidden` (not drawn at all);
+- the banner itself drawn as five full-screen layers (the game's colour, a black layer under the
+  banner, the banner, its shade, the vignette): 19.9 ms per frame with the final copy to the
+  window, 28.6 fps (showcase). Now two: the banner, opaque, under one pre-drawn picture that dims
+  it and holds the shade and the vignette (`backdrop-shade.tga`); the colour and the vignette
+  hidden behind it are not drawn, and a black strip fills the window under the banner. 13.5 ms,
+  59.3 fps, 2026-12-15;
+- a `mask-image` on the reflection of every card (each one drawn apart, then masked, at every
+  frame): 29.7 → 19.7 fps with the showcase's covers. Replaced by a reflection file per cover,
+  faded in its own pixels (`CoverReflection.h`), 2026-12-15;
 - a full-screen `radial-gradient` (computed for every pixel at every frame): replaced by a small
   pre-drawn picture (`assets/images/ambient-vignette.tga`);
 - a blurred `box-shadow` under the selected card: replaced by a pre-drawn picture (`card-shadow.tga`);
@@ -62,6 +90,15 @@ change at a time:
 
 The glass reflection and the 3D tilt cost nothing measurable. The pictures are drawn by
 `scripts/make_ui_images.py`.
+
+Tried without a measurable gain (2026-12-15): a third swap-chain buffer (it softens the fall to
+30 fps but adds dropped frames once the frame is fast enough), and drawing RmlUi's last layer onto
+the window without copying it first.
+
+To find what costs, measure the GPU time of a frame, not the frame rate (which other programs
+disturb): D3D11 timestamp queries around `context->Render()` in the backend, then remove one
+element at a time from the copies of `ui/` next to `hurbex.exe` (they are read at start-up, no
+build needed).
 
 ## Tools for deeper analysis
 

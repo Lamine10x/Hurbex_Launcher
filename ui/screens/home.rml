@@ -13,14 +13,19 @@
       data-class-anim-reduced="animations == 'reduced'" data-class-anim-none="animations == 'none'"
       data-class-settling="settling" data-class-retro="retro" data-class-fast="fast"
       data-class-running="running">
-    <!-- Ambient background: takes the colour of the selected game (HomeView animates it). -->
+    <!-- Behind everything (HomeView): the colour of the selected game under the vignette; or,
+         once it has faded in, its banner (two layers that take turns, Backdrop.h) under one
+         pre-drawn shade. The colour, the player's wallpaper and the vignette are hidden behind a
+         banner: not drawn. In the Row view, the banner only fills its zone, over the wallpaper. -->
     <div id="ambient">
+        <div id="ambient-colour"></div>
         <div id="wallpaper"></div>
-        <!-- Row view: the chosen game's picture over the whole background. Two layers that fade
-             into each other (HomeView::showBackdrop); empty in the other views. -->
-        <div id="backdrop-a" class="backdrop"></div>
-        <div id="backdrop-b" class="backdrop"></div>
+        <faded-picture class="zone" id="zone-0"/>
+        <faded-picture class="zone" id="zone-1"/>
+        <div class="backdrop" id="backdrop-0"><div class="backdrop-floor"></div></div>
+        <div class="backdrop" id="backdrop-1"><div class="backdrop-floor"></div></div>
         <div id="ambient-shade"></div>
+        <div id="backdrop-shade"></div>
     </div>
 
     <!-- Difficult case: empty library (mockup screen Etats). -->
@@ -37,7 +42,8 @@
     <div id="layout" data-if="games.size > 0 || query != '' || filter != 'all'">
 
         <!-- Summary sheet of the chosen game (glass panel). -->
-        <div id="sheet" class="slide-in" data-if="games.size > 0 && !row_view">
+        <!-- I, L3 or the toolbar's first button hide it; the carousel then takes the whole width. -->
+        <div id="sheet" class="slide-in" data-if="games.size > 0 && !row_view" data-class-off="sheet_off" data-class-gone="sheet_gone">
             <div class="name title">{{ current.name }}</div>
             <div class="tags">
                 <span class="tag" data-for="g : sheet.genres">{{ g.text }}</span>
@@ -82,6 +88,10 @@
         <div id="main">
             <!-- Toolbar: filters and collections, sort, carousel / grid, dice, counter. -->
             <div id="toolbar" class="rise">
+                <!-- Hides or shows the info panel on the left (I, L3). -->
+                <span class="pill sheet-toggle" data-if="games.size > 0 && !row_view" data-event-click="toggle_sheet()">
+                    <span class="icon alone i-chevron-left" data-if="!sheet_off"></span><span class="icon alone i-chevron-right" data-if="sheet_off"></span>
+                </span>
                 <div class="seg">
                     <span class="opt" data-class-on="filter == 'all'" data-event-click="set_filter('all')">home.all</span>
                     <span class="opt" data-class-on="filter == 'favorites'" data-event-click="set_filter('favorites')">home.favorites</span>
@@ -107,12 +117,12 @@
                 <!-- What Hurbex is busy with: a scan, then covers and details. -->
                 <div class="pill activity pop" data-if="activity != ''"><span class="icon i-spinner"></span><span>{{ activity }}</span></div>
                 <div class="pill news-toggle" data-class-on="news_open" data-event-mousedown="news_stop()"
-                     data-event-click="toggle_news()">news.open</div>
+                     data-event-click="toggle_news()"><span>news.open</span></div>
                 <div class="sort-wrap">
                     <div class="pill sort" data-event-mousedown="menu_stop()" data-event-click="toggle_sort_menu()">
                         <span>{{ sort_label }}</span><span class="icon alone small i-chevron-down"></span>
                     </div>
-                    <div id="sort-menu" class="pop" data-gamepad-trap="" data-if="sort_open" data-event-mousedown="menu_stop()">
+                    <div id="sort-menu" class="pop" data-if="sort_open" data-event-mousedown="menu_stop()">
                         <div class="item" data-for="o : sort_options" data-class-on="o.key == sort_key" data-event-click="set_sort(o.key)">
                             <span class="grow">{{ o.name }}</span><span class="icon alone small i-check" data-if="o.key == sort_key"></span>
                         </div>
@@ -130,7 +140,7 @@
                 <span class="counter">{{ counter }}</span>
             </div>
 
-            <div id="news-panel" data-gamepad-trap="" data-if="news_open" data-event-mousedown="news_stop()">
+            <div id="news-panel" data-if="news_open" data-event-mousedown="news_stop()">
                 <div class="news-heading">
                     <div class="grow">
                         <div class="news-title">news.alerts_title</div>
@@ -168,20 +178,20 @@
 
             <div id="filter-empty" class="rise" data-if="games.size == 0 && query == '' && filter != 'all'">
                 <div class="title">home.filter_empty_title</div>
-                <div class="muted">home.filter_empty_body</div>
+                <div class="muted"><span class="key-only">home.filter_empty_body</span><span class="pad-only"><span>home.filter_empty_pad</span><span class="pad-btn"><span class="xb">X</span><span class="ps icon i-ps-square"></span></span><span>home.filter_empty_pad_end</span></span></div>
                 <span class="button ghost see-all" data-event-click="set_filter('all')">home.see_all</span>
             </div>
             <div id="no-match" class="rise" data-if="games.size == 0 && query != ''">
                 <div class="title">home.no_match_title</div>
-                <div class="muted">home.no_match_body</div>
+                <div class="muted"><span class="key-only">home.no_match_body</span><span class="pad-only"><span>home.no_match_pad</span> <span class="pad-btn"><span class="xb">B</span><span class="ps icon i-ps-circle"></span></span><span>home.no_match_pad_end</span></span></div>
             </div>
 
             <!-- Carousel: the cards around the chosen game, in 3D (pos = place from the centre,
                  from -4 to 4; home.rcss turns each place into a position and an angle). -->
-            <div id="stage" data-if="games.size > 0 && !grid_view && !row_view" data-gamepad-arrows="line">
+            <div id="stage" data-if="games.size > 0 && !grid_view && !row_view">
                 <!-- HomeView scales this box down in windows narrower than the mockup. -->
                 <div id="cards">
-                <div class="cv" data-gamepad-item="" data-for="game, i : games" data-if="i >= selected - 4 && selected + 4 >= i"
+                <div class="cv" data-for="game, i : games" data-if="i >= selected - 4 && selected + 4 >= i"
                      data-attr-pos="i - selected" data-attr-game="game.id" data-class-selected="i == selected"
                      data-event-click="select(i)" data-event-dblclick="play(i)"
                      data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
@@ -190,13 +200,15 @@
                      data-event-dragout="drag_over(-1)" data-event-dragdrop="drag_drop(i)" data-event-dragend="drag_end()">
                     <div class="glass-backdrop"><div class="glass-backdrop-shine"></div></div>
                     <div class="shadow"></div>
-                    <div class="reflect" data-style-decorator="game.reflection"><span class="t">{{ game.name }}</span></div>
+                    <!-- Reflection on the floor: the cover upside down (a mirror), or without a cover the
+                         dark colour and the name upside down. -->
+                    <div class="reflect" data-class-mirror="game.has_cover" data-style-decorator="game.reflection"><span class="t" data-if="!game.has_cover">{{ game.name }}</span></div>
                     <div class="in" data-style-decorator="game.art">
                         <div class="shade"></div>
                         <div class="gloss"></div>
                         <span class="ptag">{{ game.tag }}</span>
                         <span class="updt" data-if="game.needs_update">home.update_badge</span>
-                        <span class="t">{{ game.name }}</span>
+                        <span class="t" data-if="!game.has_cover">{{ game.name }}</span>
                         <div class="spot"></div>
                         <div class="dim"></div>
                     </div>
@@ -209,9 +221,9 @@
 
             <!-- Grid (V): a tile per game, its name and playtime under the cover; with the A to Z
                  sort, an index of letters on the right. -->
-            <div id="grid-wrap" data-if="games.size > 0 && grid_view" data-gamepad-arrows="grid">
+            <div id="grid-wrap" data-if="games.size > 0 && grid_view">
                 <div id="grid">
-                    <div class="tile rise" data-gamepad-item="" data-for="game, i : games" data-attr-game="game.id" data-class-selected="i == selected"
+                    <div class="tile rise" data-for="game, i : games" data-attr-game="game.id" data-class-selected="i == selected"
                          data-event-click="select(i)" data-event-dblclick="play(i)"
                          data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)"
                          data-class-draggable="can_drag" data-class-drop="drop_target == i"
@@ -237,11 +249,12 @@
             <!-- Row (V): the games on one line at the top, the chosen one larger and its picture over
                  the whole background (HomeView); its name and actions below, then its hub. -->
             <div id="row-wrap" data-if="games.size > 0 && row_view">
-                <div id="row" data-gamepad-arrows="line">
-                    <div class="rtile" data-gamepad-item="" data-for="game, i : games" data-attr-game="game.id" data-class-selected="i == selected"
+                <div id="row">
+                    <div class="rtile" data-for="game, i : games" data-attr-game="game.id" data-class-selected="i == selected"
                          data-event-click="select(i)" data-event-dblclick="play(i)"
                          data-event-mousedown="card_mouse(i, ev.button, ev.mouse_x, ev.mouse_y)">
                         <div class="cover" data-style-decorator="game.art">
+                            <span class="rname" data-if="!game.has_cover">{{ game.name }}</span>
                             <span class="updt" data-if="game.needs_update">home.update_badge</span>
                             <div class="ring" data-if="picked && i == selected"></div>
                         </div>
@@ -342,18 +355,26 @@
             </div>
 
             <div id="hints" class="rise">
-                <span class="hint"><span class="key">home.key_enter</span><span>home.or</span><span class="key">home.key_double</span><span>home.play</span></span>
-                <span class="hint"><span class="key">home.key_right</span><span>home.more_actions</span></span>
-                <span class="hint"><span class="key">/</span><span>home.search_hint</span></span>
+                <!-- Keyboard and mouse, or the buttons of the controller in use (base.rcss, InputMode.h). -->
+                <div class="key-only"><div class="hint-row">
+                    <span class="hint"><span class="key">home.key_enter</span><span>home.or</span><span class="key">home.key_double</span><span>home.play</span></span>
+                    <span class="hint"><span class="key">home.key_right</span><span>home.more_actions</span></span>
+                    <span class="hint"><span class="key">/</span><span>home.search_hint</span></span>
+                </div></div>
+                <div class="pad-only"><div class="hint-row">
+                    <span class="hint"><span class="pad-btn"><span class="xb">A</span><span class="ps icon i-ps-cross"></span></span><span>home.play</span></span>
+                    <span class="hint"><span class="pad-btn"><span class="xb">X</span><span class="ps icon i-ps-square"></span></span><span>home.more_actions</span></span>
+                    <span class="hint"><span class="pad-btn"><span class="xb">Y</span><span class="ps icon i-ps-triangle"></span></span><span>home.search_hint</span></span>
+                </div></div>
                 <span class="hint link" data-event-click="all_shortcuts()"><span>home.all_shortcuts</span></span>
             </div>
         </div>
     </div>
 
     <!-- Right-click menu of a card (or the Menu key on the selected card). HomeView places it. -->
-    <div id="card-menu" class="pop" data-gamepad-trap="" data-if="menu_open" data-event-mousedown="menu_stop()">
+    <div id="card-menu" class="pop" data-if="menu_open" data-event-mousedown="menu_stop()">
         <div class="menu-title">{{ menu_name }}</div>
-        <div class="item" data-event-click="menu_action('play')"><span class="icon i-play"></span><span class="grow">home.play</span><span class="key">home.menu_enter</span></div>
+        <div class="item" data-event-click="menu_action('play')"><span class="icon i-play"></span><span class="grow">home.play</span><span class="key-only"><span class="key">home.menu_enter</span></span><span class="pad-only"><span class="pad-btn"><span class="xb">A</span><span class="ps icon i-ps-cross"></span></span></span></div>
         <div class="item" data-event-click="menu_action('page')"><span class="icon i-gamepad"></span><span>home.open_page</span></div>
         <div class="item" data-event-click="menu_action('favorite')"><span class="icon i-heart"></span><span data-if="!menu_favorite">game.add_favorite</span><span data-if="menu_favorite">game.remove_favorite</span></div>
         <div class="separator"></div>

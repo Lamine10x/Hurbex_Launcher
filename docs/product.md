@@ -66,7 +66,7 @@ management of the other launchers' memory, and friends built in.
   time/date and available battery status, a Home news panel and a dedicated Actu Geek dashboard
   with individually configurable Hardware, Gaming, Comics, Anime/Manga, Films and Tech widgets,
   backed by publisher RSS/Atom feeds,
-  settings, XInput gamepad navigation, English and French, sounds, Hurbex updates.
+  settings, controller navigation, English and French, sounds, Hurbex updates.
 - **v1.1 (about end of January 2027)** — login with Discord or with an e-mail and a password, online profile, friends (including Discord
   and Steam friends), chat, invitations, planned games, linked store accounts, wishlist with the
   best legal deal, Shelf view.
@@ -121,7 +121,7 @@ The Version column says when a requirement arrives.
 | F-BI-08 | Hide a game with "Undo" for 5 s | v1 |
 | F-BI-09 | Cards tilt towards the cursor with a reflection; cards can be moved, the order is kept | v1 |
 | F-BI-10 | "I don't know what to play" dice (R) | v1 |
-| F-BI-11 | Ambient background in the colours of the cover | v1 |
+| F-BI-11 | Ambient background in the colours of the cover, with the selected game's picture behind it (banner by default) | v1 |
 | F-BI-12 | Shortcut bar: Play, right click, search, link to all shortcuts | v1 |
 | F-BI-13 | Column of online friends | v1.1 |
 | F-BI-14 | The header shows local time and date, plus battery percentage and charging state when available | v1 |
@@ -164,7 +164,7 @@ The Version column says when a requirement arrives.
 | F-FI-02 | Sessions tab: last sessions with duration and FPS, average FPS, 1 % low, average and longest session | v1 |
 | F-FI-03 | Properties tab: executable, renderer, resolution, arguments, launch mode, administrator, fullscreen optimizations, compatibility, scripts before and after, "before launching" (Do not disturb, HUD), hide, verify, uninstall | v1 |
 | F-FI-04 | Saves tab: copy after each session, manual copy, confirmed restore with a safety copy first, keep 5, 10 or 20 copies | v1 |
-| F-FI-05 | Edit the page: displayed name, cover among several proposals or an imported picture, genres | v1 |
+| F-FI-05 | Edit the page: displayed name, cover, banner among several proposals or an imported picture, genres; Home background of the game: its banner (default), its softened cover, a picture of its own, or none | v1 |
 
 ### 6.7 Statistics, profile and badges
 | ID | Requirement | Version |
@@ -191,6 +191,8 @@ The Version column says when a requirement arrives.
 | F-AM-08 | A solo-only game never offers Join or Invite: friends only see "Playing X" | v1.2 |
 | F-AM-09 | Remove a friend (they are not told) | v1.1 |
 | F-AM-10 | Block a player: they can no longer find me, write to me or invite me | v1.1 |
+| F-AM-11 | "Show my friends what I play" (Settings, on by default, asked at the first sign-in): off, friends see me online without a game, and no game is sent to the server | v1.1 |
+| F-AM-12 | Hide one game from my friends (game page, right click): while I play it, friends see me online without a game; the game is never sent to the server (filtered on the PC, not only hidden on screen) | v1.1 |
 
 #### 6.8.1 What "Join" means
 
@@ -232,7 +234,7 @@ the game cannot keep.
 | ID | Requirement | Version |
 |---|---|---|
 | F-PA-01 | Library: view, stores, folders, save copies, hidden games, scan at start-up, online information | v1 |
-| F-PA-02 | Look: interface size (Auto, Normal, Large, Larger); one animations setting (Full, Reduced, None), chosen automatically on a modest PC; ambient background and its strength; optional static Home wallpaper stored locally; interface sounds | v1 |
+| F-PA-02 | Look: interface size (Auto, Normal, Large, Larger); one animations setting (Full, Reduced, None), chosen automatically on a modest PC; ambient background and its strength; the selected game's picture behind Home (on/off; off by default when the player chose their own wallpaper); optional static Home wallpaper stored locally; interface sounds | v1 |
 | F-PA-03 | Game: when a game starts (Sleep or Quit), default HUD and its position, recap, launchers only when needed, close them after the game, close button, start offline, start with Windows | v1 |
 | F-PA-04 | Friends and privacy: who can invite me, show what I play, share badges, Discord status, wishlist visibility | v1 (social v1.1) |
 | F-PA-05 | Keyboard shortcuts listed | v1 |
@@ -272,7 +274,7 @@ A version that exceeds a performance budget is not released.
 | NF-PE-04 | Performance | Modest PC mode, automatic: real-time blur and card tilt turned off |
 | NF-CO-01 | Compatibility | Windows 10 and 11, 64-bit; 2 cores, 4 GB of RAM, Direct3D 11 GPU (feature level 10_0) |
 | NF-CO-02 | Compatibility | Per-user installation, without administrator rights |
-| NF-AC-01 | Accessibility | All screens are navigable with a keyboard or an XInput gamepad (D-pad/left stick, A to confirm, B to go back; every other button has a default role: X game menu, Y search, LB/RB tabs, LT/RT and right stick scroll, Start settings, View notifications, L3 home, R3 profile). Xbox and XInput-compatible controllers work over USB or Bluetooth; DualShock 4 and DualSense use DS4Windows, started only when a Sony controller is detected. Text entry still requires a physical keyboard; non-XInput HID/DirectInput devices are not in the initial scope |
+| NF-AC-01 | Accessibility | Everything works with the keyboard, and with a controller from 1.0.1; real buttons and links, labels for screen readers |
 | NF-AC-02 | Accessibility | Windows' "reduce animations" setting respected; text contrast at least 4.5:1 |
 | NF-IN-01 | Languages | No hard-coded text; English and French complete |
 | NF-SE-01 | Security | No secret key in the app or in the public repository; API calls go through a server function |

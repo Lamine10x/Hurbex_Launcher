@@ -7,12 +7,14 @@
 // HomeViewModel calls it through the IHomeView interface, so the view-model
 // stays independent from the elements of home.rml.
 
+#include "hurbex/ui/Backdrop.h"
 #include "hurbex/ui/HomeViewModel.h"
 
 #include <RmlUi/Core/EventListener.h>
 
 #include <RmlUi/Core/Types.h>
 
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>
@@ -31,7 +33,8 @@ public:
     HomeView& operator=(const HomeView&) = delete;
 
     void showAmbient(Rgb colour, float seconds) override;
-    void showBackdrop(const std::string& pictureUtf8, float seconds) override;
+    void showBackdrop(const std::string& bannerUtf8, float seconds) override;
+    void showZone(const std::string& pictureUtf8, float seconds) override;
     void setWallpaper(const std::string& path);
     void revealSelected() override;
     void focusSearch(bool focus) override;
@@ -64,12 +67,14 @@ private:
         std::function<void()> work;
     };
     std::vector<Timed> timed_; // kept in time order
-    // Row view background: two layers (#backdrop-a, #backdrop-b) that fade into each other. The
-    // picture leaving is released from memory once hidden (a banner may weigh 10 MB or more).
-    int backdropFront_ = 0;                // layer showing the current picture
-    std::string backdropPicture_[2];       // RCSS path on each layer, empty = none
-    int backdropTicket_ = 0;               // a newer picture cancels the release of the previous one
     float cardsScale_ = 0;      // scale last given to the carousel (#cards)
+    BackdropLayers backdrop_;   // which of #backdrop-0 / #backdrop-1 shows the banner (Backdrop.h)
+    void settleBackdrop(int layer);
+    BackdropLayers zone_;       // the same for the Row view: #zone-0 / #zone-1 (ElementFadedPicture)
+    void settleZone(int layer);
+    // The game's colour and the vignette, or the banner's shade (home.rml): only what is seen.
+    void showBehindBanner(bool banner, float seconds);
+    std::uint64_t behindChanges_ = 0; // a later change cancels the end of an earlier one
     void fitCarousel();
     // Toolbar on one line: hides the dice's label and the counter when it would wrap.
     bool fitToolbar(); // true when it changed the toolbar

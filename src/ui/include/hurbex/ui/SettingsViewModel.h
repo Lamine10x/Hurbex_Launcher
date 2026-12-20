@@ -28,6 +28,7 @@ struct SettingsActions {
     std::function<void(InterfaceSize)> applyInterfaceSize;
     std::function<void(bool on, int volume)> applySounds;
     std::function<void(bool on)> applyMusic;
+    std::function<void(bool on)> applyHomeBackdrop;
     std::function<void(bool on)> applySleep;
     std::function<void(bool on)> applyCloseLauncher;
     std::function<void(const std::vector<std::string>&)> applyFolders; // UTF-8 paths
@@ -48,6 +49,12 @@ struct SettingsActions {
     std::function<void(const std::string&, const std::string&, std::function<void(bool)>)> applyHomeWallpaper;
     // Restores the default background and removes the previous converted file.
     std::function<void(const std::string&, std::function<void(bool)>)> resetHomeWallpaper;
+    // Asks for games folders (the Windows "Choose a folder" window, several at once when
+    // `several`), right after the click; done(UTF-8 paths) on the UI thread, empty if cancelled.
+    std::function<void(bool several, std::function<void(std::vector<std::string>)>)> pickFolders;
+    // "Delete all my data": asks for the erase (done at the next start, DataErase.h) and closes
+    // Hurbex. False if it could not be asked.
+    std::function<bool(bool withSaveCopies)> eraseAllData;
 };
 
 // A row of "Games folders": the path and how many games Hurbex found in it.
@@ -84,7 +91,6 @@ private:
     void onSwitch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onVolume(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onLanguage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
-    void onNewFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onAddFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
     void onRemoveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args);
     void onRescan(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
@@ -103,9 +109,16 @@ private:
     SettingsActions actions_;
     Rml::DataModelHandle model_;
 
-    Rml::String section_ = "library", animations_ = "full", size_ = "auto", language_ = "fr", newFolder_, platforms_, status_;
+    Rml::String section_ = "library", animations_ = "full", size_ = "auto", language_ = "fr", platforms_, status_;
     bool launchScreen_ = true;
-    bool sounds_ = true, intro_ = true, music_ = false, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
+    bool eraseConfirm_ = false, eraseCopies_ = false; // the confirmation box of "Delete all my data"
+    // "See the welcome screen again" is a test tool: only in the debug build.
+#ifdef NDEBUG
+    bool debugBuild_ = false;
+#else
+    bool debugBuild_ = true;
+#endif
+    bool sounds_ = true, intro_ = true, music_ = false, homeBackdrop_ = true, sleep_ = true, closeLauncher_ = true, savesAuto_ = true, scanOnStart_ = true,
          metadataOnline_ = true, updateCheck_ = true, languageChanged_ = false, wallpaperSelected_ = false;
     Rml::String version_;
     int volume_ = 50;

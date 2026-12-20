@@ -1,5 +1,7 @@
 #include "hurbex/ui/HomeView.h"
 
+#include "hurbex/ui/ElementFadedPicture.h"
+
 #include "hurbex/ui/CardDrag.h"
 #include "hurbex/ui/HomeSheet.h"
 #include "hurbex/ui/MenuPlacement.h"
@@ -25,6 +27,24 @@ namespace {
 // Opacity of the ambient glow (0-255). The shade on top of it (home.rcss) keeps
 // the edges black, so the screen stays mostly black and white.
 constexpr Rml::byte kAmbientAlpha = 150;
+// Show (`visible`) or hide an element of Home's background. Hidden, RmlUi does not draw it: at
+// opacity 0 it still would, and each of those full-screen layers costs about 2 ms per frame on a
+// modest graphics chip (bench/README.md).
+void setShown(Rml::Element* element, bool visible) {
+    if (element != nullptr) {
+        element->SetProperty("visibility", visible ? "visible" : "hidden");
+    }
+}
+
+void fadeTo(Rml::Element& layer, float opacity, float seconds) {
+    const Rml::Property target(opacity, Rml::Unit::NUMBER);
+    if (seconds <= 0.0F) {
+        layer.SetProperty(Rml::PropertyId::Opacity, target);
+        return;
+    }
+    // Starts from the current opacity, even in the middle of another fade.
+    layer.Animate("opacity", target, seconds, Rml::Tween{Rml::Tween::Cubic, Rml::Tween::Out});
+}
 
 // Room taken by one tile of the Row view and the gap after it, in dp (home.rcss: #row .cover
 // width 136dp, #row gap 14dp). The chosen one is wider, but it is never before the chosen one.
@@ -276,7 +296,7 @@ void HomeView::glide() {
 }
 
 void HomeView::showAmbient(Rgb colour, float seconds) {
-    Rml::Element* ambient = document_.GetElementById("ambient");
+    Rml::Element* ambient = document_.GetElementById("ambient-colour");
     if (ambient == nullptr) {
         return;
     }
@@ -289,69 +309,135 @@ void HomeView::showAmbient(Rgb colour, float seconds) {
     ambient->Animate("background-color", target, seconds, Rml::Tween{Rml::Tween::Cubic, Rml::Tween::Out});
 }
 
-void HomeView::showBackdrop(const std::string& pictureUtf8, float seconds) {
-    Rml::Element* layers[2] = {document_.GetElementById("backdrop-a"), document_.GetElementById("backdrop-b")};
-    if (layers[0] == nullptr || layers[1] == nullptr) {
-        return;
+void HomeView::showZone(const std::string& pictureUtf8, float seconds) {
+    const std::string fileBefore[2] = {zone_.file(0), zone_.file(1)};
+    const BackdropChange change = zone_.show(pictureUtf8.empty() ? std::string() : rcssPicturePath(pictureUtf8));
+    if (change.show >= 0) {
+        auto* layer = dynamic_cast<ElementFadedPicture*>(document_.GetElementById(std::format("zone-{}", change.show)));
+        if (layer != nullptr) {
+            if (fileBefore[change.show] != change.file) {
+                layer->SetProperty(Rml::PropertyId::Opacity, Rml::Property(0.0F, Rml::Unit::NUMBER));
+                layer->setPicture(change.file);
+            }
+            setShown(layer, true);
+            fadeTo(*layer, 1.0F, seconds);
+        }
     }
-    std::string picture = pictureUtf8;
-    std::ranges::replace(picture, '\\', '/'); // RCSS reads forward slashes
-    if (picture == backdropPicture_[backdropFront_]) {
-        return;
+    if (change.hide >= 0) {
+        // It lets the wallpaper through: it must fade out too, under the one coming.
+        if (Rml::Element* layer = document_.GetElementById(std::format("zone-{}", change.hide))) {
+            fadeTo(*layer, 0.0F, seconds);
+            later(seconds * 0.9F, [this, hidden = change.hide] { settleZone(hidden); });
+        }
     }
-    // The new picture goes on the hidden layer, which fades in; the shown one fades out.
-    const int back = 1 - backdropFront_;
-    const int leaving = backdropFront_;
-    backdropFront_ = back;
-    Rml::Element* incoming = layers[back];
-    Rml::Element* outgoing = layers[leaving];
-    if (!backdropPicture_[back].empty() && backdropPicture_[back] != picture && backdropPicture_[back] != backdropPicture_[leaving]) {
-        Rml::ReleaseTexture(backdropPicture_[back]); // still in memory from two pictures ago
-    }
-    backdropPicture_[back] = picture;
-    incoming->SetProperty("decorator", picture.empty() ? std::string("none") : std::format("image(\"{}\" cover)", picture));
+}
 
-    const Rml::Property shown(1.0F, Rml::Unit::NUMBER);
-    const Rml::Property hidden(0.0F, Rml::Unit::NUMBER);
-    if (seconds <= 0.0F) {
-        incoming->SetProperty(Rml::PropertyId::Opacity, shown);
-        outgoing->SetProperty(Rml::PropertyId::Opacity, hidden);
-    } else {
-        incoming->SetProperty(Rml::PropertyId::Opacity, hidden);
-        incoming->Animate("opacity", shown, seconds, Rml::Tween{Rml::Tween::Cubic, Rml::Tween::Out});
-        outgoing->Animate("opacity", hidden, seconds, Rml::Tween{Rml::Tween::Cubic, Rml::Tween::Out});
+void HomeView::settleZone(int layer) {
+    const std::optional<std::string> freed = zone_.settle(layer);
+    if (!freed) {
+        return; // the layer came back in front meanwhile
     }
-    // Once faded out, the leaving picture is taken off its layer and out of memory (it is read
-    // again from the disk if the player comes back to that game).
-    const int ticket = ++backdropTicket_;
-    later(std::max(seconds, 0.0F) + 0.05F, [this, ticket, leaving] {
-        if (ticket != backdropTicket_) {
-            return; // another picture came meanwhile: the next change cleans up
-        }
-        Rml::Element* layer = document_.GetElementById(leaving == 0 ? "backdrop-a" : "backdrop-b");
-        if (layer == nullptr || backdropPicture_[leaving].empty()) {
-            return;
-        }
-        if (backdropPicture_[leaving] != backdropPicture_[backdropFront_]) {
-            layer->SetProperty("decorator", "none");
-            Rml::ReleaseTexture(backdropPicture_[leaving]);
-        }
-        backdropPicture_[leaving].clear();
-    });
+    if (auto* element = dynamic_cast<ElementFadedPicture*>(document_.GetElementById(std::format("zone-{}", layer)))) {
+        element->setPicture({});
+        setShown(element, false);
+    }
+    if (!freed->empty()) {
+        Rml::ReleaseTexture(*freed);
+    }
 }
 
 void HomeView::setWallpaper(const std::string& path) {
-    Rml::Element* wallpaper = document_.GetElementById("wallpaper");
-    if (wallpaper == nullptr) {
+    if (Rml::Element* wallpaper = document_.GetElementById("wallpaper")) {
+        wallpaper->SetProperty("decorator", path.empty() ? std::string("none")
+                                                         : std::format("image(\"{}\" fill)", rcssPicturePath(path)));
+    }
+}
+
+void HomeView::showBackdrop(const std::string& bannerUtf8, float seconds) {
+    const bool bannerBefore = backdrop_.front() >= 0;
+    const std::string fileBefore[2] = {backdrop_.file(0), backdrop_.file(1)};
+    // RmlUi names a picture by the path written in the decorator (forward slashes): the same name
+    // frees it later (settleBackdrop).
+    const BackdropChange change = backdrop_.show(bannerUtf8.empty() ? std::string() : rcssPicturePath(bannerUtf8));
+    if (change.show >= 0) {
+        if (Rml::Element* layer = document_.GetElementById(std::format("backdrop-{}", change.show))) {
+            if (fileBefore[change.show] != change.file) {
+                // A new picture on this layer: it fades in from nothing (a layer coming back keeps
+                // its picture and goes on from where its fade stopped).
+                layer->SetProperty(Rml::PropertyId::Opacity, Rml::Property(0.0F, Rml::Unit::NUMBER));
+                layer->SetProperty("decorator", backdropDecorator(change.file));
+                layer->SetClass("contain", backdropFillsWidth(change.file));
+            }
+            layer->SetClass("front", true);
+            setShown(layer, true);
+            // Opaque: the shade over it (#backdrop-shade) dims it.
+            fadeTo(*layer, 1.0F, seconds);
+        }
+    }
+    if (change.hide >= 0) {
+        if (Rml::Element* layer = document_.GetElementById(std::format("backdrop-{}", change.hide))) {
+            layer->SetClass("front", false);
+            if (change.show < 0) {
+                fadeTo(*layer, 0.0F, seconds); // no banner any more: the colour shows again
+            } // else: it stays as it is, under the new banner fading in over it
+            // Near the end of the fade (cubic: almost done by then), so that it runs on one of the
+            // fade's own frames: no frame is drawn once nothing moves.
+            later(seconds * 0.9F, [this, hidden = change.hide] { settleBackdrop(hidden); });
+        }
+    }
+    const bool bannerAfter = backdrop_.front() >= 0;
+    if (bannerAfter != bannerBefore) {
+        showBehindBanner(bannerAfter, seconds);
+    }
+}
+
+void HomeView::showBehindBanner(bool banner, float seconds) {
+    // With a banner: its shade fades in while the vignette fades out, then the colour and the
+    // vignette, hidden behind the banner, are no longer drawn. Without one: the other way round.
+    Rml::Element* colour = document_.GetElementById("ambient-colour");
+    Rml::Element* wallpaper = document_.GetElementById("wallpaper"); // the player's, with the colour
+    Rml::Element* vignette = document_.GetElementById("ambient-shade");
+    Rml::Element* shade = document_.GetElementById("backdrop-shade");
+    if (vignette == nullptr || shade == nullptr) {
         return;
     }
-    if (path.empty()) {
-        wallpaper->SetProperty("decorator", "none");
-        return;
+    const std::uint64_t change = ++behindChanges_;
+    setShown(colour, true);
+    setShown(wallpaper, true);
+    setShown(vignette, true);
+    setShown(shade, true);
+    fadeTo(*shade, banner ? 1.0F : 0.0F, seconds);
+    fadeTo(*vignette, banner ? 0.0F : 1.0F, seconds);
+    const auto settle = [this, banner, change, colour, wallpaper, vignette, shade] {
+        if (change != behindChanges_) {
+            return; // changed again meanwhile
+        }
+        setShown(colour, !banner);
+        setShown(wallpaper, !banner);
+        setShown(vignette, !banner);
+        setShown(shade, banner);
+    };
+    if (seconds <= 0.0F) {
+        settle();
+    } else {
+        later(seconds * 0.9F, settle);
     }
-    std::string url = path;
-    std::replace(url.begin(), url.end(), '\\', '/');
-    wallpaper->SetProperty("decorator", std::format("image(\"{}\" fill)", url));
+}
+
+void HomeView::settleBackdrop(int layer) {
+    const std::optional<std::string> freed = backdrop_.settle(layer);
+    if (!freed) {
+        return; // the layer came back in front meanwhile
+    }
+    if (Rml::Element* element = document_.GetElementById(std::format("backdrop-{}", layer))) {
+        element->SetProperty(Rml::PropertyId::Opacity, Rml::Property(0.0F, Rml::Unit::NUMBER));
+        element->RemoveProperty(Rml::PropertyId::Decorator);
+        element->SetClass("contain", false);
+        setShown(element, false); // RmlUi would still draw it, at opacity 0, every frame
+    }
+    if (!freed->empty()) {
+        Rml::ReleaseTexture(*freed); // a banner is about 2 MB of graphics memory: never keep them all
+    }
 }
 
 void HomeView::revealSelected() { revealPending_ = true; }

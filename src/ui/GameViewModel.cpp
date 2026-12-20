@@ -53,6 +53,7 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.Bind("name", &name_);
     ctor.Bind("platform", &platform_);
     ctor.Bind("art", &art_);
+    ctor.Bind("has_cover", &hasCover_);
     ctor.Bind("glow", &glow_);
     ctor.Bind("banner", &banner_);
     ctor.Bind("has_launcher", &hasLauncher_);
@@ -64,13 +65,11 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.RegisterArray<std::vector<PageGenreVM>>();
     ctor.Bind("description", &description_);
     ctor.Bind("genres", &genres_);
-    ctor.Bind("has_cover", &hasCover_);
     ctor.Bind("executable", &executable_);
     ctor.Bind("custom_exe", &customExe_);
     ctor.BindEventCallback("choose_exe", &GameViewModel::onChooseExe, this);
     ctor.BindEventCallback("auto_exe", &GameViewModel::onAutoExe, this);
-    ctor.BindEventCallback("change_cover", &GameViewModel::onChangeCover, this);
-    ctor.BindEventCallback("reset_cover", &GameViewModel::onResetCover, this);
+    ctor.BindEventCallback("edit_visuals", &GameViewModel::onEditVisuals, this);
     ctor.Bind("hours", &hours_);
     ctor.Bind("session_count", &sessionCount_);
     ctor.Bind("last_played", &lastPlayed_);
@@ -100,7 +99,8 @@ bool GameViewModel::bind(Rml::Context& context) {
     ctor.BindEventCallback("toggle_collection", &GameViewModel::onCollection, this);
     ctor.BindEventCallback("open_folder", &GameViewModel::onOpenFolder, this);
     ctor.BindEventCallback("arguments_changed", &GameViewModel::onArguments, this);
-    ctor.BindEventCallback("save_folder_changed", &GameViewModel::onSaveFolder, this);
+    ctor.BindEventCallback("clear_save_folder", &GameViewModel::onClearSaveFolder, this);
+    ctor.BindEventCallback("choose_save_folder", &GameViewModel::onChooseSaveFolder, this);
     ctor.BindEventCallback("toggle_admin", &GameViewModel::onAdmin, this);
     ctor.BindEventCallback("toggle_hidden", &GameViewModel::onHidden, this);
     ctor.BindEventCallback("backup", &GameViewModel::onBackup, this);
@@ -151,8 +151,8 @@ void GameViewModel::refresh() {
     name_ = game_.name;
     platform_ = upperTag(tr_.tr("platform." + std::string(toKey(game_.platform))));
     const std::string cover = actions_.cover ? actions_.cover(game_.id) : std::string();
-    hasCover_ = actions_.hasChosenCover ? actions_.hasChosenCover(game_.id) : !cover.empty();
     art_ = cardDecorator(game_.id, cover);
+    hasCover_ = !cover.empty();
     // At the top: the game's banner when it has one; otherwise a glow in the colour of its cover
     // (or of the game itself when it has no cover).
     const std::string bannerFile = actions_.banner ? actions_.banner(game_.id) : std::string();
@@ -160,7 +160,7 @@ void GameViewModel::refresh() {
     const GameColors colours = colorsFor(game_.id, actions_.tint ? actions_.tint(game_.id) : std::nullopt);
     glow_ = std::format("linear-gradient(160deg, {} 0%, {} 100%)", toHex(colours.accent), toHex(colours.deep));
     const GameInfo info = actions_.info ? actions_.info(game_.id) : GameInfo{};
-    if (game_.platform == PlatformId::Local && !info.name.empty()) {
+    if (game_.platform == PlatformId::Local && !game_.nameChosen && !info.name.empty()) {
         name_ = info.name; // a local folder's game: its proper name
     }
     hasLauncher_ = game_.platform != PlatformId::Local;
@@ -261,19 +261,11 @@ void play(const std::function<void(const char*)>& sound, const char* name) {
 }
 } // namespace
 
-void GameViewModel::onChangeCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-    if (!actions_.changeCover) {
-        return;
+void GameViewModel::onEditVisuals(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (actions_.editVisuals) {
+        hurbex::play(sound_, "ui/open.ogg");
+        actions_.editVisuals(game_.id); // the "Edit the visuals" window (VisualsViewModel)
     }
-    const GameId id = game_.id;
-    actions_.changeCover(id, [this, id](bool picked, bool ok) {
-        if (!picked || id != game_.id) {
-            return; // cancelled, or another game is shown now
-        }
-        hurbex::play(sound_, ok ? "ui/saved.wav" : "ui/deny.wav");
-        setStatus(ok ? "game.cover_changed" : "game.cover_unreadable");
-        refresh();
-    });
 }
 
 void GameViewModel::onChooseExe(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
@@ -301,14 +293,6 @@ void GameViewModel::onAutoExe(Rml::DataModelHandle, Rml::Event&, const Rml::Vari
     saveProperties();
     hurbex::play(sound_, "ui/switch.wav");
     refresh();
-}
-
-void GameViewModel::onResetCover(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-    if (actions_.resetCover) {
-        actions_.resetCover(game_.id);
-        hurbex::play(sound_, "ui/switch.wav");
-        refresh();
-    }
 }
 
 void GameViewModel::setStatus(const std::string& key) {
@@ -392,8 +376,31 @@ void GameViewModel::onArguments(Rml::DataModelHandle, Rml::Event&, const Rml::Va
     saveProperties();
 }
 
-void GameViewModel::onSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
-    saveFolder_ = argText(args);
+// "Remove": the game has no saves folder any more (its copies already made are kept).
+void GameViewModel::onClearSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    setSaveFolder({});
+    model_.DirtyVariable("save_folder");
+}
+
+// "Browse…": the Windows "Choose a folder" window, opened in the current saves folder (or the
+// game's folder). The chosen folder is checked like a typed one.
+void GameViewModel::onChooseSaveFolder(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+    if (!actions_.pickFolder) {
+        return;
+    }
+    const auto start = !properties_.saveFolder.empty() ? properties_.saveFolder : game_.installDir;
+    const GameId id = game_.id;
+    actions_.pickFolder(start, [this, id](std::optional<std::filesystem::path> chosen) {
+        if (!chosen || id != game_.id) {
+            return; // cancelled, or another game is shown now
+        }
+        setSaveFolder(pathToUtf8(*chosen));
+        model_.DirtyVariable("save_folder");
+    });
+}
+
+void GameViewModel::setSaveFolder(const Rml::String& folder) {
+    saveFolder_ = folder;
     saveProperties();
     confirmRestore_ = -1;
     model_.DirtyVariable("confirm_restore");
