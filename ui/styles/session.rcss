@@ -36,6 +36,8 @@ body#session-doc {
     margin-top: -40dp;
     text-align: center;
 }
+/* Launching: the whole block is a button ("skip"); no controller edge around all of it. */
+body#session-doc.pad .centre.pad-focus:focus { box-shadow: none; }
 .centre.with-cover { margin-top: -200dp; } /* the cover above the name: the block moves up */
 .centre.recap { margin-top: -210dp; }
 .centre.recap.quick { margin-top: -330dp; } /* taller with the "closed right away" card */

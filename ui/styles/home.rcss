@@ -975,7 +975,7 @@ body.fast .cv .in { animation: none; }
     position: absolute;
     top: 50dp;
     right: 0;
-    z-index: 20;
+    z-index: 80; /* above the carousel's cards and arrows (70) */
     width: 440dp;
     height: 490dp;
     display: flex;

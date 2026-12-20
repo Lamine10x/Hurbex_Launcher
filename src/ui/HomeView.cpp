@@ -552,12 +552,14 @@ void HomeView::afterUpdate() {
         Rml::Element* menu = document_.GetElementById("card-menu");
         if (menu != nullptr) {
             if (menuAtSelected_) {
-                Rml::Element* card = document_.QuerySelector("#stage .cv.selected");
-                if (card == nullptr) {
-                    card = document_.QuerySelector("#grid .tile.selected");
-                }
-                if (card == nullptr) {
-                    card = document_.QuerySelector("#row .rtile.selected");
+                // The card of the view shown: the hidden views keep theirs (data-if only hides).
+                Rml::Element* card = nullptr;
+                for (const char* selector : {"#stage .cv.selected", "#grid .tile.selected", "#row .rtile.selected"}) {
+                    Rml::Element* found = document_.QuerySelector(selector);
+                    if (found != nullptr && found->IsVisible(true)) {
+                        card = found;
+                        break;
+                    }
                 }
                 if (card != nullptr) {
                     const auto at = card->GetAbsoluteOffset(Rml::BoxArea::Border);
